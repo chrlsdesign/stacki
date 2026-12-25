@@ -27,6 +27,9 @@ export const messages = {
   'shell.canvas.unreachable': 'कैनवास ने जवाब देना बंद कर दिया, इसलिए उस क्लिक से कुछ नहीं चुना गया। उसे दोबारा शुरू करने के लिए कैनवास रीलोड करें।',
   'shell.canvasText.componentText': 'कंपोनेंट टेक्स्ट · यह इंस्टेंस',
   'shell.canvasText.sharedContent': 'साझा CMS कंटेंट · दूसरे उपयोग भी बदलते हैं',
+  'shell.classMenu.computed': 'इस एलिमेंट पर “{name}” क्लास कोड से बनती है, इसलिए Stacki इसे कॉपी से नहीं बदल सकता।', // review
+  'shell.classMenu.mentions': '“{name}” अब भी {files} में लिखा है। जाँचें कि वहाँ इसका मतलब क्लास है या नहीं।', // review
+  'shell.classMenu.renamed': '{from} का नाम बदलकर {to} किया गया। बदली गई फ़ाइलें: {count}।', // review
   'shell.component.codeChanged': 'कंपोनेंट बनाते समय पेज का कोड बदल गया। फिर कोशिश करें।',
   'shell.component.created': '{rel} बनाया गया',
   'shell.component.createdStranded': '{rel} बनाया गया — यह पेज का डेटा पढ़ता है, इसलिए इसे प्रॉप्स चाहिए होंगे।',
@@ -153,6 +156,8 @@ export const messages = {
   'shell.refusal.notQueued': 'संपादन कतार में नहीं लगाया जा सका',
   'shell.refusal.plainText': 'सादे टेक्स्ट में क्लास रखने के लिए कोई टैग नहीं है। उस पर राइट-क्लिक करें और पहले इसमें बदलें का उपयोग करें।',
   'shell.codeWindow.closingTag': 'सहेजने के लिए {tag} हटाएँ। यह ब्लॉक को समय से पहले बंद कर देता है, इसलिए इसे हटाने तक आपके बदलाव सहेजे नहीं जाएँगे।',
+  'shell.history.classDuplicate': 'क्लास का डुप्लिकेट', // review
+  'shell.history.classRename': 'क्लास का नाम बदलना', // review
   'shell.rejection.anchorAmbiguous': 'फ़ाइल बदल गई और अब कई एलिमेंट उससे मेल खाते हैं जिसे आपने संपादित किया था।',
   'shell.rejection.anchorMoved': 'जिस एलिमेंट को आपने संपादित किया वह अब अपनी जगह पर नहीं है।',
   'shell.rejection.couldntApply': 'Stacki यह संपादन लागू नहीं कर सका। {reason}',

@@ -18,6 +18,11 @@ export type ClassSourceKind = 'stylesheet' | 'markup' | 'script';
 // was accepted until this check arrived. A leading `--` stays out: it reads as a variable.
 const CLASS_NAME = /^-?[A-Za-z_\u0080-\uFFFF][\w\u0080-\uFFFF-]*$/;
 
+/** Whether `name` can be written as a class: what a new or renamed class must be. */
+export function isWritableClassName(name: string): boolean {
+  return CLASS_NAME.test(name);
+}
+
 /** The kind of a file by its extension, or undefined for one that holds no classes. */
 export function classSourceKind(file: string): ClassSourceKind | undefined {
   assert(file.length > 0, 'A class source is a named file');
@@ -120,7 +125,7 @@ function words(text: string, add: (name: string) => void): void {
 
 // Where the `{…}` opened just before `start` closes, counting nested braces;
 // the text's end when it never does.
-function braceEnd(text: string, start: number): number {
+export function braceEnd(text: string, start: number): number {
   assert(start >= 0, 'An expression starts inside its text');
   assert(start <= text.length, 'An expression starts inside its text');
   let depth = 1;

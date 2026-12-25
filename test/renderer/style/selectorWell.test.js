@@ -30,6 +30,13 @@ const check = (what, condition, detail) => {
   }
 };
 
+// A class chip is left from its menu; whether the menu was there to pick from.
+const leaveClassFromMenu = () => {
+  const row = [...document.querySelectorAll('[role^="menuitem"]')].find((entry) => entry.textContent.includes('Show all styles'));
+  row?.click();
+  return row !== undefined;
+};
+
 const channelLuminance = (value) => {
   const channel = value / 255;
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
@@ -531,13 +538,14 @@ const contrastRatio = (first, second) => {
   panelChips()
     .find((chip) => chip.textContent === '.card')
     ?.click();
+  await settle('the .card chip menu', leaveClassFromMenu, (left) => left);
   await settle(
     'the .card chip deselected',
     () => chipPressed('.card'),
     (pressed) => pressed === 'false',
   );
   await settle('the code for every selector', codeText, (text) => text.includes('div {'));
-  check('one click deselects the initially active core class', codeText().includes('.card {') && codeText().includes('div {'), codeText());
+  check('its menu deselects the initially active core class', codeText().includes('.card {') && codeText().includes('div {'), codeText());
   panelChips()
     .find((chip) => chip.textContent === '.card')
     ?.click();
@@ -589,6 +597,7 @@ const contrastRatio = (first, second) => {
   panelChips()
     .find((chip) => chip.textContent === '.card')
     ?.click();
+  await settle('the .card chip menu again', leaveClassFromMenu, (left) => left);
   await settle('the code for every visible selector', codeText, (text) => text.includes('.card {') && text.includes('div {'));
   check('deselecting shows code for every currently visible selector', codeText().includes('.card {') && codeText().includes('div {'), codeText());
   panel.querySelector('.embed-editor_selector-filter input')?.click();

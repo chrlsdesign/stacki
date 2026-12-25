@@ -424,6 +424,8 @@ function pageBridge() {
     writeStyleFile: invoke('style:writeFile'),
     selectorUsage: invoke('style:selectorUsage'),
     removeSelectors: invoke('style:removeSelectors'),
+    renameClass: invoke('style:renameClass'),
+    duplicateClass: invoke('style:duplicateClass'),
     restoreSelectors: invoke('style:restoreSelectors'),
 
     // Git:

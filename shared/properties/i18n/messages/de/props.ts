@@ -95,6 +95,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} gehörte nicht zu den geprüften Dateien.',
   'props.bindingRemoved.notice': 'Bindung entfernt',
   'props.bindingRemoved.undo': 'Rückgängig',
+  'props.classEdit.badName': '„{name}“ ist kein gültiger Klassenname. Beginne mit einem Buchstaben, dann Buchstaben, Zahlen, - oder _.', // review
+  'props.classEdit.taken': 'Die Klasse „{name}“ gibt es schon. Wähle einen anderen Namen.', // review
   'props.codeCleared.notice': 'Code gelöscht. Mit Rückgängig wiederherstellen.',
   'props.codeCleared.restore': 'Code wiederherstellen',
   'props.condition.asCode': 'Bedingung als Code',

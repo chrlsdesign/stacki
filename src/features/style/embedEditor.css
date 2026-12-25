@@ -3898,8 +3898,7 @@
 /* ── Selector picker (chips of every selector that styles the element + add input) ── */
 .embed-editor_selectors {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  align-items: flex-start;
   background: var(--color-bg-inset);
   border: var(--border-width-default) solid transparent;
   border-radius: var(--radius-md);
@@ -3923,6 +3922,46 @@
   min-height: calc(var(--embed-editor_chip-h) + (2 * var(--space-3)));
   padding: var(--space-3);
   cursor: text;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* The States menu's button at the end of the box (SelectorStateMenu.tsx): a chevron, and the
+   state's name in green while one is being edited, as in Webflow. A chip high, in line with
+   the first row of chips. */
+.embed-editor_selector-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 50%;
+  margin: var(--space-3) var(--space-2) 0 0;
+  min-height: calc((var(--font-size-xs) * var(--line-height-tight)) + 4px + (2 * var(--border-width-thin)));
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+.embed-editor_selector-state:hover:not(:disabled) {
+  background: var(--color-selector-context-bg-hover);
+  color: var(--color-text-primary);
+}
+.embed-editor_selector-state.is-on,
+.embed-editor_selector-state.is-on:hover:not(:disabled) {
+  background: var(--color-component-tag-bg-active);
+  color: #fff;
+}
+.embed-editor_selector-state:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.embed-editor_selector-state-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .embed-editor_selector-chips {
   /* The suggestion list hangs under the whole chip row. */
@@ -3963,8 +4002,43 @@
   animation: embed-editor-spin 0.7s linear infinite;
 }
 
+/* A class chip's menu button: on the picked chip, and on any other while it is pointed at.
+   Its place is kept on every class chip and it lies out of the chip's flow, so picking,
+   dropping or pointing at a chip never changes the size of the box. */
+.embed-editor_selector-chip:has(> .embed-editor_selector-chip-menu) {
+  padding-inline-end: 14px;
+}
+.embed-editor_selector-chip-menu {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: 2px;
+  border-radius: var(--radius-xs);
+}
+.embed-editor_selector-chip:not(.is-active):not(:hover) .embed-editor_selector-chip-menu {
+  opacity: 0;
+}
+.embed-editor_selector-chip-menu:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+/* The chip while its class is renamed: the name becomes a field in the chip's own blue. */
+.embed-editor_selector-chip.is-renaming {
+  cursor: text;
+}
+.embed-editor_selector-rename {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
 /* Solid-blue, near-square tags with white text (Webflow class-tag styling). */
 .embed-editor_selector-chip {
+  position: relative; /* its menu button lies over its end */
   max-width: 100%;
   min-height: var(--embed-editor_chip-h);
   padding: 2px var(--space-2);
@@ -4273,6 +4347,37 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* A class or combo in the list wears its chip's blue, a tag the plain chip's grey, so a row
+   looks like the chip that picking it adds. */
+.embed-editor_suggest-sel.is-class,
+.embed-editor_suggest-sel.is-combo,
+.embed-editor_suggest-sel.is-tag {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-class-tag-bg);
+  color: #fff;
+}
+.embed-editor_suggest-sel.is-tag {
+  background: var(--color-selector-context-bg-active);
+}
+/* On the blue fill the matched letters need a lighter tint than on the list's own background. */
+.embed-editor_suggest-sel.is-class .embed-editor_suggest-hit,
+.embed-editor_suggest-sel.is-combo .embed-editor_suggest-hit {
+  background: rgba(255, 255, 255, 0.3);
+}
+/* The list's parts: New class, On this element, Existing classes. */
+.embed-editor_suggest-heading {
+  font-family: var(--font-family-sans); /* words, in a list whose rows are code */
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+.embed-editor_suggest-hint {
+  font-family: var(--font-family-sans); /* words, in a list whose rows are code */
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
 }
 .embed-editor_suggest-kind {
   flex: none;

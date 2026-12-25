@@ -212,6 +212,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'klik om te deselecteren',
   'styleModel.embed.picker.chipInstance': 'van deze instantie',
   'styleModel.embed.picker.chipInstancePending': 'van deze instantie, nog geen stijlen',
+  'styleModel.embed.picker.chipMenu': 'klik voor opties', // review
   'styleModel.embed.picker.chipOtherQuery': 'gestijld in een andere query',
   'styleModel.embed.picker.chipPending': 'nog geen stijlen',
   'styleModel.embed.picker.chipRemoved': '{name} verwijderd',
@@ -229,9 +230,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Selectors die gelden omdat dit element binnen een overeenkomende parent of voorouder staat',
   'styleModel.embed.picker.kind.attribute': 'attribuut',
   'styleModel.embed.picker.kind.class': 'class', // same
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'comboclass', // review
   'styleModel.embed.picker.kind.tag': 'tag', // same
+  'styleModel.embed.picker.menu.duplicate': 'Class dupliceren', // review
+  'styleModel.embed.picker.menu.label': 'Opties voor {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Nieuwe naam voor {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Class verwijderen', // review
+  'styleModel.embed.picker.menu.rename': 'Class hernoemen', // review
+  'styleModel.embed.picker.menu.showAll': 'Alle stijlen tonen', // review
+  'styleModel.embed.picker.section.element': 'Op dit element', // review
+  'styleModel.embed.picker.section.existing': 'Bestaande classes', // review
+  'styleModel.embed.picker.section.newClass': 'Nieuwe class', // review
+  'styleModel.embed.picker.section.newCombo': 'Nieuwe comboclass', // review
+  'styleModel.embed.picker.section.tag': 'HTML-tag', // review
+  'styleModel.embed.picker.state.active': 'Actief (ingedrukt)', // review
+  'styleModel.embed.picker.state.focus': 'Gefocust', // review
+  'styleModel.embed.picker.state.focusVisible': 'Gefocust (toetsenbord)', // review
+  'styleModel.embed.picker.state.hover': 'Hover', // same
+  'styleModel.embed.picker.state.none': 'Geen', // review
+  'styleModel.embed.picker.state.title': 'Statussen', // review
   'styleModel.embed.picker.suggestions': 'Selectorsuggesties',
+  'styleModel.embed.picker.typeToCreate': 'Typ om een nieuwe class te maken', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Typ om een nieuwe comboclass te maken', // review
   'styleModel.embed.query.add': 'Toevoegen',
   'styleModel.embed.query.mobileFirst': 'Mobile first', // same
   'styleModel.embed.query.desktopFirst': 'Desktop first', // same

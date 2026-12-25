@@ -113,6 +113,7 @@ Totals: 53 files, 77 controls: 30 took variables before, 26 converted, 21 exempt
 | `components/LiveInput.tsx` | the shared value field | Yes (before) |  |
 | `components/SelectViews.tsx` | dropdown search | No | searches the list; not a value |
 | `embed/AddProperty.tsx` | Other properties rows | Yes (before) |  |
+| `embed/ClassChipMenu.tsx` | class rename field | No | a class name, not a property value |
 | `embed/QueryForms.tsx` | media / container query forms | No | query conditions, not property values |
 | `embed/ResolvedRows.tsx` | vertical-align dropdown | Yes (converted) |  |
 | `embed/SelectorPicker.tsx` | selector picker | No | selectors, not property values |

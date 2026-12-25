@@ -134,17 +134,17 @@ export function classExpressionOccurrences(code: string, name: string, context: 
 // swallowing the closing parenthesis.
 // ---------------------------------------------------------------------------
 
-const WRAP_OPEN = '(';
+export const WRAP_OPEN = '(';
 const WRAP_CLOSE = '\n)';
 const expressionParser = parser.configure({ dialect: 'ts' });
 const COMMENTS: ReadonlySet<string> = new Set(['LineComment', 'BlockComment']);
 
-interface ParsedExpression {
+export interface ParsedExpression {
   readonly text: string;
   readonly root: SyntaxNode;
 }
 
-function parseExpression(code: string): ParsedExpression | undefined {
+export function parseExpression(code: string): ParsedExpression | undefined {
   const text = `${WRAP_OPEN}${code}${WRAP_CLOSE}`;
   const tree = expressionParser.parse(text);
   let broken = false;
@@ -184,7 +184,7 @@ function parseExpression(code: string): ParsedExpression | undefined {
 
 // A node's children without comments. A node has fewer children than its text
 // has characters, and the text is bounded (codeCharsMax), so the walk is too.
-function childrenOf(node: SyntaxNode): readonly SyntaxNode[] {
+export function childrenOf(node: SyntaxNode): readonly SyntaxNode[] {
   const out: SyntaxNode[] = [];
   const childrenMax = node.to - node.from + 1;
   let child = node.firstChild;

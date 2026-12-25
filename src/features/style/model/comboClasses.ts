@@ -44,9 +44,15 @@ export function comboWithAdded(added: string, tokens: readonly NamedToken[], ins
 }
 
 // Two or more classes and nothing else: no tag, state, attribute, combinator, list or escape.
-const CLASS_CHAIN = /^(?:\.[^\s.:#[\](),>+~*|\\]+)+\.([^\s.:#[\](),>+~*|\\]+)$/;
+const CLASS_CHAIN = /^(?:\.[^\s.:#[\](),>+~*|\\]+){2,}$/;
 
-/** The last class of a selector that is a combo and nothing more (`.card.is-dark`), else undefined. */
+/** The classes of a selector that is a combo and nothing more (`.card.is-dark`), else undefined. */
+export function comboClassNames(selector: string): readonly string[] | undefined {
+  const text = selector.trim();
+  return CLASS_CHAIN.test(text) ? text.slice(1).split('.') : undefined;
+}
+
+/** The last class of a combo, the one it adds; undefined when `selector` is not one. */
 export function comboLastClass(selector: string): string | undefined {
-  return CLASS_CHAIN.exec(selector.trim())?.[1];
+  return comboClassNames(selector)?.at(-1);
 }

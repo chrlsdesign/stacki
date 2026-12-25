@@ -812,6 +812,8 @@ export function StyleTab({ app }: { readonly app: ShellView }) {
       onAddStyleBlock={(request, nodeId) => app.addStyleBlock(nodeId, request, app.pathFor(nodeId))}
       onRemoveClass={(name, nodeId) => app.removeClassFromNode(nodeId, name, app.pathFor(nodeId))}
       onRemoveAttribute={(name, nodeId) => app.removeAttributeFromNode(nodeId, name)}
+      onRenameClass={app.renameClass}
+      onDuplicateClass={(classes, nodeId) => app.duplicateClass(nodeId, classes, app.pathFor(nodeId))}
       onSetInlineStyle={(nodeId, style) => {
         // The Settings style field's own write (desktopAppHost.ts setStyle): one
         // declaration edit when the attribute stays a plain string.

@@ -23,6 +23,9 @@ export const messages = {
   'shell.canvas.unreachable': '畫布停止回應，因此該次點擊沒有選取任何項目。請重新載入畫布以重新啟動。',
   'shell.canvasText.componentText': '元件文字 · 此實例',
   'shell.canvasText.sharedContent': '共用 CMS 內容 · 也會變更其他使用處',
+  'shell.classMenu.computed': '此元素上的 class「{name}」由程式碼產生，Stacki 無法將其替換為副本。', // review
+  'shell.classMenu.mentions': '「{name}」仍寫在 {files} 中。請檢查該處是否指此 class。', // review
+  'shell.classMenu.renamed': '已將 {from} 重新命名為 {to}。變更的檔案：{count}。', // review
   'shell.component.codeChanged': '建立元件期間頁面的程式碼已變更。請再試一次。',
   'shell.component.created': '已建立 {rel}',
   'shell.component.createdStranded': '已建立 {rel}，它會讀取頁面資料，因此需要 props。',
@@ -144,6 +147,8 @@ export const messages = {
   'shell.refusal.notQueued': '無法將編輯加入佇列',
   'shell.refusal.plainText': '純文字沒有可容納 class 的標籤。請按右鍵並先使用「轉換為」。',
   'shell.codeWindow.closingTag': '刪除 {tag} 後才能儲存。它會提前結束程式碼區塊，因此在刪除之前，你的變更不會儲存。',
+  'shell.history.classDuplicate': '複製 class', // review
+  'shell.history.classRename': '重新命名 class', // review
   'shell.rejection.anchorAmbiguous': '檔案已變更，現在有多個元素符合你編輯的元素。',
   'shell.rejection.anchorMoved': '你編輯的元素已不在原來的位置。',
   'shell.rejection.couldntApply': 'Stacki 無法套用此編輯。{reason}',

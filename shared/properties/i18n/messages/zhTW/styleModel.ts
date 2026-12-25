@@ -206,6 +206,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': '按一下以取消選取',
   'styleModel.embed.picker.chipInstance': '來自此實例',
   'styleModel.embed.picker.chipInstancePending': '來自此實例，尚無樣式',
+  'styleModel.embed.picker.chipMenu': '按一下以查看選項', // review
   'styleModel.embed.picker.chipOtherQuery': '已在其他查詢中設定樣式',
   'styleModel.embed.picker.chipPending': '尚無樣式',
   'styleModel.embed.picker.chipRemoved': '已移除 {name}',
@@ -222,9 +223,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': '因此元素位於相符的父元素或祖先元素內而套用的選取器',
   'styleModel.embed.picker.kind.attribute': '屬性',
   'styleModel.embed.picker.kind.class': 'class', // same
-  'styleModel.embed.picker.kind.combo': '組合',
+  'styleModel.embed.picker.kind.combo': '組合 class', // review
   'styleModel.embed.picker.kind.tag': '標籤',
+  'styleModel.embed.picker.menu.duplicate': '複製 class', // review
+  'styleModel.embed.picker.menu.label': '{name} 的選項', // review
+  'styleModel.embed.picker.menu.newName': '{name} 的新名稱', // review
+  'styleModel.embed.picker.menu.remove': '移除 class', // review
+  'styleModel.embed.picker.menu.rename': '重新命名 class', // review
+  'styleModel.embed.picker.menu.showAll': '顯示所有樣式', // review
+  'styleModel.embed.picker.section.element': '此元素上', // review
+  'styleModel.embed.picker.section.existing': '現有的 class', // review
+  'styleModel.embed.picker.section.newClass': '新的 class', // review
+  'styleModel.embed.picker.section.newCombo': '新的組合 class', // review
+  'styleModel.embed.picker.section.tag': 'HTML 標籤', // review
+  'styleModel.embed.picker.state.active': '作用中（按下）', // review
+  'styleModel.embed.picker.state.focus': '聚焦', // review
+  'styleModel.embed.picker.state.focusVisible': '聚焦（鍵盤）', // review
+  'styleModel.embed.picker.state.hover': '懸停', // review
+  'styleModel.embed.picker.state.none': '無', // review
+  'styleModel.embed.picker.state.title': '狀態', // review
   'styleModel.embed.picker.suggestions': '選取器建議',
+  'styleModel.embed.picker.typeToCreate': '輸入以建立新的 class', // review
+  'styleModel.embed.picker.typeToCreateCombo': '輸入以建立新的組合 class', // review
   'styleModel.embed.query.add': '新增',
   'styleModel.embed.query.mobileFirst': '行動優先',
   'styleModel.embed.query.desktopFirst': '桌機優先',

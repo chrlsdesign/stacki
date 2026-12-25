@@ -209,6 +209,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': '클릭하여 선택 해제',
   'styleModel.embed.picker.chipInstance': '이 인스턴스에서',
   'styleModel.embed.picker.chipInstancePending': '이 인스턴스에서, 아직 스타일 없음',
+  'styleModel.embed.picker.chipMenu': '클릭하여 옵션 보기', // review
   'styleModel.embed.picker.chipOtherQuery': '다른 쿼리에서 스타일 지정됨',
   'styleModel.embed.picker.chipPending': '아직 스타일 없음',
   'styleModel.embed.picker.chipRemoved': '{name} 제거됨',
@@ -225,9 +226,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': '이 요소가 일치하는 부모나 상위 요소 안에 있어서 적용되는 선택자',
   'styleModel.embed.picker.kind.attribute': '속성',
   'styleModel.embed.picker.kind.class': '클래스',
-  'styleModel.embed.picker.kind.combo': '콤보',
+  'styleModel.embed.picker.kind.combo': '콤보 클래스', // review
   'styleModel.embed.picker.kind.tag': '태그',
+  'styleModel.embed.picker.menu.duplicate': '클래스 복제', // review
+  'styleModel.embed.picker.menu.label': '{name} 옵션', // review
+  'styleModel.embed.picker.menu.newName': '{name}의 새 이름', // review
+  'styleModel.embed.picker.menu.remove': '클래스 제거', // review
+  'styleModel.embed.picker.menu.rename': '클래스 이름 변경', // review
+  'styleModel.embed.picker.menu.showAll': '모든 스타일 표시', // review
+  'styleModel.embed.picker.section.element': '이 요소', // review
+  'styleModel.embed.picker.section.existing': '기존 클래스', // review
+  'styleModel.embed.picker.section.newClass': '새 클래스', // review
+  'styleModel.embed.picker.section.newCombo': '새 콤보 클래스', // review
+  'styleModel.embed.picker.section.tag': 'HTML 태그', // review
+  'styleModel.embed.picker.state.active': '활성(누름)', // review
+  'styleModel.embed.picker.state.focus': '포커스됨', // review
+  'styleModel.embed.picker.state.focusVisible': '포커스됨(키보드)', // review
+  'styleModel.embed.picker.state.hover': '호버', // review
+  'styleModel.embed.picker.state.none': '없음', // review
+  'styleModel.embed.picker.state.title': '상태', // review
   'styleModel.embed.picker.suggestions': '선택자 제안',
+  'styleModel.embed.picker.typeToCreate': '입력하여 새 클래스 만들기', // review
+  'styleModel.embed.picker.typeToCreateCombo': '입력하여 새 콤보 클래스 만들기', // review
   'styleModel.embed.query.add': '추가',
   'styleModel.embed.query.mobileFirst': '모바일 우선',
   'styleModel.embed.query.desktopFirst': '데스크톱 우선',

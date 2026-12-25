@@ -23,6 +23,9 @@ export const messages = {
   'shell.canvas.unreachable': 'توقفت اللوحة عن الاستجابة، لذلك لم تحدد تلك النقرة شيئًا. أعد تحميل اللوحة لتشغيلها من جديد.',
   'shell.canvasText.componentText': 'نص المكوّن · هذه النسخة',
   'shell.canvasText.sharedContent': 'محتوى CMS مشترك · تتغير الاستخدامات الأخرى أيضًا',
+  'shell.classMenu.computed': 'الصنف “{name}” ينشئه الكود على هذا العنصر، لذا لا يستطيع Stacki استبداله بنسخة.', // review
+  'shell.classMenu.mentions': 'ما زال “{name}” مكتوبًا في {files}. تحقّق مما إذا كان يعني الصنف هناك.', // review
+  'shell.classMenu.renamed': 'تمت إعادة تسمية {from} إلى {to}. الملفات المتغيّرة: {count}.', // review
   'shell.component.codeChanged': 'تغيّرت شيفرة الصفحة أثناء إنشاء المكوّن. حاول مرة أخرى.',
   'shell.component.created': 'تم إنشاء {rel}',
   'shell.component.createdStranded': 'تم إنشاء {rel} — يقرأ بيانات الصفحة، لذلك سيحتاج إلى props.',
@@ -174,6 +177,8 @@ export const messages = {
   'shell.refusal.notQueued': 'تعذّر وضع التعديل في الطابور',
   'shell.refusal.plainText': 'النص العادي ليس له وسم يحمل class. انقر عليه بزر الفأرة الأيمن واستخدم «تحويل إلى» أولًا.',
   'shell.codeWindow.closingTag': 'احذف {tag} للحفظ. إنه يُنهي الكتلة مبكرًا، لذا لن تُحفظ تغييراتك حتى تحذفه.',
+  'shell.history.classDuplicate': 'تكرار الصنف', // review
+  'shell.history.classRename': 'إعادة تسمية الصنف', // review
   'shell.rejection.anchorAmbiguous': 'تغيّر الملف، وصارت عناصر عدة تطابق العنصر الذي عدّلته.',
   'shell.rejection.anchorMoved': 'لم يعد العنصر الذي عدّلته في مكانه.',
   'shell.rejection.couldntApply': 'تعذّر على Stacki تطبيق هذا التعديل. {reason}',

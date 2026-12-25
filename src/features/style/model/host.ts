@@ -66,6 +66,9 @@ export type StyleBlockRequest = {
   readonly placement: ClassPlacement;
 };
 
+/** What duplicating a class did: `name` is the copy, now on the element in the class's place. */
+export type ClassCopyOutcome = { readonly tag: 'applied'; readonly name: string } | { readonly tag: 'refused'; readonly message: string };
+
 export type ClassOutcome = { readonly tag: 'applied' } | { readonly tag: 'refused'; readonly message: string };
 
 export type HostState = {
@@ -155,6 +158,12 @@ export type HostState = {
    *  (the host shows it). One page edit, so one undo step. */
   removeClass: ((className: string) => Promise<ClassOutcome>) | undefined;
   removeAttribute: ((attributeName: string) => Promise<ClassOutcome>) | undefined;
+  /** Rename a class in every file of the project that uses it. The host says how it went, and
+   *  records one undo step. Absent where the host cannot write across the project. */
+  renameClass: ((from: string, to: string) => Promise<ClassOutcome>) | undefined;
+  /** Copy the styles written for these classes (`card`, or a combo's `card` and `is-dark`) to a new
+   *  name for the last of them, and put that on the selected element in its place. */
+  duplicateClass: ((classes: readonly string[]) => Promise<ClassCopyOutcome>) | undefined;
   /** Write the selected element's `style` attribute: its whole next text, or
    *  undefined to remove it. One page edit, the Settings style field's own, so
    *  one undo step (model/inlineTarget.ts makes the text). Absent where the host
@@ -233,6 +242,8 @@ const state: HostState = {
   addStyleBlock: undefined,
   openStyleTagSettings: undefined,
   removeClass: undefined,
+  renameClass: undefined,
+  duplicateClass: undefined,
   removeAttribute: undefined,
   setInlineStyle: undefined,
   pageComponentPaths: [],

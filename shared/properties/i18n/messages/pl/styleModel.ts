@@ -210,6 +210,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'kliknij, aby odznaczyć',
   'styleModel.embed.picker.chipInstance': 'z tej instancji',
   'styleModel.embed.picker.chipInstancePending': 'z tej instancji, jeszcze bez stylów',
+  'styleModel.embed.picker.chipMenu': 'kliknij, aby zobaczyć opcje', // review
   'styleModel.embed.picker.chipOtherQuery': 'ostylowane w innym zapytaniu',
   'styleModel.embed.picker.chipPending': 'jeszcze bez stylów',
   'styleModel.embed.picker.chipRemoved': 'Usunięto {name}',
@@ -226,9 +227,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Selektory, które działają, ponieważ element znajduje się wewnątrz pasującego rodzica lub przodka',
   'styleModel.embed.picker.kind.attribute': 'atrybut',
   'styleModel.embed.picker.kind.class': 'klasa',
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'klasa combo', // review
   'styleModel.embed.picker.kind.tag': 'tag', // same
+  'styleModel.embed.picker.menu.duplicate': 'Duplikuj klasę', // review
+  'styleModel.embed.picker.menu.label': 'Opcje dla {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Nowa nazwa dla {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Usuń klasę', // review
+  'styleModel.embed.picker.menu.rename': 'Zmień nazwę klasy', // review
+  'styleModel.embed.picker.menu.showAll': 'Pokaż wszystkie style', // review
+  'styleModel.embed.picker.section.element': 'Na tym elemencie', // review
+  'styleModel.embed.picker.section.existing': 'Istniejące klasy', // review
+  'styleModel.embed.picker.section.newClass': 'Nowa klasa', // review
+  'styleModel.embed.picker.section.newCombo': 'Nowa klasa combo', // review
+  'styleModel.embed.picker.section.tag': 'Znacznik HTML', // review
+  'styleModel.embed.picker.state.active': 'Aktywny (wciśnięty)', // review
+  'styleModel.embed.picker.state.focus': 'Z fokusem', // review
+  'styleModel.embed.picker.state.focusVisible': 'Z fokusem (klawiatura)', // review
+  'styleModel.embed.picker.state.hover': 'Najechanie', // review
+  'styleModel.embed.picker.state.none': 'Brak', // review
+  'styleModel.embed.picker.state.title': 'Stany', // review
   'styleModel.embed.picker.suggestions': 'Sugestie selektorów',
+  'styleModel.embed.picker.typeToCreate': 'Wpisz nazwę, aby utworzyć nową klasę', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Wpisz nazwę, aby utworzyć nową klasę combo', // review
   'styleModel.embed.query.add': 'Dodaj',
   'styleModel.embed.query.mobileFirst': 'Najpierw mobile',
   'styleModel.embed.query.desktopFirst': 'Najpierw desktop',

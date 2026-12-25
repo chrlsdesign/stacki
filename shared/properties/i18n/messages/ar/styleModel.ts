@@ -207,6 +207,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'انقر لإلغاء التحديد',
   'styleModel.embed.picker.chipInstance': 'من هذه النسخة',
   'styleModel.embed.picker.chipInstancePending': 'من هذه النسخة، بلا أنماط بعد',
+  'styleModel.embed.picker.chipMenu': 'انقر لعرض الخيارات', // review
   'styleModel.embed.picker.chipOtherQuery': 'منسَّق في استعلام آخر',
   'styleModel.embed.picker.chipPending': 'بلا أنماط بعد',
   'styleModel.embed.picker.chipRemoved': 'تمت إزالة {name}',
@@ -223,9 +224,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'محدِّدات تنطبق لأن هذا العنصر داخل عنصر أب أو سلف مطابق',
   'styleModel.embed.picker.kind.attribute': 'سمة',
   'styleModel.embed.picker.kind.class': 'صنف',
-  'styleModel.embed.picker.kind.combo': 'مركّب',
+  'styleModel.embed.picker.kind.combo': 'صنف مركّب', // review
   'styleModel.embed.picker.kind.tag': 'وسم',
+  'styleModel.embed.picker.menu.duplicate': 'تكرار الصنف', // review
+  'styleModel.embed.picker.menu.label': 'خيارات {name}', // review
+  'styleModel.embed.picker.menu.newName': 'الاسم الجديد لـ {name}', // review
+  'styleModel.embed.picker.menu.remove': 'إزالة الصنف', // review
+  'styleModel.embed.picker.menu.rename': 'إعادة تسمية الصنف', // review
+  'styleModel.embed.picker.menu.showAll': 'عرض كل الأنماط', // review
+  'styleModel.embed.picker.section.element': 'على هذا العنصر', // review
+  'styleModel.embed.picker.section.existing': 'الأصناف الموجودة', // review
+  'styleModel.embed.picker.section.newClass': 'صنف جديد', // review
+  'styleModel.embed.picker.section.newCombo': 'صنف مركّب جديد', // review
+  'styleModel.embed.picker.section.tag': 'وسم HTML', // review
+  'styleModel.embed.picker.state.active': 'نشط (مضغوط)', // review
+  'styleModel.embed.picker.state.focus': 'عليه التركيز', // review
+  'styleModel.embed.picker.state.focusVisible': 'عليه التركيز (لوحة المفاتيح)', // review
+  'styleModel.embed.picker.state.hover': 'تمرير المؤشر', // review
+  'styleModel.embed.picker.state.none': 'بلا', // review
+  'styleModel.embed.picker.state.title': 'الحالات', // review
   'styleModel.embed.picker.suggestions': 'اقتراحات المحدِّدات',
+  'styleModel.embed.picker.typeToCreate': 'اكتب لإنشاء صنف جديد', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'اكتب لإنشاء صنف مركّب جديد', // review
   'styleModel.embed.query.add': 'إضافة',
   'styleModel.embed.query.mobileFirst': 'الجوال أولًا',
   'styleModel.embed.query.desktopFirst': 'سطح المكتب أولًا',

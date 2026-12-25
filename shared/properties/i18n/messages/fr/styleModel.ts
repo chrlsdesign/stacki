@@ -211,6 +211,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'cliquez pour désélectionner',
   'styleModel.embed.picker.chipInstance': 'de cette instance',
   'styleModel.embed.picker.chipInstancePending': 'de cette instance, pas encore de styles',
+  'styleModel.embed.picker.chipMenu': 'cliquez pour les options', // review
   'styleModel.embed.picker.chipOtherQuery': 'stylé dans une autre requête',
   'styleModel.embed.picker.chipPending': 'pas encore de styles',
   'styleModel.embed.picker.chipRemoved': '{name} retiré',
@@ -228,9 +229,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Sélecteurs qui s’appliquent parce que cet élément se trouve dans un parent ou un ancêtre correspondant',
   'styleModel.embed.picker.kind.attribute': 'attribut',
   'styleModel.embed.picker.kind.class': 'classe',
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'classe combo', // review
   'styleModel.embed.picker.kind.tag': 'balise',
+  'styleModel.embed.picker.menu.duplicate': 'Dupliquer la classe', // review
+  'styleModel.embed.picker.menu.label': 'Options de {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Nouveau nom de {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Retirer la classe', // review
+  'styleModel.embed.picker.menu.rename': 'Renommer la classe', // review
+  'styleModel.embed.picker.menu.showAll': 'Afficher tous les styles', // review
+  'styleModel.embed.picker.section.element': 'Sur cet élément', // review
+  'styleModel.embed.picker.section.existing': 'Classes existantes', // review
+  'styleModel.embed.picker.section.newClass': 'Nouvelle classe', // review
+  'styleModel.embed.picker.section.newCombo': 'Nouvelle classe combo', // review
+  'styleModel.embed.picker.section.tag': 'Balise HTML', // review
+  'styleModel.embed.picker.state.active': 'Actif (enfoncé)', // review
+  'styleModel.embed.picker.state.focus': 'Focalisé', // review
+  'styleModel.embed.picker.state.focusVisible': 'Focalisé (clavier)', // review
+  'styleModel.embed.picker.state.hover': 'Survol', // review
+  'styleModel.embed.picker.state.none': 'Aucun', // review
+  'styleModel.embed.picker.state.title': 'États', // review
   'styleModel.embed.picker.suggestions': 'Suggestions de sélecteurs',
+  'styleModel.embed.picker.typeToCreate': 'Saisissez un nom pour créer une classe', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Saisissez un nom pour créer une classe combo', // review
   'styleModel.embed.query.add': 'Ajouter',
   'styleModel.embed.query.mobileFirst': 'Mobile first', // same
   'styleModel.embed.query.desktopFirst': 'Desktop first', // same

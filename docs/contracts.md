@@ -1692,6 +1692,15 @@ writes through the document actors, and returns each file's before and after tex
 `style:restoreSelectors` writes one side back, refusing a file that no longer holds the other.
 `astro-studio check-project` prints the same report.
 
+`style:renameClass` takes `{ projectPath, from, to }` and renames a class in every file under `src/`,
+`public/`, `styles/` and the project's style folders (`shared/engine/classRename.ts`): selectors in
+stylesheets and `<style>` blocks, class attributes and `class:list`, and the strings `classList`,
+`className`, `querySelector`, `closest` and `matches` take. It refuses a name in use or that is no class
+name, and writes every file or none. `mentions` names the files where a string still holds the old name
+and nothing says whether it means the class. `style:duplicateClass` copies the rules written for exactly
+`classes` (states and at-rules included) to a new last class; of scoped `<style>` blocks only those of
+`filePath` are copied. Both answer each file's before and after text, so `style:restoreSelectors` undoes them.
+
 `component:classUsage` takes `{ projectPath, pagePath, classes }` and answers which files other than
 the page mention each class (`shared/properties/classUsage.ts`, `electron/properties/classMentions.ts`):
 one entry per class, at most `filesPerClassMax` project-relative paths each, `[]` when none does. It

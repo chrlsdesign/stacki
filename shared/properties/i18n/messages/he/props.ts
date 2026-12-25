@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} לא היה חלק מהקבצים שנבדקו.',
   'props.bindingRemoved.notice': 'החיבור הוסר',
   'props.bindingRemoved.undo': 'ביטול',
+  'props.classEdit.badName': '“{name}” לא יכול להיות שם מחלקה. יש להתחיל באות, ואז אותיות, ספרות, - או _.', // review
+  'props.classEdit.taken': 'המחלקה “{name}” כבר קיימת. יש לבחור שם אחר.', // review
   'props.codeCleared.notice': 'הקוד נוקה. אפשר לבטל כדי לשחזר.',
   'props.codeCleared.restore': 'שחזור הקוד',
   'props.condition.asCode': 'התנאי כקוד',

@@ -111,6 +111,7 @@ import { parseComponentSubfolder } from '../properties/componentNaming';
 import { parseClassUsageNames } from '../properties/classUsage';
 import { parseStyleMoveJournal, parseStyleMoveTarget } from '../properties/styleMoveJournal';
 import { parseGitHubLoginQuery } from '../properties/projectRoles';
+import { parseClassChain } from '../properties/classEdits';
 import { parseSelectorFileChanges, parseSelectorFileDigests, parseSelectorIds } from '../properties/selectorUsage';
 import { parseCreatePackageManager } from '../properties/packageManager';
 import { parseCreateFormatter } from '../properties/formatting/formatterRegistry';
@@ -952,6 +953,9 @@ export const IPC_PAYLOADS = {
   'style:writeFile': object({ filePath: pathText, css: text, announce: maybeFlag, expected: optional(text) }),
   'style:selectorUsage': object({ ...project, packages: optional(packageSearch) }),
   'style:removeSelectors': object({ ...project, ids: parseSelectorIds, files: parseSelectorFileDigests, reach: optional(removalReach) }),
+  'style:renameClass': object({ ...project, from: text, to: text }),
+  // `filePath`: the open file, whose scoped `<style>` is the only one a duplicate copies from.
+  'style:duplicateClass': object({ ...project, classes: parseClassChain, to: text, filePath: optional(pathText) }),
   'style:restoreSelectors': object({ ...project, changes: parseSelectorFileChanges, to: restoreDirection }),
   'terminal:clipboardImage': object({ bytes: imageBytes, mime: text }),
   'terminal:close': object({ id: text }),

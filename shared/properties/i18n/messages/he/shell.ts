@@ -23,6 +23,9 @@ export const messages = {
   'shell.canvas.unreachable': 'הקנבס הפסיק להגיב, ולכן הלחיצה לא בחרה דבר. יש לטעון מחדש את הקנבס כדי להפעיל אותו שוב.',
   'shell.canvasText.componentText': 'טקסט הרכיב · ה־instance הזה',
   'shell.canvasText.sharedContent': 'תוכן CMS משותף · משנה גם שימושים אחרים',
+  'shell.classMenu.computed': 'המחלקה “{name}” נוצרת בקוד ברכיב הזה, ולכן Stacki לא יכול להחליף אותה בעותק.', // review
+  'shell.classMenu.mentions': '“{name}” עדיין כתוב ב-{files}. כדאי לבדוק אם הכוונה שם למחלקה.', // review
+  'shell.classMenu.renamed': 'השם {from} שונה ל-{to}. קבצים שהשתנו: {count}.', // review
   'shell.component.codeChanged': 'הקוד של הדף השתנה בזמן יצירת הרכיב. יש לנסות שוב.',
   'shell.component.created': '{rel} נוצר',
   'shell.component.createdStranded': '{rel} נוצר. הוא קורא נתוני דף, ולכן יזדקק ל־props.',
@@ -149,6 +152,8 @@ export const messages = {
   'shell.refusal.notQueued': 'לא ניתן היה להכניס את העריכה לתור',
   'shell.refusal.plainText': 'לטקסט רגיל אין תגית שיכולה להכיל class. יש ללחוץ עליו לחיצה ימנית ולהשתמש קודם ב־Convert to.',
   'shell.codeWindow.closingTag': 'יש להסיר את {tag} כדי לשמור. הוא סוגר את הבלוק מוקדם מדי, ולכן השינויים לא יישמרו עד שיוסר.',
+  'shell.history.classDuplicate': 'שכפול המחלקה', // review
+  'shell.history.classRename': 'שינוי שם המחלקה', // review
   'shell.rejection.anchorAmbiguous': 'הקובץ השתנה, וכעת כמה אלמנטים תואמים לאלמנט שנערך.',
   'shell.rejection.anchorMoved': 'האלמנט שנערך כבר לא במקומו.',
   'shell.rejection.couldntApply': 'Stacki לא הצליח להחיל את העריכה הזו. {reason}',

@@ -27,6 +27,9 @@ export const messages = {
   'shell.canvas.unreachable': 'O canvas parou de responder, então esse clique não selecionou nada. Recarregue o canvas para iniciá-lo de novo.',
   'shell.canvasText.componentText': 'Texto do componente · esta instância',
   'shell.canvasText.sharedContent': 'Conteúdo compartilhado do CMS · muda também os outros usos',
+  'shell.classMenu.computed': 'A classe “{name}” é gerada por código neste elemento, então o Stacki não pode trocá-la por uma cópia.', // review
+  'shell.classMenu.mentions': '“{name}” ainda aparece em {files}. Verifique se ali se refere à classe.', // review
+  'shell.classMenu.renamed': '{from} renomeado para {to}. Arquivos alterados: {count}.', // review
   'shell.component.codeChanged': 'O código da página mudou enquanto o componente era criado. Tente de novo.',
   'shell.component.created': '{rel} criado',
   'shell.component.createdStranded': '{rel} criado — ele lê dados da página, então vai precisar de propriedades.',
@@ -153,6 +156,8 @@ export const messages = {
   'shell.refusal.notQueued': 'Não foi possível enfileirar a edição',
   'shell.refusal.plainText': 'Texto simples não tem tag para receber uma classe. Clique com o botão direito e use primeiro Converter em.',
   'shell.codeWindow.closingTag': 'Remova {tag} para salvar. Ele fecha o bloco antes da hora, então suas alterações só serão salvas depois que você o remover.',
+  'shell.history.classDuplicate': 'a duplicação da classe', // review
+  'shell.history.classRename': 'a renomeação da classe', // review
   'shell.rejection.anchorAmbiguous': 'O arquivo mudou e vários elementos agora correspondem ao que você editou.',
   'shell.rejection.anchorMoved': 'O elemento que você editou não está mais onde estava.',
   'shell.rejection.couldntApply': 'O Stacki não conseguiu aplicar esta edição. {reason}',

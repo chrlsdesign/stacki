@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} जाँची गई फ़ाइलों में शामिल नहीं थी।',
   'props.bindingRemoved.notice': 'बाइंडिंग हटाई गई',
   'props.bindingRemoved.undo': 'पूर्ववत करें',
+  'props.classEdit.badName': '“{name}” क्लास का नाम नहीं हो सकता। अक्षर से शुरू करें, फिर अक्षर, अंक, - या _ इस्तेमाल करें।', // review
+  'props.classEdit.taken': '“{name}” क्लास पहले से मौजूद है। कोई और नाम चुनें।', // review
   'props.codeCleared.notice': 'कोड साफ़ किया गया। बहाल करने के लिए पूर्ववत करें।',
   'props.codeCleared.restore': 'कोड बहाल करें',
   'props.condition.asCode': 'कोड के रूप में शर्त',

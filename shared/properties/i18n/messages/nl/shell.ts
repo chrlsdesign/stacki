@@ -27,6 +27,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Het canvas reageert niet meer, dus die klik selecteerde niets. Laad het canvas opnieuw om het weer te starten.',
   'shell.canvasText.componentText': 'Componenttekst · deze instantie',
   'shell.canvasText.sharedContent': 'Gedeelde CMS-inhoud · wijzigt ook ander gebruik',
+  'shell.classMenu.computed': 'De class ‘{name}’ wordt op dit element door code gemaakt, dus Stacki kan die niet door een kopie vervangen.', // review
+  'shell.classMenu.mentions': '‘{name}’ staat nog in {files}. Controleer of daar de class wordt bedoeld.', // review
+  'shell.classMenu.renamed': '{from} hernoemd naar {to}. Gewijzigde bestanden: {count}.', // review
   'shell.component.codeChanged': 'De code van de pagina is gewijzigd terwijl het component werd gemaakt. Probeer het opnieuw.',
   'shell.component.created': '{rel} gemaakt',
   'shell.component.createdStranded': '{rel} gemaakt — het leest paginagegevens, dus het heeft props nodig.',
@@ -155,6 +158,8 @@ export const messages = {
   'shell.refusal.notQueued': 'De bewerking kon niet in de wachtrij worden gezet',
   'shell.refusal.plainText': 'Platte tekst heeft geen tag waar een klasse aan kan hangen. Klik er met de rechtermuisknop op en gebruik eerst Omzetten naar.',
   'shell.codeWindow.closingTag': 'Verwijder {tag} om op te slaan. Het sluit het blok te vroeg, dus je wijzigingen worden pas opgeslagen als het weg is.',
+  'shell.history.classDuplicate': 'het dupliceren van de class', // review
+  'shell.history.classRename': 'het hernoemen van de class', // review
   'shell.rejection.anchorAmbiguous': 'Het bestand is gewijzigd en meerdere elementen komen nu overeen met het element dat je bewerkte.',
   'shell.rejection.anchorMoved': 'Het element dat je bewerkte staat niet meer op zijn plek.',
   'shell.rejection.couldntApply': 'Stacki kon deze bewerking niet toepassen. {reason}',

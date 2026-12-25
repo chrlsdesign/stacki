@@ -211,6 +211,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'klik untuk membatalkan pilihan',
   'styleModel.embed.picker.chipInstance': 'dari instans ini',
   'styleModel.embed.picker.chipInstancePending': 'dari instans ini, belum ada gaya',
+  'styleModel.embed.picker.chipMenu': 'klik untuk opsi', // review
   'styleModel.embed.picker.chipOtherQuery': 'diberi gaya di query lain',
   'styleModel.embed.picker.chipPending': 'belum ada gaya',
   'styleModel.embed.picker.chipRemoved': '{name} dihapus',
@@ -228,9 +229,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Selektor yang berlaku karena elemen ini berada di dalam induk atau leluhur yang cocok',
   'styleModel.embed.picker.kind.attribute': 'atribut',
   'styleModel.embed.picker.kind.class': 'class', // same
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'class combo', // review
   'styleModel.embed.picker.kind.tag': 'tag', // same
+  'styleModel.embed.picker.menu.duplicate': 'Duplikat class', // review
+  'styleModel.embed.picker.menu.label': 'Opsi untuk {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Nama baru untuk {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Hapus class', // review
+  'styleModel.embed.picker.menu.rename': 'Ganti nama class', // review
+  'styleModel.embed.picker.menu.showAll': 'Tampilkan semua gaya', // review
+  'styleModel.embed.picker.section.element': 'Pada elemen ini', // review
+  'styleModel.embed.picker.section.existing': 'Class yang ada', // review
+  'styleModel.embed.picker.section.newClass': 'Class baru', // review
+  'styleModel.embed.picker.section.newCombo': 'Class combo baru', // review
+  'styleModel.embed.picker.section.tag': 'Tag HTML', // review
+  'styleModel.embed.picker.state.active': 'Aktif (ditekan)', // review
+  'styleModel.embed.picker.state.focus': 'Terfokus', // review
+  'styleModel.embed.picker.state.focusVisible': 'Terfokus (keyboard)', // review
+  'styleModel.embed.picker.state.hover': 'Hover', // same
+  'styleModel.embed.picker.state.none': 'Tidak ada', // review
+  'styleModel.embed.picker.state.title': 'Status', // review
   'styleModel.embed.picker.suggestions': 'Saran selektor',
+  'styleModel.embed.picker.typeToCreate': 'Ketik untuk membuat class baru', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Ketik untuk membuat class combo baru', // review
   'styleModel.embed.query.add': 'Tambah',
   'styleModel.embed.query.mobileFirst': 'Mobile first', // same
   'styleModel.embed.query.desktopFirst': 'Desktop first', // same

@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} 不在已检查的文件中。',
   'props.bindingRemoved.notice': '已移除绑定',
   'props.bindingRemoved.undo': '撤销',
+  'props.classEdit.badName': '“{name}”不能作为类名。请以字母开头，使用字母、数字、- 或 _。', // review
+  'props.classEdit.taken': '类“{name}”已存在。请选择其他名称。', // review
   'props.codeCleared.notice': '代码已清除。撤销即可恢复。',
   'props.codeCleared.restore': '恢复代码',
   'props.condition.asCode': '以代码形式编写条件',

@@ -210,6 +210,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'seçimi kaldırmak için tıklayın',
   'styleModel.embed.picker.chipInstance': 'bu örnekten',
   'styleModel.embed.picker.chipInstancePending': 'bu örnekten, henüz stil yok',
+  'styleModel.embed.picker.chipMenu': 'seçenekler için tıklayın', // review
   'styleModel.embed.picker.chipOtherQuery': 'başka bir sorguda stillenmiş',
   'styleModel.embed.picker.chipPending': 'henüz stil yok',
   'styleModel.embed.picker.chipRemoved': '{name} kaldırıldı',
@@ -227,9 +228,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Bu öğe eşleşen bir üst veya atanın içinde olduğu için uygulanan seçiciler',
   'styleModel.embed.picker.kind.attribute': 'öznitelik',
   'styleModel.embed.picker.kind.class': 'sınıf',
-  'styleModel.embed.picker.kind.combo': 'kombinasyon',
+  'styleModel.embed.picker.kind.combo': 'kombinasyon sınıfı', // review
   'styleModel.embed.picker.kind.tag': 'etiket',
+  'styleModel.embed.picker.menu.duplicate': 'Sınıfı çoğalt', // review
+  'styleModel.embed.picker.menu.label': '{name} seçenekleri', // review
+  'styleModel.embed.picker.menu.newName': '{name} için yeni ad', // review
+  'styleModel.embed.picker.menu.remove': 'Sınıfı kaldır', // review
+  'styleModel.embed.picker.menu.rename': 'Sınıfı yeniden adlandır', // review
+  'styleModel.embed.picker.menu.showAll': 'Tüm stilleri göster', // review
+  'styleModel.embed.picker.section.element': 'Bu öğede', // review
+  'styleModel.embed.picker.section.existing': 'Mevcut sınıflar', // review
+  'styleModel.embed.picker.section.newClass': 'Yeni sınıf', // review
+  'styleModel.embed.picker.section.newCombo': 'Yeni kombinasyon sınıfı', // review
+  'styleModel.embed.picker.section.tag': 'HTML etiketi', // review
+  'styleModel.embed.picker.state.active': 'Etkin (basılı)', // review
+  'styleModel.embed.picker.state.focus': 'Odaklanmış', // review
+  'styleModel.embed.picker.state.focusVisible': 'Odaklanmış (klavye)', // review
+  'styleModel.embed.picker.state.hover': 'Üzerine gelme', // review
+  'styleModel.embed.picker.state.none': 'Yok', // review
+  'styleModel.embed.picker.state.title': 'Durumlar', // review
   'styleModel.embed.picker.suggestions': 'Seçici önerileri',
+  'styleModel.embed.picker.typeToCreate': 'Yeni sınıf oluşturmak için yazın', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Yeni kombinasyon sınıfı oluşturmak için yazın', // review
   'styleModel.embed.query.add': 'Ekle',
   'styleModel.embed.query.mobileFirst': 'Önce mobil',
   'styleModel.embed.query.desktopFirst': 'Önce masaüstü',

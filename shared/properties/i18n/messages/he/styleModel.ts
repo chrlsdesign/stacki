@@ -208,6 +208,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'לחיצה לביטול הבחירה',
   'styleModel.embed.picker.chipInstance': 'מהמופע הזה',
   'styleModel.embed.picker.chipInstancePending': 'מהמופע הזה, עדיין ללא סגנונות',
+  'styleModel.embed.picker.chipMenu': 'לחיצה לאפשרויות', // review
   'styleModel.embed.picker.chipOtherQuery': 'מעוצב בשאילתה אחרת',
   'styleModel.embed.picker.chipPending': 'עדיין ללא סגנונות',
   'styleModel.embed.picker.chipRemoved': '{name} הוסר',
@@ -224,9 +225,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'סלקטורים שחלים כי האלמנט הזה נמצא בתוך אב או אב קדמון תואם',
   'styleModel.embed.picker.kind.attribute': 'מאפיין',
   'styleModel.embed.picker.kind.class': 'מחלקה',
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'מחלקת combo', // review
   'styleModel.embed.picker.kind.tag': 'תג',
+  'styleModel.embed.picker.menu.duplicate': 'שכפול המחלקה', // review
+  'styleModel.embed.picker.menu.label': 'אפשרויות עבור {name}', // review
+  'styleModel.embed.picker.menu.newName': 'שם חדש עבור {name}', // review
+  'styleModel.embed.picker.menu.remove': 'הסרת המחלקה', // review
+  'styleModel.embed.picker.menu.rename': 'שינוי שם המחלקה', // review
+  'styleModel.embed.picker.menu.showAll': 'הצגת כל הסגנונות', // review
+  'styleModel.embed.picker.section.element': 'על הרכיב הזה', // review
+  'styleModel.embed.picker.section.existing': 'מחלקות קיימות', // review
+  'styleModel.embed.picker.section.newClass': 'מחלקה חדשה', // review
+  'styleModel.embed.picker.section.newCombo': 'מחלקת combo חדשה', // review
+  'styleModel.embed.picker.section.tag': 'תג HTML', // review
+  'styleModel.embed.picker.state.active': 'פעיל (לחוץ)', // review
+  'styleModel.embed.picker.state.focus': 'במיקוד', // review
+  'styleModel.embed.picker.state.focusVisible': 'במיקוד (מקלדת)', // review
+  'styleModel.embed.picker.state.hover': 'ריחוף', // review
+  'styleModel.embed.picker.state.none': 'ללא', // review
+  'styleModel.embed.picker.state.title': 'מצבים', // review
   'styleModel.embed.picker.suggestions': 'הצעות לסלקטורים',
+  'styleModel.embed.picker.typeToCreate': 'יש להקליד כדי ליצור מחלקה חדשה', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'יש להקליד כדי ליצור מחלקת combo חדשה', // review
   'styleModel.embed.query.add': 'הוספה',
   'styleModel.embed.query.mobileFirst': 'Mobile first', // same
   'styleModel.embed.query.desktopFirst': 'Desktop first', // same

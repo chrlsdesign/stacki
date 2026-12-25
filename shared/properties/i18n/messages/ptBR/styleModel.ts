@@ -210,6 +210,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'clique para desmarcar',
   'styleModel.embed.picker.chipInstance': 'desta instância',
   'styleModel.embed.picker.chipInstancePending': 'desta instância, ainda sem estilos',
+  'styleModel.embed.picker.chipMenu': 'clique para ver opções', // review
   'styleModel.embed.picker.chipOtherQuery': 'estilizado em outra consulta',
   'styleModel.embed.picker.chipPending': 'ainda sem estilos',
   'styleModel.embed.picker.chipRemoved': '{name} removido',
@@ -227,9 +228,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Seletores que se aplicam porque este elemento está dentro de um pai ou ancestral correspondente',
   'styleModel.embed.picker.kind.attribute': 'atributo',
   'styleModel.embed.picker.kind.class': 'classe',
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'classe combo', // review
   'styleModel.embed.picker.kind.tag': 'tag', // same
+  'styleModel.embed.picker.menu.duplicate': 'Duplicar classe', // review
+  'styleModel.embed.picker.menu.label': 'Opções de {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Novo nome de {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Remover classe', // review
+  'styleModel.embed.picker.menu.rename': 'Renomear classe', // review
+  'styleModel.embed.picker.menu.showAll': 'Mostrar todos os estilos', // review
+  'styleModel.embed.picker.section.element': 'Neste elemento', // review
+  'styleModel.embed.picker.section.existing': 'Classes existentes', // review
+  'styleModel.embed.picker.section.newClass': 'Nova classe', // review
+  'styleModel.embed.picker.section.newCombo': 'Nova classe combo', // review
+  'styleModel.embed.picker.section.tag': 'Tag HTML', // review
+  'styleModel.embed.picker.state.active': 'Ativo (pressionado)', // review
+  'styleModel.embed.picker.state.focus': 'Com foco', // review
+  'styleModel.embed.picker.state.focusVisible': 'Com foco (teclado)', // review
+  'styleModel.embed.picker.state.hover': 'Hover', // same
+  'styleModel.embed.picker.state.none': 'Nenhum', // review
+  'styleModel.embed.picker.state.title': 'Estados', // review
   'styleModel.embed.picker.suggestions': 'Sugestões de seletores',
+  'styleModel.embed.picker.typeToCreate': 'Digite para criar uma nova classe', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Digite para criar uma nova classe combo', // review
   'styleModel.embed.query.add': 'Adicionar',
   'styleModel.embed.query.mobileFirst': 'Mobile first', // same
   'styleModel.embed.query.desktopFirst': 'Desktop first', // same

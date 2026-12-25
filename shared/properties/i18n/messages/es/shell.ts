@@ -27,6 +27,9 @@ export const messages = {
   'shell.canvas.unreachable': 'El lienzo dejó de responder, así que ese clic no seleccionó nada. Recarga el lienzo para iniciarlo de nuevo.',
   'shell.canvasText.componentText': 'Texto del componente · esta instancia',
   'shell.canvasText.sharedContent': 'Contenido compartido del CMS · cambia también los demás usos',
+  'shell.classMenu.computed': 'La clase «{name}» la genera el código en este elemento, así que Stacki no puede cambiarla por una copia.', // review
+  'shell.classMenu.mentions': '«{name}» sigue escrito en {files}. Comprueba si ahí se refiere a la clase.', // review
+  'shell.classMenu.renamed': '{from} ahora se llama {to}. Archivos cambiados: {count}.', // review
   'shell.component.codeChanged': 'El código de la página cambió mientras se creaba el componente. Inténtalo de nuevo.',
   'shell.component.created': 'Se creó {rel}',
   'shell.component.createdStranded': 'Se creó {rel}: lee datos de la página, así que necesitará propiedades.',
@@ -154,6 +157,8 @@ export const messages = {
   'shell.refusal.notQueued': 'No se pudo poner en cola la edición',
   'shell.refusal.plainText': 'El texto sin formato no tiene etiqueta para una clase. Haz clic derecho y usa primero Convertir en.',
   'shell.codeWindow.closingTag': 'Elimina {tag} para guardar. Cierra el bloque antes de tiempo, así que tus cambios no se guardarán hasta que lo quites.',
+  'shell.history.classDuplicate': 'la duplicación de la clase', // review
+  'shell.history.classRename': 'el cambio de nombre de la clase', // review
   'shell.rejection.anchorAmbiguous': 'El archivo cambió y ahora varios elementos coinciden con el que editaste.',
   'shell.rejection.anchorMoved': 'El elemento que editaste ya no está donde estaba.',
   'shell.rejection.couldntApply': 'Stacki no pudo aplicar esta edición. {reason}',

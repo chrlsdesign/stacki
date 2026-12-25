@@ -28,6 +28,9 @@ export const messages = {
   'shell.canvas.unreachable': 'キャンバスが応答しなくなったため、クリックしても何も選択されませんでした。キャンバスを再読み込みして再起動してください。',
   'shell.canvasText.componentText': 'コンポーネントのテキスト · このインスタンス',
   'shell.canvasText.sharedContent': '共有CMSコンテンツ · 他の使用箇所も変更されます',
+  'shell.classMenu.computed': 'クラス「{name}」はこの要素ではコードで生成されるため、Stackiはコピーに置き換えられません。', // review
+  'shell.classMenu.mentions': '「{name}」は{files}にまだ書かれています。クラスを指しているか確認してください。', // review
+  'shell.classMenu.renamed': '{from}を{to}に変更しました。変更したファイル: {count}', // review
   'shell.component.codeChanged': 'コンポーネントの作成中にページのコードが変更されました。もう一度お試しください。',
   'shell.component.created': '{rel}を作成しました',
   'shell.component.createdStranded': '{rel}を作成しました。ページのデータを読み取るため、propsが必要になります。',
@@ -151,6 +154,8 @@ export const messages = {
   'shell.refusal.notQueued': '編集をキューに追加できませんでした',
   'shell.refusal.plainText': 'プレーンテキストにはクラスを付けるタグがありません。右クリックして、先に「変換」を使用してください。', // review
   'shell.codeWindow.closingTag': '保存するには {tag} を削除してください。ブロックが途中で閉じてしまうため、削除するまで変更は保存されません。',
+  'shell.history.classDuplicate': 'クラスの複製', // review
+  'shell.history.classRename': 'クラス名の変更', // review
   'shell.rejection.anchorAmbiguous': 'ファイルが変更され、編集した要素に一致する要素が複数あります。',
   'shell.rejection.anchorMoved': '編集した要素が元の位置にありません。',
   'shell.rejection.couldntApply': 'Stackiはこの編集を適用できませんでした。{reason}',

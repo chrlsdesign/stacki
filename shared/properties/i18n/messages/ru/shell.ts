@@ -26,6 +26,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Холст перестал отвечать, поэтому щелчок ничего не выбрал. Перезагрузите холст, чтобы запустить его снова.',
   'shell.canvasText.componentText': 'Текст компонента · этот экземпляр',
   'shell.canvasText.sharedContent': 'Общий контент CMS · меняется и в других местах',
+  'shell.classMenu.computed': 'Класс «{name}» на этом элементе создаётся кодом, поэтому Stacki не может заменить его копией.', // review
+  'shell.classMenu.mentions': '«{name}» всё ещё встречается в {files}. Проверьте, имеется ли там в виду класс.', // review
+  'shell.classMenu.renamed': '{from} переименован в {to}. Изменено файлов: {count}.', // review
   'shell.component.codeChanged': 'Код страницы изменился во время создания компонента. Повторите попытку.',
   'shell.component.created': 'Создан {rel}',
   'shell.component.createdStranded': 'Создан {rel} — он читает данные страницы, поэтому ему понадобятся свойства.',
@@ -164,6 +167,8 @@ export const messages = {
   'shell.refusal.notQueued': 'Не удалось поставить правку в очередь',
   'shell.refusal.plainText': 'У простого текста нет тега, в котором мог бы быть класс. Щёлкните его правой кнопкой и сначала выберите «Преобразовать в».',
   'shell.codeWindow.closingTag': 'Удалите {tag}, чтобы сохранить. Этот тег закрывает блок раньше времени, поэтому изменения не сохранятся, пока он не удалён.',
+  'shell.history.classDuplicate': 'дублирование класса', // review
+  'shell.history.classRename': 'переименование класса', // review
   'shell.rejection.anchorAmbiguous': 'Файл изменился, и теперь отредактированному элементу соответствуют несколько элементов.',
   'shell.rejection.anchorMoved': 'Отредактированный элемент уже не на прежнем месте.',
   'shell.rejection.couldntApply': 'Stacki не удалось применить эту правку. {reason}',

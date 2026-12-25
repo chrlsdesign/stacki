@@ -210,6 +210,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'クリックで選択解除',
   'styleModel.embed.picker.chipInstance': 'このインスタンスから',
   'styleModel.embed.picker.chipInstancePending': 'このインスタンスから、スタイルはまだありません',
+  'styleModel.embed.picker.chipMenu': 'クリックでオプション', // review
   'styleModel.embed.picker.chipOtherQuery': '別のクエリでスタイル設定済み',
   'styleModel.embed.picker.chipPending': 'スタイルはまだありません',
   'styleModel.embed.picker.chipRemoved': '{name}を削除しました',
@@ -227,9 +228,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'この要素が一致する親または祖先の中にあるために適用されるセレクター',
   'styleModel.embed.picker.kind.attribute': '属性',
   'styleModel.embed.picker.kind.class': 'クラス',
-  'styleModel.embed.picker.kind.combo': 'コンボ',
+  'styleModel.embed.picker.kind.combo': 'コンボクラス', // review
   'styleModel.embed.picker.kind.tag': 'タグ',
+  'styleModel.embed.picker.menu.duplicate': 'クラスを複製', // review
+  'styleModel.embed.picker.menu.label': '{name}のオプション', // review
+  'styleModel.embed.picker.menu.newName': '{name}の新しい名前', // review
+  'styleModel.embed.picker.menu.remove': 'クラスを外す', // review
+  'styleModel.embed.picker.menu.rename': 'クラス名を変更', // review
+  'styleModel.embed.picker.menu.showAll': 'すべてのスタイルを表示', // review
+  'styleModel.embed.picker.section.element': 'この要素', // review
+  'styleModel.embed.picker.section.existing': '既存のクラス', // review
+  'styleModel.embed.picker.section.newClass': '新しいクラス', // review
+  'styleModel.embed.picker.section.newCombo': '新しいコンボクラス', // review
+  'styleModel.embed.picker.section.tag': 'HTMLタグ', // review
+  'styleModel.embed.picker.state.active': 'アクティブ（押下中）', // review
+  'styleModel.embed.picker.state.focus': 'フォーカス', // review
+  'styleModel.embed.picker.state.focusVisible': 'フォーカス（キーボード）', // review
+  'styleModel.embed.picker.state.hover': 'ホバー', // review
+  'styleModel.embed.picker.state.none': 'なし', // review
+  'styleModel.embed.picker.state.title': '状態', // review
   'styleModel.embed.picker.suggestions': 'セレクターの候補',
+  'styleModel.embed.picker.typeToCreate': '入力して新しいクラスを作成', // review
+  'styleModel.embed.picker.typeToCreateCombo': '入力して新しいコンボクラスを作成', // review
   'styleModel.embed.query.add': '追加',
   'styleModel.embed.query.mobileFirst': 'モバイルファースト',
   'styleModel.embed.query.desktopFirst': 'デスクトップファースト',

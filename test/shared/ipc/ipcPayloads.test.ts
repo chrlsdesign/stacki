@@ -205,6 +205,8 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
     ids: ['src/styles/site.css|0|0|0'],
     files: [{ rel: 'src/styles/site.css', digest: 'a'.repeat(64) }],
   },
+  'style:renameClass': { projectPath: '/site', from: 'card', to: 'tile' },
+  'style:duplicateClass': { projectPath: '/site', classes: ['card', 'is-dark'], to: 'is-dark-copy', filePath: '/site/src/pages/index.astro' },
   'style:restoreSelectors': {
     projectPath: '/site',
     changes: [{ rel: 'src/styles/site.css', before: '.a {}', after: '' }],

@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file}은(는) 확인한 파일에 포함되지 않았습니다.',
   'props.bindingRemoved.notice': '바인딩 제거됨',
   'props.bindingRemoved.undo': '실행 취소',
+  'props.classEdit.badName': '“{name}”은(는) 클래스 이름이 될 수 없습니다. 글자로 시작하고 글자, 숫자, -, _를 사용하세요.', // review
+  'props.classEdit.taken': '클래스 “{name}”이(가) 이미 있습니다. 다른 이름을 선택하세요.', // review
   'props.codeCleared.notice': '코드를 지웠습니다. 복원하려면 실행 취소하세요.',
   'props.codeCleared.restore': '코드 복원',
   'props.condition.asCode': '코드로 된 조건',

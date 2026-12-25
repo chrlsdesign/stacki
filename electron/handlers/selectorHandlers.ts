@@ -5,10 +5,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { err, ok, type Result } from '../../shared/core/result';
 import { METADATA_FILES } from '../../shared/properties/projectMetadata';
+import { toPosix } from '../lib/mainHelpers';
 import { projectFoldersFor } from '../lib/projectFolders';
 import { EMPTY_KEEP_LIST, parseStyleKeepList, type StyleKeepList } from '../../shared/properties/styleKeepList';
+import { classSourceFiles } from '../project/classSourceFiles';
 import { readProjectMetadata } from '../project/projectMetadata';
 import { checkSelectorUsage, removeUnusedSelectors, restoreSelectorFiles } from '../properties/selectorRemoval';
+import { duplicateClass, renameClass } from '../properties/classEdits';
 import type { MainHost } from './mainHost';
 import { translateMain } from '../lib/mainLocale';
 
@@ -42,6 +45,16 @@ export function registerSelectorHandlers(host: Pick<MainHost, 'ipcMain' | 'asser
     const reach = input.reach ?? 'cleanup';
     const honoured = reach === 'chosen' ? { ...keepList.value, lockedStylesheets: [] } : keepList.value;
     return removeUnusedSelectors(project, honoured, { ids: input.ids, files: input.files }, projectFoldersFor(project, 'styles'));
+  });
+  host.ipcMain.handle('style:renameClass', async (_event, input) => {
+    const project = root(input.projectPath);
+    return renameClass(project, { from: input.from, to: input.to }, await classSourceFiles(project, projectFoldersFor(project, 'styles')));
+  });
+  host.ipcMain.handle('style:duplicateClass', async (_event, input) => {
+    const project = root(input.projectPath);
+    const { classes, to, filePath } = input;
+    const openFile = filePath === undefined ? undefined : toPosix(path.relative(project, fs.realpathSync(filePath)));
+    return duplicateClass(project, { classes, to, openFile }, await classSourceFiles(project, projectFoldersFor(project, 'styles')));
   });
   host.ipcMain.handle('style:restoreSelectors', (_event, input) => {
     const project = root(input.projectPath);

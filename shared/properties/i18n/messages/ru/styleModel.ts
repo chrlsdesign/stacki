@@ -210,6 +210,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'нажмите, чтобы снять выбор',
   'styleModel.embed.picker.chipInstance': 'из этого экземпляра',
   'styleModel.embed.picker.chipInstancePending': 'из этого экземпляра, стилей пока нет',
+  'styleModel.embed.picker.chipMenu': 'нажмите, чтобы открыть меню', // review
   'styleModel.embed.picker.chipOtherQuery': 'стилизовано в другом запросе',
   'styleModel.embed.picker.chipPending': 'стилей пока нет',
   'styleModel.embed.picker.chipRemoved': '{name} удалён',
@@ -227,9 +228,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Селекторы, которые применяются, потому что элемент находится внутри подходящего родителя или предка',
   'styleModel.embed.picker.kind.attribute': 'атрибут',
   'styleModel.embed.picker.kind.class': 'класс',
-  'styleModel.embed.picker.kind.combo': 'комбо',
+  'styleModel.embed.picker.kind.combo': 'комбо-класс', // review
   'styleModel.embed.picker.kind.tag': 'тег',
+  'styleModel.embed.picker.menu.duplicate': 'Дублировать класс', // review
+  'styleModel.embed.picker.menu.label': 'Параметры {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Новое имя для {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Убрать класс', // review
+  'styleModel.embed.picker.menu.rename': 'Переименовать класс', // review
+  'styleModel.embed.picker.menu.showAll': 'Показать все стили', // review
+  'styleModel.embed.picker.section.element': 'На этом элементе', // review
+  'styleModel.embed.picker.section.existing': 'Существующие классы', // review
+  'styleModel.embed.picker.section.newClass': 'Новый класс', // review
+  'styleModel.embed.picker.section.newCombo': 'Новый комбо-класс', // review
+  'styleModel.embed.picker.section.tag': 'HTML-тег', // review
+  'styleModel.embed.picker.state.active': 'Активно (нажато)', // review
+  'styleModel.embed.picker.state.focus': 'В фокусе', // review
+  'styleModel.embed.picker.state.focusVisible': 'В фокусе (клавиатура)', // review
+  'styleModel.embed.picker.state.hover': 'Наведение', // review
+  'styleModel.embed.picker.state.none': 'Нет', // review
+  'styleModel.embed.picker.state.title': 'Состояния', // review
   'styleModel.embed.picker.suggestions': 'Подсказки селекторов',
+  'styleModel.embed.picker.typeToCreate': 'Введите имя, чтобы создать новый класс', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Введите имя, чтобы создать новый комбо-класс', // review
   'styleModel.embed.query.add': 'Добавить',
   'styleModel.embed.query.mobileFirst': 'Сначала мобильные',
   'styleModel.embed.query.desktopFirst': 'Сначала десктоп',

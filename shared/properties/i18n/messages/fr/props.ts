@@ -94,6 +94,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} ne faisait pas partie des fichiers vérifiés.',
   'props.bindingRemoved.notice': 'Liaison supprimée',
   'props.bindingRemoved.undo': 'Annuler',
+  'props.classEdit.badName': '« {name} » ne peut pas être un nom de classe. Commencez par une lettre, puis lettres, chiffres, - ou _.', // review
+  'props.classEdit.taken': 'La classe « {name} » existe déjà. Choisissez un autre nom.', // review
   'props.codeCleared.notice': 'Code effacé. Annulez pour le restaurer.',
   'props.codeCleared.restore': 'Restaurer le code',
   'props.condition.asCode': 'Condition en code',

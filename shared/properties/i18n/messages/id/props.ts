@@ -94,6 +94,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} bukan bagian dari file yang diperiksa.',
   'props.bindingRemoved.notice': 'Binding dihapus',
   'props.bindingRemoved.undo': 'Urungkan',
+  'props.classEdit.badName': '“{name}” tidak bisa menjadi nama class. Awali dengan huruf, lalu huruf, angka, - atau _.', // review
+  'props.classEdit.taken': 'Class “{name}” sudah ada. Pilih nama lain.', // review
   'props.codeCleared.notice': 'Kode dihapus. Urungkan untuk memulihkan.',
   'props.codeCleared.restore': 'Pulihkan kode',
   'props.condition.asCode': 'Kondisi sebagai kode',

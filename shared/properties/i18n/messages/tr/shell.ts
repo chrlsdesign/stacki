@@ -26,6 +26,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Tuval yanıt vermeyi bıraktı, bu yüzden o tıklama bir şey seçmedi. Yeniden başlatmak için tuvali yeniden yükleyin.',
   'shell.canvasText.componentText': 'Bileşen metni · bu örnek',
   'shell.canvasText.sharedContent': 'Paylaşılan CMS içeriği · diğer kullanımları da değiştirir',
+  'shell.classMenu.computed': '“{name}” sınıfı bu öğede kodla oluşturuluyor, bu yüzden Stacki onu bir kopyayla değiştiremez.', // review
+  'shell.classMenu.mentions': '“{name}” hâlâ şurada yazılı: {files}. Orada sınıfın kastedilip edilmediğini kontrol edin.', // review
+  'shell.classMenu.renamed': '{from}, {to} olarak yeniden adlandırıldı. Değişen dosyalar: {count}.', // review
   'shell.component.codeChanged': 'Bileşen oluşturulurken sayfanın kodu değişti. Yeniden deneyin.',
   'shell.component.created': '{rel} oluşturuldu',
   'shell.component.createdStranded': '{rel} oluşturuldu: sayfa verisini okuyor, bu yüzden prop gerekecek.',
@@ -150,6 +153,8 @@ export const messages = {
   'shell.refusal.notQueued': 'Düzenleme kuyruğa alınamadı',
   'shell.refusal.plainText': 'Düz metnin sınıf tutacak bir etiketi yok. Sağ tıklayıp önce Şuna dönüştür’ü kullanın.',
   'shell.codeWindow.closingTag': 'Kaydetmek için {tag} etiketini kaldırın. Bloğu erken kapattığı için, kaldırılana kadar değişiklikleriniz kaydedilmez.',
+  'shell.history.classDuplicate': 'sınıfı çoğaltma', // review
+  'shell.history.classRename': 'sınıfı yeniden adlandırma', // review
   'shell.rejection.anchorAmbiguous': 'Dosya değişti ve artık düzenlediğiniz öğeyle birden çok öğe eşleşiyor.',
   'shell.rejection.anchorMoved': 'Düzenlediğiniz öğe artık eski yerinde değil.',
   'shell.rejection.couldntApply': 'Stacki bu düzenlemeyi uygulayamadı. {reason}',

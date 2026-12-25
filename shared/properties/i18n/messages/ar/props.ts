@@ -107,6 +107,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} لم يكن ضمن الملفات التي فُحصت.',
   'props.bindingRemoved.notice': 'تمت إزالة الربط',
   'props.bindingRemoved.undo': 'تراجع',
+  'props.classEdit.badName': 'لا يمكن أن يكون “{name}” اسم صنف. ابدأ بحرف، ثم استخدم حروفًا أو أرقامًا أو - أو _.', // review
+  'props.classEdit.taken': 'الصنف “{name}” موجود بالفعل. اختر اسمًا آخر.', // review
   'props.codeCleared.notice': 'تم مسح الشيفرة. تراجع للاستعادة.',
   'props.codeCleared.restore': 'استعادة الشيفرة',
   'props.condition.asCode': 'الشرط كشيفرة',

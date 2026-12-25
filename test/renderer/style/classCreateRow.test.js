@@ -319,7 +319,11 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   const type = (text) => typeInto(field(), text);
   const key = (name) => press(field(), name);
   check('Style: the field opened', field() !== null);
-  check('Style: an empty box lists the element’s tokens', same(labels(), ['section', '.content-own']), JSON.stringify(labels()));
+  check(
+    'Style: an empty box lists the element’s tokens, then the project’s classes',
+    same(labels(), ['section', '.content-own', ...SUGGESTIONS.filter((name) => name !== 'hero_content').map((name) => `.${name}`)]),
+    JSON.stringify(labels()),
+  );
   check('Style: with nothing selected', selected() === undefined, selected());
   await key('Enter');
   check('Style: Enter on an empty box adds nothing', added.length === 0, JSON.stringify(added));

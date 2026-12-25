@@ -27,6 +27,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Canvas przestał odpowiadać, więc to kliknięcie niczego nie zaznaczyło. Wczytaj canvas ponownie, aby go uruchomić.',
   'shell.canvasText.componentText': 'Tekst komponentu · ta instancja',
   'shell.canvasText.sharedContent': 'Współdzielona treść CMS · zmienia też inne użycia',
+  'shell.classMenu.computed': 'Klasę „{name}” tworzy na tym elemencie kod, więc Stacki nie może zastąpić jej kopią.', // review
+  'shell.classMenu.mentions': '„{name}” nadal występuje w {files}. Sprawdź, czy chodzi tam o klasę.', // review
+  'shell.classMenu.renamed': 'Zmieniono nazwę {from} na {to}. Zmienione pliki: {count}.', // review
   'shell.component.codeChanged': 'Kod strony zmienił się podczas tworzenia komponentu. Spróbuj ponownie.',
   'shell.component.created': 'Utworzono {rel}',
   'shell.component.createdStranded': 'Utworzono {rel} — odczytuje dane strony, więc będzie potrzebować propsów.',
@@ -160,6 +163,8 @@ export const messages = {
   'shell.refusal.notQueued': 'Nie można umieścić edycji w kolejce',
   'shell.refusal.plainText': 'Zwykły tekst nie ma znacznika, który mógłby przechowywać klasę. Kliknij go prawym przyciskiem i najpierw użyj Konwertuj na.',
   'shell.codeWindow.closingTag': 'Usuń {tag}, aby zapisać. Zamyka blok zbyt wcześnie, więc zmiany nie zostaną zapisane, dopóki go nie usuniesz.',
+  'shell.history.classDuplicate': 'duplikowanie klasy', // review
+  'shell.history.classRename': 'zmiana nazwy klasy', // review
   'shell.rejection.anchorAmbiguous': 'Plik się zmienił i teraz pasuje kilka elementów do edytowanego.',
   'shell.rejection.anchorMoved': 'Edytowany element nie znajduje się już tam, gdzie był.',
   'shell.rejection.couldntApply': 'Stacki nie mógł zastosować tej edycji. {reason}',

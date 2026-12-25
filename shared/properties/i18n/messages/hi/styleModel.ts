@@ -210,6 +210,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'अचयनित करने के लिए क्लिक करें',
   'styleModel.embed.picker.chipInstance': 'इस इंस्टेंस से',
   'styleModel.embed.picker.chipInstancePending': 'इस इंस्टेंस से, अभी कोई स्टाइल नहीं',
+  'styleModel.embed.picker.chipMenu': 'विकल्पों के लिए क्लिक करें', // review
   'styleModel.embed.picker.chipOtherQuery': 'किसी दूसरी क्वेरी में स्टाइल किया गया',
   'styleModel.embed.picker.chipPending': 'अभी कोई स्टाइल नहीं',
   'styleModel.embed.picker.chipRemoved': '{name} हटाया गया',
@@ -226,9 +227,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'वे सेलेक्टर जो इसलिए लागू होते हैं क्योंकि यह एलिमेंट किसी मेल खाते पैरेंट या पूर्वज के अंदर है',
   'styleModel.embed.picker.kind.attribute': 'एट्रिब्यूट',
   'styleModel.embed.picker.kind.class': 'क्लास',
-  'styleModel.embed.picker.kind.combo': 'कॉम्बो',
+  'styleModel.embed.picker.kind.combo': 'कॉम्बो क्लास', // review
   'styleModel.embed.picker.kind.tag': 'टैग',
+  'styleModel.embed.picker.menu.duplicate': 'क्लास डुप्लिकेट करें', // review
+  'styleModel.embed.picker.menu.label': '{name} के विकल्प', // review
+  'styleModel.embed.picker.menu.newName': '{name} का नया नाम', // review
+  'styleModel.embed.picker.menu.remove': 'क्लास हटाएँ', // review
+  'styleModel.embed.picker.menu.rename': 'क्लास का नाम बदलें', // review
+  'styleModel.embed.picker.menu.showAll': 'सभी स्टाइल दिखाएँ', // review
+  'styleModel.embed.picker.section.element': 'इस एलिमेंट पर', // review
+  'styleModel.embed.picker.section.existing': 'मौजूदा क्लास', // review
+  'styleModel.embed.picker.section.newClass': 'नई क्लास', // review
+  'styleModel.embed.picker.section.newCombo': 'नई कॉम्बो क्लास', // review
+  'styleModel.embed.picker.section.tag': 'HTML टैग', // review
+  'styleModel.embed.picker.state.active': 'सक्रिय (दबाया हुआ)', // review
+  'styleModel.embed.picker.state.focus': 'फ़ोकस में', // review
+  'styleModel.embed.picker.state.focusVisible': 'फ़ोकस में (कीबोर्ड)', // review
+  'styleModel.embed.picker.state.hover': 'होवर', // review
+  'styleModel.embed.picker.state.none': 'कोई नहीं', // review
+  'styleModel.embed.picker.state.title': 'स्थितियाँ', // review
   'styleModel.embed.picker.suggestions': 'सेलेक्टर सुझाव',
+  'styleModel.embed.picker.typeToCreate': 'नई क्लास बनाने के लिए टाइप करें', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'नई कॉम्बो क्लास बनाने के लिए टाइप करें', // review
   'styleModel.embed.query.add': 'जोड़ें',
   'styleModel.embed.query.mobileFirst': 'मोबाइल पहले',
   'styleModel.embed.query.desktopFirst': 'डेस्कटॉप पहले',

@@ -211,6 +211,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': 'clicca per deselezionare',
   'styleModel.embed.picker.chipInstance': 'da questa istanza',
   'styleModel.embed.picker.chipInstancePending': 'da questa istanza, ancora senza stili',
+  'styleModel.embed.picker.chipMenu': 'clicca per le opzioni', // review
   'styleModel.embed.picker.chipOtherQuery': 'stilizzato in un’altra query',
   'styleModel.embed.picker.chipPending': 'ancora senza stili',
   'styleModel.embed.picker.chipRemoved': '{name} rimosso',
@@ -228,9 +229,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': 'Selettori che si applicano perché questo elemento è dentro un genitore o un antenato corrispondente',
   'styleModel.embed.picker.kind.attribute': 'attributo',
   'styleModel.embed.picker.kind.class': 'classe',
-  'styleModel.embed.picker.kind.combo': 'combo', // same
+  'styleModel.embed.picker.kind.combo': 'classe combo', // review
   'styleModel.embed.picker.kind.tag': 'tag', // same
+  'styleModel.embed.picker.menu.duplicate': 'Duplica classe', // review
+  'styleModel.embed.picker.menu.label': 'Opzioni per {name}', // review
+  'styleModel.embed.picker.menu.newName': 'Nuovo nome per {name}', // review
+  'styleModel.embed.picker.menu.remove': 'Rimuovi classe', // review
+  'styleModel.embed.picker.menu.rename': 'Rinomina classe', // review
+  'styleModel.embed.picker.menu.showAll': 'Mostra tutti gli stili', // review
+  'styleModel.embed.picker.section.element': 'Su questo elemento', // review
+  'styleModel.embed.picker.section.existing': 'Classi esistenti', // review
+  'styleModel.embed.picker.section.newClass': 'Nuova classe', // review
+  'styleModel.embed.picker.section.newCombo': 'Nuova classe combo', // review
+  'styleModel.embed.picker.section.tag': 'Tag HTML', // review
+  'styleModel.embed.picker.state.active': 'Attivo (premuto)', // review
+  'styleModel.embed.picker.state.focus': 'Con focus', // review
+  'styleModel.embed.picker.state.focusVisible': 'Con focus (tastiera)', // review
+  'styleModel.embed.picker.state.hover': 'Hover', // same
+  'styleModel.embed.picker.state.none': 'Nessuno', // review
+  'styleModel.embed.picker.state.title': 'Stati', // review
   'styleModel.embed.picker.suggestions': 'Suggerimenti di selettori',
+  'styleModel.embed.picker.typeToCreate': 'Scrivi per creare una nuova classe', // review
+  'styleModel.embed.picker.typeToCreateCombo': 'Scrivi per creare una nuova classe combo', // review
   'styleModel.embed.query.add': 'Aggiungi',
   'styleModel.embed.query.mobileFirst': 'Mobile first', // same
   'styleModel.embed.query.desktopFirst': 'Desktop first', // same

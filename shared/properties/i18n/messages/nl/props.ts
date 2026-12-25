@@ -94,6 +94,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} maakte geen deel uit van de gecontroleerde bestanden.',
   'props.bindingRemoved.notice': 'Koppeling verwijderd',
   'props.bindingRemoved.undo': 'Ongedaan maken',
+  'props.classEdit.badName': '‘{name}’ kan geen classnaam zijn. Begin met een letter en gebruik letters, cijfers, - of _.', // review
+  'props.classEdit.taken': 'De class ‘{name}’ bestaat al. Kies een andere naam.', // review
   'props.codeCleared.notice': 'Code gewist. Maak ongedaan om te herstellen.',
   'props.codeCleared.restore': 'Code herstellen',
   'props.condition.asCode': 'Voorwaarde als code',

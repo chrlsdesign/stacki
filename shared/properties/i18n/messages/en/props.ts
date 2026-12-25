@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} was not part of the checked files.',
   'props.bindingRemoved.notice': 'Binding removed',
   'props.bindingRemoved.undo': 'Undo',
+  'props.classEdit.badName': '“{name}” can’t be a class name. Start with a letter, then use letters, numbers, - or _.',
+  'props.classEdit.taken': 'The class “{name}” already exists. Choose another name.',
   'props.codeCleared.notice': 'Code cleared. Undo to restore.',
   'props.codeCleared.restore': 'Restore code',
   'props.condition.asCode': 'Condition as code',

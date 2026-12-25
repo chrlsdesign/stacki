@@ -29,7 +29,7 @@ export async function removeUnusedSelectors(
   if (!planned.ok) {
     return planned;
   }
-  const written = writeChanges(root, planned.value, 'after');
+  const written = writeSelectorChanges(root, planned.value, 'after');
   if (!written.ok) {
     return written;
   }
@@ -38,7 +38,7 @@ export async function removeUnusedSelectors(
 
 /** Undo (`to: 'before'`) or redo (`to: 'after'`) a cleanup, if its files are as it left them. */
 export function restoreSelectorFiles(root: string, changes: readonly SelectorFileChange[], to: 'before' | 'after'): Result<SelectorRemoval> {
-  const written = writeChanges(root, changes, to);
+  const written = writeSelectorChanges(root, changes, to);
   if (!written.ok) {
     return written;
   }
@@ -47,7 +47,7 @@ export function restoreSelectorFiles(root: string, changes: readonly SelectorFil
 
 // Files are written one at a time; if one is refused, the ones already
 // written are put back, so a cleanup lands in every file or in none.
-function writeChanges(root: string, changes: readonly SelectorFileChange[], to: 'before' | 'after'): Result<void> {
+export function writeSelectorChanges(root: string, changes: readonly SelectorFileChange[], to: 'before' | 'after'): Result<void> {
   const done: Array<{ readonly file: string; readonly change: SelectorFileChange }> = [];
   for (const change of changes) {
     const file = projectFile(root, change.rel);
@@ -65,7 +65,7 @@ function writeChanges(root: string, changes: readonly SelectorFileChange[], to: 
       return err(withLead(described('props.edit.detail', { detail: reason }), { code: 'write-failed', ...rollback }));
     }
     // Pair assertion: the bytes on disk are the bytes the plan verified.
-    assert(fs.readFileSync(file, 'utf8') === target, 'writeChanges: the written file reads back as planned');
+    assert(fs.readFileSync(file, 'utf8') === target, 'writeSelectorChanges: the written file reads back as planned');
     done.push({ file, change });
   }
   return ok(undefined);

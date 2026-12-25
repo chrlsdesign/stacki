@@ -23,6 +23,9 @@ export const messages = {
   'shell.canvas.unreachable': '画布停止响应，因此此次点击未选中任何内容。请重新加载画布以重新启动。',
   'shell.canvasText.componentText': '组件文本 · 仅此实例',
   'shell.canvasText.sharedContent': '共享 CMS 内容 · 其他使用处也会更改',
+  'shell.classMenu.computed': '此元素上的类“{name}”由代码生成，Stacki 无法将其替换为副本。', // review
+  'shell.classMenu.mentions': '“{name}”仍写在 {files} 中。请检查那里是否指该类。', // review
+  'shell.classMenu.renamed': '已将 {from} 重命名为 {to}。更改的文件：{count}。', // review
   'shell.component.codeChanged': '创建组件期间页面代码发生了变化，请重试。',
   'shell.component.created': '已创建 {rel}',
   'shell.component.createdStranded': '已创建 {rel}。它读取页面数据，因此需要添加属性。',
@@ -144,6 +147,8 @@ export const messages = {
   'shell.refusal.notQueued': '无法将编辑加入队列',
   'shell.refusal.plainText': '纯文本没有可承载 class 的标签。请右键点击它，先使用“转换为”。',
   'shell.codeWindow.closingTag': '删除 {tag} 后才能保存。它会提前结束代码块，因此在删除之前，你的更改不会保存。',
+  'shell.history.classDuplicate': '复制类', // review
+  'shell.history.classRename': '重命名类', // review
   'shell.rejection.anchorAmbiguous': '文件已更改，现在有多个元素与你编辑的元素匹配。',
   'shell.rejection.anchorMoved': '你编辑的元素已不在原来的位置。',
   'shell.rejection.couldntApply': 'Stacki 无法应用此编辑。{reason}',

@@ -22,6 +22,7 @@ import {
   useBranchEdits,
   useContentEdits,
 } from './appPropertyEdits';
+import { useClassMenu } from './appClassMenu';
 import { useShortcuts } from './appPageOps';
 import { useAppInsert } from './appInsert';
 import { useLoopEdits } from './appLoopEdits';
@@ -50,6 +51,7 @@ export function useAppScope() {
   const shortcuts = useShortcuts(coreState, lifecycle, navigation, history, nodeEdits);
   const appInsert = useAppInsert(coreState, history);
   const propertyEdits = usePropertyEdits(coreState, lifecycle, history, nodeEdits);
+  const classMenu = useClassMenu(coreState, lifecycle, navigation, history);
   const pageOps = usePageOps(coreState, lifecycle, navigation, history, nodeEdits, shortcuts);
   const viewModel = useViewModel(coreState, lifecycle, shortcuts, pageOps);
   return {
@@ -61,6 +63,7 @@ export function useAppScope() {
     ...shortcuts,
     ...appInsert,
     ...propertyEdits,
+    ...classMenu,
     ...pageOps,
     ...viewModel,
   };

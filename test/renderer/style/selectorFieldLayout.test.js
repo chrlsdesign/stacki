@@ -54,7 +54,7 @@ const check = (what, condition, detail) => {
     function Picker({ name }) {
       const [active, setActive] = useState('.header_content')
       return (
-        <div className="embed-editor_root" data-set={name} style={{ width: 340, margin: '12px 16px' }}>
+        <div className="embed-editor_root" data-set={name} style={{ width: 364, margin: '12px 16px' }}>
           <SelectorPicker
             selectors={SETS[name].map(chip)}
             suggestions={[]}
@@ -66,6 +66,8 @@ const check = (what, condition, detail) => {
             onDeselect={() => setActive('')}
             onAdd={() => {}}
           />
+          {/* The focused field's list covers what is just below it, as a dropdown does; the button is past it. */}
+          <div style={{ height: 160 }} />
           {/* Drawn only while a selector is picked: the panel the restored pick redraws. */}
           {active === '' ? undefined : <div className="probe-spacer" style={{ height: 30 }} />}
           <button type="button" className="probe-flex" style={{ width: 60, height: 24 }} onClick={() => { window.__flexClicks += 1 }}>Flex</button>

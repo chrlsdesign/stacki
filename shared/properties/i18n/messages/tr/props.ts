@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file}, denetlenen dosyalar arasında değildi.',
   'props.bindingRemoved.notice': 'Bağlama kaldırıldı',
   'props.bindingRemoved.undo': 'Geri al',
+  'props.classEdit.badName': '“{name}” bir sınıf adı olamaz. Harfle başlayın; harf, rakam, - veya _ kullanın.', // review
+  'props.classEdit.taken': '“{name}” sınıfı zaten var. Başka bir ad seçin.', // review
   'props.codeCleared.notice': 'Kod temizlendi. Geri yüklemek için geri alın.',
   'props.codeCleared.restore': 'Kodu geri yükle',
   'props.condition.asCode': 'Koşul kod olarak',

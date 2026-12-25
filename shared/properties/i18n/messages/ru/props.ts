@@ -103,6 +103,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} не входил в проверенные файлы.',
   'props.bindingRemoved.notice': 'Привязка удалена',
   'props.bindingRemoved.undo': 'Отменить',
+  'props.classEdit.badName': '«{name}» не может быть именем класса. Начните с буквы, затем буквы, цифры, - или _.', // review
+  'props.classEdit.taken': 'Класс «{name}» уже существует. Выберите другое имя.', // review
   'props.codeCleared.notice': 'Код очищен. Отмените, чтобы восстановить.',
   'props.codeCleared.restore': 'Восстановить код',
   'props.condition.asCode': 'Условие в виде кода',

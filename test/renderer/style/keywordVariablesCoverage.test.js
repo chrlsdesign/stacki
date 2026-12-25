@@ -214,6 +214,7 @@ const REGISTRY = {
   'components/LiveInput.tsx': { counts: { input: 1 }, controls: [['the shared value field', 'variable']] },
   'components/SelectViews.tsx': { counts: { input: 1 }, controls: [['dropdown search', 'exempt', 'searches the list; not a value']] },
   'embed/AddProperty.tsx': { counts: { input: 2, textarea: 1 }, controls: [['Other properties rows', 'variable']] },
+  'embed/ClassChipMenu.tsx': { counts: { input: 1 }, controls: [['class rename field', 'exempt', 'a class name, not a property value']] },
   'embed/QueryForms.tsx': {
     counts: { input: 2, segmented: 2 },
     controls: [['media / container query forms', 'exempt', 'query conditions, not property values']],

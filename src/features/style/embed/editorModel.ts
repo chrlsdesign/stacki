@@ -396,7 +396,9 @@ export function pendingActiveChip(
     specificity: selectorSpecificity(activeSelector),
     state: stateForSelector(activeSelector),
     simple: canon.simple,
-    key: `active:${activeSelector}`,
+    // The key its real chip will have, so the chip stays put, open menu and all, when the
+    // first style lands.
+    key: selectorKey(activeSelector),
     pending: true,
     inContext: true,
     fromComponent: false,

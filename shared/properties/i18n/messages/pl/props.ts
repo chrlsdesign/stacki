@@ -103,6 +103,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file} nie należał do sprawdzonych plików.',
   'props.bindingRemoved.notice': 'Usunięto powiązanie',
   'props.bindingRemoved.undo': 'Cofnij',
+  'props.classEdit.badName': '„{name}” nie może być nazwą klasy. Zacznij od litery, potem litery, cyfry, - lub _.', // review
+  'props.classEdit.taken': 'Klasa „{name}” już istnieje. Wybierz inną nazwę.', // review
   'props.codeCleared.notice': 'Kod wyczyszczony. Cofnij, aby przywrócić.',
   'props.codeCleared.restore': 'Przywróć kod',
   'props.condition.asCode': 'Warunek jako kod',

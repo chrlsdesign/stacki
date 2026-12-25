@@ -77,6 +77,7 @@ import type { ComponentRemovalPreview } from '../properties/componentRemoval';
 import type { MetadataFile } from '../properties/projectMetadata';
 import type { InstructionListing, InstructionWriteResult } from '../properties/instructions';
 import type { LengthUnit } from '../properties/lengthUnit';
+import type { ClassEditResult } from '../properties/classEdits';
 import type { SelectorRemoval, SelectorReport } from '../properties/selectorUsage';
 import type { ConversionResult } from './assetConversion';
 import type { CommitDiffResult } from './gitCommitDiff';
@@ -1138,6 +1139,8 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   };
   readonly 'style:selectorUsage': Result<SelectorReport>;
   readonly 'style:removeSelectors': Result<SelectorRemoval>;
+  readonly 'style:renameClass': Result<ClassEditResult>;
+  readonly 'style:duplicateClass': Result<ClassEditResult>;
   readonly 'style:restoreSelectors': Result<SelectorRemoval>;
   readonly 'watch:start':
     | {

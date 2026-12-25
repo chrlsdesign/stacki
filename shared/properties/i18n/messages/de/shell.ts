@@ -27,6 +27,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Der Canvas antwortet nicht mehr, daher hat dieser Klick nichts ausgewählt. Lade den Canvas neu, um ihn neu zu starten.',
   'shell.canvasText.componentText': 'Komponententext · diese Instanz',
   'shell.canvasText.sharedContent': 'Geteilter CMS-Inhalt · ändert auch andere Verwendungen',
+  'shell.classMenu.computed': 'Die Klasse „{name}“ wird auf diesem Element per Code erzeugt, daher kann Stacki sie nicht durch eine Kopie ersetzen.', // review
+  'shell.classMenu.mentions': '„{name}“ steht noch in {files}. Prüfe, ob dort die Klasse gemeint ist.', // review
+  'shell.classMenu.renamed': '{from} in {to} umbenannt. Geänderte Dateien: {count}.', // review
   'shell.component.codeChanged': 'Der Code der Seite hat sich geändert, während die Komponente erstellt wurde. Versuche es erneut.',
   'shell.component.created': '{rel} erstellt',
   'shell.component.createdStranded': '{rel} erstellt – es liest Seitendaten und braucht daher Eigenschaften.',
@@ -155,6 +158,8 @@ export const messages = {
   'shell.refusal.notQueued': 'Die Änderung konnte nicht eingereiht werden',
   'shell.refusal.plainText': 'Reiner Text hat kein Tag, das eine Klasse aufnehmen kann. Klicke mit der rechten Maustaste und nutze zuerst „Umwandeln in“.',
   'shell.codeWindow.closingTag': 'Entferne {tag}, um zu speichern. Es beendet den Block zu früh, daher werden deine Änderungen erst danach gespeichert.',
+  'shell.history.classDuplicate': 'das Duplizieren der Klasse', // review
+  'shell.history.classRename': 'das Umbenennen der Klasse', // review
   'shell.rejection.anchorAmbiguous': 'Die Datei hat sich geändert und mehrere Elemente passen jetzt zu dem bearbeiteten.',
   'shell.rejection.anchorMoved': 'Das bearbeitete Element befindet sich nicht mehr an seiner Stelle.',
   'shell.rejection.couldntApply': 'Stacki konnte diese Änderung nicht anwenden. {reason}',

@@ -2,7 +2,7 @@ import { ErrorToast } from '../../ui/ErrorToast';
 import { requestSelectorFocus } from './embed/SelectorPicker';
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useStyleFiles } from './useStyleFiles';
-import type { ClassOutcome, HostState, StyleBlockRequest } from './model/host';
+import type { ClassCopyOutcome, ClassOutcome, HostState, StyleBlockRequest } from './model/host';
 import type { ClassPlacement } from '../../editor/classAttr';
 import { styleableSelection } from './model/styleTarget';
 import { setHost } from './model/host';
@@ -40,6 +40,9 @@ interface StylePanelProps {
   readonly onAddStyleBlock?: ((request: StyleBlockRequest, nodeId: string) => Promise<ClassOutcome>) | undefined;
   readonly onRemoveClass?: ((className: string, nodeId: string) => Promise<ClassOutcome>) | undefined;
   readonly onRemoveAttribute?: ((attributeName: string, nodeId: string) => Promise<ClassOutcome>) | undefined;
+  /** Project-wide, so it names no element. */
+  readonly onRenameClass?: HostState['renameClass'];
+  readonly onDuplicateClass?: ((classes: readonly string[], nodeId: string) => Promise<ClassCopyOutcome>) | undefined;
   readonly onSetInlineStyle?: HostState['setInlineStyle'] | undefined;
   /** The open page's component files, read ahead for the chips' colors (HostState). */
   readonly pageComponentPaths?: readonly string[] | undefined;
@@ -140,7 +143,7 @@ function selectionOf(props: StylePanelProps, renderedClasses: string[]): ShownSe
   };
 }
 
-type ElementWrites = Pick<HostState, 'addClass' | 'addStyleBlock' | 'removeClass' | 'removeAttribute' | 'setInlineStyle'>;
+type ElementWrites = Pick<HostState, 'addClass' | 'addStyleBlock' | 'duplicateClass' | 'removeClass' | 'removeAttribute' | 'renameClass' | 'setInlineStyle'>;
 
 /**
  * The element writes the panel makes (classes, a first style block, attributes, the inline
@@ -151,9 +154,9 @@ type ElementWrites = Pick<HostState, 'addClass' | 'addStyleBlock' | 'removeClass
 function useShownElementWrites(props: StylePanelProps, selection: ShownSelection): ElementWrites {
   const translate = useTranslate();
   const shownId = selection.props.node?.id;
-  const { onAddClass, onAddStyleBlock, onRemoveClass, onRemoveAttribute, onSetInlineStyle } = props;
+  const { onAddClass, onAddStyleBlock, onDuplicateClass, onRemoveClass, onRemoveAttribute, onRenameClass, onSetInlineStyle } = props;
   return useMemo(() => {
-    const guarded = (write: (nodeId: string) => Promise<ClassOutcome>): Promise<ClassOutcome> => {
+    const guarded = <Outcome,>(write: (nodeId: string) => Promise<Outcome>): Promise<Outcome | Extract<ClassOutcome, { tag: 'refused' }>> => {
       if (shownId === undefined) {
         return Promise.resolve({ tag: 'refused', message: translate('shell.refusal.noElement') });
       }
@@ -164,10 +167,12 @@ function useShownElementWrites(props: StylePanelProps, selection: ShownSelection
       addStyleBlock: onAddStyleBlock === undefined ? undefined : (request) => guarded((nodeId) => onAddStyleBlock(request, nodeId)),
       removeClass: onRemoveClass === undefined ? undefined : (className) => guarded((nodeId) => onRemoveClass(className, nodeId)),
       removeAttribute: onRemoveAttribute === undefined ? undefined : (attributeName) => guarded((nodeId) => onRemoveAttribute(attributeName, nodeId)),
+      renameClass: onRenameClass,
+      duplicateClass: onDuplicateClass === undefined ? undefined : (classes) => guarded((nodeId) => onDuplicateClass(classes, nodeId)),
       // Addressed by the node the panel read its style attribute from (useInlineTarget).
       setInlineStyle: onSetInlineStyle,
     };
-  }, [onAddClass, onAddStyleBlock, onRemoveClass, onRemoveAttribute, onSetInlineStyle, shownId, translate]);
+  }, [onAddClass, onAddStyleBlock, onDuplicateClass, onRemoveClass, onRemoveAttribute, onRenameClass, onSetInlineStyle, shownId, translate]);
 }
 
 // Which element is selected, in which document: node ids are tree paths, so the page's `0/1`

@@ -93,6 +93,8 @@ export const messages = {
   'props.cleanup.notChecked': '{file}は確認対象のファイルに含まれていませんでした。',
   'props.bindingRemoved.notice': 'バインディングを削除しました',
   'props.bindingRemoved.undo': '元に戻す',
+  'props.classEdit.badName': '「{name}」はクラス名に使えません。文字で始め、文字、数字、-、_を使ってください。', // review
+  'props.classEdit.taken': 'クラス「{name}」はすでに存在します。別の名前を選んでください。', // review
   'props.codeCleared.notice': 'コードを消去しました。元に戻すと復元できます。',
   'props.codeCleared.restore': 'コードを復元',
   'props.condition.asCode': 'コードとしての条件',

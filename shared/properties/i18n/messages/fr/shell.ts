@@ -26,6 +26,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Le canevas ne répond plus : ce clic n’a rien sélectionné. Rechargez le canevas pour le relancer.',
   'shell.canvasText.componentText': 'Texte du composant · cette instance',
   'shell.canvasText.sharedContent': 'Contenu CMS partagé · modifie aussi les autres usages',
+  'shell.classMenu.computed': 'La classe « {name} » est produite par du code sur cet élément : Stacki ne peut pas la remplacer par une copie.', // review
+  'shell.classMenu.mentions': '« {name} » figure encore dans {files}. Vérifiez s’il s’agit de la classe.', // review
+  'shell.classMenu.renamed': '{from} renommé en {to}. Fichiers modifiés : {count}.', // review
   'shell.component.codeChanged': 'Le code de la page a changé pendant la création du composant. Réessayez.',
   'shell.component.created': '{rel} créé',
   'shell.component.createdStranded': '{rel} créé : il lit des données de la page, il lui faudra donc des propriétés.',
@@ -155,6 +158,8 @@ export const messages = {
   'shell.refusal.plainText': 'Le texte brut n’a pas de balise pour porter une classe. Faites un clic droit et utilisez d’abord Convertir en.',
   'shell.codeWindow.closingTag':
     'Supprimez {tag} pour enregistrer. Il ferme le bloc trop tôt, vos modifications ne seront donc pas enregistrées tant qu’il est là.',
+  'shell.history.classDuplicate': 'la duplication de la classe', // review
+  'shell.history.classRename': 'le renommage de la classe', // review
   'shell.rejection.anchorAmbiguous': 'Le fichier a changé et plusieurs éléments correspondent désormais à celui que vous avez modifié.',
   'shell.rejection.anchorMoved': 'L’élément que vous avez modifié n’est plus à sa place.',
   'shell.rejection.couldntApply': 'Stacki n’a pas pu appliquer cette modification. {reason}',

@@ -26,6 +26,9 @@ export const messages = {
   'shell.canvas.unreachable': 'Kanvas berhenti merespons, jadi klik itu tidak memilih apa pun. Muat ulang kanvas untuk memulainya lagi.',
   'shell.canvasText.componentText': 'Teks komponen · instance ini',
   'shell.canvasText.sharedContent': 'Konten CMS bersama · mengubah penggunaan lain juga',
+  'shell.classMenu.computed': 'Class “{name}” dibuat oleh kode pada elemen ini, jadi Stacki tidak dapat menggantinya dengan salinan.', // review
+  'shell.classMenu.mentions': '“{name}” masih tertulis di {files}. Periksa apakah yang dimaksud di sana adalah class itu.', // review
+  'shell.classMenu.renamed': '{from} diganti menjadi {to}. File yang berubah: {count}.', // review
   'shell.component.codeChanged': 'Kode halaman berubah saat komponen dibuat. Coba lagi.',
   'shell.component.created': '{rel} dibuat',
   'shell.component.createdStranded': '{rel} dibuat — membaca data halaman, jadi memerlukan prop.',
@@ -151,6 +154,8 @@ export const messages = {
   'shell.refusal.notQueued': 'Suntingan tidak dapat diantrekan',
   'shell.refusal.plainText': 'Teks biasa tidak memiliki tag untuk menampung class. Klik kanan dan gunakan Ubah menjadi terlebih dahulu.',
   'shell.codeWindow.closingTag': 'Hapus {tag} untuk menyimpan. Tag ini menutup blok terlalu awal, jadi perubahan Anda belum disimpan sampai tag dihapus.',
+  'shell.history.classDuplicate': 'duplikasi class', // review
+  'shell.history.classRename': 'penggantian nama class', // review
   'shell.rejection.anchorAmbiguous': 'File berubah dan beberapa elemen kini cocok dengan elemen yang Anda edit.',
   'shell.rejection.anchorMoved': 'Elemen yang Anda edit tidak lagi berada di tempat semula.',
   'shell.rejection.couldntApply': 'Stacki tidak dapat menerapkan suntingan ini. {reason}',

@@ -25,6 +25,9 @@ export const messages = {
   'shell.canvas.unreachable': '캔버스가 응답하지 않아 클릭해도 아무것도 선택되지 않았습니다. 캔버스를 다시 불러와 재시작하세요.',
   'shell.canvasText.componentText': '컴포넌트 텍스트 · 이 인스턴스',
   'shell.canvasText.sharedContent': '공유 CMS 콘텐츠 · 다른 사용처도 함께 변경됨',
+  'shell.classMenu.computed': '이 요소의 클래스 “{name}”은(는) 코드로 만들어져 Stacki가 복사본으로 바꿀 수 없습니다.', // review
+  'shell.classMenu.mentions': '“{name}”이(가) {files}에 아직 남아 있습니다. 클래스를 뜻하는지 확인하세요.', // review
+  'shell.classMenu.renamed': '{from}의 이름을 {to}(으)로 변경했습니다. 변경된 파일: {count}.', // review
   'shell.component.codeChanged': '컴포넌트를 만드는 동안 페이지 코드가 변경되었습니다. 다시 시도하세요.',
   'shell.component.created': '{rel}을(를) 만들었습니다',
   'shell.component.createdStranded': '{rel}을(를) 만들었습니다. 페이지 데이터를 읽으므로 props가 필요합니다.',
@@ -148,6 +151,8 @@ export const messages = {
   'shell.refusal.notQueued': '편집을 대기열에 추가할 수 없습니다',
   'shell.refusal.plainText': '일반 텍스트에는 클래스를 담을 태그가 없습니다. 마우스 오른쪽 버튼을 클릭하고 먼저 변환을 사용하세요.',
   'shell.codeWindow.closingTag': '저장하려면 {tag}을(를) 삭제하세요. 블록이 일찍 닫히므로 삭제할 때까지 변경 사항이 저장되지 않습니다.',
+  'shell.history.classDuplicate': '클래스 복제', // review
+  'shell.history.classRename': '클래스 이름 변경', // review
   'shell.rejection.anchorAmbiguous': '파일이 변경되어 편집한 요소와 일치하는 요소가 여러 개입니다.',
   'shell.rejection.anchorMoved': '편집한 요소가 더 이상 원래 위치에 없습니다.',
   'shell.rejection.couldntApply': 'Stacki가 이 편집을 적용하지 못했습니다. {reason}',

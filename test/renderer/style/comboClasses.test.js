@@ -218,7 +218,13 @@ async function mountPanel(classes, css = CSS_INITIAL) {
       input.blur();
       await waitFor({ what: `${prop}: ${value} to reach the page`, read: () => page.css.includes(`${prop}: ${value}`), until: (done) => done });
     },
-    deselect: () => container.querySelector('.embed-editor_selector-chip.is-active').click(),
+    // A class chip is left from its menu.
+    deselect: async () => {
+      container.querySelector('.embed-editor_selector-chip.is-active').click();
+      const row = () => [...document.querySelectorAll('[role^="menuitem"]')].find((entry) => entry.textContent.includes('Show all styles'));
+      await waitFor({ what: 'the class menu to open', read: row, until: (entry) => entry !== undefined });
+      row().click();
+    },
     toggle: () => [...container.querySelectorAll('.embed-editor_selector-filter')].find((entry) => entry.textContent === 'Combo classes'),
   };
 }
@@ -256,7 +262,7 @@ test('on: an element that already has two classes starts on its combo, though on
   assert.doesNotMatch(ruleBody(panel.page.css, '.card'), /letter-spacing/);
   // With nothing picked an edit still goes to the combo.
   await panel.activeIs('.card.is-wide');
-  panel.deselect();
+  await panel.deselect();
   await panel.activeIs(undefined);
   await panel.setField('Text indent', 'text-indent', '6px');
   assert.match(ruleBody(panel.page.css, '.card.is-wide'), /text-indent: 6px/);
@@ -280,7 +286,7 @@ test('off: an edit with nothing picked goes to the class, never to every element
   stored.clear();
   const panel = await mountPanel(['card']);
   await panel.activeIs('.card');
-  panel.deselect();
+  await panel.deselect();
   await panel.activeIs(undefined);
   await panel.setField('Letter spacing', 'letter-spacing', '7px');
   assert.match(ruleBody(panel.page.css, '.card'), /letter-spacing: 7px/);

@@ -206,6 +206,7 @@ export const messages = {
   'styleModel.embed.picker.chipDeselect': '点击取消选择',
   'styleModel.embed.picker.chipInstance': '来自此实例',
   'styleModel.embed.picker.chipInstancePending': '来自此实例，尚无样式',
+  'styleModel.embed.picker.chipMenu': '点击查看选项', // review
   'styleModel.embed.picker.chipOtherQuery': '在其他查询中设置了样式',
   'styleModel.embed.picker.chipPending': '尚无样式',
   'styleModel.embed.picker.chipRemoved': '已移除 {name}',
@@ -222,9 +223,28 @@ export const messages = {
   'styleModel.embed.picker.hideInheritedTip': '因此元素位于匹配的父元素或祖先元素内而生效的选择器',
   'styleModel.embed.picker.kind.attribute': '属性',
   'styleModel.embed.picker.kind.class': '类',
-  'styleModel.embed.picker.kind.combo': '组合',
+  'styleModel.embed.picker.kind.combo': '组合类', // review
   'styleModel.embed.picker.kind.tag': '标签',
+  'styleModel.embed.picker.menu.duplicate': '复制类', // review
+  'styleModel.embed.picker.menu.label': '{name} 的选项', // review
+  'styleModel.embed.picker.menu.newName': '{name} 的新名称', // review
+  'styleModel.embed.picker.menu.remove': '移除类', // review
+  'styleModel.embed.picker.menu.rename': '重命名类', // review
+  'styleModel.embed.picker.menu.showAll': '显示所有样式', // review
+  'styleModel.embed.picker.section.element': '此元素上', // review
+  'styleModel.embed.picker.section.existing': '现有的类', // review
+  'styleModel.embed.picker.section.newClass': '新建类', // review
+  'styleModel.embed.picker.section.newCombo': '新建组合类', // review
+  'styleModel.embed.picker.section.tag': 'HTML 标签', // review
+  'styleModel.embed.picker.state.active': '激活（按下）', // review
+  'styleModel.embed.picker.state.focus': '聚焦', // review
+  'styleModel.embed.picker.state.focusVisible': '聚焦（键盘）', // review
+  'styleModel.embed.picker.state.hover': '悬停', // review
+  'styleModel.embed.picker.state.none': '无', // review
+  'styleModel.embed.picker.state.title': '状态', // review
   'styleModel.embed.picker.suggestions': '选择器建议',
+  'styleModel.embed.picker.typeToCreate': '输入以创建新类', // review
+  'styleModel.embed.picker.typeToCreateCombo': '输入以创建新的组合类', // review
   'styleModel.embed.query.add': '添加',
   'styleModel.embed.query.mobileFirst': '移动优先',
   'styleModel.embed.query.desktopFirst': '桌面优先',

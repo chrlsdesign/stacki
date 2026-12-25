@@ -71,6 +71,7 @@ export const DESIGN_CHANNELS: ReadonlySet<string> = new Set([
   ...['page:rebaseImport', 'page:removeMany', 'page:retargetTemplate', 'page:revertSettings', 'page:setRendering'],
   ...['pageTemplate:create', 'pageTemplate:plan', 'pageTemplate:sample', 'pagefolder:create', 'pagefolder:delete', 'pagefolder:rename'],
   // Styles, selectors and variables.
+  ...['style:duplicateClass', 'style:renameClass'],
   ...['style:listAstroStyles', 'style:listFiles', 'style:readFile', 'style:removeSelectors', 'style:restoreSelectors'],
   ...['style:selectorUsage', 'style:writeFile', 'styleMove:clear', 'styleMove:pending', 'styleMove:record', 'styleMove:resolve'],
   ...['css:addSection', 'css:addVariables', 'css:moveHeading', 'css:moveVariables', 'css:removeSection', 'css:renameVariables'],
