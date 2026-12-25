@@ -2791,6 +2791,7 @@
     "src/features/style/model/pinnedLocationStore.ts",
     "src/features/style/model/projectResources.ts",
     "src/features/style/model/queryCache.ts",
+    "src/features/style/model/queryOrder.ts",
     "src/features/style/model/queryReach.ts",
     "src/features/style/model/queryWidth.ts",
     "src/features/style/model/queryWrapper.ts",
