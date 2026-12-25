@@ -137,8 +137,12 @@ export function startProjectPreview(
   );
 }
 
-/** Page files the preview config can be told about (its `/__avb/touch` takes the same). */
-const TOUCHABLE_FILE = /\.(astro|md|mdx)$/i;
+/**
+ * Page files and stylesheets, which the preview config can be told about (its `/__avb/touch` takes the same).
+ * Stylesheets are here because the server's watcher drops a change that follows another of the same file within
+ * 50 ms: an undo pressed right after typing writes twice that fast, and the canvas kept the first write.
+ */
+const TOUCHABLE_FILE = /\.(astro|md|mdx|css|scss|sass|less)$/i;
 /** A touch that gets no answer by now is left to the file watcher. */
 const TOUCH_TIMEOUT_MS = 1500;
 
@@ -197,7 +201,7 @@ export class DevServers {
   }
 
   /**
-   * Tells the running dev server a page file was just written by the app, so it compiles and
+   * Tells the running dev server a page file or stylesheet was just written by the app, so it compiles and
    * announces the change now instead of when its file watcher notices (the preview config's
    * `/__avb/touch`, which drops the watcher's later event for the same bytes). Best effort and
    * never awaited by a write: a server that does not answer is left to its watcher.

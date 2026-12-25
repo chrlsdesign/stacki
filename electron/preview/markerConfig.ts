@@ -669,6 +669,8 @@ const avbMorph = {
     // The app's own write is announced by the app, not left to the file watcher: a watcher
     // reports a rename a beat later (measured: most of the time between a write and its
     // render, docs/insert-latency.md), and a page fetched in that beat is still the old one.
+    // It also drops a change that follows another of the same file within 50 ms, so the second
+    // of two quick stylesheet writes (an edit, and its undo) never reached the canvas.
     // The watcher's later event for the same bytes is dropped, so the page is not compiled,
     // announced and fetched twice for one edit.
     const touched = new Map();
@@ -710,7 +712,7 @@ const avbMorph = {
       const slashes = (text) => text.split(String.fromCharCode(92)).join('/');
       const file = real(asked);
       const root = slashes(real(server.config.root));
-      const inside = root !== '' && slashes(file).startsWith(root + '/') && /\\.(astro|md|mdx)$/i.test(file);
+      const inside = root !== '' && slashes(file).startsWith(root + '/') && /\\.(astro|md|mdx|css|scss|sass|less)$/i.test(file);
       if (!inside) {
         res.statusCode = 400;
         res.end('no');
