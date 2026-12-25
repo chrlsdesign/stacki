@@ -14,11 +14,15 @@
 //   - no queries, or an even split, falls back to the project's breakpoint settings: only breakpoints
 //     narrower than Desktop (direction `down`, `width < X`) take part, and a project with only wider
 //     (`up`) breakpoints is mobile-first, so nothing happens either.
+// A person who chose "only down" (lib/smallerBreakpointEdits.ts) skips that reading: the narrower breakpoint is the
+// target in a mobile-first component too, and a row that also holds above it never is (`rowsWithin`).
 // The boundary is the breakpoint's own number and unit, written exactly as the Add query form writes it
 // (`@media (width < 48rem)`), so the existing row for that query is the same one and is never duplicated.
 
 import { assert } from '../../../../shared/core/assert';
-import type { ResolvedBreakpoint } from '../../../../shared/properties/projectBreakpoints';
+import { boundaryPx, type ResolvedBreakpoint } from '../../../../shared/properties/projectBreakpoints';
+import type { SmallerBreakpointEdits } from '../../../lib/smallerBreakpointEdits';
+import { queryWidthMatch } from '../model/queryWidth';
 import { detectConvention, existingQueryKey, queryFor } from './addQueryModel';
 
 /** A context as this rule reads it. */
@@ -31,6 +35,8 @@ export interface FollowBreakpointContext {
 export interface FollowBreakpoint {
   /** The breakpoint's own id (`tablet`). */
   readonly breakpointId: string;
+  /** Where the breakpoint ends, in pixels: its query holds below it. */
+  readonly boundaryPx: number;
   /** The query written for it: `@media (width < 48rem)`. */
   readonly query: string;
   /** The key of the existing row for that query, or undefined when no rule is written yet (the key is then `query`). */
@@ -59,9 +65,10 @@ export function followBreakpoint(
   contexts: readonly FollowBreakpointContext[],
   widthPx: number,
   breakpoints: readonly ResolvedBreakpoint[],
+  edits: SmallerBreakpointEdits = 'file',
 ): FollowBreakpoint | undefined {
   assert(Number.isFinite(widthPx), 'followBreakpoint: a canvas width is a number');
-  if (!desktopFirst(contexts, breakpoints)) {
+  if (edits === 'file' && !desktopFirst(contexts, breakpoints)) {
     return undefined;
   }
   let narrowest: ResolvedBreakpoint | undefined;
@@ -82,7 +89,27 @@ export function followBreakpoint(
   }
   return {
     breakpointId: narrowest.id,
+    boundaryPx: boundaryPx(narrowest.setting),
     query: queryFor(narrowest.setting, 'down'),
     existingKey: existingQueryKey(contexts, narrowest.setting, 'down'),
   };
+}
+
+/**
+ * The rows that never hold at or above `boundary`, with Base: what following may pick when an edit must not reach a
+ * larger size. `width >= 30rem` holds on Tablet and on Desktop, so it is no target for a Tablet edit.
+ */
+export function rowsWithin<Row extends FollowBreakpointContext>(
+  rows: readonly Row[],
+  boundary: number,
+  widthPx: number,
+  rootFontSizePx: number,
+): readonly Row[] {
+  return rows.filter((row) => {
+    if (row.key === '') {
+      return true;
+    }
+    const match = queryWidthMatch(row.embedAtContext ?? '', widthPx, rootFontSizePx);
+    return match.kind === 'match' && match.upperPx <= boundary;
+  });
 }

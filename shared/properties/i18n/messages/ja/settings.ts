@@ -176,6 +176,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '{name}を削除しますか？',
   'settings.breakpoints.side.down': 'デスクトップより狭い',
   'settings.breakpoints.side.up': 'デスクトップより広い',
+  'settings.breakpoints.smallerEdits.info':
+    'スマートフォンなど、デスクトップより狭いブレークポイントでの編集は、モバイルファーストのファイルでもそのサイズ以下だけに反映されます。このデバイスに保存され、すべてのプロジェクトに適用されます。',
+  'settings.breakpoints.smallerEdits.label': '編集を小さい画面だけに適用',
   'settings.breakpoints.sync.all': 'すべて',
   'settings.breakpoints.sync.apply': { other: '{count}か所を更新' },
   'settings.breakpoints.sync.checkFile': '{file}内の箇所を更新',

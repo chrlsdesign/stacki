@@ -133,3 +133,19 @@ test('inside a @layer the same order holds, and the rule stays in the layer', ()
   );
   assert.equal(region.root.nodes.length, 1);
 });
+
+test('a narrower-screen value wins over an overlapping mobile-first query, whichever is written first', () => {
+  const lower = '@media (width >= 30rem)';
+  for (const order of [
+    [lower, TABLET],
+    [TABLET, lower],
+  ]) {
+    const region = parsed('.card { gap: 1rem; }\n');
+    for (const query of order) {
+      createRuleInQuery(region, query, '.card', 'gap', value(query === TABLET ? 'tablet' : 'up'));
+    }
+    assert.equal(winner(region, '.card', 'gap', TABLET_WIDTH), 'tablet', order.join(' then '));
+    assert.equal(winner(region, '.card', 'gap', DESKTOP_WIDTH), 'up');
+    assert.equal(winner(region, '.card', 'gap', PHONE_WIDTH), 'tablet');
+  }
+});

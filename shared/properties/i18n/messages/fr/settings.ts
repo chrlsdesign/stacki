@@ -181,6 +181,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'Retirer {name} ?',
   'settings.breakpoints.side.down': 'plus étroit que Bureau',
   'settings.breakpoints.side.up': 'plus large que Bureau',
+  'settings.breakpoints.smallerEdits.info':
+    'Une modification sur Téléphone, ou un autre point d’arrêt plus étroit que Bureau, ne change que cette taille et les plus petites, même dans un fichier mobile-first. Enregistré sur cet appareil pour tous les projets.',
+  'settings.breakpoints.smallerEdits.label': 'Limiter les modifications aux petits écrans',
   'settings.breakpoints.sync.all': 'Tout',
   'settings.breakpoints.sync.apply': { one: 'Mettre à jour {count} endroit', other: 'Mettre à jour {count} endroits' },
   'settings.breakpoints.sync.checkFile': 'Mettre à jour les endroits dans {file}',

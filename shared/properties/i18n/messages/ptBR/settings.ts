@@ -178,6 +178,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'Remover {name}?',
   'settings.breakpoints.side.down': 'mais estreito que Desktop',
   'settings.breakpoints.side.up': 'mais largo que Desktop',
+  'settings.breakpoints.smallerEdits.info':
+    'Uma edição em Celular, ou em outro breakpoint mais estreito que Desktop, altera só esse tamanho e os menores, mesmo em arquivos mobile-first. Salvo neste dispositivo para todos os projetos.',
+  'settings.breakpoints.smallerEdits.label': 'Manter edições em telas menores',
   'settings.breakpoints.sync.all': 'Todos',
   'settings.breakpoints.sync.apply': { one: 'Atualizar {count} local', other: 'Atualizar {count} locais' },
   'settings.breakpoints.sync.checkFile': 'Atualizar locais em {file}',

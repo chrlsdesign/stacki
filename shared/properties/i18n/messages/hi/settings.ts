@@ -173,6 +173,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '{name} हटाएँ?',
   'settings.breakpoints.side.down': 'डेस्कटॉप से संकरा',
   'settings.breakpoints.side.up': 'डेस्कटॉप से चौड़ा',
+  'settings.breakpoints.smallerEdits.info':
+    'फ़ोन या डेस्कटॉप से संकरे किसी ब्रेकपॉइंट पर किया गया बदलाव केवल उस आकार और उससे छोटे आकारों पर लागू होता है, mobile-first फ़ाइलों में भी। इस डिवाइस पर सभी प्रोजेक्ट के लिए सहेजा जाता है।',
+  'settings.breakpoints.smallerEdits.label': 'बदलाव छोटी स्क्रीन तक रखें',
   'settings.breakpoints.sync.all': 'सभी',
   'settings.breakpoints.sync.apply': { one: '{count} जगह अपडेट करें', other: '{count} जगह अपडेट करें' },
   'settings.breakpoints.sync.checkFile': '{file} में जगहें अपडेट करें',

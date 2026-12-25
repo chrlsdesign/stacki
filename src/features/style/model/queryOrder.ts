@@ -5,7 +5,9 @@
 //   - after the selector's own base rule (`.card { … }` below `@media (width < 30rem) { .card { … } }`
 //     wins on the phone too, and the phone's value does nothing), and
 //   - after the selector's blocks for weaker breakpoints and before its stronger ones: `width < 48rem`
-//     holds on the phone as well, so written below `width < 30rem` it takes the phone over.
+//     holds on the phone as well, so written below `width < 30rem` it takes the phone over, and
+//   - after the selector's `width >= X` blocks that overlap it, for a `width < Y` one: the narrower screens'
+//     own value wins where both hold.
 // Blocks were always added at the end, and an existing block for the same query was always reused, so
 // which breakpoint won depended on the order the person happened to style them in.
 //
@@ -70,8 +72,15 @@ function orderAgainst(child: ChildNode, span: QueryWidthSpan | undefined, keys: 
     return 'unrelated';
   }
   const other = queryWidthSpan(`@${child.name} ${child.params}`, ROOT_FONT_SIZE_PX);
-  if (other === undefined || other.side !== span.side || other.px === span.px) {
+  if (other === undefined || other.px === span.px) {
     return 'unrelated';
+  }
+  if (other.side !== span.side) {
+    const [lower, upper] = span.side === 'lower' ? [span, other] : [other, span];
+    if (lower.px > upper.px) {
+      return 'unrelated';
+    }
+    return span.side === 'upper' ? 'precedes' : 'follows';
   }
   // Desktop first, the smaller width is the stronger breakpoint; mobile first, the larger.
   const stronger = span.side === 'upper' ? other.px < span.px : other.px > span.px;

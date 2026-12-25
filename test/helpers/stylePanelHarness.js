@@ -75,6 +75,7 @@ async function panelEnvironment() {
         `export { setHost, getHost } from './src/features/style/model/host'`,
         `export { setCanvasFrame, receiveCanvasReply, noteCanvasRendered } from './src/editor/canvasQuery'`,
         `export { toggleFollowMode } from './src/features/style/embed/contextFollow'`,
+        `export { setSmallerBreakpointEdits } from './src/lib/smallerBreakpointEdits'`,
         `export { setInlineDefault } from './src/features/style/model/inlineDefault'`,
         `export { EditorView } from '@codemirror/view'`,
       ].join('\n'),
@@ -279,6 +280,8 @@ async function mountStylePanel(fixture) {
     codeViewOf: (element) => env.EditorView.findFromDOM(element),
     /** Where a new selection starts, as Design mode sets it (model/inlineDefault.ts). */
     inlineDefault: (next) => env.setInlineDefault(next),
+    /** The Breakpoints setting: where an edit on a narrower breakpoint goes (lib/smallerBreakpointEdits.ts). */
+    smallerBreakpointEdits: (next) => env.setSmallerBreakpointEdits(next),
     /** The "0" key: what model/appKeys.ts calls for it, with the open project. True when it toggled. */
     followToggleKey: () => env.toggleFollowMode(env.getHost().projectPath),
     settle: () => settle(container),

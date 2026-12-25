@@ -171,6 +171,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '{name}을(를) 제거할까요?',
   'settings.breakpoints.side.down': '데스크톱보다 좁음',
   'settings.breakpoints.side.up': '데스크톱보다 넓음',
+  'settings.breakpoints.smallerEdits.info':
+    '휴대폰 등 데스크톱보다 좁은 브레이크포인트에서 편집하면 모바일 우선 파일에서도 해당 크기 이하만 바뀝니다. 이 기기에 저장되며 모든 프로젝트에 적용됩니다.',
+  'settings.breakpoints.smallerEdits.label': '편집을 작은 화면에만 적용',
   'settings.breakpoints.sync.all': '전체',
   'settings.breakpoints.sync.apply': { other: '{count}곳 업데이트' },
   'settings.breakpoints.sync.checkFile': '{file}의 위치 업데이트',

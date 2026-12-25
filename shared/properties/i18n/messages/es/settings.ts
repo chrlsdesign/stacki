@@ -178,6 +178,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '¿Quitar {name}?',
   'settings.breakpoints.side.down': 'más estrecho que Escritorio',
   'settings.breakpoints.side.up': 'más ancho que Escritorio',
+  'settings.breakpoints.smallerEdits.info':
+    'Un cambio en Móvil, u otro punto de corte más estrecho que Escritorio, solo afecta a ese tamaño y a los menores, incluso en archivos mobile-first. Se guarda en este dispositivo para todos los proyectos.',
+  'settings.breakpoints.smallerEdits.label': 'Mantener los cambios en pantallas pequeñas',
   'settings.breakpoints.sync.all': 'Todos',
   'settings.breakpoints.sync.apply': { one: 'Actualizar {count} lugar', other: 'Actualizar {count} lugares' },
   'settings.breakpoints.sync.checkFile': 'Actualizar lugares en {file}',

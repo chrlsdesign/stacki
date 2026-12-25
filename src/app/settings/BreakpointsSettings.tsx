@@ -44,6 +44,7 @@ import { entryOf, parseBreakpointSyncSource } from '../../../shared/properties/b
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import { useCurrentRole } from '../../lib/useCurrentRole';
+import { setSmallerBreakpointEdits, useSmallerBreakpointEdits } from '../../lib/smallerBreakpointEdits';
 import { useProjectBreakpoints } from '../../ipc/useProjectBreakpoints';
 import { readMetadata } from '../../ipc/projectMetadataBridge';
 import { confirmDialog } from '../../ui/ConfirmDialog';
@@ -51,6 +52,7 @@ import { ErrorToast } from '../../ui/ErrorToast';
 import InfoHint from '../../ui/InfoHint';
 import { reportActionToast, reportErrorToast } from '../../ui/errorNotices';
 import { DesktopIcon, PlusIcon, TrashIcon } from '../../ui/Icons';
+import { Switch } from '../../ui/Switch';
 import { Skeleton } from '../../ui/Skeleton';
 import { messageRef } from '../../../shared/properties/i18n/messageRef';
 import type { BreakpointSyncScan } from '../../../shared/properties/breakpointSyncPlan';
@@ -63,7 +65,7 @@ import { BreakpointUsageLine, BreakpointUsageList, hasUsage } from './Breakpoint
 import { BreakpointAddCard, type AddDraft } from './BreakpointAddCard';
 import { useBreakpointUsage } from './useBreakpointUsage';
 import { applyRequest, type CheckedPlaces } from '../../../shared/properties/breakpointSyncSelection';
-import { SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
+import { SettingsRow, SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
 import './breakpointsSettings.css';
 
 const ICON_SIZE_PX = 16;
@@ -107,6 +109,7 @@ export function BreakpointsSettings({
   const role = useCurrentRole();
   const editable = can(role, 'settings:breakpoints');
   const { config, list, resolved, state, save } = useProjectBreakpoints(projectPath);
+  const smallerEdits = useSmallerBreakpointEdits();
   const indicator = useSaveIndicator();
   const usage = useBreakpointUsage(projectPath, list);
   const [usageOpen, setUsageOpen] = useState<ReadonlySet<string>>(new Set());
@@ -541,6 +544,14 @@ export function BreakpointsSettings({
           </button>
           <InfoHint text={translate('settings.breakpoints.removeNote')} />
         </div>
+        {/* The person's own way of working, not the project's (lib/smallerBreakpointEdits.ts), so no role or unreadable file locks it. */}
+        <SettingsRow label={translate('settings.breakpoints.smallerEdits.label')} info={translate('settings.breakpoints.smallerEdits.info')}>
+          <Switch
+            label={translate('settings.breakpoints.smallerEdits.label')}
+            checked={smallerEdits === 'only-down'}
+            onToggle={() => setSmallerBreakpointEdits(smallerEdits === 'only-down' ? 'file' : 'only-down')}
+          />
+        </SettingsRow>
       </SettingsSection>
       {run !== undefined && (
         <BreakpointSyncDialog

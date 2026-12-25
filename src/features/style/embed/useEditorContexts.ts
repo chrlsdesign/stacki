@@ -35,7 +35,8 @@ import { canvasWidthForQuery } from '../model/queryWidth';
 import { baseCanvasTarget } from '../model/baseWidth';
 import { followedContextKey } from '../model/followWidth';
 import { resolveActiveQuery } from '../model/activeQuery';
-import { followBreakpoint } from './followBreakpoint';
+import { followBreakpoint, rowsWithin } from './followBreakpoint';
+import { useSmallerBreakpointEdits } from '../../../lib/smallerBreakpointEdits';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
 import { usePinnedSource } from './usePinnedSource';
 import { pinnedWriteSource } from '../model/pinnedLocation';
@@ -852,20 +853,23 @@ export function useContextChange(
   const canvasWidthPx = useCanvasWidthPx();
   // In a desktop-first component the breakpoint that holds at the canvas width is the target even before
   // any rule is written for it (embed/followBreakpoint.ts); its row is added to the ones that hold.
-  const { resolved: projectBreakpoints } = useProjectBreakpoints(getHost().projectPath);
+  const { resolved: projectBreakpoints, desktopFramePx } = useProjectBreakpoints(getHost().projectPath);
+  const smallerEdits = useSmallerBreakpointEdits();
   const breakpointTarget = useMemo(
-    () => (canvasWidthPx === undefined ? undefined : followBreakpoint(styleContexts, canvasWidthPx, projectBreakpoints)),
-    [canvasWidthPx, styleContexts, projectBreakpoints],
+    () => (canvasWidthPx === undefined ? undefined : followBreakpoint(styleContexts, canvasWidthPx, projectBreakpoints, smallerEdits)),
+    [canvasWidthPx, styleContexts, projectBreakpoints, smallerEdits],
   );
   // The row following picks at a width: the canvas's now, or the one a pick would move it to (followTransition.ts).
   const followKeyAt = useCallback(
     (widthPx: number): string => {
-      const target = followBreakpoint(styleContexts, widthPx, projectBreakpoints);
+      const target = followBreakpoint(styleContexts, widthPx, projectBreakpoints, smallerEdits);
       const rows =
         target === undefined || target.existingKey !== undefined ? styleContexts : [...styleContexts, { key: target.query, embedAtContext: target.query }];
-      return followedContextKey(rows, widthPx, ROOT_FONT_SIZE_PX);
+      // The person's choice to keep edits on smaller sizes: a row that holds above this breakpoint too is passed over.
+      const eligible = smallerEdits === 'only-down' && target !== undefined ? rowsWithin(rows, target.boundaryPx, widthPx, ROOT_FONT_SIZE_PX) : rows;
+      return followedContextKey(eligible, widthPx, ROOT_FONT_SIZE_PX);
     },
-    [styleContexts, projectBreakpoints],
+    [styleContexts, projectBreakpoints, smallerEdits],
   );
   // The row that holds at the canvas's width, whether or not the panel is following it.
   const matchedKey = useMemo(() => (canvasWidthPx === undefined ? undefined : followKeyAt(canvasWidthPx)), [canvasWidthPx, followKeyAt]);
@@ -944,7 +948,14 @@ export function useContextChange(
         return;
       }
       const row = styleContexts.find((entry) => entry.key === next) ?? { key: next, embedAtContext: next };
-      const placement = rowPlacement(row, styleContexts, projectBreakpoints, ROOT_FONT_SIZE_PX, followKeyAt);
+      const placement = rowPlacement(
+        row,
+        styleContexts,
+        projectBreakpoints,
+        ROOT_FONT_SIZE_PX,
+        smallerEdits === 'only-down' ? desktopFramePx : undefined,
+        followKeyAt,
+      );
       const outcome = followTransition(
         { following: followMode === 'follow', targetIsBase: context === '' },
         { kind: 'pick', holdsAtCanvas: next === matchedKey, placement },
@@ -958,7 +969,19 @@ export function useContextChange(
         showRowOnCanvas(placement);
       }
     },
-    [followMode, context, matchedKey, canvasWidthPx, styleContexts, projectBreakpoints, followKeyAt, changeContext, setFollowMode],
+    [
+      followMode,
+      context,
+      matchedKey,
+      canvasWidthPx,
+      styleContexts,
+      projectBreakpoints,
+      desktopFramePx,
+      smallerEdits,
+      followKeyAt,
+      changeContext,
+      setFollowMode,
+    ],
   );
 
   // The dropdown's pick. A query picked while the style attribute is the target leaves the attribute, in the

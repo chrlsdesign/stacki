@@ -177,6 +177,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'Usunąć {name}?',
   'settings.breakpoints.side.down': 'węższy niż Desktop',
   'settings.breakpoints.side.up': 'szerszy niż Desktop',
+  'settings.breakpoints.smallerEdits.info':
+    'Zmiana na telefonie lub innym breakpoincie węższym niż Desktop dotyczy tylko tego rozmiaru i mniejszych, także w plikach mobile-first. Zapisywane na tym urządzeniu dla wszystkich projektów.',
+  'settings.breakpoints.smallerEdits.label': 'Ogranicz zmiany do mniejszych ekranów',
   'settings.breakpoints.sync.all': 'Wszystkie',
   'settings.breakpoints.sync.apply': {
     one: 'Zaktualizuj {count} miejsce',

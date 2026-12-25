@@ -166,6 +166,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '要移除 {name} 嗎？',
   'settings.breakpoints.side.down': '比桌機窄',
   'settings.breakpoints.side.up': '比桌機寬',
+  'settings.breakpoints.smallerEdits.info':
+    '在手機或其他比桌面更窄的斷點上所做的修改，只影響該尺寸及更小的尺寸，行動優先的檔案也是如此。儲存在此裝置上，適用於所有專案。',
+  'settings.breakpoints.smallerEdits.label': '僅將修改套用於較小螢幕',
   'settings.breakpoints.sync.all': '全部',
   'settings.breakpoints.sync.apply': { other: '更新 {count} 處' },
   'settings.breakpoints.sync.checkFile': '更新 {file} 中的位置',

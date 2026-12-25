@@ -14,7 +14,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
 
-const { followBreakpoint, desktopFirst } = loadRenderer('src/features/style/embed/followBreakpoint.ts');
+const { followBreakpoint, desktopFirst, rowsWithin } = loadRenderer('src/features/style/embed/followBreakpoint.ts');
 const { BREAKPOINT_DEFAULT_LIST, resolveBreakpoints } = loadRenderer('shared/properties/projectBreakpoints.ts');
 
 const DEFAULTS = resolveBreakpoints(BREAKPOINT_DEFAULT_LIST);
@@ -72,4 +72,20 @@ test('queries that are not about width do not vote', () => {
   const motion = [BASE, row('@media (prefers-reduced-motion: reduce)')];
   assert.equal(desktopFirst(motion, DEFAULTS), true, 'no width queries: the settings decide');
   assert.equal(pick(motion, 700), 'tablet @media (width < 48rem) new');
+});
+
+test('"only down": a mobile-first component gets the narrower breakpoint too, and Desktop stays as it was', () => {
+  const at = (contexts, width, breakpoints = DEFAULTS) => followBreakpoint(contexts, width, breakpoints, 'only-down')?.query;
+  assert.equal(at(mobileFirst, 400), '@media (width < 30rem)');
+  assert.equal(at(mobileFirst, 700), '@media (width < 48rem)');
+  assert.equal(at(mobileFirst, 1440), undefined);
+  assert.equal(at(mobileFirst, 400, ONLY_UP), undefined, 'a project with no narrower breakpoint has nothing to keep an edit in');
+});
+
+test('rowsWithin keeps Base and the rows that end at or below the breakpoint', () => {
+  const rows = [BASE, row('@media (width >= 30rem)'), row('@media (30rem <= width < 64rem)'), row('@media (width < 48rem)'), row('@media (width < 46rem)')];
+  assert.deepEqual(
+    rowsWithin(rows, 768, 700, 16).map((entry) => entry.key),
+    ['', '@media (width < 48rem)', '@media (width < 46rem)'],
+  );
 });

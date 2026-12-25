@@ -173,6 +173,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'إزالة {name}؟',
   'settings.breakpoints.side.down': 'أضيق من سطح المكتب',
   'settings.breakpoints.side.up': 'أعرض من سطح المكتب',
+  'settings.breakpoints.smallerEdits.info':
+    'التعديل على الهاتف، أو أي نقطة توقف أضيق من سطح المكتب، يغيّر هذا الحجم والأصغر منه فقط، حتى في ملفات mobile-first. يُحفظ على هذا الجهاز لكل المشاريع.',
+  'settings.breakpoints.smallerEdits.label': 'إبقاء التعديلات على الشاشات الأصغر',
   'settings.breakpoints.sync.all': 'الكل',
   'settings.breakpoints.sync.apply': {
     zero: 'لا أماكن للتحديث',

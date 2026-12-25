@@ -175,6 +175,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '{name} kaldırılsın mı?',
   'settings.breakpoints.side.down': 'Masaüstünden dar',
   'settings.breakpoints.side.up': 'Masaüstünden geniş',
+  'settings.breakpoints.smallerEdits.info':
+    'Telefon’da veya Masaüstü’nden dar başka bir kesme noktasında yapılan düzenleme, mobile-first dosyalarda bile yalnızca o boyutu ve daha küçükleri değiştirir. Bu cihazda tüm projeler için kaydedilir.',
+  'settings.breakpoints.smallerEdits.label': 'Düzenlemeleri küçük ekranlarda tut',
   'settings.breakpoints.sync.all': 'Tümü',
   'settings.breakpoints.sync.apply': { one: '{count} yeri güncelle', other: '{count} yeri güncelle' },
   'settings.breakpoints.sync.checkFile': '{file} içindeki yerleri güncelle',

@@ -57,6 +57,14 @@ Desktop again looks again. Another device, another page and a reload end it too.
 typed width is not a pick: it stays, and is scaled to fit as the pane changes. The preview mode reads the pick and draws
 it in its own stage; only the canvas, which listens for the device keys, changes it. In the range, where the scrollbar's
 gutters would push the page below it, they give way first.
+## Keeping edits on smaller screens
+
+In a mobile-first file Phone is Base, so an edit there reaches every size. A person can turn on
+"Keep edits on smaller screens" in Settings, Breakpoints (`src/lib/smallerBreakpointEdits.ts`; off by default,
+kept in local storage, for every project). Then, on any breakpoint narrower than Desktop, following
+targets that breakpoint's `width < X` query whatever the file's direction, and never a row that also
+holds above it (`rowsWithin`). Where Desktop has a query of its own, picking Base holds it and leaves the canvas.
+
 ## Where a picked row puts the canvas
 
 `rowPlacement` answers, and it only keeps a width at which following picks that very row, so the

@@ -169,6 +169,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'להסיר את {name}?',
   'settings.breakpoints.side.down': 'צר ממחשב שולחני',
   'settings.breakpoints.side.up': 'רחב ממחשב שולחני',
+  'settings.breakpoints.smallerEdits.info':
+    'עריכה בטלפון, או בנקודת שבירה אחרת צרה ממחשב שולחני, משנה רק את הגודל הזה וקטנים ממנו, גם בקובצי mobile-first. נשמר במכשיר הזה לכל הפרויקטים.',
+  'settings.breakpoints.smallerEdits.label': 'הגבלת עריכות למסכים קטנים יותר',
   'settings.breakpoints.sync.all': 'הכול',
   'settings.breakpoints.sync.apply': { one: 'עדכון מקום אחד', two: 'עדכון שני מקומות', other: 'עדכון {count} מקומות' },
   'settings.breakpoints.sync.checkFile': 'עדכון מקומות ב־{file}',

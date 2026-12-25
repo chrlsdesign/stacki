@@ -173,6 +173,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'Hapus {name}?',
   'settings.breakpoints.side.down': 'lebih sempit dari Desktop',
   'settings.breakpoints.side.up': 'lebih lebar dari Desktop',
+  'settings.breakpoints.smallerEdits.info':
+    'Perubahan di Ponsel, atau breakpoint lain yang lebih sempit dari Desktop, hanya mengubah ukuran itu dan yang lebih kecil, bahkan di file mobile-first. Disimpan di perangkat ini untuk semua proyek.',
+  'settings.breakpoints.smallerEdits.label': 'Batasi perubahan ke layar lebih kecil',
   'settings.breakpoints.sync.all': 'Semua',
   'settings.breakpoints.sync.apply': { other: 'Perbarui {count} tempat' },
   'settings.breakpoints.sync.checkFile': 'Perbarui tempat di {file}',

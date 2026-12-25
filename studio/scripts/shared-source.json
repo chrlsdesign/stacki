@@ -2919,6 +2919,7 @@
     "src/lib/projectPreference.ts",
     "src/lib/roleAccess.ts",
     "src/lib/searchText.ts",
+    "src/lib/smallerBreakpointEdits.ts",
     "src/lib/tusUpload.ts",
     "src/lib/seoHost.ts",
     "src/lib/settingsSections.ts",

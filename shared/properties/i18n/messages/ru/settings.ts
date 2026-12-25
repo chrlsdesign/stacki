@@ -179,6 +179,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': 'Удалить {name}?',
   'settings.breakpoints.side.down': 'уже десктопа',
   'settings.breakpoints.side.up': 'шире десктопа',
+  'settings.breakpoints.smallerEdits.info':
+    'Правка на телефоне или другой точке уже десктопа меняет только этот размер и меньшие, даже в файлах mobile-first. Сохраняется на этом устройстве для всех проектов.',
+  'settings.breakpoints.smallerEdits.label': 'Ограничивать правки меньшими экранами',
   'settings.breakpoints.sync.all': 'Все',
   'settings.breakpoints.sync.apply': {
     one: 'Обновить {count} место',

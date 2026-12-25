@@ -99,20 +99,23 @@ export function rowPlacement(
   rows: readonly FollowContext[],
   breakpoints: readonly ResolvedBreakpoint[],
   rootFontSizePx: number,
+  /** The Desktop device's width, given where following there may land on a query: Base is then held instead of moved to. */
+  desktopWidthPx: number | undefined,
   followKeyAt: (widthPx: number) => string,
 ): RowPlacement {
   assert(rootFontSizePx > 0, 'rowPlacement: a root font size is positive');
   const atContext = row.embedAtContext ?? '';
   if (row.key === '') {
+    const desktop: RowPlacement = desktopWidthPx === undefined || followKeyAt(desktopWidthPx) === '' ? { kind: 'desktop' } : { kind: 'none' };
     const base = baseCanvasTarget(
       rows.map((entry) => entry.embedAtContext ?? ''),
       rootFontSizePx,
     );
     switch (base.kind) {
       case 'width':
-        return followKeyAt(base.widthPx) === '' ? base : { kind: 'desktop' };
+        return followKeyAt(base.widthPx) === '' ? base : desktop;
       case 'desktop':
-        return base;
+        return desktop;
       case 'keep':
         return { kind: 'none' };
       default: {

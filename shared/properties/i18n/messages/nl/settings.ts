@@ -177,6 +177,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '{name} verwijderen?',
   'settings.breakpoints.side.down': 'smaller dan Desktop',
   'settings.breakpoints.side.up': 'breder dan Desktop',
+  'settings.breakpoints.smallerEdits.info':
+    'Een wijziging op Telefoon, of een ander breakpoint smaller dan Desktop, geldt alleen voor dat formaat en kleiner, ook in mobile-first-bestanden. Op dit apparaat opgeslagen voor alle projecten.',
+  'settings.breakpoints.smallerEdits.label': 'Wijzigingen op kleinere schermen houden',
   'settings.breakpoints.sync.all': 'Alle',
   'settings.breakpoints.sync.apply': { one: '{count} plek bijwerken', other: '{count} plekken bijwerken' },
   'settings.breakpoints.sync.checkFile': 'Plekken in {file} bijwerken',

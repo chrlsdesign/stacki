@@ -180,6 +180,9 @@ export const messages = {
   'settings.breakpoints.removeTitle': '{name} entfernen?',
   'settings.breakpoints.side.down': 'schmaler als Desktop',
   'settings.breakpoints.side.up': 'breiter als Desktop',
+  'settings.breakpoints.smallerEdits.info':
+    'Eine Änderung auf Smartphone oder einem anderen Breakpoint schmaler als Desktop wirkt nur auf diese Größe und kleinere, auch in Mobile-First-Dateien. Auf diesem Gerät für alle Projekte gespeichert.',
+  'settings.breakpoints.smallerEdits.label': 'Änderungen auf kleinere Bildschirme begrenzen',
   'settings.breakpoints.sync.all': 'Alle',
   'settings.breakpoints.sync.apply': { one: '{count} Stelle aktualisieren', other: '{count} Stellen aktualisieren' },
   'settings.breakpoints.sync.checkFile': 'Stellen in {file} aktualisieren',
