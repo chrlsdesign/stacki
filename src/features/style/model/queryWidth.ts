@@ -90,6 +90,30 @@ export function queryWidthSides(atContext: string, rootFontSizePx: number): Quer
   return { kind: 'sides', lower: bounds.some((bound) => bound.side === 'lower'), upper: bounds.some((bound) => bound.side === 'upper') };
 }
 
+/** A query with one bound: which side it limits, and where. */
+export interface QueryWidthSpan {
+  readonly side: 'lower' | 'upper';
+  readonly px: number;
+}
+
+/**
+ * The bound of a one-sided `@media` width query (`width < 48rem`, `min-width: 768px`), read by the same
+ * parser as canvasWidthForQuery. Undefined for a range and for anything that parser cannot measure.
+ */
+export function queryWidthSpan(query: string, rootFontSizePx: number): QueryWidthSpan | undefined {
+  assert(rootFontSizePx > 0, 'queryWidthSpan: a root font size is positive');
+  const media = /^@media\s+([\s\S]*)$/i.exec(query.trim());
+  if (media === null) {
+    return undefined;
+  }
+  const bounds = boundsOf((media[1] ?? '').trim().toLowerCase(), rootFontSizePx);
+  if (!Array.isArray(bounds) || bounds.length !== 1) {
+    return undefined;
+  }
+  const [only] = bounds;
+  return only === undefined ? undefined : { side: only.side, px: only.px };
+}
+
 /** Whether a canvas width is inside a query, and the interval it holds. */
 export type QueryWidthMatch =
   /** `lowerPx` is 0 and `upperPx` Infinity when the query has no bound on that side. */

@@ -14,7 +14,6 @@ import type { Declaration } from 'postcss';
 import {
   directDecls,
   createRuleAtRoot,
-  createRuleInAtRule,
   createNestedRule,
   createRuleInMedia,
   createRuleInQuery,
@@ -644,10 +643,7 @@ export function createRuleForWrite(
   if (!embedContext) {
     return createRuleAtRoot(region, selector, prop, { value, important }, where.templateWrappers ?? []);
   }
-  const block = listAtRuleBlocks(region).find((entry) => entry.atContext.join(' › ') === embedContext && entry.placement.kind === 'top-level');
-  return block
-    ? createRuleInAtRule(block.node, selector, prop, { value, important })
-    : createRuleInQuery(region, embedContext, selector, prop, { value, important });
+  return createRuleInQuery(region, embedContext, selector, prop, { value, important });
 }
 
 // A rule's own declarations of `prop`, looked up in the live postcss AST.

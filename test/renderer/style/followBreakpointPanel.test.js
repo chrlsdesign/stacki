@@ -140,3 +140,33 @@ test('while following, choosing Base moves the canvas to where Base is the layer
   assert.equal(shown(panel), 'Base');
   assert.ok(canvasRequests.length >= 1, 'a pick while following moves the canvas, then holds');
 });
+
+test('a class styled after another class still gets its Phone value, and Tablet does not take Phone over', async (context) => {
+  const css = '.card { gap: 1rem; }\n@media (width < 30rem) { .card { gap: 9rem; } }\n.grid { display: grid; gap: 1rem; }';
+  const panel = await mount(css, 400);
+  context.after(() => panel.unmount());
+  const setGap = async (value) => {
+    const input = [...panel.container.querySelectorAll('input')].find((candidate) =>
+      /gap/i.test(candidate.closest('.embed-editor_size-row')?.textContent ?? ''),
+    );
+    input.focus();
+    Object.getOwnPropertyDescriptor(panel.window.HTMLInputElement.prototype, 'value').set.call(input, value);
+    input.dispatchEvent(new panel.window.Event('input', { bubbles: true }));
+    input.dispatchEvent(new panel.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await panel.settle();
+  };
+  assert.match(shown(panel), /< 30rem/);
+  await setGap('3rem');
+  await resizeTo(panel, 700);
+  assert.match(shown(panel), /< 48rem/);
+  await setGap('2rem');
+  const written = panel.writes.at(-1).css;
+  const base = written.indexOf('.grid { display: grid; gap: 1rem; }');
+  const tablet = written.indexOf('row-gap: 2rem');
+  const phone = written.indexOf('row-gap: 3rem');
+  assert.ok(base >= 0, 'the base rule is untouched');
+  assert.ok(base < tablet, `Tablet comes after the base rule\n${written}`);
+  assert.ok(tablet < phone, `Phone comes after Tablet\n${written}`);
+  await resizeTo(panel, 400);
+  assert.match(shown(panel), /< 30rem/, 'both blocks of the query are one row');
+});

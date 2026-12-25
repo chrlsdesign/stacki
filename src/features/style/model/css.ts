@@ -30,6 +30,7 @@ export { type DeclarationValue, extractStyleRegions, parseRegion, splitEmbed, re
 
 export { atRuleQueryText, queryKey, splitQuery, countAtRuleQuery, renameAtRuleQuery } from './cssQueries';
 import { splitQuery } from './cssQueries';
+import { firstQueryStyling, isInSlot, querySlot } from './queryOrder';
 
 type WalkContext = {
   embedKey: string;
@@ -498,22 +499,7 @@ function placeNewRuleBody(rule: Rule): void {
  * value at a Webflow breakpoint that the embed doesn't yet have a query for.
  */
 export function createRuleInMedia(region: StyleRegion, params: string, selector: string, prop: string, declared: DeclarationValue): boolean {
-  if (!region.root) {
-    return false;
-  }
-  const want = squash(params);
-  const matching: AtRule[] = [];
-  region.root.walkAtRules('media', (atRule) => {
-    if (squash(atRule.params) === want) {
-      matching.push(atRule);
-    }
-  });
-  let target = matching[0];
-  if (!target) {
-    target = postcss.atRule({ name: 'media', params });
-    appendTopLevel(region.root, target);
-  }
-  return createRuleInAtRule(target, selector, prop, declared);
+  return createRuleInQuery(region, `@media ${params}`, selector, prop, declared);
 }
 
 /**
@@ -521,16 +507,96 @@ export function createRuleInMedia(region: StyleRegion, params: string, selector:
  * (`@container (width < 50em)`, or a ` › `-joined chain), reusing existing matching
  * at-rule blocks and creating any missing ones. Generalizes createRuleInMedia to
  * arbitrary @media/@container/@supports the user typed in the add-selector field.
+ *
+ * A block is reused only where the rule would take effect there; otherwise a second block
+ * for the query is written where it does (model/queryOrder.ts). The same query twice in one
+ * stylesheet is one row in the dropdown.
  */
 export function createRuleInQuery(region: StyleRegion, atContextKey: string, selector: string, prop: string, declared: DeclarationValue): boolean {
   if (!region.root) {
     return false;
   }
-  const container = ensureQueryChain(region.root, querySegments(atContextKey));
-  if (container === undefined || container.type === 'root') {
+  if (!prop.trim() || !declared.value.trim()) {
+    return false;
+  }
+  const segments = querySegments(atContextKey);
+  const [query] = segments;
+  const block =
+    segments.length === 1 && query !== undefined
+      ? blockTakingEffect(region, query, selector)
+      : (topLevelBlocks(region, segments)[0] ?? ensureQueryChain(region.root, segments));
+  if (block === undefined || block.type === 'root') {
     return false; // not a query, or no query segment
   }
-  return createRuleInAtRule(container, selector, prop, declared);
+  return createRuleInAtRule(block, selector, prop, declared);
+}
+
+// The block for one top-level `query` where a rule for `selector` takes effect: one that already
+// styles it, else one that sits in its slot, else a new one put there. Undefined when `query` is no at-rule.
+function blockTakingEffect(region: StyleRegion, query: string, selector: string): AtRule | undefined {
+  const parts = splitQuery(query);
+  if (region.root === undefined || parts === undefined) {
+    return undefined;
+  }
+  const blocks = topLevelBlocks(region, [query]);
+  const styling = blocks.find((block) => findChildRuleBySelector(block, selector) !== undefined);
+  if (styling !== undefined) {
+    return styling;
+  }
+  for (const block of blocks) {
+    const parent = blockContainer(block);
+    if (parent !== undefined && isInSlot(parent, block, querySlot(parent, query, selector))) {
+      return block;
+    }
+  }
+  // A block added from the dropdown and still empty is moved instead of left behind: it styles nothing yet.
+  const empty = blocks.find((block) => (block.nodes ?? []).length === 0);
+  const container = (blocks[0] === undefined ? undefined : blockContainer(blocks[0])) ?? region.root;
+  empty?.remove();
+  const block = empty ?? postcss.atRule({ name: parts.name.toLowerCase(), params: parts.params });
+  insertBlock(container, block, querySlot(container, query, selector).before);
+  return block;
+}
+
+// The blocks written for a query chain outside any rule, in source order.
+function topLevelBlocks(region: StyleRegion, segments: readonly string[]): readonly AtRule[] {
+  const want = squash(segments.join(' › '));
+  return listAtRuleBlocks(region)
+    .filter((entry) => entry.placement.kind === 'top-level' && squash(entry.atContext.join(' › ')) === want)
+    .map((entry) => entry.node);
+}
+
+// What a top-level query block sits in: the stylesheet, or the `@layer` around it.
+function blockContainer(block: AtRule): Root | AtRule | undefined {
+  const parent = block.parent;
+  return parent !== undefined && isBlockContainer(parent) ? parent : undefined;
+}
+
+const isBlockContainer = (node: NonNullable<AtRule['parent']> | Root | AtRule): node is Root | AtRule => node.type === 'root' || node.type === 'atrule';
+
+// Put a new block on lines of its own above `next`, or at the end without one.
+function insertBlock(container: Root | AtRule, block: Rule | AtRule, next: ChildNode | undefined): void {
+  if (next === undefined) {
+    if (container.type === 'root') {
+      appendTopLevel(container, block);
+      return;
+    }
+    container.append(block);
+    placeChild(container, block);
+    return;
+  }
+  // A comment on the lines above `next` is about `next`, and stays with it.
+  let anchor = next;
+  for (let above = anchor.prev(); above?.type === 'comment' && (above.raws.before ?? '').includes('\n'); above = anchor.prev()) {
+    anchor = above;
+  }
+  const before = anchor.raws.before ?? '';
+  const isFirst = anchor.prev() === undefined;
+  const lineIndent = before.includes('\n') ? before.slice(before.lastIndexOf('\n') + 1) : '';
+  container.insertBefore(anchor, block);
+  block.assign({ raws: { ...block.raws, before: isFirst || before.includes('\n') ? before : `\n${lineIndent}`, after: `\n${lineIndent}` } });
+  anchor.assign({ raws: { ...anchor.raws, before: before.includes('\n') ? before : `\n${lineIndent}` } });
+  assert(block.next() === anchor, 'insertBlock: the new block sits right above its anchor');
 }
 
 /**
@@ -659,11 +725,16 @@ export function createRuleAtRoot(
   const container = wrapperContainer(region.root, wrappers);
   if (container !== undefined) {
     openEmptyWrapper(container);
+    const query = firstQueryStyling(container, selector);
+    if (query !== undefined && findChildRuleBySelector(container, selector) === undefined) {
+      insertBlock(container, postcss.rule({ selector }), query);
+    }
     return createRuleInAtRule(container, selector, prop, declared);
   }
-  // Attached first, as in createRuleInAtRule, so the body indents from the rule's line.
+  // Attached first, as in createRuleInAtRule, so the body indents from the rule's line. Above the
+  // selector's breakpoints: below them the base value would win at every size (model/queryOrder.ts).
   const rule = postcss.rule({ selector });
-  appendTopLevel(region.root, rule);
+  insertBlock(region.root, rule, firstQueryStyling(region.root, selector));
   setDeclOnRule(rule, cleanProp, { value: cleanValue, important: declared.important });
   placeNewRuleBody(rule);
   return true;
