@@ -12,6 +12,7 @@
 /** Run a field's blur-commit and return focus (and the caret) to it. */
 export function commitInPlace(element: HTMLInputElement | HTMLTextAreaElement): void {
   const { selectionStart, selectionEnd } = element;
+  const atEnd = selectionStart === element.value.length;
   element.blur();
   element.focus();
   // After focus, because a field that selects its text on focus would otherwise
@@ -19,7 +20,8 @@ export function commitInPlace(element: HTMLInputElement | HTMLTextAreaElement): 
   // The platform reports "no selection" as null (a number or color field).
   if (selectionStart !== null && selectionEnd !== null) {
     try {
-      element.setSelectionRange(selectionStart, selectionEnd);
+      // A commit can change the text's length (typed math becomes its answer): the end stays the end.
+      element.setSelectionRange(atEnd ? element.value.length : selectionStart, atEnd ? element.value.length : selectionEnd);
     } catch {
       /* a field whose type has no selection (number, color) — nothing to put back */
     }

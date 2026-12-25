@@ -11,10 +11,12 @@ export { commitInPlace } from '../../../ui/commitInPlace';
 /** The same for a token editor: blur writes, focus returns, the caret goes back to its offset. */
 export function commitTokenFieldInPlace(element: HTMLElement): void {
   const offset = caretOffset(element);
+  const atEnd = offset !== undefined && offset >= (element.textContent ?? '').length;
   element.blur();
   element.focus();
   // After focus, because focusing settles the caret behind a chip-only value.
   if (offset !== undefined) {
-    setCaretOffset(element, offset);
+    // A commit can change the text's length (typed math becomes its answer): the end stays the end.
+    setCaretOffset(element, atEnd ? (element.textContent ?? '').length : offset);
   }
 }

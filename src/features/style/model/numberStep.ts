@@ -196,6 +196,11 @@ const SCRUB_UNITS = new Set([
   'fr',
 ]);
 
+/** Whether `unit` is one a number can carry here: a CSS unit, `%`, or none. */
+export function isNumericUnit(unit: string): boolean {
+  return SCRUB_UNITS.has(unit.toLowerCase());
+}
+
 // A run is only a value if nothing glues it to the token on its left. `#` starts a hex
 // color; a word character or hyphen means we're inside an identifier (`--space-4`,
 // `col-2`) where the digits are part of a name, not a length. A real minus sign is
@@ -205,7 +210,7 @@ function isScrubbable(text: string, run: NumberRun): boolean {
   if (before !== undefined && /[\w#-]/.test(before)) {
     return false;
   }
-  return SCRUB_UNITS.has(run.unit.toLowerCase());
+  return isNumericUnit(run.unit);
 }
 
 /**

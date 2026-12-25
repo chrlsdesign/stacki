@@ -2803,6 +2803,7 @@
     "src/features/style/model/selectorParse.ts",
     "src/features/style/model/selectorScope.ts",
     "src/features/style/model/selectors.ts",
+    "src/features/style/model/sizeMath.ts",
     "src/features/style/model/spacingShorthand.ts",
     "src/features/style/model/styleDisplay.ts",
     "src/features/style/model/styleQuery.ts",

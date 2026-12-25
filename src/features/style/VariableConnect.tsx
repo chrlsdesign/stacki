@@ -14,6 +14,7 @@ import { useExitRestore } from './pickerExit';
 import { varTypeAllowed, useSharedVars } from './sharedVars';
 import { VariablePicker } from './VariablePicker';
 import VariableHint from './VariableHint';
+import { committedText } from './model/sizeMath';
 import { useDeclaredValue } from './model/computedStyle';
 import { customValueSeed, customValueWrites, type CustomValueSeed } from './model/customValueSeed';
 import { type Chip, CHIP_MARK, fieldText, type PressedChip, pressedChip, serializeTokens, TokenField } from './TokenField';
@@ -432,7 +433,7 @@ function useVariableConnect({ prop, code, canvasProperty, children }: VariableCo
   const applied = useAppliedVariable({ value: value || hintValue, open, focused: active, prop });
   // Render the token editor while a variable is applied, or while it still has focus.
   const showToken = applied.isVar || active || !!code;
-  const field = useWrappedField(children);
+  const field = useWrappedField(children, prop);
   const chipText = applied.binding ?? applied.varText;
   const liveValue = (): string => fieldLiveValue(editorRef, field.inputRef, chipText, value);
   const { selectionRef, readCaret } = useCaretTracker(editorRef, field.inputRef);
@@ -737,7 +738,10 @@ function valueChips({
 //
 // Hand the token editor a ref to the real <input> so it can push serialized edits back
 // through the field's own onChange/commit; merge with any ref the child already carries.
-function useWrappedField(children: ReactNode) {
+//
+// A blur is the field's one commit (Enter blurs too), so plain math is worked out here,
+// for the bare input and the token editor alike (model/sizeMath.ts).
+function useWrappedField(children: ReactNode, prop: string | undefined) {
   const inputRef = useRef<FieldRefValue>(null);
   const child = isValidElement<ChildFieldProps>(children) ? children : undefined;
   const attachRef = (element: FieldRefValue) => {
@@ -746,7 +750,6 @@ function useWrappedField(children: ReactNode) {
       updateChildRef(child, element);
     }
   };
-  const prepared = child ? cloneElement(child, { ref: attachRef }) : children;
   const childClass = child?.props.className ?? 'u-input';
   // The wrapped input's own focus/blur handlers (draft guard + commit). We call them
   // directly from the token editor rather than dispatching synthetic focus events —
@@ -768,7 +771,42 @@ function useWrappedField(children: ReactNode) {
     target: inputRef.current,
     currentTarget: inputRef.current,
   });
-  return { inputRef, prepared, childClass, childHandlers, childHandlersRef, fakeEvent };
+  // The field's text when it took focus: what an edit is measured against.
+  const beforeRef = useRef('');
+  const noteFocus = (): void => {
+    beforeRef.current = inputRef.current?.value ?? '';
+  };
+  const committed = (typed: string): string => committedText(typed, beforeRef.current, prop);
+  // Drive the controlled field directly. This guarantees its draft becomes the finished
+  // text before the latest blur closure commits it; a synthetic DOM input event could
+  // remain batched and commit the original instead. Only text that differs from the
+  // field's goes through its change. A change is an edit to the field (LiveTextInput's blur
+  // commits after one), so pushing the text it already held made every blur a write: a chip
+  // pressed twice to toggle its picker passes focus through the field, and that blur wrote
+  // the shown value into the rule (soak SP-10).
+  const settle = (final: string): void => {
+    const input = inputRef.current;
+    if (input !== null && input.value !== final) {
+      flushSync(() => {
+        setInputValue(input, final);
+        childHandlersRef.current?.onChange?.(fakeEvent());
+      });
+    }
+  };
+  const prepared = child
+    ? cloneElement(child, {
+        ref: attachRef,
+        onFocus: (event: unknown) => {
+          noteFocus();
+          childHandlersRef.current?.onFocus?.(event);
+        },
+        onBlur: (event: unknown) => {
+          settle(committed(inputRef.current?.value ?? ''));
+          childHandlersRef.current?.onBlur?.(event);
+        },
+      })
+    : children;
+  return { inputRef, prepared, childClass, childHandlers, childHandlersRef, fakeEvent, noteFocus, committed, settle };
 }
 
 type WrappedField = ReturnType<typeof useWrappedField>;
@@ -823,28 +861,12 @@ function tokenFieldHandlers({
   return {
     onFocusField: () => {
       setActive(true);
+      field.noteFocus();
       field.childHandlers?.onFocus?.(field.fakeEvent());
     },
     onCommit: (shown: string) => {
       // A blur while a preview shows commits the value the chooser opened on, never the preview.
-      const final = guard.restoredValue() ?? shown;
-      const input = field.inputRef.current;
-      // Only text that differs from the field's goes through its change. A change is an edit to
-      // the field (LiveTextInput's blur commits after one), so pushing the text it already held
-      // made every blur a write: a chip pressed twice to toggle its picker passes focus through
-      // the field, and that blur wrote the shown value into the rule (soak SP-10).
-      if (input) {
-        if (input.value !== final) {
-          // Drive the controlled field directly. This guarantees its draft becomes
-          // the serialized expression before the latest blur closure commits it;
-          // a synthetic DOM input event could remain batched and commit the original
-          // bare variable instead.
-          flushSync(() => {
-            setInputValue(input, final);
-            field.childHandlersRef.current?.onChange?.(field.fakeEvent());
-          });
-        }
-      }
+      field.settle(guard.restoredValue() ?? field.committed(shown));
       field.childHandlersRef.current?.onBlur?.(field.fakeEvent());
       setActive(false);
     },
