@@ -42,6 +42,7 @@ import {
   takeTypedPath,
 } from './editorModel';
 import { EMBED_ONLY_PROPS } from './ResolvedRows';
+import { unpickedEditSelector } from '../model/elementTokens';
 import { isGlobalSelector } from '../model/selectors';
 import { asQuery } from './SelectorPicker';
 import { useEditorRefs, useBusyState, useScanState, useSelectionState, useNativeState, usePendingWrites } from './useEditorFoundation';
@@ -862,11 +863,12 @@ export function useAutoSelect(
   selectorPick: ReturnType<typeof useSelectorPick>,
 ) {
   const { nativeModelRef } = nativeState;
-  const { snapshot } = elementTokens;
+  const { tokens } = elementTokens;
   const { selectActiveSelector } = selectorPick;
 
   // First edit with no chip selected: pick a default target — the element's first
-  // applied Webflow class (edit it natively), else its tag (edit it in an embed) —
+  // applied Webflow class (edit it natively), else its first class or, without one,
+  // its tag (edit it in an embed) —
   // select it for the UI and return the route to write THIS edit to (state won't
   // update in time). Undefined → nothing to style.
   const autoSelectForEdit = (): { native: number } | { embedSelector: string } | undefined => {
@@ -877,10 +879,10 @@ export function useAutoSelect(
       selectActiveSelector(`.${base.className}`);
       return { native: baseIndex };
     }
-    const tag = snapshot?.tag;
-    if (tag) {
-      selectActiveSelector(tag);
-      return { embedSelector: tag };
+    const selector = unpickedEditSelector(tokens);
+    if (selector !== undefined) {
+      selectActiveSelector(selector);
+      return { embedSelector: selector };
     }
     return undefined;
   };

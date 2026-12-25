@@ -4,6 +4,7 @@
 
 import type { ClassToken } from '../components/ClassPicker';
 import type { ElementSnapshot } from './styleTypes';
+import { isUtilityClassName } from './defaultSelector';
 import { webflowClassToCss } from './webflow';
 import { isInternalAttribute } from '../../../../shared/core/internalAttributes';
 
@@ -133,4 +134,15 @@ export function tokensToSelector(selectedNames: string[], tokens: ClassToken[]):
     }
   }
   return selector;
+}
+
+/**
+ * What an edit made with no selector picked styles: the element's first regular class,
+ * else its tag. The tag is every such element on the site, so an `<h1 class="hero_title">`
+ * is styled through its class even while that class has no rule. A utility
+ * (`u-text-center`) is no element's own, so it is passed over.
+ */
+export function unpickedEditSelector(tokens: ClassToken[]): string | undefined {
+  const own = tokens.find((token) => token.kind === 'class' && !isUtilityClassName(token.label ?? '')) ?? tokens.find((token) => token.kind === 'tag');
+  return own === undefined ? undefined : tokensToSelector([own.name], tokens);
 }
