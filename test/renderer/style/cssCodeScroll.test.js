@@ -3,17 +3,17 @@
 //   node test/renderer/style/cssCodeScroll.test.js
 //
 // Goal: `background-color: var(--light-100);` and a long `transition` each stay
-// on one line, in the editable rule and in the read-only preview, and the box
-// around them keeps working: it scrolls both ways inside the panel's width, the
-// caret stays visible while typing at the end of a long line, the dimmed
+// on one line, in the picked rule's code and in the preview of several, and the box
+// around them keeps working: it scrolls both ways inside the panel's width, the dimmed
 // selectors around a nested rule stay in step with the rule, and the sideways
 // bar sits below the last line instead of over it. The clip-path code shares
-// CodeEditor and must keep wrapping.
+// CodeEditor and must keep wrapping. The picked rule's code is only read: no key
+// changes it or is taken from the app (Tab, undo), and its text can be selected and copied.
 //
-// Method: the real EditableCssRule, CssCodePreview and clip-path CodeEditor with
+// Method: the real CssRuleCode, CssCodePreview and clip-path CodeEditor with
 // the app's stylesheets, built and laid out in Electron, because jsdom has no
 // layout and every fault here is one of layout. Each box sits in a 280px panel
-// and is measured as drawn; typing is replayed as `input.type` transactions. What
+// and is measured as drawn; keys are the browser's own, sent to the window. What
 // a page cannot measure, the scrollbar track's inset, is read from the stylesheet.
 // Each measure waits, bounded, for the layout to hold still instead of a fixed sleep.
 // Without Electron the layout half is skipped, as popoverDropdown.test.js does.
@@ -66,7 +66,8 @@ const check = (what, condition, detail) => {
     import './src/features/style/tokens.css'
     import './src/features/style/utilities.css'
     import { CodeEditor } from './src/features/style/components/CssCodeEditor'
-    import { CssCodePreview, EditableCssRule } from './src/features/style/embed/QueryForms'
+    import { CssCodePreview, CssRuleCode } from './src/features/style/embed/QueryForms'
+    import { undoIsTheFields } from './src/app/model/appKeys'
 
     const LONG = 'transition: background-color 200ms ease, color 200ms ease, transform 300ms cubic-bezier(0.2, 0, 0, 1);'
     const SHORT = 'background-color: var(--light-100);'
@@ -81,12 +82,17 @@ const check = (what, condition, detail) => {
         <section className="embed-editor_css-code is-open"><div className="embed-editor_css-code-body">{children}</div></section>
       </div>
     )
-    const ignore = () => undefined
+    const LiveRule = () => {
+      const [color, setColor] = React.useState('red')
+      window.setLiveColor = setColor
+      return <CssRuleCode rule={nested(['color: ' + color + ';', 'width: ;'])} />
+    }
     createRoot(document.getElementById('root')).render(
       <>
-        <Panel id="rule"><EditableCssRule rule={nested([SHORT, LONG, 'color: red;'])} busy={false} onSave={ignore} /></Panel>
-        <Panel id="tall-rule"><EditableCssRule rule={nested([...manyLines, LONG])} busy={false} onSave={ignore} /></Panel>
-        <Panel id="short-rule"><EditableCssRule rule={nested(['color: red;'])} busy={false} onSave={ignore} /></Panel>
+        <Panel id="rule"><CssRuleCode rule={nested([SHORT, LONG, 'color: red;'])} /></Panel>
+        <Panel id="tall-rule"><CssRuleCode rule={nested([...manyLines, LONG])} /></Panel>
+        <Panel id="short-rule"><CssRuleCode rule={nested(['color: red;'])} /></Panel>
+        <Panel id="live"><LiveRule /></Panel>
         <Panel id="preview"><CssCodePreview view={previewOf([SHORT, LONG, 'color: red;'])} ariaLabel="Preview" /></Panel>
         <Panel id="tall-preview"><CssCodePreview view={previewOf([...manyLines, LONG])} ariaLabel="Tall preview" /></Panel>
         <Panel id="clip">
@@ -95,6 +101,7 @@ const check = (what, condition, detail) => {
       </>,
     )
     window.viewOf = (element) => EditorView.findFromDOM(element)
+    window.undoIsTheFields = undoIsTheFields
   `;
   await esbuild.build({
     stdin: { contents: entry, resolveDir: ROOT, loader: 'jsx' },
@@ -151,6 +158,54 @@ const check = (what, condition, detail) => {
          },
        });
        const out = await win.webContents.executeJavaScript(fs.readFileSync(${JSON.stringify(measurePath)}, 'utf8'));
+       const page = (code) => win.webContents.executeJavaScript(code);
+       const press = async (keyCode, modifiers = []) => {
+         win.webContents.sendInputEvent({ type: 'keyDown', keyCode, modifiers });
+         if (keyCode.length === 1 && modifiers.length === 0) {
+           win.webContents.sendInputEvent({ type: 'char', keyCode });
+         }
+         win.webContents.sendInputEvent({ type: 'keyUp', keyCode, modifiers });
+         // The page answers after the keys sent before it have been handled.
+         await page('new Promise((resolve) => requestAnimationFrame(() => resolve(true)))');
+       };
+       win.webContents.focus();
+       await page(${JSON.stringify(`
+         window.liveView = window.viewOf(document.querySelector('#live .cm-editor'));
+         window.undoSeen = undefined;
+         window.copiedText = undefined;
+         document.addEventListener('keydown', (event) => { if (event.key === 'z') { window.undoSeen = event.defaultPrevented; } });
+         document.addEventListener('copy', (event) => { window.copiedText = event.clipboardData.getData('text/plain'); });
+         window.liveView.focus();
+         window.liveBefore = window.liveView.state.doc.toString();
+         true
+       `)});
+       for (const key of ['x', '-', 'Backspace', 'Delete', 'Enter']) {
+         await press(key);
+       }
+       const command = process.platform === 'darwin' ? 'meta' : 'control';
+       await press('z', [command]);
+       await press('a', [command]);
+       await press('Backspace');
+       await page("document.execCommand('copy')");
+       out.keys = await page(${JSON.stringify(`({
+         before: window.liveBefore,
+         after: window.liveView.state.doc.toString(),
+         editable: document.activeElement.isContentEditable,
+         undoPrevented: window.undoSeen,
+         undoIsTheFields: window.undoIsTheFields(),
+         copied: window.copiedText,
+         caretShown: [...document.querySelectorAll('#live .cm-cursor')].some((caret) => caret.getClientRects().length > 0),
+         createChips: document.querySelectorAll('#live .code-chip.is-create').length,
+         chipRoles: [...document.querySelectorAll('#live [data-code-chip]')].map((chip) => chip.getAttribute('role')),
+       })`)});
+       await press('Tab');
+       out.keys.focusLeft = await page("!document.querySelector('#live').contains(document.activeElement)");
+       await page("window.setLiveColor('blue')");
+       out.keys.live = (await pollUntil({
+         what: 'the outside value shown',
+         read: () => page('window.liveView.state.doc.toString()'),
+         until: (text) => text.includes('blue'),
+       })).value;
        console.log(JSON.stringify(out));
        app.quit();
      });`,
@@ -208,10 +263,21 @@ function assertLayout(out) {
   const pitches = rule.lineTops.slice(1).map((top, index) => Math.round((top - rule.lineTops[index]) * 10));
   check('and sit at the same line pitch', new Set(pitches).size === 1, JSON.stringify(rule.lineTops));
 
-  const caret = out.caret;
-  check('typing scrolled the box', caret.scrollLeft > 0, JSON.stringify(caret));
-  check('the caret stays right of the box’s left edge', caret.left >= caret.boxLeft, JSON.stringify(caret));
-  check('and left of its right edge', caret.left <= caret.boxRight, JSON.stringify(caret));
+  const keys = out.keys;
+  check('no key changes a rule that is only read', keys.after === keys.before, JSON.stringify(keys));
+  check('the box is still a field to the app’s own keys, so Delete there removes no element', keys.editable, JSON.stringify(keys));
+  check('it shows no caret, so it does not ask for typing', keys.caretShown === false, JSON.stringify(keys));
+  check('⌘Z there is left for the app’s undo', keys.undoPrevented === false, JSON.stringify(keys));
+  check('and the app takes it', keys.undoIsTheFields === false, JSON.stringify(keys));
+  check('its whole text is selected and copied as written', keys.copied === keys.before, JSON.stringify(keys));
+  check('a value set from outside still shows', keys.live.includes('color: blue;'), JSON.stringify(keys));
+  check('Tab leaves the box', keys.focusLeft, JSON.stringify(keys));
+  check('a value still to be written has no plus to press', keys.createChips === 0, JSON.stringify(keys));
+  check(
+    'a chip that shows its value is a picture, not a button',
+    keys.chipRoles.length > 0 && keys.chipRoles.every((role) => role === 'img'),
+    JSON.stringify(keys),
+  );
 
   check('a rule that fits has no bar', out['short-rule'].height === out['short-rule'].clientHeight, JSON.stringify(out['short-rule']));
   check('the clip-path code still wraps', out.clip.wrapping, JSON.stringify(out.clip));
@@ -276,35 +342,11 @@ async function measure() {
       textGapRight: viewportRight - textRect(last).right,
     };
   };
-  const caretWhileTyping = async () => {
-    const view = window.viewOf(document.querySelector('#rule .cm-editor'));
-    const longLine = Array.from({ length: view.state.doc.lines }, (_, index) => view.state.doc.line(index + 1)).sort(
-      (left, right) => right.length - left.length,
-    )[0];
-    view.dispatch({ selection: { anchor: longLine.to }, scrollIntoView: true });
-    for (let typed = 0; typed < 30; typed += 1) {
-      const head = view.state.selection.main.head;
-      view.dispatch({ changes: { from: head, insert: 'x' }, selection: { anchor: head + 1 }, scrollIntoView: true, userEvent: 'input.type' });
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    }
-    // CodeMirror scrolls the caret into view in its next measure cycle: wait, bounded, until the
-    // sideways scroll holds still between two polls.
-    let scrollLeftLast = -1;
-    for (let poll = 0; poll < 100 && view.scrollDOM.scrollLeft !== scrollLeftLast; poll += 1) {
-      scrollLeftLast = view.scrollDOM.scrollLeft;
-      await wait(50);
-    }
-    const coordinates = view.coordsAtPos(view.state.selection.main.head);
-    const bounds = view.scrollDOM.getBoundingClientRect();
-    return { left: coordinates.left, boxLeft: bounds.left, boxRight: bounds.left + view.scrollDOM.clientWidth, scrollLeft: view.scrollDOM.scrollLeft };
-  };
-
   const out = {};
   for (const id of ['rule', 'short-rule', 'preview', 'clip']) {
     out[id] = sizes(id);
   }
   out['tall-rule'] = await scrolledToEnd('tall-rule');
   out['tall-preview'] = await scrolledToEnd('tall-preview');
-  out.caret = await caretWhileTyping();
   return out;
 }

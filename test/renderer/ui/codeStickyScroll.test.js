@@ -183,7 +183,7 @@ const STYLE = lines(
     assert.equal(rows().length, 0, 'the Code panel has no pinned rows');
     assert.ok(!document.querySelector('.cm-sticky-scroll'), 'nor a stack to hold them');
 
-    // The Style panel's CSS Code box, as EditableCssRule mounts it, scrolled inside a nested rule.
+    // The Style panel's CSS Code box, as an editor that takes typing, scrolled inside a nested rule.
     await React.act(async () =>
       root.render(
         React.createElement(CssCodeEditor, {

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { snapshotTokens } from '../model/elementTokens';
 import { groupMemberToSplit } from '../model/resolved';
 import type { Declaration } from 'postcss';
-import { addDeclaration, appendDecl, directDecls, removeRule, removeRuleIfEmpty, replaceRuleCss, splitRuleSelectorAt } from '../model/css';
+import { addDeclaration, appendDecl, directDecls, removeRule, removeRuleIfEmpty, splitRuleSelectorAt } from '../model/css';
 import { parseSelectorList } from '../model/selectors';
 import { clearPaddingSides, isPaddingProperty, setPaddingDeclaration } from '../model/spacingShorthand';
 import { getHost, type ClassOutcome } from '../model/host';
@@ -331,16 +331,12 @@ export function useLiveEdits(
 // Revert live writes, remove a rule, and save a rule's CSS.
 export function useRuleActions(
   editorRefs: ReturnType<typeof useEditorRefs>,
-  busyState: ReturnType<typeof useBusyState>,
   pendingWrites: ReturnType<typeof usePendingWrites>,
   splitForEditHook: ReturnType<typeof useSplitForEdit>,
   applyEditHook: ReturnType<typeof useApplyEdit>,
   liveEdits: ReturnType<typeof useLiveEdits>,
 ) {
-  const translate = useTranslate();
-  const translateDescribed = useTranslateDescribed();
   const { inComponentRef } = editorRefs;
-  const { setSaveError } = busyState;
   const { documentByKey, markPending } = pendingWrites;
   const { splitForEdit } = splitForEditHook;
   const { applyEdit } = applyEditHook;
@@ -392,20 +388,7 @@ export function useRuleActions(
     },
     [applyEdit, splitForEdit],
   );
-  const onSaveCssRule = useCallback(
-    (rule: ParsedRule, css: string) => {
-      void applyEdit(rule, () => {
-        const result = replaceRuleCss(rule, css);
-        if (!result.ok) {
-          setSaveError(translate('styleModel.embed.hook.invalidCss', { reason: translateDescribed({ message: result.error, messageRef: result.errorRef }) }));
-          return false;
-        }
-        return true;
-      });
-    },
-    [applyEdit, setSaveError, translate, translateDescribed],
-  );
-  return { onRemoveRule, onRevertProp, onSaveCssRule };
+  return { onRemoveRule, onRevertProp };
 }
 
 // Open an embed on the canvas, and keep the resolved view for the next mount.

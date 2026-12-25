@@ -151,7 +151,7 @@ export const messages = {
   'styleModel.embed.add.suggestions': 'CSSプロパティ',
   'styleModel.embed.add.value': '値',
   'styleModel.embed.add.valuePlaceholder': 'value', // same
-  'styleModel.embed.branch.declarations': '{branch}のスタイル宣言。変更は自動で保存されます',
+  'styleModel.embed.branch.declarations': '{branch}のスタイル宣言（読み取り専用）',
   'styleModel.embed.branch.editing': '編集中：{branch}',
   'styleModel.embed.branch.pickerLabel': '編集するstyle属性の分岐',
   'styleModel.embed.card.addIn': 'カスタムスタイルの追加先：',
@@ -185,7 +185,6 @@ export const messages = {
   'styleModel.embed.chip.titleCode': '{label} — コードで記述されており、設定で編集します',
   'styleModel.embed.chip.titleIdle': '{label} — この要素のstyle属性',
   'styleModel.embed.hook.classNotOnElement': '{selector}は要素に付いていないため（{reason}）、ルールは書き込まれませんでした。',
-  'styleModel.embed.hook.invalidCss': '無効なCSS：{reason}',
   'styleModel.embed.hook.nativeApplyFailed': 'Webflowがこのクラスに{prop}をネイティブに適用できなかったため、代わりに埋め込みに保存しました。',
   'styleModel.embed.hook.nativeApplyFailedReason':
     'Webflowがこのクラスに{prop}をネイティブに適用できなかったため（{reason}）、代わりに埋め込みに保存しました。',
@@ -246,7 +245,7 @@ export const messages = {
   'styleModel.embed.query.codeCollapse': 'CSSコードを折りたたむ',
   'styleModel.embed.query.codeExpand': 'CSSコードを展開',
   'styleModel.embed.query.codeTitle': 'CSSコード',
-  'styleModel.embed.query.editableCss': '{rule}の編集可能なCSS。変更は自動で保存されます',
+  'styleModel.embed.query.ruleCss': '{rule}のCSS（読み取り専用）',
   'styleModel.embed.query.howToAdd': 'クエリの追加方法',
   'styleModel.embed.query.matching': 'この要素に一致するCSS',
   'styleModel.embed.query.nest': 'ネスト',

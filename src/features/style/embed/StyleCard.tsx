@@ -68,11 +68,10 @@ export function StyleCard(card: StyleCardProps) {
         model={card.model}
         activeSelector={activeSelector}
         visibleSelectors={visibleSelectors}
-        editableRule={resolved.selectedRule ?? undefined}
+        pickedRule={resolved.selectedRule ?? undefined}
         busy={busy}
         open={card.cssCodeOpen}
         onToggle={card.onToggleCssCode}
-        onSave={card.onSaveCssRule}
         inlineCode={card.inlineCode}
       />
 

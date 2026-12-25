@@ -96,7 +96,7 @@ export function handleHistoryKey(event: KeyboardEvent, keys: AppKeys): boolean {
     // value half-typed in a box is not a step on the page's stack, and taking
     // the key for the page threw the typing's undo away whenever the page had
     // anything to undo.
-    if (inEditable()) {
+    if (undoIsTheFields()) {
       return true;
     }
     const history = keys.historyRef.current;
@@ -505,6 +505,14 @@ export function inEditable(): boolean {
     return true;
   }
   return active instanceof HTMLElement && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+}
+
+/**
+ * Whether undo belongs to what has focus. A code box that is only read (the Style panel's CSS Code) is a field to every
+ * other key, but holds no typing to undo: there the page's own step is meant.
+ */
+export function undoIsTheFields(): boolean {
+  return inEditable() && document.activeElement?.getAttribute('aria-readonly') !== 'true';
 }
 
 // The component file a caller already named: the instances popup names a component by

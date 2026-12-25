@@ -527,7 +527,7 @@ const contrastRatio = (first, second) => {
   );
   check('and stops spinning', panelSpinner() === null);
   check('the initially selected core class filters the CSS view', codeText().includes('.card {') && !codeText().includes('div {'), codeText());
-  check('the initially selected core class opens an editable CSS box', panel.querySelector('.embed-editor_css-code-editor .cm-editor') !== null);
+  check('the initially selected core class opens its CSS box', panel.querySelector('.embed-editor_css-code-editor .cm-editor') !== null);
   panelChips()
     .find((chip) => chip.textContent === '.card')
     ?.click();
@@ -547,43 +547,21 @@ const contrastRatio = (first, second) => {
     (pressed) => pressed === 'true',
   );
   const editorElement = await settle(
-    'the editable CSS box for .card',
+    'the CSS box for .card',
     () => panel.querySelector('.embed-editor_css-code-editor .cm-editor'),
     (element) => element !== null && !codeText().includes('div {'),
   );
-  check('an individually selected selector has an editable CSS box', editorElement !== null);
+  check('an individually selected selector has its own CSS box', editorElement !== null);
   if (editorElement) {
     const editor = EditorView.findFromDOM(editorElement);
-    const nextCss = '.card { color: blue }';
-    editor.dispatch({
-      changes: { from: 0, to: editor.state.doc.length, insert: nextCss },
-      selection: { anchor: nextCss.length },
-    });
-    // The write follows a typing debounce, and the style panel re-reads the rule after it: wait for both.
-    await settle(
-      'the edit written and the style panel refreshed',
-      () => ({ written: writtenCss.includes('.card { color: blue }'), color: panel.querySelector('[data-prop="color"]')?.value }),
-      (state) => state.written && state.color === 'blue',
-    );
-    check('typing in the CSS box automatically writes the selected rule', writtenCss.includes('.card { color: blue }'));
-    const currentEditorElement = panel.querySelector('.embed-editor_css-code-editor .cm-editor');
-    check(
-      'autosave does not remount the editor or move its caret',
-      currentEditorElement === editorElement && editor.state.selection.main.head === editor.state.doc.length,
-      `same element: ${currentEditorElement === editorElement}; ` + `caret: ${editor.state.selection.main.head}; length: ${editor.state.doc.length}`,
-    );
-    check('the autosaving editor has no manual Save CSS button', !panel.textContent.includes('Save CSS'));
-    check(
-      'the style panel refreshes from the edited CSS',
-      panel.querySelector('[data-prop="color"]')?.value === 'blue',
-      panel.querySelector('[data-prop="color"]')?.value,
-    );
-    editor.dispatch({
-      changes: { from: 0, to: editor.state.doc.length, insert: '.card { color:' },
-    });
-    // An absence: no state says a write will never come, so this one waits out the typing debounce and more.
+    const shown = editor.state.doc.toString();
+    // As a key press edits: a second rule in the box is what used to be saved again beside itself.
+    editor.dispatch({ changes: { from: shown.length, insert: '\n.card:hover { color: red }' }, userEvent: 'input.type' });
+    check('typing in the CSS box changes nothing in it', editor.state.doc.toString() === shown, editor.state.doc.toString());
+    // An absence: no state says a write will never come, so this one waits out the pause the box once saved after, and more.
     await wait(700);
-    check('an invalid intermediate draft is not written or retried', styleWriteCount === 1, `${styleWriteCount} stylesheet writes`);
+    check('and nothing is written', styleWriteCount === 0, `${styleWriteCount} stylesheet writes`);
+    check('the box says it is read-only', editor.contentDOM.getAttribute('aria-readonly') === 'true');
   }
 
   panelChips()

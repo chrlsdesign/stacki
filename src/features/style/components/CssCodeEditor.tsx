@@ -1,11 +1,11 @@
-import ReactCodeMirror from '@uiw/react-codemirror';
+import ReactCodeMirror, { ExternalChange } from '@uiw/react-codemirror';
 import { useMemo } from 'react';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { search } from '@codemirror/search';
 import { Decoration, EditorView } from '@codemirror/view';
-import type { Extension } from '@codemirror/state';
+import { EditorState, type Extension } from '@codemirror/state';
 import { tags } from '@lezer/highlight';
-import { cssEditorIndentExtensions } from './cssEditorIndent';
+import { cssEditorIndentExtensions, cssReadOnlyExtensions } from './cssEditorIndent';
 import { lockedEdgeExtensions, type CodeEditorLockedEdges } from '../../../ui/codeEditorLockedEdges';
 import { type CodeVariableScope } from '../model/codeVariableScope';
 import { useCodeVariables } from './CodeVariables';
@@ -25,6 +25,10 @@ type CodeEditorProps = {
   id?: string;
   value: string;
   language?: CodeEditorLanguage;
+  /**
+   * Shown and copied, never changed. The box still takes the focus, so its text can be selected, searched and copied
+   * with the keyboard, and the app's own keys see a field there: Delete pressed in it never removes the selected element.
+   */
   readOnly?: boolean;
   ariaLabel: string;
   /**
@@ -115,10 +119,16 @@ const codeEditorTheme = EditorView.theme(
   { dark: true },
 );
 
-const codeEditorExtensions = {
-  // ⌘F opens at the top: this editor is short, and a panel at the bottom covers
-  // the end of the file — which is where a search that has run leaves you.
-  css: [...cssEditorIndentExtensions(), search({ top: true }), syntaxHighlighting(codeEditorHighlightStyle), codeEditorTheme],
+// ⌘F opens at the top: this editor is short, and a panel at the bottom covers
+// the end of the file — which is where a search that has run leaves you.
+const codeEditorLook = [search({ top: true }), syntaxHighlighting(codeEditorHighlightStyle), codeEditorTheme];
+
+const codeEditorExtensions = { css: [...cssEditorIndentExtensions(), ...codeEditorLook] };
+
+// CodeMirror's `readOnly` is a rule its commands choose to follow, and not all do, so every change is refused here
+// but one: the value React hands down, which is how the box follows the CSS as it is edited elsewhere.
+const codeEditorReadOnlyExtensions = {
+  css: [...cssReadOnlyExtensions(), ...codeEditorLook, EditorState.changeFilter.of((transaction) => transaction.annotation(ExternalChange) === true)],
 };
 
 const codeEditorBasicSetup = {
@@ -135,6 +145,10 @@ const codeEditorBasicSetup = {
   completionKeymap: false,
   lintKeymap: false,
 };
+
+// A read-only box has no edits of its own to undo, and CodeMirror's history would still take the key: the app's
+// undo has it instead (model/appKeys.ts).
+const codeEditorReadOnlySetup = { ...codeEditorBasicSetup, history: false, historyKeymap: false };
 
 // Report the caret whenever the selection moves, and after a click, a key or focus
 // (the frame's wait lets CodeMirror settle the selection first).
@@ -211,22 +225,14 @@ export function CodeEditor({
       .filter((highlight) => highlight.from >= 0 && highlight.to > highlight.from && highlight.to <= value.length)
       .sort((left, right) => left.from - right.from || left.to - right.to);
     const selectionExtensions = onSelectionChange ? selectionListeners(onSelectionChange) : [];
+    const languageExtensions = readOnly ? codeEditorReadOnlyExtensions[language] : codeEditorExtensions[language];
     const locked = lockedEdgeExtensions({ prefixLength, suffixLength });
     const wrapping = lineOverflow === 'wrap' ? [EditorView.lineWrapping] : [];
     if (!highlights.length) {
-      return [
-        ...codeEditorExtensions[language],
-        ...wrapping,
-        variableExtension,
-        chipExtension,
-        formatExtension,
-        ...locked,
-        ...selectionExtensions,
-        ...extraExtensions,
-      ];
+      return [...languageExtensions, ...wrapping, variableExtension, chipExtension, formatExtension, ...locked, ...selectionExtensions, ...extraExtensions];
     }
     return [
-      ...codeEditorExtensions[language],
+      ...languageExtensions,
       ...wrapping,
       variableExtension,
       chipExtension,
@@ -238,6 +244,7 @@ export function CodeEditor({
     ];
   }, [
     language,
+    readOnly,
     lineOverflow,
     onSelectionChange,
     prefixLength,
@@ -259,11 +266,10 @@ export function CodeEditor({
         className={['code-editor', readOnly ? 'is-readonly' : '', className || ''].filter(Boolean).join(' ')}
         value={value}
         extensions={extensions}
-        basicSetup={codeEditorBasicSetup}
+        basicSetup={readOnly ? codeEditorReadOnlySetup : codeEditorBasicSetup}
         theme="none"
         minHeight={heightMin}
         readOnly={readOnly}
-        editable={!readOnly}
         // cssEditorIndentExtensions binds the key: Tab inserts a tab at the caret.
         indentWithTab={false}
         {...(onChange === undefined ? {} : { onChange })}

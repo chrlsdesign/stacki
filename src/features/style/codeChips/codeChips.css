@@ -25,6 +25,14 @@
   background: rgba(255, 255, 255, 0.16);
   color: var(--color-text-primary, var(--text));
 }
+/* In a box that is only read a chip is a picture of the value: nothing to press, so nothing answers the pointer. */
+.code-editor.is-readonly .cm-content [data-code-chip] {
+  cursor: text;
+}
+.code-editor.is-readonly .code-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary, var(--text-dim));
+}
 /* A chip reached with the keyboard: a blue fill, never a ring, says where Enter will act. */
 .code-chip:focus-visible {
   outline: none;

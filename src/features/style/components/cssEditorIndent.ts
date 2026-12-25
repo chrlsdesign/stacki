@@ -7,9 +7,17 @@
 import { css } from '@codemirror/lang-css';
 import { indentOnInput } from '@codemirror/language';
 import type { Extension } from '@codemirror/state';
-import { codeIndentExtensions } from '../../../ui/codeEditorIndent';
+import { codeIndentExtensions, codeIndentSettings } from '../../../ui/codeEditorIndent';
 
 /** CSS language support plus the indentation rules above. */
 export function cssEditorIndentExtensions(): readonly Extension[] {
   return [css(), ...codeIndentExtensions(), indentOnInput()];
+}
+
+/**
+ * The same language and tab width for text that is only read. Tab is left alone, so it moves on to the next control:
+ * the editor's own Tab writes a tab whether or not the text may change.
+ */
+export function cssReadOnlyExtensions(): readonly Extension[] {
+  return [css(), ...codeIndentSettings()];
 }

@@ -10,7 +10,7 @@
 //
 // The attribute is a plain string (written whole, model/inlineTarget.ts), or an
 // expression edited branch by branch (model/inlineBranches.ts): the CSS code section
-// picks the branch and edits its text, and the panel's controls edit the same
+// picks the branch and shows its text, and the panel's controls edit that
 // branch's declarations. An instance's style lives in its component file, and its
 // edits are written there (model/componentStyleWrite.ts), unless the component
 // combines the instance's own style with its own (model/componentStyleForwarding.ts):
@@ -37,7 +37,6 @@ import {
   inlineStyleOf,
   inlineStyleWrite,
   plainStyleBranch,
-  plainStyleCommit,
   selectedBranch,
   type HeldInlineWrite,
   type InlineStyle,
@@ -258,7 +257,7 @@ export function useInlineCard(
       showBase();
     }
     setPick({ nodeId, target: 'attribute' });
-    // The attribute is shown and edited in the CSS code section, so it opens with the pick.
+    // The attribute is shown in the CSS code section, so it opens with the pick.
     if (!card.cssCodeOpen) {
       card.onToggleCssCode();
     }
@@ -342,25 +341,11 @@ export function useInlineCard(
     },
   };
   if (style.kind === 'declarations') {
-    // The whole list in the CSS code editor, written as the attribute's next text.
+    // The whole list in the CSS code section.
     const plain: InlineBranchView = {
       branches: [plainStyleBranch(style.text)],
       selected: plainStyleBranch(style.text),
       onSelect: () => undefined,
-      onCommit: (body) => {
-        const host = getHost();
-        if (nodeId === undefined || host.setInlineStyle === undefined) {
-          return;
-        }
-        const outcome = plainStyleCommit(body);
-        if (outcome.tag === 'refused') {
-          refuse(translateDescribed(outcome));
-          return;
-        }
-        setSaveError(undefined);
-        heldRef.current = { nodeId, base: attributeText(findNode(host.nodes, nodeId), 'string'), next: outcome.next };
-        host.setInlineStyle(nodeId, outcome.next === undefined ? undefined : { type: 'string', value: outcome.next });
-      },
       writesTo: undefined,
     };
     return { ...withChip, ...writes, sourceNote: undefined, inlineCode: { kind: 'branches', view: plain } };
@@ -377,7 +362,6 @@ export function useInlineCard(
     branches: style.branches,
     selected: selectedBranch(style, branchKey),
     onSelect: setBranchKey,
-    onCommit: (body) => writeBranch(() => body),
     writesTo: style.source.kind === 'component' ? translate('styleModel.embed.inline.writesTo', { file: style.source.fileName }) : undefined,
   };
   return { ...withChip, ...writes, inlineCode: { kind: 'branches', view } };

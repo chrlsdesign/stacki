@@ -1,6 +1,6 @@
 // A plain string `style` attribute in the CSS code section: picking the "Inline
 // styles" chip shows only `element.style { … }` with that element's declarations,
-// editable, written back as the attribute; deselecting returns to the rules.
+// which the panel's controls edit; deselecting returns to the rules.
 //
 //   node test/renderer/style/inlinePlainCode.test.js
 //
@@ -9,8 +9,8 @@
 //
 // Method: the panel's own hooks (useInlineState, useInlineCard) run in jsdom over a
 // host holding one element with `style="min-height: calc(100svh - var(--nav-height));"`;
-// the card they produce is read before and after the chip is picked, its CSS code view
-// is committed as the editor commits it, and the host write is recorded. The commit
+// the card they produce is read before and after the chip is picked, a control's edit is
+// made through the card, and the host write is recorded. The commit
 // rules themselves (plainStyleCommit) are checked on their own for the edge cases.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -90,7 +90,7 @@ function Probe() {
   return undefined;
 }
 
-test('a picked plain-string chip shows its declarations in the CSS code section, editable', async () => {
+test('a picked plain-string chip shows its declarations in the CSS code section, and a control edits them', async () => {
   const root = createRoot(document.getElementById('root'));
   await act(async () => root.render(React.createElement(Probe)));
   assert.ok(card.inline !== undefined, 'the chip is in the well');
@@ -105,12 +105,12 @@ test('a picked plain-string chip shows its declarations in the CSS code section,
   assert.equal(card.inlineCode.view.writesTo, undefined);
   assert.equal(card.sourceNote, undefined, 'no note');
 
-  // A commit is the attribute's next text: the edited list, every other byte kept.
-  const edited = 'min-height: calc(100svh - var(--nav-height)); gap: 1rem;';
-  await act(async () => card.inlineCode.view.onCommit(edited));
-  assert.deepEqual(writes, [['n1', { type: 'string', value: edited }]], 'one write through the inline-style path');
-  await act(async () => card.inlineCode.view.onCommit('  '));
-  assert.deepEqual(writes[1], ['n1', undefined], 'emptied: the attribute goes');
+  // The code is only read; a control's edit is the attribute's next text, every other byte kept.
+  assert.equal('onCommit' in card.inlineCode.view, false, 'the code itself writes nothing');
+  await act(async () => void card.setProp('gap', '1rem', false));
+  assert.equal(writes.length, 1, 'one write through the inline-style path');
+  assert.equal(writes[0][0], 'n1');
+  assert.ok(writes[0][1].value.startsWith(STYLE) && writes[0][1].value.includes('gap: 1rem'), writes[0][1].value);
 
   // Leaving the chip returns the section to the rules.
   await act(async () => card.inline.onDeselect());

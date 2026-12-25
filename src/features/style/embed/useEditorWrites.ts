@@ -482,7 +482,7 @@ export function useSourceCard(
   const { phase, scanningMore } = scanState;
   const { manualSourcePickRef, pendingKeys, selectionKeyRef, setSourceSelection } = nativeState;
   const { resolving } = refreshHook;
-  const { onRemoveRule, onSaveCssRule } = ruleActions;
+  const { onRemoveRule } = ruleActions;
   const { effectiveSourceSelection, pinnedSource } = nativeTarget;
   const { selectedRule } = writeNewRuleHook;
   const { setProp } = setPropHook;
@@ -517,7 +517,6 @@ export function useSourceCard(
     liveSetProp,
     previewProp,
     onAdd: setProp,
-    onSaveCssRule,
     onRemoveRule,
   };
   return { cardSource, cardWrites };

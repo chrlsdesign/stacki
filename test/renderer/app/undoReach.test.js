@@ -53,12 +53,12 @@ check('and redo', /\bredo\(\);/.test(undoHandler), undoHandler.slice(0, 400));
 
 check(
   'typing gets its own undo back',
-  /if \(inEditable\(\)\) \{\s*runNativeEdit\('undo'\)/.test(undoHandler),
+  /if \(undoIsTheFields\(\)\) \{\s*runNativeEdit\('undo'\)/.test(undoHandler),
   'a field would lose its undo to the app’s stack',
 );
-check('and its own redo', /if \(inEditable\(\)\) \{\s*runNativeEdit\('redo'\)/.test(undoHandler), undoHandler.slice(0, 600));
-// inEditable is what "typing" means here, and it is already used by copy and
-// paste for the same reason.
+check('and its own redo', /if \(undoIsTheFields\(\)\) \{\s*runNativeEdit\('redo'\)/.test(undoHandler), undoHandler.slice(0, 600));
+// undoIsTheFields is inEditable less a code box that is only read, which has no typing to undo
+// (cssCodeScroll.test.js presses the keys there). Copy and paste use inEditable for the same reason.
 check(
   'which means a field, a box or anything a caret is in',
   /active\.tagName === 'INPUT' \|\|\s*active\.tagName === 'TEXTAREA' \|\|/.test(app) &&

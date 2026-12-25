@@ -1,33 +1,21 @@
 // The CSS code section for a style attribute written as code (useInlineTarget.ts):
-// which branch is edited, where the edit is written, and that branch's declarations
-// in an editor. `${maxWidth}` shows as an atomic `{maxWidth}` token: the caret steps
-// over it and a delete takes it whole, so it is moved or removed, never typed into.
-// A short pause commits the branch, as the rule editor does.
+// which branch the panel's controls edit, where the edit is written, and that branch's
+// declarations, read-only as the rule's code is (QueryForms.tsx CssRuleCode).
+// `${maxWidth}` shows as an atomic `{maxWidth}` token.
 
 import { useTranslate, useTranslateRef } from '../../../lib/i18n/useTranslate';
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
 import { RangeSetBuilder, type Extension } from '@codemirror/state';
 import Dropdown from '../../../ui/Dropdown';
 import { assert } from '../../../../shared/core/assert';
 import { CodeEditor } from '../components/CssCodeEditor';
-import { useDraftOverSource } from './useDraftOverSource';
-import {
-  STYLE_BLOCK_PREFIX,
-  STYLE_BLOCK_SUFFIX,
-  declarationsFromDisplay,
-  displayStyleDeclarations,
-  interpolationRanges,
-  type StyleBranch,
-} from '../model/inlineBranches';
-
-const COMMIT_PAUSE_MS = 300;
+import { STYLE_BLOCK_PREFIX, STYLE_BLOCK_SUFFIX, displayStyleDeclarations, interpolationRanges, type StyleBranch } from '../model/inlineBranches';
 
 export interface InlineBranchView {
   readonly branches: readonly StyleBranch[];
   readonly selected: StyleBranch;
   readonly onSelect: (key: string) => void;
-  readonly onCommit: (body: string) => void;
   /** `Edits Heading.astro · all instances`, when the style lives in a component. */
   readonly writesTo: string | undefined;
 }
@@ -54,51 +42,27 @@ export function InlineBranchPicker({ view, busy }: { readonly view: InlineBranch
   );
 }
 
-export function InlineBranchEditor({ view, busy }: { readonly view: InlineBranchView; readonly busy: boolean }): ReactNode {
+/** The picked branch's declarations, to read and copy. The panel's controls edit the same branch. */
+export function InlineBranchCode({ view }: { readonly view: InlineBranchView }): ReactNode {
   const translate = useTranslate();
   const translateRef = useTranslateRef();
-  // The branch's text inside a locked `element.style { … }`, as dev tools show an
-  // element's inline style; only the text between the edges is edited and written.
-  const body = view.selected.body;
-  const source = `${STYLE_BLOCK_PREFIX}${displayStyleDeclarations(body)}${STYLE_BLOCK_SUFFIX}`;
-  const [draft, setDraft] = useDraftOverSource(source);
-  const attemptedRef = useRef<string | undefined>(undefined);
-  const { onCommit } = view;
-  useEffect(() => {
-    if (draft === source) {
-      attemptedRef.current = undefined;
-      return undefined;
-    }
-    if (busy || draft === attemptedRef.current) {
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      attemptedRef.current = draft;
-      if (draft.startsWith(STYLE_BLOCK_PREFIX) && draft.endsWith(STYLE_BLOCK_SUFFIX)) {
-        // Back in the attribute's own formatting; nothing written when no declaration changed.
-        const next = declarationsFromDisplay(draft.slice(STYLE_BLOCK_PREFIX.length, draft.length - STYLE_BLOCK_SUFFIX.length), body);
-        if (next !== body) {
-          onCommit(next);
-        }
-      }
-    }, COMMIT_PAUSE_MS);
-    return () => window.clearTimeout(timer);
-  }, [body, busy, draft, onCommit, source]);
+  // The branch's text inside `element.style { … }`, as dev tools show an element's inline style.
+  const source = `${STYLE_BLOCK_PREFIX}${displayStyleDeclarations(view.selected.body)}${STYLE_BLOCK_SUFFIX}`;
   const extensions = useMemo(() => [interpolationTokens()], []);
   return (
     <>
       {view.writesTo === undefined ? undefined : <p className="embed-editor_inline-writes-to">{view.writesTo}</p>}
       <CodeEditor
         key={view.selected.key}
-        value={draft}
+        value={source}
         language="css"
+        readOnly
         ariaLabel={translate('styleModel.embed.branch.declarations', { branch: translateRef(view.selected.labelRef) })}
         variables={{ kind: 'declarations' }}
         minHeight="64px"
         lineOverflow="wrap"
         extensions={extensions}
         lockedEdges={{ prefixLength: STYLE_BLOCK_PREFIX.length, suffixLength: STYLE_BLOCK_SUFFIX.length }}
-        onChange={setDraft}
         className="embed-editor_css-code-editor"
       />
     </>
@@ -135,7 +99,7 @@ function tokenDecorations(text: string): DecorationSet {
   return builder.finish();
 }
 
-/** Each `${…}` as one atomic token: drawn as `{name}`, stepped over and deleted whole. */
+/** Each `${…}` as one atomic token: drawn as `{name}` and selected whole. */
 export function interpolationTokens(): Extension {
   const decorations = EditorView.decorations.of((view) => tokenDecorations(view.state.doc.toString()));
   const atomic = EditorView.atomicRanges.of((view) => tokenDecorations(view.state.doc.toString()));

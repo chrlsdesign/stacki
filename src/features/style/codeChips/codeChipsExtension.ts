@@ -235,7 +235,9 @@ function chipLayer(handlersRef: HandlersRef): Extension {
     const variables = handlers.variables();
     const caret = view.hasFocus ? view.state.selection.main.head : undefined;
     const known = namesOf(variables);
-    const chips = found.filter((chip) => chip.kind !== 'variable' || variableChipShown(chip, known, caret));
+    // A plus offers a value to write, so text that is only read has none.
+    const offered = view.state.readOnly ? found.filter((chip) => chip.value !== '') : found;
+    const chips = offered.filter((chip) => chip.kind !== 'variable' || variableChipShown(chip, known, caret));
     assert(chips.length <= found.length, 'chipLayer: the drawn chips are among the found ones');
     const seen = chipsInViewport(chips, view.viewport, view.state.doc.length);
     return { ...chipDecorations(seen, { handlersRef, variables, translate: handlers.translate() }), chips, found, editing: editedReference(found, caret) };
@@ -545,8 +547,16 @@ class ChipWidget extends WidgetType {
   override toDOM(view: EditorView): HTMLElement {
     const element = this.face.build();
     element.dataset['codeChip'] = this.chip.kind;
-    element.setAttribute('role', 'button');
     element.setAttribute('aria-label', this.face.label);
+    if (!element.hasAttribute('data-tooltip')) {
+      element.dataset['tooltip'] = this.face.label;
+    }
+    if (view.state.readOnly) {
+      // Text that is only read: the chip pictures its value and opens nothing, so it is no button and no stop for Tab.
+      element.setAttribute('role', 'img');
+      return element;
+    }
+    element.setAttribute('role', 'button');
     // Reachable without a pointer: Tab lands on the chip, Enter or Space opens it as a press does.
     element.tabIndex = 0;
     element.addEventListener('keydown', (event) => {
@@ -556,9 +566,6 @@ class ChipWidget extends WidgetType {
         this.press(view, element);
       }
     });
-    if (!element.hasAttribute('data-tooltip')) {
-      element.dataset['tooltip'] = this.face.label;
-    }
     // A press opens the chip's editor and leaves the caret and the selection where they were.
     element.addEventListener('mousedown', (event) => {
       event.preventDefault();

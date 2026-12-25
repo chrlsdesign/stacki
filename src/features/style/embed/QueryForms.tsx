@@ -2,8 +2,7 @@ import { centralIcon } from '../../../ui/central/CentralIcon';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { check as centralCheck, chevronDown as centralChevronDown } from '../../../ui/central/centralGeometry';
 import type { InlineChip, InlineCodeView } from './useInlineTarget';
-import { InlineBranchEditor, InlineBranchPicker } from './InlineBranchEditor';
-import { useDraftOverSource } from './useDraftOverSource';
+import { InlineBranchCode, InlineBranchPicker } from './InlineBranchEditor';
 import { CodeBlock } from '../../../ui/CodeBlock';
 import Popup from '../../../ui/Popup';
 import TipAnchor from '../../../ui/TipAnchor';
@@ -17,7 +16,7 @@ import type { ClassPlacement } from '../../../editor/classAttr';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { CodeEditor } from '../components/CssCodeEditor';
-import { ruleChainText, ruleTextFromChain } from '../model/cssRuleText';
+import { ruleChainText } from '../model/cssRuleText';
 import SegmentedControl, { type SegmentedOption } from '../../../ui/SegmentedControl';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
 import { getHost } from '../model/host';
@@ -592,62 +591,26 @@ export function CssCodePreview({ view, ariaLabel }: { view: CssRuleView; ariaLab
   );
 }
 
-export function EditableCssRule({
-  rule,
-  busy,
-  onSave,
-}: {
-  readonly rule: ParsedRule;
-  readonly busy: boolean;
-  readonly onSave: (rule: ParsedRule, css: string) => void;
-}) {
+/**
+ * The picked rule's own code, to read and copy, never to type in. It shows what the panel's controls and the Code tab
+ * write, as they write it. It was an editor that saved the whole text after each pause, and a text holding a second
+ * rule was written again beside the copy the last save had made. The page's code is edited in the Code tab.
+ */
+export function CssRuleCode({ rule }: { readonly rule: ParsedRule }) {
   const translate = useTranslate();
-  // Flush left with a tab per level, whatever the <style> block's own indentation
-  // (replaceRuleCss puts the block's indentation back on save), inside the selectors
-  // and queries it is written in. Those are read-only: they may hold other rules,
-  // so a change to one is not an edit of this rule. A save writes the rule alone.
+  // Flush left with a tab per level, whatever the <style> block's own indentation, inside
+  // the selectors and queries it is written in, which are drawn quieter.
   const chain = ruleChainText(rule.node);
-  const sourceCss = chain.text;
-  // External style-panel edits replace a clean draft, while text currently being
-  // authored stays untouched. After our own autosave, draft already equals sourceCss.
-  const [draft, setDraft] = useDraftOverSource(sourceCss);
-  const attemptedDraftRef = useRef<string | undefined>(undefined);
-
-  // A short pause is the commit boundary. Busy saves serialize naturally: if a
-  // newer draft arrives during one write, busy clearing schedules that latest text.
-  useEffect(() => {
-    if (draft === sourceCss) {
-      attemptedDraftRef.current = undefined;
-      return;
-    }
-    if (busy) {
-      return;
-    }
-    if (draft === attemptedDraftRef.current) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      attemptedDraftRef.current = draft;
-      const ruleCss = ruleTextFromChain(draft, ruleChainText(rule.node));
-      if (ruleCss !== undefined) {
-        onSave(rule, ruleCss);
-      }
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [busy, draft, onSave, rule, sourceCss]);
-
   return (
     <CodeEditor
-      value={draft}
+      value={chain.text}
       language="css"
-      ariaLabel={translate('styleModel.embed.query.editableCss', { rule: rule.nestedDisplay ?? rule.selectorText })}
-      // A whole rule: `--` offers variables in each declaration's value. There is
-      // no one property to bind the whole text to, so it has no bind dot.
+      readOnly
+      ariaLabel={translate('styleModel.embed.query.ruleCss', { rule: rule.nestedDisplay ?? rule.selectorText })}
       variables={{ kind: 'declarations' }}
       minHeight="100px"
       lineOverflow="scroll"
       lockedEdges={{ prefixLength: chain.prefix.length, suffixLength: chain.suffix.length }}
-      onChange={setDraft}
       className="embed-editor_css-code-editor"
     />
   );
@@ -657,11 +620,10 @@ export type CssCodeSectionProps = {
   readonly model: RuleModel;
   readonly activeSelector: string;
   readonly visibleSelectors: readonly string[];
-  readonly editableRule: ParsedRule | undefined;
+  readonly pickedRule: ParsedRule | undefined;
   readonly busy: boolean;
   readonly open: boolean;
   readonly onToggle: () => void;
-  readonly onSave: (rule: ParsedRule, css: string) => void;
   /** The style attribute written as code, shown in place of the rules. */
   readonly inlineCode?: InlineCodeView | undefined;
 };
@@ -689,7 +651,7 @@ export function CssCodeHeader({ open, sourceLabel, onToggle }: { readonly open: 
   );
 }
 
-export function CssCodeSection({ model, activeSelector, visibleSelectors, editableRule, busy, open, onToggle, onSave, inlineCode }: CssCodeSectionProps) {
+export function CssCodeSection({ model, activeSelector, visibleSelectors, pickedRule, busy, open, onToggle, inlineCode }: CssCodeSectionProps) {
   const translate = useTranslate();
   const layer = usePanelLayer();
   const rules = useMemo(() => {
@@ -700,7 +662,7 @@ export function CssCodeSection({ model, activeSelector, visibleSelectors, editab
   const view = useMemo(() => buildCssRuleView(rules), [rules]);
   const sources = useMemo(() => [...new Set(rules.map((entry) => entry.rule.embedLabel))], [rules]);
   const sourceLabel =
-    inlineCode !== undefined ? translate('styleModel.embed.query.attributeSource') : activeSelector ? (editableRule?.embedLabel ?? sources.join(', ')) : '';
+    inlineCode !== undefined ? translate('styleModel.embed.query.attributeSource') : activeSelector ? (pickedRule?.embedLabel ?? sources.join(', ')) : '';
 
   return (
     <section className={`embed-editor_css-code ${open ? 'is-open' : 'is-collapsed'}`}>
@@ -709,7 +671,7 @@ export function CssCodeSection({ model, activeSelector, visibleSelectors, editab
       {open ? (
         <div className="embed-editor_css-code-body">
           {inlineCode?.kind === 'branches' ? (
-            <InlineBranchEditor view={inlineCode.view} busy={busy} />
+            <InlineBranchCode view={inlineCode.view} />
           ) : inlineCode?.kind === 'readonly' ? (
             <>
               <p className="embed-editor_inline-writes-to">{inlineCode.reason}</p>
@@ -720,8 +682,8 @@ export function CssCodeSection({ model, activeSelector, visibleSelectors, editab
                 label={translate('styleModel.embed.query.attributeReadOnly')}
               />
             </>
-          ) : activeSelector && editableRule ? (
-            <EditableCssRule key={editableRule.ruleId} rule={editableRule} busy={busy} onSave={onSave} />
+          ) : activeSelector && pickedRule ? (
+            <CssRuleCode key={pickedRule.ruleId} rule={pickedRule} />
           ) : view.code ? (
             <CssCodePreview view={view} ariaLabel={translate('styleModel.embed.query.matching')} />
           ) : (
@@ -767,8 +729,8 @@ export type StyleCardProps = {
   activeSelector: string;
   /** The "Inline styles" chip for the element's style attribute, when it has one (useInlineTarget.ts). */
   inline?: InlineChip | undefined;
-  /** The picked chip's attribute written as code: its branches to edit, or read-only
-   *  CSS with why, shown in the CSS code section in place of the rules (useInlineTarget.ts). */
+  /** The picked chip's attribute written as code: its branches, or its
+   *  CSS with why the controls cannot edit it, shown in the CSS code section in place of the rules (useInlineTarget.ts). */
   inlineCode?: InlineCodeView | undefined;
   onSelectActive: (selector: string) => void;
   onDeselect: () => void;
@@ -795,6 +757,5 @@ export type StyleCardProps = {
   previewProp: PreviewProp;
   onSelectSelector: (selector: string, prop?: string) => void;
   onAdd: (prop: string, value: string, important: boolean) => void;
-  onSaveCssRule: (rule: ParsedRule, css: string) => void;
   onRemoveRule: (rule: ParsedRule) => void;
 };

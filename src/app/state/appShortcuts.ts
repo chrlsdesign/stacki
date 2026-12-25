@@ -49,7 +49,7 @@ import { newId, routeToPath } from '../model/nodeFactory';
 import { dynamicEntryIndexOf, previewNeedsPath, previewPageFor, previewPathOfPage } from '../model/previewPage';
 import { astroAssetGesture, insertedNode } from '../model/pageGestures';
 import { trackDeleteKeyZone } from '../model/deleteKeyZone';
-import { type AppKeys, handleAppKeyDown, copySelectionTrail, inEditable, type MenuEdits, menuCopy, menuPaste } from '../model/appKeys';
+import { type AppKeys, handleAppKeyDown, copySelectionTrail, undoIsTheFields, type MenuEdits, menuCopy, menuPaste } from '../model/appKeys';
 import { useCoreState } from './appLifecycle';
 import { useLifecycle } from './appNavigation';
 import { useNavigation } from './appHistory';
@@ -395,7 +395,7 @@ export function useMenuShortcuts(
           runNativeEdit('undo');
           return;
         }
-        if (inEditable()) {
+        if (undoIsTheFields()) {
           runNativeEdit('undo');
           return;
         }
@@ -422,7 +422,7 @@ export function useMenuShortcuts(
           runNativeEdit('redo');
           return;
         }
-        if (inEditable()) {
+        if (undoIsTheFields()) {
           runNativeEdit('redo');
           return;
         }

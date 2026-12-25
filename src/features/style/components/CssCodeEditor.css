@@ -43,8 +43,14 @@
   display: none;
 }
 
-.code-editor.is-readonly .cm-cursor {
+/* No caret in text that is only read. The layer, because CodeMirror shows a focused editor's caret itself. */
+.code-editor.is-readonly .cm-cursorLayer {
   display: none;
+}
+
+/* Focused to select, search and copy, not to type: a quiet ring, never an input's blue one. */
+.code-editor.is-readonly .cm-editor.cm-focused {
+  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-default);
 }
 
 /* The frame around an editor: the anchor for its variable dot and chooser.
