@@ -805,6 +805,7 @@ export function StyleTab({ app }: { readonly app: ShellView }) {
       canvasWidthPx={app.canvasWidthPx}
       onDesktopCanvas={app.showDesktopCanvas}
       onRecordUndo={app.pushCommand}
+      onStepHistory={(step) => (step === 'undo' ? app.undo() : app.redo())}
       onOpenStyleTagSettings={openStyleTagSettings}
       // Each write names the element the panel showed when it was made (StylePanel
       // useShownElementWrites), so a write in flight does not follow a new selection.

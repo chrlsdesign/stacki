@@ -432,6 +432,7 @@ export function TokenField({
   onFocusField,
   onCommit,
   onDraft,
+  onHistoryStep,
   onChipClick,
   chipOf,
   lineBreaks,
@@ -450,6 +451,10 @@ export function TokenField({
     historyRef.current = recordEdit(historyRef.current, captureField(element), { kind, atMs: Date.now(), grouped: GROUPED_EDITS.has(kind) });
   };
   const travel = (element: HTMLElement, direction: 'undo' | 'redo'): void => {
+    if (onHistoryStep !== undefined) {
+      onHistoryStep(direction, serializeTokens(element, chipBare, chipVar));
+      return;
+    }
     const step = (direction === 'undo' ? undoStep : redoStep)(historyRef.current, captureField(element));
     if (step === undefined) {
       return;
@@ -763,6 +768,9 @@ export type TokenFieldProps = {
   /** The value as it is being typed. Nothing is written — this is for whatever
    *  is watching the field rather than storing it. */
   onDraft?: (value: string) => void;
+  /** Takes ⌘Z and ⇧⌘Z in place of the field's own history: a style's field undoes the style
+   *  (styleFieldHistory.ts), given the text it shows. Without it the field steps through what was typed. */
+  onHistoryStep?: (step: 'undo' | 'redo', shown: string) => void;
   /** A chip was pressed: which one, so a pick can swap that chip and no other. */
   onChipClick: (chip: PressedChip) => void;
   /** The chip a variable reference pasted or dropped into the field is drawn as. */

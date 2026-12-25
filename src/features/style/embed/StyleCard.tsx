@@ -48,6 +48,8 @@ import {
 import { ALIGN_PROPS, GRID_CONTROL_PROPS, LayoutModeSections, type SourceOption } from './LayoutRows';
 import { SelectorPicker, ADD_QUERY, PlusIcon } from './SelectorPicker';
 import { useOptimisticEdits } from './useOptimisticEdits';
+import { useStyleHistory } from './useStyleHistory';
+import { StyleHistoryContext } from '../styleFieldHistory';
 import { PreviewPropContext } from '../connectFieldHelpers';
 import { AddQueryForm, EditQueryForm, CssCodeSection, type StyleCardProps } from './QueryForms';
 import type { SourcePinView } from './usePinnedSource';
@@ -604,7 +606,13 @@ export function StyleSections({ card, openProvenance }: { card: StyleCardProps; 
   const sectionIds = groups.map((group) => group.def.id);
   const [closedSectionIds, toggleSection] = useSectionVisibility();
   // One place for every section: a committed or cleared property reads as the edit made it until its save settles.
-  const { read, setProp, clearProp } = useOptimisticEdits(resolved.props, { setProp: card.setProp, clearProp: card.clearProp, selector: card.activeSelector });
+  // Every section's writes pass here, so ⌘Z in a field can finish its edit and take the style's step.
+  const { history, writes } = useStyleHistory(card, resolved);
+  const { read, setProp, clearProp } = useOptimisticEdits(resolved.props, {
+    setProp: writes.setProp,
+    clearProp: writes.clearProp,
+    selector: card.activeSelector,
+  });
   // Read during render: a switch re-renders the card (the scan resets), and the host holds it.
   // With its document: the same node path in another file is another element.
   const elementKey = `${getHost().openFilePath ?? ''}\u0000${getHost().selectedId ?? ''}`;
@@ -614,42 +622,46 @@ export function StyleSections({ card, openProvenance }: { card: StyleCardProps; 
     resolving: card.resolving,
     setProp,
     clearProp,
-    liveSetProp: card.liveSetProp,
+    liveSetProp: writes.liveSetProp,
     onProvenance: openProvenance,
     onSelectSelector: card.onSelectSelector,
     activeSelector: card.activeSelector,
   };
   return (
     <SelectorScopeContext.Provider value={`${elementKey}\u0000${card.activeSelector}`}>
-      <div className="embed-editor_decls">
-        {groups.map((group) => (
-          <SectionBlock
-            key={group.def.id}
-            label={translate(group.def.labelKey)}
-            open={!closedSectionIds.has(group.def.id)}
-            onToggle={(event) => {
-              const open = !closedSectionIds.has(group.def.id);
-              toggleSection({
-                id: group.def.id,
-                ids: sectionIds,
-                next: open ? 'closed' : 'open',
-                scope: event.shiftKey ? 'all' : 'one',
-              });
-            }}
-            // A dot whenever anything in the section reaches the element, and
-            // blue once the picked selector is one of the things setting it —
-            // `source === 'selected'` is the same test every property label in
-            // here makes.
-            mark={group.props.some((prop) => read(prop)?.source === 'selected') ? 'own' : group.props.length ? 'other' : undefined}
-            headerAction={group.def.id === 'spacing' ? <SpacingCenterButton read={read} busy={card.busy} setProp={setProp} clearProp={clearProp} /> : undefined}
-          >
-            <HeldBody hold={card.selectionAwaiting}>
-              {SECTION_CONTROLS[group.def.id]?.(section)}
-              <FallThroughRows props={fallThroughProps(group.def.id, group.props)} resolved={resolved} section={section} />
-            </HeldBody>
-          </SectionBlock>
-        ))}
-      </div>
+      <StyleHistoryContext.Provider value={history}>
+        <div className="embed-editor_decls">
+          {groups.map((group) => (
+            <SectionBlock
+              key={group.def.id}
+              label={translate(group.def.labelKey)}
+              open={!closedSectionIds.has(group.def.id)}
+              onToggle={(event) => {
+                const open = !closedSectionIds.has(group.def.id);
+                toggleSection({
+                  id: group.def.id,
+                  ids: sectionIds,
+                  next: open ? 'closed' : 'open',
+                  scope: event.shiftKey ? 'all' : 'one',
+                });
+              }}
+              // A dot whenever anything in the section reaches the element, and
+              // blue once the picked selector is one of the things setting it —
+              // `source === 'selected'` is the same test every property label in
+              // here makes.
+              mark={group.props.some((prop) => read(prop)?.source === 'selected') ? 'own' : group.props.length ? 'other' : undefined}
+              headerAction={
+                group.def.id === 'spacing' ? <SpacingCenterButton read={read} busy={card.busy} setProp={setProp} clearProp={clearProp} /> : undefined
+              }
+            >
+              <HeldBody hold={card.selectionAwaiting}>
+                {SECTION_CONTROLS[group.def.id]?.(section)}
+                <FallThroughRows props={fallThroughProps(group.def.id, group.props)} resolved={resolved} section={section} />
+              </HeldBody>
+            </SectionBlock>
+          ))}
+        </div>
+      </StyleHistoryContext.Provider>
     </SelectorScopeContext.Provider>
   );
 }

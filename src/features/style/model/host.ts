@@ -12,6 +12,7 @@ import { LIMITS } from '../../../../shared/core/limits';
 import { PX_LENGTHS, type LengthUnit } from '../../../../shared/properties/lengthUnit';
 import type { ClassPlacement } from '../../../editor/classAttr';
 import type { TypedMessageRef } from '../../../../shared/properties/i18n/messageRef';
+import type { HistoryStep } from '../../../../shared/properties/keyPress';
 import type { StyleTagAttribute } from '../../../../shared/properties/newStyleTag';
 
 type HostAttr = { readonly type: string; readonly value?: string };
@@ -180,6 +181,9 @@ export type HostState = {
    *  don't go through the page model, so without this ⌘Z would skip straight
    *  past them to the last layout change. */
   recordUndo: ((command: UndoCommand) => void) | undefined;
+  /** Take one step of the app's history, as ⌘Z outside a field does. Absent where the host has no
+   *  such history to offer: a value field then undoes its own typing (styleFieldHistory.ts). */
+  stepHistory: ((step: HistoryStep) => Promise<void>) | undefined;
   /**
    * A ::before or ::after picked in the navigator: when its element is the
    * selection, the panel picks that pseudo-element's selector. `serial` makes
@@ -229,6 +233,7 @@ const state: HostState = {
   setCanvasWidth: undefined,
   showDesktopCanvas: undefined,
   recordUndo: undefined,
+  stepHistory: undefined,
   addClass: undefined,
   addStyleBlock: undefined,
   openStyleTagSettings: undefined,

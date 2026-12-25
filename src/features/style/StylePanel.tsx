@@ -33,6 +33,7 @@ interface StylePanelProps {
   readonly onCanvasWidth?: HostState['setCanvasWidth'] | undefined;
   readonly onDesktopCanvas?: HostState['showDesktopCanvas'] | undefined;
   readonly onRecordUndo?: HostState['recordUndo'] | undefined;
+  readonly onStepHistory?: HostState['stepHistory'];
   readonly onOpenStyleTagSettings?: HostState['openStyleTagSettings'];
   // The element writes name the node they are for: the element the panel shows
   // (useShownElementWrites), so a write in flight does not follow the selection.
@@ -468,6 +469,7 @@ function hostState(props: StylePanelProps, inputs: HostInputs): HostState {
     setCanvasWidth: props.onCanvasWidth,
     showDesktopCanvas: props.onDesktopCanvas,
     recordUndo: props.onRecordUndo,
+    stepHistory: props.onStepHistory,
     openStyleTagSettings: props.onOpenStyleTagSettings,
     ...inputs.writes,
     pageComponentPaths: props.pageComponentPaths ?? NO_PATHS,

@@ -14,9 +14,11 @@ import { useExitRestore } from './pickerExit';
 import { varTypeAllowed, useSharedVars } from './sharedVars';
 import { VariablePicker } from './VariablePicker';
 import VariableHint from './VariableHint';
+import { useFieldSession } from './styleFieldHistory';
+import type { HistoryStep } from '../../../shared/properties/keyPress';
 import { useDeclaredValue } from './model/computedStyle';
 import { customValueSeed, customValueWrites, type CustomValueSeed } from './model/customValueSeed';
-import { type Chip, CHIP_MARK, fieldText, type PressedChip, pressedChip, serializeTokens, TokenField } from './TokenField';
+import { type Chip, CHIP_MARK, fieldText, historyKey, type PressedChip, pressedChip, serializeTokens, TokenField } from './TokenField';
 import { VARIABLE_REFERENCE_PATTERN } from './tokenFieldClipboard';
 import './embedEditor.css';
 import {
@@ -195,6 +197,12 @@ export default function VariableConnect(props: VariableConnectProps) {
     setSuggest(undefined);
     setOpen(false);
   };
+  // An undo is about the style, not the variable being chosen for it.
+  const closeForStep = (): void => {
+    if (open || suggest !== undefined) {
+      closeChooser();
+    }
+  };
   // A pick from a pressed chip swaps that chip; a pick from typing completes
   // what was typed; any other pick replaces the selection or goes in at the caret.
   const pick = (chosen: string): void => {
@@ -312,7 +320,16 @@ export default function VariableConnect(props: VariableConnectProps) {
         if (disabled || !(event.target instanceof Node) || !wrapRef.current?.contains(event.target)) {
           return;
         }
+        if (event.target === field.inputRef.current) {
+          // The draft before this input: the field has not rendered it yet.
+          field.session.edited(childValue(props.children));
+        }
         setSuggest(typedAtSelection(liveValue(), selectionRef.current));
+      }}
+      onKeyDown={(event) => {
+        if (event.target === field.inputRef.current) {
+          plainFieldKeyDown(event, { field, before: childValue(props.children), onStep: closeForStep });
+        }
       }}
     >
       {field.prepared}
@@ -338,6 +355,7 @@ export default function VariableConnect(props: VariableConnectProps) {
               return opened.value;
             },
           }}
+          onStep={closeForStep}
           onChip={(chip) => {
             // The chip is a toggle: pressing the one whose chooser is open closes it and leaves it
             // closed. The chip sits inside the chooser's anchor, so the dismiss logic does not also
@@ -409,7 +427,7 @@ export default function VariableConnect(props: VariableConnectProps) {
 
 // The field's state: the picker and the big editor, the variable its value
 // holds, the input it wraps, and where the caret was last seen.
-function useVariableConnect({ prop, code, canvasProperty, children }: VariableConnectProps) {
+function useVariableConnect({ prop, code, canvasProperty, onDraft, children }: VariableConnectProps) {
   const [open, setOpen] = useState(false);
   // The variable the chooser previews (hovered or arrowed), shown in place of the field's own value.
   const [previewText, setPreviewText] = useState<string | undefined>(undefined);
@@ -432,7 +450,8 @@ function useVariableConnect({ prop, code, canvasProperty, children }: VariableCo
   const applied = useAppliedVariable({ value: value || hintValue, open, focused: active, prop });
   // Render the token editor while a variable is applied, or while it still has focus.
   const showToken = applied.isVar || active || !!code;
-  const field = useWrappedField(children);
+  // A field handing its drafts elsewhere (the large value editor, the gradient's code) undoes its own typing.
+  const field = useWrappedField(children, { typing: onDraft === undefined ? 'style' : 'own' });
   const chipText = applied.binding ?? applied.varText;
   const liveValue = (): string => fieldLiveValue(editorRef, field.inputRef, chipText, value);
   const { selectionRef, readCaret } = useCaretTracker(editorRef, field.inputRef);
@@ -502,6 +521,7 @@ function ConnectTokenField({
   setActive,
   guard,
   onChip,
+  onStep,
 }: {
   connect: VariableConnectProps;
   chipOf: (reference: string) => Chip;
@@ -515,6 +535,8 @@ function ConnectTokenField({
   editorRef: RefObject<HTMLDivElement>;
   setActive: (active: boolean) => void;
   onChip: (chip: PressedChip) => void;
+  /** ⌘Z was pressed: the chooser of what was being typed goes. */
+  onStep: () => void;
 }) {
   const { disabled, code, stepMin } = connect;
   return (
@@ -533,7 +555,7 @@ function ConnectTokenField({
         placeholder={hintValue ? '' : childPlaceholder(connect.children)}
         {...(disabled === undefined ? {} : { disabled })}
         editorRef={editorRef}
-        {...tokenFieldHandlers({ field, guard, setActive, disabled, onChip })}
+        {...tokenFieldHandlers({ field, guard, setActive, disabled, onChip, onStep })}
         {...(code === undefined ? {} : { code })}
         {...(stepMin === undefined ? {} : { stepMin })}
       />
@@ -737,7 +759,7 @@ function valueChips({
 //
 // Hand the token editor a ref to the real <input> so it can push serialized edits back
 // through the field's own onChange/commit; merge with any ref the child already carries.
-function useWrappedField(children: ReactNode) {
+function useWrappedField(children: ReactNode, options: { readonly typing: 'own' | 'style' }) {
   const inputRef = useRef<FieldRefValue>(null);
   const child = isValidElement<ChildFieldProps>(children) ? children : undefined;
   const attachRef = (element: FieldRefValue) => {
@@ -746,7 +768,6 @@ function useWrappedField(children: ReactNode) {
       updateChildRef(child, element);
     }
   };
-  const prepared = child ? cloneElement(child, { ref: attachRef }) : children;
   const childClass = child?.props.className ?? 'u-input';
   // The wrapped input's own focus/blur handlers (draft guard + commit). We call them
   // directly from the token editor rather than dispatching synthetic focus events —
@@ -768,7 +789,19 @@ function useWrappedField(children: ReactNode) {
     target: inputRef.current,
     currentTarget: inputRef.current,
   });
-  return { inputRef, prepared, childClass, childHandlers, childHandlersRef, fakeEvent };
+  const release = (): void => childHandlersRef.current?.onBlur?.(fakeEvent());
+  const session = useFieldSession(
+    {
+      hold: () => childHandlersRef.current?.onFocus?.(fakeEvent()),
+      release,
+      show: (text) => flushSync(() => writeInput({ inputRef, childHandlersRef, fakeEvent }, text)),
+    },
+    options,
+  );
+  // The input's own blur, while it is the one on screen, goes through the session like the token editor's.
+  const onBlur = (event: unknown): void => session.left(() => childHandlersRef.current?.onBlur?.(event));
+  const prepared = child ? cloneElement(child, { ref: attachRef, ...(childHandlers?.onBlur === undefined ? {} : { onBlur }) }) : children;
+  return { inputRef, prepared, childClass, childHandlers, childHandlersRef, fakeEvent, session, release };
 }
 
 type WrappedField = ReturnType<typeof useWrappedField>;
@@ -797,12 +830,36 @@ function fieldLiveValue(editorRef: RefObject<HTMLDivElement>, inputRef: MutableR
 // before the edit, and whatever live preview that input drives while you type never
 // runs. A caller that wants the drafts itself (the big value editor) passes its own.
 function pushDraft(field: WrappedField, next: string): void {
+  const before = field.inputRef.current?.value ?? '';
+  if (before !== next) {
+    field.session.edited(before);
+  }
+  writeInput(field, next);
+}
+
+function writeInput(field: Pick<WrappedField, 'inputRef' | 'childHandlersRef' | 'fakeEvent'>, next: string): void {
   const input = field.inputRef.current;
   if (!input) {
     return;
   }
   setInputValue(input, next);
   field.childHandlersRef.current?.onChange?.(field.fakeEvent());
+}
+
+// Writes the token editor's text as the input it stands for would: its draft first, then its blur.
+function writeOut(field: WrappedField, final: string): void {
+  // Only text that differs from the field's goes through its change. A change is an edit to
+  // the field (LiveTextInput's blur commits after one), so pushing the text it already held
+  // made every blur a write: a chip pressed twice to toggle its picker passes focus through
+  // the field, and that blur wrote the shown value into the rule (soak SP-10).
+  if (field.inputRef.current && field.inputRef.current.value !== final) {
+    // Drive the controlled field directly. This guarantees its draft becomes
+    // the serialized expression before the latest blur closure commits it;
+    // a synthetic DOM input event could remain batched and commit the original
+    // bare variable instead.
+    flushSync(() => writeInput(field, final));
+  }
+  field.release();
 }
 
 // The token editor's focus and commit, handed over to the input it stands for,
@@ -813,13 +870,16 @@ function tokenFieldHandlers({
   setActive,
   disabled,
   onChip,
+  onStep,
 }: {
   field: WrappedField;
   guard: PreviewGuard;
   setActive: (active: boolean) => void;
   disabled: boolean | undefined;
   onChip: (chip: PressedChip) => void;
+  onStep: () => void;
 }) {
+  const { step: stepStyle } = field.session;
   return {
     onFocusField: () => {
       setActive(true);
@@ -829,31 +889,52 @@ function tokenFieldHandlers({
       // A blur while a preview shows commits the value the chooser opened on, never the preview.
       const final = guard.restoredValue() ?? shown;
       const input = field.inputRef.current;
-      // Only text that differs from the field's goes through its change. A change is an edit to
-      // the field (LiveTextInput's blur commits after one), so pushing the text it already held
-      // made every blur a write: a chip pressed twice to toggle its picker passes focus through
-      // the field, and that blur wrote the shown value into the rule (soak SP-10).
-      if (input) {
-        if (input.value !== final) {
-          // Drive the controlled field directly. This guarantees its draft becomes
-          // the serialized expression before the latest blur closure commits it;
-          // a synthetic DOM input event could remain batched and commit the original
-          // bare variable instead.
-          flushSync(() => {
-            setInputValue(input, final);
-            field.childHandlersRef.current?.onChange?.(field.fakeEvent());
-          });
-        }
+      if (input && input.value !== final) {
+        field.session.edited(input.value);
       }
-      field.childHandlersRef.current?.onBlur?.(field.fakeEvent());
+      field.session.left(() => writeOut(field, final));
       setActive(false);
     },
+    // Undo and redo leave the editor up, with the caret in it: only the edit is finished.
+    ...(stepStyle === undefined
+      ? {}
+      : {
+          onHistoryStep: (step: HistoryStep, shown: string) => {
+            const final = guard.restoredValue() ?? shown;
+            onStep();
+            stepStyle(step, () => writeOut(field, final));
+          },
+        }),
     onChipClick: (chip: PressedChip) => {
       if (!disabled) {
         onChip(chip);
       }
     },
   };
+}
+
+// What the plain input's keys mean to its session, after the field has answered them itself: ⌘Z takes
+// the style's step, and an arrow the field took has changed the number.
+function plainFieldKeyDown(
+  event: React.KeyboardEvent,
+  { field, before, onStep }: { readonly field: WrappedField; readonly before: string; readonly onStep: () => void },
+): void {
+  const { edited, step } = field.session;
+  const direction = historyKey(event);
+  if (direction !== undefined) {
+    if (step !== undefined) {
+      // Handled here, so the app's own ⌘Z listener leaves the press alone.
+      event.preventDefault();
+      onStep();
+      step(direction, field.release);
+    }
+    return;
+  }
+  // An arrow the field took wrote the stepped number into the input; at a limit it changed nothing.
+  const stepped = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+  if (stepped && field.inputRef.current?.value !== before) {
+    edited(before);
+  }
 }
 
 // The wrapper's own listeners. Every way a caret can end up somewhere: typing,
