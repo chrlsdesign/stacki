@@ -17,7 +17,7 @@ const path = require('path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
-const { waitFor } = require('../../helpers/waitFor.js');
+const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 
 const PAGE = '/p/src/pages/index.astro';
 const SIZE = 240;
@@ -84,7 +84,7 @@ async function panelEnvironment() {
   dom.window.Element.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, top: 0, left: 0, right: SIZE, bottom: SIZE, width: SIZE, height: SIZE });
   const React = require('react');
   const { createRoot } = require('react-dom/client');
-  environment = { dom, React, createRoot, ...require(bundlePath) };
+  environment = { dom, React, createRoot, bundlePath };
   return environment;
 }
 
@@ -95,23 +95,30 @@ function declared(css, className, prop) {
 }
 
 async function mountPanel() {
-  const { dom, React, createRoot, EmbedEditor, setHost, setCanvasFrame, receiveCanvasReply } = await panelEnvironment();
+  const { dom, React, createRoot, bundlePath } = await panelEnvironment();
+  // The panel's modules remember the last scan. Loaded afresh, a case never starts from the file of the one before.
+  delete require.cache[bundlePath];
+  const { EmbedEditor, setHost, setCanvasFrame, receiveCanvasReply } = require(bundlePath);
   const disk = { css: CSS_INITIAL };
+  const opening = { reads: 0, asked: 0, answered: 0 };
   const history = { past: [], future: [] };
   const sheet = { rel: 'src/styles/site.css', name: 'site.css', path: '/p/src/styles/site.css', size: 100 };
   const step = async (direction) => {
     const [from, to] = direction === 'undo' ? [history.past, history.future] : [history.future, history.past];
     const entry = from.pop();
     assert.ok(entry, `there is a step to ${direction}`);
-    to.push(entry);
     await entry[direction]();
+    to.push(entry); // Once it has run: `steps` below waits on this.
   };
   dom.window.avb = {
     onCssChanged: () => () => {},
     listStyleFiles: async () => ({ files: [sheet] }),
     listAstroStyleFiles: async () => ({ files: [] }),
     listAssets: async () => ({ entries: [] }),
-    readStyleFile: async () => ({ css: disk.css }),
+    readStyleFile: async () => {
+      opening.reads += 1;
+      return { css: disk.css };
+    },
     writeStyleFile: ({ css }) =>
       new Promise((resolve) => {
         setTimeout(() => {
@@ -125,6 +132,7 @@ async function mountPanel() {
       if (message?.type !== 'avb:query') {
         return;
       }
+      opening.asked += 1;
       const matches = new Set(['.plate', '.wide', 'div']);
       const reply = {
         id: message.id,
@@ -134,7 +142,10 @@ async function mountPanel() {
         computed: {},
         computedProps: Object.fromEntries(PROPS.map((prop) => [prop, declared(disk.css, 'plate', prop) ?? declared(disk.css, 'wide', prop) ?? ''])),
       };
-      setTimeout(() => receiveCanvasReply(reply), 0);
+      setTimeout(() => {
+        opening.answered += 1;
+        receiveCanvasReply(reply);
+      }, 0);
     },
   });
   setHost({
@@ -168,11 +179,25 @@ async function mountPanel() {
   const press = (prop, key, init = {}) => field(prop).dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
   const file = (prop, value) =>
     waitFor({ what: `.plate declares ${prop}: ${value}`, read: () => declared(disk.css, 'plate', prop), until: (found) => found === value });
+  // The steps the app holds. An undo can show in the field before it has run, so a case waits for the step itself.
+  const steps = (past, future) =>
+    waitFor({
+      what: `${past} steps to undo and ${future} to redo`,
+      read: () => [history.past.length, history.future.length],
+      until: (found) => found[0] === past && found[1] === future,
+    });
   const shows = (prop, text) => waitFor({ what: `the ${prop} field shows "${text}"`, read: () => field(prop)?.value, until: (found) => found === text });
   await shows('letter-spacing', '0.3em');
+  // The panel reads its stylesheet more than once as it opens, and shows one read until the canvas has answered for
+  // the next. An edit in that moment goes to the copy being replaced. No hand is that quick, so a case starts once
+  // the reads and the canvas's answers have stopped.
+  await waitForSteady({
+    what: 'the panel has finished opening',
+    read: () => [opening.reads, opening.asked, opening.answered, container.innerHTML.length],
+    until: ([reads, asked, answered]) => reads > 0 && answered > 0 && asked === answered,
+  });
   return {
     disk,
-    history,
     field,
     type,
     enter: (prop) => press(prop, 'Enter'),
@@ -180,6 +205,7 @@ async function mountPanel() {
     redo: (prop) => press(prop, 'z', { metaKey: true, shiftKey: true }),
     file,
     shows,
+    steps,
     unmount: () => {
       root.unmount();
       container.remove();
@@ -199,14 +225,16 @@ test('undo in the field takes a typed-over inherited value back to no declaratio
   context.after(panel.unmount);
   panel.type('letter-spacing', '0.1em');
   panel.undo('letter-spacing');
-  await panel.shows('letter-spacing', '0.3em');
-  assert.equal(panel.history.future.length, 1, 'the whole edit is one step, taken back');
+  await panel.steps(0, 1); // The whole edit is one step, taken back.
   await panel.file('letter-spacing', undefined);
+  await panel.shows('letter-spacing', '0.3em');
   assert.equal(document.activeElement, panel.field('letter-spacing'), 'the caret stays in the field');
   panel.redo('letter-spacing');
+  await panel.steps(1, 0);
   await panel.file('letter-spacing', '0.1em');
   await panel.shows('letter-spacing', '0.1em');
   panel.undo('letter-spacing');
+  await panel.steps(0, 1);
   await panel.file('letter-spacing', undefined);
   await panel.shows('letter-spacing', '0.3em');
   panel.field('letter-spacing').blur();
@@ -219,17 +247,22 @@ test('each entered value is a step, and two presses in a row take two', async (c
   context.after(panel.unmount);
   panel.type('letter-spacing', '0.1em');
   panel.enter('letter-spacing');
-  await panel.file('letter-spacing', '0.1em');
+  await panel.steps(1, 0);
+  await panel.shows('letter-spacing', '0.1em');
   panel.type('letter-spacing', '0.2em');
   panel.enter('letter-spacing');
+  await panel.steps(2, 0);
   await panel.file('letter-spacing', '0.2em');
   panel.undo('letter-spacing');
+  await panel.steps(1, 1);
   await panel.file('letter-spacing', '0.1em');
   await panel.shows('letter-spacing', '0.1em');
   panel.redo('letter-spacing');
-  await panel.file('letter-spacing', '0.2em');
+  await panel.steps(2, 0);
+  await panel.shows('letter-spacing', '0.2em');
   panel.undo('letter-spacing');
   panel.undo('letter-spacing');
+  await panel.steps(0, 2);
   await panel.file('letter-spacing', undefined);
   await panel.shows('letter-spacing', '0.3em');
 });
@@ -239,11 +272,12 @@ test('typing after an undo is a new edit with its own step', async (context) => 
   context.after(panel.unmount);
   panel.type('letter-spacing', '0.1em');
   panel.undo('letter-spacing');
+  await panel.steps(0, 1);
   await panel.shows('letter-spacing', '0.3em');
   panel.type('letter-spacing', '0.4em');
   panel.field('letter-spacing').blur();
+  await panel.steps(1, 0);
   await panel.file('letter-spacing', '0.4em');
-  assert.equal(panel.history.past.length, 1);
 });
 
 test('a field that was only clicked into writes nothing when it is left', async (context) => {
@@ -253,7 +287,7 @@ test('a field that was only clicked into writes nothing when it is left', async 
   panel.field('letter-spacing').blur();
   await editElsewhere(panel);
   assert.equal(declared(panel.disk.css, 'plate', 'letter-spacing'), undefined);
-  assert.equal(panel.history.past.length, 1, 'only the other edit is a step');
+  await panel.steps(1, 0); // Only the other edit is a step.
 });
 
 test("undo after erasing another rule's value puts the text back and takes no other step", async (context) => {
@@ -266,7 +300,7 @@ test("undo after erasing another rule's value puts the text back and takes no ot
   panel.type('text-indent', '6px');
   panel.enter('text-indent');
   await panel.file('text-indent', '6px');
-  assert.equal(panel.history.past.length, 2, 'the earlier text-indent step was not undone');
+  await panel.steps(2, 0); // The earlier text-indent step was not undone.
   assert.equal(declared(panel.disk.css, 'plate', 'letter-spacing'), undefined);
 });
 
