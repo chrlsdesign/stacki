@@ -244,10 +244,11 @@ export function useSelectionState() {
   // raw all-classes default to the strongest selector actually STYLED in the current
   // context (cleared as soon as it's applied, or when the user picks something).
   const pendingDefaultRef = useRef(false);
-  // A class typed into the selector box, on its way onto the element: when the
-  // element's tokens next change to include it, that change is the user's own
-  // edit landing, not a different element, so the typed pick stands.
-  const typedClassRef = useRef<string | undefined>(undefined);
+  // Classes typed into the selector box, on their way onto the element: when the
+  // element's tokens next change to include one, that change is the user's own
+  // edit landing, not a different element, so the typed pick stands. A combo's
+  // classes may land one at a time, so each is dropped as it arrives.
+  const typedClassesRef = useRef<readonly string[]>([]);
   // The token names the default effect just picked (its raw default) — read by the
   // smart-default effect to check if that default is styled (can't read state there:
   // it hasn't re-rendered yet in the same commit).
@@ -281,7 +282,7 @@ export function useSelectionState() {
     setStateKey,
     stateKey,
     tokenIdentityRef,
-    typedClassRef,
+    typedClassesRef,
   };
 }
 

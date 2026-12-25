@@ -210,6 +210,38 @@ export function classToAddForTyped(selector: string, tokens: readonly { readonly
   return lone;
 }
 
+/**
+ * The classes typing `selector` in the box puts on the element, in the order typed.
+ * A lone class as classToAddForTyped says. A combo (`.card.is-dark`) typed on an
+ * element that carries part of it is about this element, so the rest goes on it:
+ * the combo's rule could never match otherwise, and nothing said why. A combo none
+ * of whose classes the element carries, or one with a tag, attribute or state, is a
+ * selector being authored for something else, and leaves the element alone.
+ */
+export function classesToAddForTyped(selector: string, tokens: readonly { readonly name: string }[]): readonly string[] {
+  const lone = classToAddForTyped(selector, tokens);
+  if (lone !== undefined) {
+    return [lone];
+  }
+  // canonicalCompound reads only the first member of a list; a list is never one combo.
+  if (selector.includes(',')) {
+    return [];
+  }
+  const canon = canonicalCompound(selector);
+  if (!canon.simple || !canon.oneCompound || canon.pseudoElement || canon.pseudoClasses.length > 0) {
+    return [];
+  }
+  if (!canon.tokens.every((token) => token.startsWith('class:'))) {
+    return [];
+  }
+  const carried = new Set(tokens.map((token) => token.name));
+  const missing = canon.tokens.filter((token) => !carried.has(token));
+  if (missing.length === canon.tokens.length) {
+    return [];
+  }
+  return missing.map((token) => token.slice('class:'.length));
+}
+
 export interface ChipInputs {
   model: RuleModel | undefined;
   nativeModel: NativeModel | undefined;

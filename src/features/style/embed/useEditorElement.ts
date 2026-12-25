@@ -9,13 +9,13 @@ import { stateForSelector, STATES, type ContextKey } from '../model/resolved';
 import { listAtRuleBlocks, parseNestedInput, renameAtRuleQuery, atRuleQueryText, queryKey, splitQuery } from '../model/css';
 import { canonicalCompound } from '../model/selectors';
 import { placedContextKey, placementOfPath, renameQueryInContextKey, sourcedContextKey, splitSourcedKey } from '../model/queryWrapper';
-import { findNode, getHost, onHostChange } from '../model/host';
+import { findNode, getHost, onHostChange, type ClassOutcome } from '../model/host';
 import { readNativeStyleByName, readNativeStyles, resolveIdentityElement, writeEmbedDocument, type EmbedDocument } from '../model/webflow';
 import type { NativeModel } from '../model/styleTypes';
 import { standaloneNativeClass } from './EditorBasics';
 import { PLACEMENT_END, type ClassPlacement } from '../../../editor/classAttr';
 import {
-  classToAddForTyped,
+  classesToAddForTyped,
   type NestedInput,
   nativeModelCache,
   pseudoPickFor,
@@ -41,7 +41,7 @@ export function useTokenDefault(
   elementTokens: ReturnType<typeof useElementTokens>,
 ) {
   const { setNativeFallback } = scanState;
-  const { defaultTokensRef, pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, tokenIdentityRef, typedClassRef } = selectionState;
+  const { defaultTokensRef, pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, tokenIdentityRef, typedClassesRef } = selectionState;
   const { tokens } = elementTokens;
 
   // Re-default the picked selector when the element changes: the element's FIRST
@@ -69,14 +69,13 @@ export function useTokenDefault(
   }
   function applyTokenDefault(): void {
     tokenIdentityRef.current = identity;
-    const typedClass = typedClassRef.current;
-    if (typedClass !== undefined) {
-      if (tokens.some((token) => token.name === `class:${typedClass}`)) {
-        // The class the user typed reached the element: the same element, with
-        // the selector they chose already active.
-        typedClassRef.current = undefined;
-        return;
-      }
+    const awaited = typedClassesRef.current;
+    const stillAwaited = awaited.filter((name) => !tokens.some((token) => token.name === `class:${name}`));
+    if (stillAwaited.length < awaited.length) {
+      // A class the user typed reached the element: the same element, with
+      // the selector they chose already active.
+      typedClassesRef.current = stillAwaited;
+      return;
     }
     const next = defaultSelectorTokens(tokens);
     setSelectedTokens(next);
@@ -333,6 +332,23 @@ export function useSelectorPick(
   return { selectActiveSelector, selectNested, setTypedContexts, typedContexts, typedLabels, typedPathsRef };
 }
 
+// Puts typed classes on the element one after another, each on the page the last one
+// left. The first refusal is the outcome: a rule for classes the element did not all
+// take could never apply. Undefined when the host cannot add a class at all.
+function addClassesInOrder(names: readonly string[], placement: ClassPlacement): Promise<ClassOutcome> | undefined {
+  const [first, ...rest] = names;
+  assert(first !== undefined, 'addClassesInOrder: at least one class');
+  const { addClass } = getHost();
+  if (addClass === undefined) {
+    return undefined;
+  }
+  let outcome = addClass(first, placement);
+  for (const name of rest) {
+    outcome = outcome.then((landed) => (landed.tag === 'refused' ? landed : addClass(name, placement)));
+  }
+  return outcome;
+}
+
 // Add a typed selector, or deselect.
 export function useTypedSelector(
   editorRefs: ReturnType<typeof useEditorRefs>,
@@ -342,7 +358,7 @@ export function useTypedSelector(
   elementTokens: ReturnType<typeof useElementTokens>,
 ) {
   const { primedRef } = editorRefs;
-  const { pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, typedClassRef } = selectionState;
+  const { pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, typedClassesRef } = selectionState;
   const { classGatesRef } = applyEditHook;
   const { selectActiveSelector, selectNested } = selectorPick;
   const { tokens } = elementTokens;
@@ -363,10 +379,10 @@ export function useTypedSelector(
       // A class the element already renders (one a component instance passed, like
       // `Button`'s `emphasis="secondary"`) is only picked: writing it into the
       // markup again would change the component for every instance.
-      const loneClass = classToAddForTyped(trimmed, tokens);
-      if (loneClass !== undefined) {
-        typedClassRef.current = loneClass;
-        const gate = getHost().addClass?.(loneClass, placement);
+      const newClasses = classesToAddForTyped(trimmed, tokens);
+      if (newClasses.length > 0) {
+        typedClassesRef.current = newClasses;
+        const gate = addClassesInOrder(newClasses, placement);
         // The rule this selector will get depends on the page edit: its first
         // write waits for that edit's outcome (step 6, plan §3.3).
         if (gate) {
@@ -378,7 +394,7 @@ export function useTypedSelector(
       }
       selectActiveSelector(trimmed);
     },
-    [selectActiveSelector, selectNested, classGatesRef, primedRef, tokens, typedClassRef],
+    [selectActiveSelector, selectNested, classGatesRef, primedRef, tokens, typedClassesRef],
   );
   // Deselect (click the active chip again): no selector is picked, so the panel
   // shows every property's cascade winner read-only. The first edit re-picks a

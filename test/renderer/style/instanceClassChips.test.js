@@ -29,7 +29,7 @@ esbuild.buildSync({
       "export { EmbedDocument } from './src/features/style/model/webflow';",
       "export { selectedInstanceClasses } from './src/features/style/model/webflowElement';",
       "export { instanceClassesOf, instanceSourceKey, namesInstanceClass, withInstanceChips, writableRegion } from './src/features/style/model/instanceClasses';",
-      "export { chipsFor, classToAddForTyped, embedWriteTarget, createRuleForWrite } from './src/features/style/embed/editorModel';",
+      "export { chipsFor, classToAddForTyped, classesToAddForTyped, embedWriteTarget, createRuleForWrite } from './src/features/style/embed/editorModel';",
       "export { classifySelector, selectorAccessibleLabel } from './src/features/style/embed/LayoutRows';",
       "export { chipHint } from './src/features/style/embed/SelectorPicker';",
       "export { setHost, getHost } from './src/features/style/model/host';",
@@ -335,4 +335,17 @@ test('typing a class puts it on the element only when the element does not rende
   assert.equal(model.classToAddForTyped('.a .b', BUTTON_TOKENS), undefined);
   assert.equal(model.classToAddForTyped('a', BUTTON_TOKENS), undefined);
   assert.equal(model.classToAddForTyped('.card', []), 'card');
+});
+
+test('typing a combo puts the classes the element lacks on it, and only then', () => {
+  const card = [{ name: 'tag:div' }, { name: 'class:card' }];
+  const added = (selector, tokens = card) => [...model.classesToAddForTyped(selector, tokens)];
+  assert.deepEqual(added('.is-dark'), ['is-dark'], 'a lone class, as before');
+  assert.deepEqual(added('.card.is-dark'), ['is-dark'], 'the class the combo was missing');
+  assert.deepEqual(added('.card.is-dark.is-wide'), ['is-dark', 'is-wide'], 'every missing one, in the order typed');
+  assert.deepEqual(added('.card'), [], 'already there');
+  assert.deepEqual(added('.other.is-dark'), [], 'a combo of classes the element has none of is about something else');
+  for (const authored of ['.card.is-dark:hover', '.card.is-dark::before', '.card .is-dark', 'div.is-dark', '.card[data-x]', '.card.is-dark, .other']) {
+    assert.deepEqual(added(authored), [], authored);
+  }
 });
