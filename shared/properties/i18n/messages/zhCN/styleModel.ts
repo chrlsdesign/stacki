@@ -210,6 +210,8 @@ export const messages = {
   'styleModel.embed.picker.chipPending': '尚无样式',
   'styleModel.embed.picker.chipRemoved': '已移除 {name}',
   'styleModel.embed.picker.classRefusal': '请检查类名后重试。',
+  'styleModel.embed.picker.comboClasses': '组合类', // review
+  'styleModel.embed.picker.comboClassesTip': '像 Webflow 一样，将新类与元素已有的类组合起来设置样式。从下一个类或元素开始生效。', // review
   'styleModel.embed.picker.create': '创建 {name}',
   'styleModel.embed.picker.finding': '正在查找为此元素设置样式的选择器…',
   'styleModel.embed.picker.hideGlobals': '隐藏全局选择器（{count}）',

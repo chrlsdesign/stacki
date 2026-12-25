@@ -215,6 +215,9 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'pas encore de styles',
   'styleModel.embed.picker.chipRemoved': '{name} retiré',
   'styleModel.embed.picker.classRefusal': 'Vérifiez le nom de la classe et réessayez.',
+  'styleModel.embed.picker.comboClasses': 'Classes combo', // review
+  'styleModel.embed.picker.comboClassesTip':
+    'Styliser une nouvelle classe avec celles déjà présentes sur l’élément, comme dans Webflow. S’applique dès la prochaine classe ou le prochain élément.', // review
   'styleModel.embed.picker.create': 'Créer {name}',
   'styleModel.embed.picker.finding': 'Recherche des sélecteurs qui stylent cet élément…',
   'styleModel.embed.picker.hideGlobals': 'Masquer les sélecteurs globaux ({count})',

@@ -7,7 +7,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultSelectorTokens, selectorToClassTokens, tokensToSelector } from '../model/elementTokens';
 import { stateForSelector, STATES, type ContextKey } from '../model/resolved';
 import { listAtRuleBlocks, parseNestedInput, renameAtRuleQuery, atRuleQueryText, queryKey, splitQuery } from '../model/css';
+import { comboTokens, comboWithAdded } from '../model/comboClasses';
 import { canonicalCompound } from '../model/selectors';
+import { loadComboClasses } from '../model/toolPreferences';
 import { placedContextKey, placementOfPath, renameQueryInContextKey, sourcedContextKey, splitSourcedKey } from '../model/queryWrapper';
 import { findNode, getHost, onHostChange, type ClassOutcome } from '../model/host';
 import { readNativeStyleByName, readNativeStyles, resolveIdentityElement, writeEmbedDocument, type EmbedDocument } from '../model/webflow';
@@ -16,6 +18,7 @@ import { standaloneNativeClass } from './EditorBasics';
 import { PLACEMENT_END, type ClassPlacement } from '../../../editor/classAttr';
 import {
   classesToAddForTyped,
+  classToAddForTyped,
   type NestedInput,
   nativeModelCache,
   pseudoPickFor,
@@ -42,7 +45,7 @@ export function useTokenDefault(
 ) {
   const { setNativeFallback } = scanState;
   const { defaultTokensRef, pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, tokenIdentityRef, typedClassesRef } = selectionState;
-  const { tokens } = elementTokens;
+  const { instanceClasses, tokens } = elementTokens;
 
   // Re-default the picked selector when the element changes: the element's FIRST
   // class → else last data attribute → else the tag. Also reset context/state.
@@ -77,10 +80,15 @@ export function useTokenDefault(
       typedClassesRef.current = stillAwaited;
       return;
     }
+    // Another element: nothing typed for the last one is on its way to this one.
+    typedClassesRef.current = [];
     const next = defaultSelectorTokens(tokens);
-    setSelectedTokens(next);
+    // With combo classes on, the element's combo is what is styled (comboClasses.ts).
+    const combo = loadComboClasses() ? comboTokens(tokens, instanceClasses) : [];
+    const picked = combo.length > 1 ? [...combo] : next;
+    setSelectedTokens(picked);
     setSelectedSelectorText(undefined);
-    defaultTokensRef.current = next;
+    defaultTokensRef.current = picked;
     pendingDefaultRef.current = true;
     // Keep the current query (context) — switching elements stays on the same
     // breakpoint/query so you can style a different element within it. It only
@@ -361,7 +369,7 @@ export function useTypedSelector(
   const { pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, typedClassesRef } = selectionState;
   const { classGatesRef } = applyEditHook;
   const { selectActiveSelector, selectNested } = selectorPick;
-  const { tokens } = elementTokens;
+  const { instanceClasses, tokens } = elementTokens;
 
   const addTypedSelector = useCallback(
     (input: string, placement: ClassPlacement) => {
@@ -380,21 +388,33 @@ export function useTypedSelector(
       // `Button`'s `emphasis="secondary"`) is only picked: writing it into the
       // markup again would change the component for every instance.
       const newClasses = classesToAddForTyped(trimmed, tokens);
+      // With combo classes on, a class new to the element is styled together with the
+      // ones it joins. One already there is picked as typed: that is how to style it alone.
+      const loneClass = loadComboClasses() ? classToAddForTyped(trimmed, tokens) : undefined;
+      // A class typed a moment ago may still be on its way onto the element; it counts.
+      const awaited = typedClassesRef.current.map((name) => ({ name: `class:${name}` }));
+      const selector = loneClass === undefined ? trimmed : comboWithAdded(loneClass, [...tokens, ...awaited], instanceClasses);
       if (newClasses.length > 0) {
-        typedClassesRef.current = newClasses;
+        typedClassesRef.current = [...typedClassesRef.current.filter((name) => !newClasses.includes(name)), ...newClasses];
         const gate = addClassesInOrder(newClasses, placement);
+        // A refused class never arrives, so it is not waited for.
+        void gate?.then((outcome) => {
+          if (outcome.tag === 'refused') {
+            typedClassesRef.current = typedClassesRef.current.filter((name) => !newClasses.includes(name));
+          }
+        });
         // The rule this selector will get depends on the page edit: its first
         // write waits for that edit's outcome (step 6, plan §3.3).
         if (gate) {
-          classGatesRef.current.set(trimmed, gate);
+          classGatesRef.current.set(selector, gate);
         }
         // The element itself changed, so the matches the canvas gave us for these
         // same selectors no longer hold — ask again on the next refresh.
         primedRef.current = undefined;
       }
-      selectActiveSelector(trimmed);
+      selectActiveSelector(selector);
     },
-    [selectActiveSelector, selectNested, classGatesRef, primedRef, tokens, typedClassesRef],
+    [selectActiveSelector, selectNested, classGatesRef, instanceClasses, primedRef, tokens, typedClassesRef],
   );
   // Deselect (click the active chip again): no selector is picked, so the panel
   // shows every property's cascade winner read-only. The first edit re-picks a

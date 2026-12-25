@@ -216,6 +216,9 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'nog geen stijlen',
   'styleModel.embed.picker.chipRemoved': '{name} verwijderd',
   'styleModel.embed.picker.classRefusal': 'Controleer de classnaam en probeer het opnieuw.',
+  'styleModel.embed.picker.comboClasses': 'Comboclasses', // review
+  'styleModel.embed.picker.comboClassesTip':
+    'Style een nieuwe class samen met de classes die al op het element staan, zoals in Webflow. Geldt vanaf de volgende class of het volgende element.', // review
   'styleModel.embed.picker.create': '{name} maken',
   'styleModel.embed.picker.finding': 'De selectors zoeken die dit element stijlen…',
   'styleModel.embed.picker.hideGlobals': 'Globale selectors verbergen ({count})',

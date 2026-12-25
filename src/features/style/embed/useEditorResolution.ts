@@ -38,12 +38,15 @@ import {
   type NativeAttempt,
   pseudoLayerChips,
   readPanelLayer,
+  readPseudoTarget,
   styledSelectorsFor,
   takeTypedPath,
 } from './editorModel';
 import { EMBED_ONLY_PROPS } from './ResolvedRows';
-import { unpickedEditSelector } from '../model/elementTokens';
+import { comboTokens } from '../model/comboClasses';
+import { tokensToSelector, unpickedEditSelector } from '../model/elementTokens';
 import { isGlobalSelector } from '../model/selectors';
+import { loadComboClasses } from '../model/toolPreferences';
 import { asQuery } from './SelectorPicker';
 import { useEditorRefs, useBusyState, useScanState, useSelectionState, useNativeState, usePendingWrites } from './useEditorFoundation';
 import { useRefresh, useRefreshDerived } from './useEditorScanning';
@@ -64,7 +67,7 @@ export function useDefaultUpgrade(
 ) {
   const { context, defaultTokensRef, pendingDefaultRef } = selectionState;
   const { nativeIdentityRef, nativeModel } = nativeState;
-  const { model, snapshot, tokens } = elementTokens;
+  const { instanceClasses, model, snapshot, tokens } = elementTokens;
   const { elementIdentity } = tokenDefault;
   const { selectActiveSelector } = selectorPick;
   const { styleContexts } = styleContextsHook;
@@ -100,6 +103,16 @@ export function useDefaultUpgrade(
     if (!activeContext) {
       return;
     }
+    // With combo classes on, the default is the element's combo, styled or not, shown as a
+    // chip so it is plain what an edit changes. Falling back to `.card` because
+    // `.card.is-dark` has no rule yet would send the first edit to every card.
+    const combo = loadComboClasses() && readPseudoTarget() === undefined ? comboTokens(tokens, instanceClasses) : [];
+    const comboSelector = tokensToSelector([...combo], tokens);
+    if (combo.length > 1) {
+      pendingDefaultRef.current = false;
+      selectActiveSelector(comboSelector);
+      return;
+    }
     // The element's default is one of its own selectors, never its ::after's.
     const styled = pseudoLayerChips(styledSelectorsFor(model, nativeModel, activeContext), readPanelLayer()).filter((entry) => entry.inContext !== false);
     // Nothing styled yet — likely mid-scan (embeds still streaming). Leave the default
@@ -115,6 +128,10 @@ export function useDefaultUpgrade(
     // globals styling this element, the composed token selector stays the pick.
     const local = styled.filter((entry) => !isGlobalSelector(entry.text));
     if (!local.length) {
+      // That pick is hidden while unstyled. With combo classes on it shows, for the reason above.
+      if (comboSelector !== '') {
+        selectActiveSelector(comboSelector);
+      }
       return;
     }
     // Use the FRESH default the effect just set (not `activeSelector`, which is still
@@ -863,7 +880,7 @@ export function useAutoSelect(
   selectorPick: ReturnType<typeof useSelectorPick>,
 ) {
   const { nativeModelRef } = nativeState;
-  const { tokens } = elementTokens;
+  const { instanceClasses, tokens } = elementTokens;
   const { selectActiveSelector } = selectorPick;
 
   // First edit with no chip selected: pick a default target — the element's first
@@ -879,7 +896,9 @@ export function useAutoSelect(
       selectActiveSelector(`.${base.className}`);
       return { native: baseIndex };
     }
-    const selector = unpickedEditSelector(tokens);
+    // With combo classes on, the element is styled through its combo (comboClasses.ts).
+    const combo = loadComboClasses() ? tokensToSelector([...comboTokens(tokens, instanceClasses)], tokens) : '';
+    const selector = combo === '' ? unpickedEditSelector(tokens) : combo;
     if (selector !== undefined) {
       selectActiveSelector(selector);
       return { embedSelector: selector };

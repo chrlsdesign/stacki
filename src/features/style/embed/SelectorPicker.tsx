@@ -8,7 +8,8 @@ import Popup from '../../../ui/Popup';
 // The selector well: the chips a selection is styled by, picking and adding
 // one, and filtering global selectors (EmbedEditor.tsx).
 
-import { loadSelectorFilters, saveSelectorFilters, type SelectorFilters } from '../model/toolPreferences';
+import { comboLastClass } from '../model/comboClasses';
+import { loadComboClasses, loadSelectorFilters, saveComboClasses, saveSelectorFilters, type SelectorFilters } from '../model/toolPreferences';
 import { parentClassPrefix } from '../model/classPrefix';
 import { findNode, getHost } from '../model/host';
 import { typedSelectorText } from '../model/typedSelector';
@@ -129,6 +130,7 @@ export function SelectorPicker({
         </div>
       </div>
       <SelectorFilterToggles view={view} pending={pending} />
+      <ComboClassesToggle />
       <span className="u-sr-only" role="status" aria-live="polite">
         {removal.announcement}
       </span>
@@ -194,7 +196,10 @@ export function removeChipFromElement(
   panel: { readonly activeSelector: string; readonly onDeselect: () => void },
   outcome: ChipRemovalOutcome = {},
 ): boolean {
-  const part = chipPart(entry.selector.text, loneTypedClass(entry.selector.text));
+  // With combo classes on a combo's chip is the element's last class, as in Webflow, and
+  // that class may have no chip of its own to delete.
+  const comboClass = loadComboClasses() ? comboLastClass(entry.selector.text) : undefined;
+  const part = chipPart(entry.selector.text, loneTypedClass(entry.selector.text) ?? comboClass);
   const host = getHost();
   const request = part.kind === 'class' ? host.removeClass?.(part.name) : part.kind === 'attribute' ? host.removeAttribute?.(part.name) : undefined;
   if (request === undefined) {
@@ -1005,6 +1010,27 @@ export function SelectorFilterToggles({ view, pending = false }: { view: Selecto
         )}
       </label>
     </>
+  );
+}
+
+// Whether adding a class styles it with the ones already there (model/comboClasses.ts).
+// Read where a class is added and where an element's default is chosen, so turning it
+// on leaves the chip now picked alone and takes effect from the next one.
+function ComboClassesToggle() {
+  const translate = useTranslate();
+  const [on, setOn] = useState(loadComboClasses);
+  return (
+    <label className="embed-editor_check embed-editor_selector-filter" data-tooltip={translate('styleModel.embed.picker.comboClassesTip')}>
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(event) => {
+          setOn(event.target.checked);
+          saveComboClasses(event.target.checked ? 'on' : 'off');
+        }}
+      />
+      <span>{translate('styleModel.embed.picker.comboClasses')}</span>
+    </label>
   );
 }
 

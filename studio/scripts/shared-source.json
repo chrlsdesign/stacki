@@ -2734,6 +2734,7 @@
     "src/features/style/model/codeVariableScope.ts",
     "src/features/style/model/colorSpace.ts",
     "src/features/style/model/colorWrite.ts",
+    "src/features/style/model/comboClasses.ts",
     "src/features/style/model/commitStyleInPlace.ts",
     "src/features/style/model/componentMarkup.ts",
     "src/features/style/model/componentSourceCache.ts",

@@ -211,6 +211,9 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'no styles yet',
   'styleModel.embed.picker.chipRemoved': 'Removed {name}',
   'styleModel.embed.picker.classRefusal': 'Check the class name and retry.',
+  'styleModel.embed.picker.comboClasses': 'Combo classes',
+  'styleModel.embed.picker.comboClassesTip':
+    'Style a new class together with the classes already on the element, like Webflow. Applies from the next class or element.',
   'styleModel.embed.picker.create': 'Create {name}',
   'styleModel.embed.picker.finding': 'Finding the selectors that style this element…',
   'styleModel.embed.picker.hideGlobals': 'Hide global selectors ({count})',

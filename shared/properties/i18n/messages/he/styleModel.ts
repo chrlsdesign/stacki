@@ -212,6 +212,8 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'עדיין ללא סגנונות',
   'styleModel.embed.picker.chipRemoved': '{name} הוסר',
   'styleModel.embed.picker.classRefusal': 'יש לבדוק את שם המחלקה ולנסות שוב.',
+  'styleModel.embed.picker.comboClasses': 'מחלקות combo', // review
+  'styleModel.embed.picker.comboClassesTip': 'עיצוב מחלקה חדשה יחד עם המחלקות שכבר נמצאות על הרכיב, כמו ב-Webflow. חל מהמחלקה או מהרכיב הבאים.', // review
   'styleModel.embed.picker.create': 'יצירת {name}',
   'styleModel.embed.picker.finding': 'מחפש את הסלקטורים שמעצבים את האלמנט הזה…',
   'styleModel.embed.picker.hideGlobals': 'הסתרת סלקטורים גלובליים ({count})',

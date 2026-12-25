@@ -8,8 +8,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { BOUNDARY_LIMITS } = require('#dist/shared/core/boundary.js');
-const { parseStoredEmbedSource, loadEmbedSource, parseStoredSelectorFilters, loadSelectorFilters, saveSelectorFilters, SELECTOR_FILTERS_DEFAULT } =
-  require('../../helpers/rendererModule')('src/features/style/model/toolPreferences.ts');
+const {
+  parseStoredEmbedSource,
+  loadEmbedSource,
+  parseStoredSelectorFilters,
+  loadSelectorFilters,
+  saveSelectorFilters,
+  SELECTOR_FILTERS_DEFAULT,
+  loadComboClasses,
+  saveComboClasses,
+} = require('../../helpers/rendererModule')('src/features/style/model/toolPreferences.ts');
 
 // A boundary can receive null — JSON, structured clone and postMessage all carry it —
 // so the negative space below includes it. It is read from JSON, because our own
@@ -68,4 +76,26 @@ test('the selector Hide toggles are off by default and remembered for the person
   };
   assert.deepEqual(loadSelectorFilters(), SELECTOR_FILTERS_DEFAULT, 'unreadable storage: the default');
   saveSelectorFilters({ hideGlobals: true, hideInherited: false });
+});
+
+test('combo classes are off until turned on, and stay as set', (context) => {
+  const previous = globalThis.localStorage;
+  context.after(() => {
+    globalThis.localStorage = previous;
+  });
+  const stored = new Map();
+  globalThis.localStorage = { getItem: (key) => stored.get(key), setItem: (key, value) => stored.set(key, value) };
+  assert.equal(loadComboClasses(), false, 'nothing stored');
+  saveComboClasses('on');
+  assert.equal(loadComboClasses(), true);
+  saveComboClasses('off');
+  assert.equal(loadComboClasses(), false);
+  globalThis.localStorage = { getItem: () => 'true' };
+  assert.equal(loadComboClasses(), false, 'a value this build never writes is off');
+  globalThis.localStorage = {
+    getItem: () => {
+      throw new Error('denied');
+    },
+  };
+  assert.equal(loadComboClasses(), false, 'unreadable storage is off');
 });

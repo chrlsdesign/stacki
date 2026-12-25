@@ -219,7 +219,7 @@ const REGISTRY = {
     controls: [['media / container query forms', 'exempt', 'query conditions, not property values']],
   },
   'embed/ResolvedRows.tsx': { counts: {}, controls: [['vertical-align dropdown', 'converted']] },
-  'embed/SelectorPicker.tsx': { counts: { input: 3 }, controls: [['selector picker', 'exempt', 'selectors, not property values']] },
+  'embed/SelectorPicker.tsx': { counts: { input: 4 }, controls: [['selector picker', 'exempt', 'selectors, not property values']] },
   'embed/StyleCard.tsx': { counts: { select: 2 }, controls: [['state and breakpoint menus', 'exempt', 'which rule is edited, not a value']] },
 };
 

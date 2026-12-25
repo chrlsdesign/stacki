@@ -5,6 +5,8 @@
  *   - selectorFilters: whether the selector well hides global selectors and
  *     inherited styles. A person's way of working, not a site's, so it is kept
  *     for the app as a whole and holds in every project.
+ *   - comboClasses: whether classes are styled as combos, as Webflow does
+ *     (comboClasses.ts). Also the person's way of working, kept for every project.
  * Best-effort: any read failure falls back to no preference rather than
  * throwing, so a corrupt value never blocks the app from loading.
  */
@@ -69,6 +71,25 @@ export function loadSelectorFilters(): SelectorFilters {
 export function saveSelectorFilters(filters: SelectorFilters): void {
   try {
     localStorage.setItem(SELECTOR_FILTERS_KEY, JSON.stringify({ hideGlobals: filters.hideGlobals, hideInherited: filters.hideInherited }));
+  } catch {
+    /* noop: an unsaved preference is only forgotten on the next launch */
+  }
+}
+
+const COMBO_CLASSES_KEY = 'stacki.styleEditor.comboClasses';
+
+/** Off unless stored as on: anything else, or storage that cannot be read, is off. */
+export function loadComboClasses(): boolean {
+  try {
+    return localStorage.getItem(COMBO_CLASSES_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveComboClasses(state: 'on' | 'off'): void {
+  try {
+    localStorage.setItem(COMBO_CLASSES_KEY, state);
   } catch {
     /* noop: an unsaved preference is only forgotten on the next launch */
   }

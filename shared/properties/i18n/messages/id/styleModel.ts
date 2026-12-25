@@ -215,6 +215,9 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'belum ada gaya',
   'styleModel.embed.picker.chipRemoved': '{name} dihapus',
   'styleModel.embed.picker.classRefusal': 'Periksa nama class lalu coba lagi.',
+  'styleModel.embed.picker.comboClasses': 'Class combo', // review
+  'styleModel.embed.picker.comboClassesTip':
+    'Beri gaya pada class baru bersama class yang sudah ada di elemen, seperti Webflow. Berlaku mulai class atau elemen berikutnya.', // review
   'styleModel.embed.picker.create': 'Buat {name}',
   'styleModel.embed.picker.finding': 'Mencari selektor yang memberi gaya pada elemen ini…',
   'styleModel.embed.picker.hideGlobals': 'Sembunyikan selektor global ({count})',

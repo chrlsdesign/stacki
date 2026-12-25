@@ -214,6 +214,9 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'スタイルはまだありません',
   'styleModel.embed.picker.chipRemoved': '{name}を削除しました',
   'styleModel.embed.picker.classRefusal': 'クラス名を確認して再試行してください。',
+  'styleModel.embed.picker.comboClasses': 'コンボクラス', // review
+  'styleModel.embed.picker.comboClassesTip':
+    'Webflowのように、新しいクラスを要素の既存クラスと組み合わせてスタイル設定します。次のクラスまたは要素から適用されます。', // review
   'styleModel.embed.picker.create': '{name}を作成',
   'styleModel.embed.picker.finding': 'この要素にスタイルを適用しているセレクターを探しています…',
   'styleModel.embed.picker.hideGlobals': 'グローバルセレクターを非表示（{count}）',
