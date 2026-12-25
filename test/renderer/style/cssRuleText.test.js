@@ -106,6 +106,51 @@ test('nested levels, tabs and blank lines map to a tab per level', () => {
   assert.equal(ruleText.sourceTextFromEditor(text, ruleText.ruleLayout(ruleNode(region, '.a'))), ruleNode(region, '.a').toString());
 });
 
+// Git on Windows checks files out with `\r\n`; the shown text once kept the `\r`, and its assertion took the whole
+// Style panel down when such a rule was selected.
+test('a rule in a file with Windows line endings shows as any other, and a save keeps the endings', () => {
+  const page = [
+    '<style>',
+    '    @media (width >= 64rem) {',
+    '        h1,',
+    '        h2 {',
+    '            color: red;',
+    '            gap: 1rem;',
+    '        }',
+    '    }',
+    '</style>',
+    '',
+  ].join('\n');
+  const windows = page.replaceAll('\n', '\r\n');
+  const shown = (source) => {
+    const { segments, region } = regionOf(source);
+    const rule = { node: undefined };
+    region.root.walkDecls('gap', (declaration) => {
+      rule.node = declaration.parent;
+    });
+    return { segments, region, rule, chain: ruleText.ruleChainText(rule.node) };
+  };
+  const { segments, region, rule, chain } = shown(windows);
+  assert.equal(chain.text, shown(page).chain.text);
+  const own = ruleText.ruleTextFromChain(chain.text, chain);
+  assert.equal(ruleText.sourceTextFromEditor(own, ruleText.ruleLayout(rule.node)), rule.node.toString(), 'unedited, every byte is kept');
+  const edited = own.replace('red;', 'blue;\n\ttop: 0;');
+  assert.deepEqual(css.replaceRuleCss(rule, edited), { ok: true });
+  assert.equal(css.renderEmbed(segments, [region]), windows.replace('red;', 'blue;\r\n            top: 0;'));
+});
+
+test('mixed line endings are kept line by line, and a lone \\r is a line break too', () => {
+  const { region } = regionOf('<style>\n.a {\r\n  color: red;\n  top: 0;\r\n  left: 0;\r}\n</style>\n');
+  const node = ruleNode(region, '.a');
+  const layout = ruleText.ruleLayout(node);
+  const text = ruleText.ruleEditorText(node);
+  assert.equal(text, '.a {\n\tcolor: red;\n\ttop: 0;\n\tleft: 0;\n}');
+  assert.equal(ruleText.sourceTextFromEditor(text, layout), node.toString());
+  assert.equal(ruleText.sourceTextFromEditor(text.replace('red', 'blue'), layout), '.a {\r\n  color: blue;\r\n  top: 0;\r\n  left: 0;\r}');
+  // The closing brace was last, with no ending of its own; followed by more, it takes the rule's.
+  assert.equal(ruleText.sourceTextFromEditor(`${text}\n.b {}`, layout), `${node.toString()}\r\n.b {}`);
+});
+
 test('a rule written flush left already reads as it is', () => {
   const page = ['<style>', '.a {', '  color: red;', '}', '</style>', ''].join('\n');
   const { region } = regionOf(page);

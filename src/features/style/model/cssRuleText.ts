@@ -15,6 +15,10 @@
 // first line's level, and a save gives them back the indentation the file used
 // for them, so an unchanged rule writes its original bytes.
 //
+// Line endings are the file's too: Git on Windows writes `\r\n`. The editor shows
+// `\n` alone, as CodeMirror does, and a save keeps the ending of every line the
+// edit left alone and gives a new line the ending the rule already uses.
+//
 // A nested rule, or one inside a query, shows the chain it is written in: each
 // enclosing selector and query on its own line around the rule, as in the source
 // (`ruleChainText`). Those lines are context. The editor refuses edits to them,
@@ -54,7 +58,7 @@ export type RuleChainText = {
 export function ruleEditorText(node: Rule | AtRule): string {
   const source = node.toString();
   const text = editorTextFromSource(source, ruleLayout(node));
-  assert(!text.includes('\r'), 'ruleEditorText: lines split on \\n only');
+  assert(!text.includes('\r'), 'ruleEditorText: the shown lines end in \\n alone');
   return text;
 }
 
@@ -181,7 +185,7 @@ export function editorTextFromSource(source: string, layout: RuleLayout): string
  */
 export function sourceTextFromEditor(editorText: string, layout: RuleLayout): string {
   assert(layout.unit.length > 0, 'sourceTextFromEditor: an indent unit is never empty');
-  const lines = splitLines(editorText.replace(/\r\n?/g, '\n'));
+  const lines = splitLines(editorText);
   const starts = preludeStarts(lines);
   const ordinals = preludeOrdinals(starts);
   const written: string[] = [];
@@ -206,8 +210,20 @@ export function sourceTextFromEditor(editorText: string, layout: RuleLayout): st
     }
   }
   assert(written.length === lines.length, 'sourceTextFromEditor: one written line per editor line');
-  const edit = { source: splitLines(layout.source), shown: splitLines(editorTextFromSource(layout.source, layout)), next: lines };
-  return keepUntouchedLines(edit, (_line, index) => written[index] ?? '').join('\n');
+  const source = linesWithEndings(layout.source);
+  const lineEnd = LINE_END.exec(layout.source)?.[0] ?? '\n';
+  const edit = { source, shown: splitLines(editorTextFromSource(layout.source, layout)), next: lines };
+  const kept = keepUntouchedLines(edit, (_line, index) => (written[index] ?? '') + lineEnd);
+  // Lines are joined by their own endings: the last has none, and one that was last and no longer is takes the rule's.
+  return kept
+    .map((line, index) => {
+      const text = line.replace(LINE_END, '');
+      if (index === kept.length - 1) {
+        return text;
+      }
+      return text.length === line.length ? line + lineEnd : line;
+    })
+    .join('');
 }
 
 // A rule's ancestors are its chain; the root and the document around it are not.
@@ -411,8 +427,19 @@ function stripBase(line: string, base: string): string {
   return line.trimStart();
 }
 
+// A line break as CSS files and CodeMirror have it: `\n`, Windows' `\r\n`, or a lone `\r`.
+const LINE_END = /\r\n?|\n/;
+
 function splitLines(text: string): readonly string[] {
-  const lines = text.split('\n');
+  const lines = text.split(LINE_END);
   assert(lines.length <= LIMITS.treeNodesMax, 'splitLines: a rule spans a bounded number of lines');
+  return lines;
+}
+
+// The same lines, each with the break that ends it; the last has none.
+function linesWithEndings(text: string): readonly string[] {
+  const endings = text.match(new RegExp(LINE_END, 'g')) ?? [];
+  const lines = splitLines(text).map((line, index) => line + (endings[index] ?? ''));
+  assert(lines.join('') === text, 'linesWithEndings: the lines are the whole text');
   return lines;
 }
