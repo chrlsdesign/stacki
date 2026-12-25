@@ -21,6 +21,7 @@ import type { ScanComponent } from '../../../shared/properties/projectScan';
 import { canPanel, canRailTab } from '../../lib/roleAccess';
 import { useComponentCanvas, type ComponentCanvasControl } from '../../features/preview/componentCanvas/componentCanvasSession';
 import FilesPanel from '../../features/files/FilesPanel';
+import { FileEditorPlace, useFileEditorSlot } from '../../features/files/FileEditorPlace';
 import FileEditorView from '../../features/files/FileEditorView';
 import { codeIntelAnswers } from '../../features/codeIntel/codeIntelSession';
 import { useCodeIntel } from '../../features/codeIntel/useCodeIntel';
@@ -66,10 +67,14 @@ export function FilesTab({ app }: { readonly app: ShellView }) {
   return <FilesPanel host={host} />;
 }
 
-/** The open file over the canvas, shown while the Files panel is the left panel and kept mounted otherwise. */
+/**
+ * The open file over the canvas, shown while the Files panel is the left panel, or in the Scripts panel while that one
+ * asks for it (DesktopScripts.tsx), and kept mounted otherwise.
+ */
 export function FilesCover({ app }: { readonly app: ShellView }) {
   const projectPath = app.project.path;
   const view = useFilesView(projectPath);
+  const slot = useFileEditorSlot();
   const editor = view.editor;
   const intelligence = useCodeIntel(projectPath, editor?.path);
   const canvasOpener = useCanvasOpener(app);
@@ -85,19 +90,21 @@ export function FilesCover({ app }: { readonly app: ShellView }) {
   }
   const live = decided.current.live;
   return (
-    <FileEditorView
-      key={`${projectPath}|${editor.opening}`}
-      projectPath={projectPath}
-      platform={window.avb.platform}
-      path={editor.path}
-      hidden={app.leftTab !== 'files'}
-      showToast={app.showToast}
-      // Only a file there is something to ask about: a config or a note keeps the plain editor.
-      codeExtensions={codeIntelAnswers(editor.path) ? intelligence : undefined}
-      // The Code panel's editor carries the change markers itself (CodeTab).
-      liveEditor={live ? <CodeTab app={app} /> : undefined}
-      canvasOpener={canvasOpener}
-    />
+    <FileEditorPlace>
+      <FileEditorView
+        key={`${projectPath}|${editor.opening}`}
+        projectPath={projectPath}
+        platform={window.avb.platform}
+        path={editor.path}
+        hidden={slot === undefined && app.leftTab !== 'files'}
+        showToast={app.showToast}
+        // Only a file there is something to ask about: a config or a note keeps the plain editor.
+        codeExtensions={codeIntelAnswers(editor.path) ? intelligence : undefined}
+        // The Code panel's editor carries the change markers itself (CodeTab).
+        liveEditor={live ? <CodeTab app={app} /> : undefined}
+        canvasOpener={canvasOpener}
+      />
+    </FileEditorPlace>
   );
 }
 

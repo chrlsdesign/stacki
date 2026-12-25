@@ -192,7 +192,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} не удалось перенести, поэтому начальное значение — {value}.',
   'editor.paste.change.import': 'Импортировано {name} из {path}.',
   'editor.paste.change.propDefault': '{name} задано как {value} — значение в компоненте, когда ничего другого не передано.',
-  'editor.paste.change.propPlaceholder': '{name} пришло из настроек компонента, поэтому начальное значение — {value}. Задайте его в панели «Код».',
+  'editor.paste.change.propPlaceholder': '{name} пришло из настроек компонента, поэтому начальное значение — {value}. Задайте его в панели «Синтаксис Astro».',
   'editor.paste.change.renamed': '{from} переименовано в {to}, потому что в этом файле уже есть {from}.',
   'editor.paste.change.slot': {
     one: '{count} slot заменён содержимым по умолчанию: slot работает только внутри компонента.',

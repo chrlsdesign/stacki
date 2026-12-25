@@ -1,0 +1,147 @@
+// Goal: the Scripts panel lists the project's scripts under their folders, opens the one picked, and gives the editor a
+// place only while a script is open. The editor is one and the same whichever place it is drawn in: moving it into the
+// panel and back keeps what it holds, because it owns the open file's unsaved text.
+//
+// Method: the real panel and the real FileEditorPlace, bundled with esbuild and mounted in jsdom, with a stand-in reader
+// for the finds and a text field standing in for the code editor. The menu is opened and picked from as a person does.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const esbuild = require('esbuild');
+const { JSDOM } = require('jsdom');
+const { ROOT, repoPath } = require('../../helpers/sources.js');
+
+const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/', pretendToBeVisual: true });
+global.window = dom.window;
+for (const name of ['document', 'navigator', 'HTMLElement', 'Element', 'Node', 'MutationObserver', 'getComputedStyle']) {
+  Object.defineProperty(global, name, { value: dom.window[name], configurable: true, writable: true });
+}
+global.requestAnimationFrame = (callback) => setTimeout(callback, 0);
+global.cancelAnimationFrame = clearTimeout;
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+dom.window.ResizeObserver = global.ResizeObserver;
+dom.window.HTMLElement.prototype.scrollIntoView = () => undefined;
+dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+const React = require('react');
+const { act } = React;
+const { createRoot } = require('react-dom/client');
+const create = React.createElement;
+
+let modules;
+test.before(async () => {
+  const outfile = repoPath('node_modules/.stacki-test/scripts-panel.cjs');
+  fs.mkdirSync(path.dirname(outfile), { recursive: true });
+  await esbuild.build({
+    stdin: {
+      contents: [
+        `export { default as ScriptsPanel } from './src/features/scripts/ScriptsPanel';`,
+        `export { FileEditorPlace, setFileEditorSlot } from './src/features/files/FileEditorPlace';`,
+      ].join('\n'),
+      resolveDir: ROOT,
+      loader: 'ts',
+    },
+    outfile,
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    jsx: 'automatic',
+    external: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
+    loader: { '.css': 'empty', '.svg': 'empty', '.png': 'empty' },
+    logLevel: 'silent',
+  });
+  modules = require(outfile);
+});
+
+const placeEditor = (element) => modules.setFileEditorSlot(element ?? undefined);
+
+// The app around the panel: the canvas's editor always, the panel only while its tab is open.
+async function mount(context, { project, readScripts }) {
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  const picked = [];
+  const render = ({ open, openPath }) =>
+    act(async () => {
+      root.render(
+        create(
+          React.Fragment,
+          undefined,
+          create('div', { id: 'canvas', key: 'canvas' }, create(modules.FileEditorPlace, undefined, create('input', { id: 'code' }))),
+          open
+            ? create(modules.ScriptsPanel, {
+                key: 'panel',
+                projectPath: project,
+                readScripts,
+                openPath,
+                onPick: (picking) => picked.push(picking),
+                editorRef: placeEditor,
+              })
+            : undefined,
+        ),
+      );
+    });
+  context.after(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+  });
+  return { host, picked, render };
+}
+
+const code = () => document.getElementById('code');
+const press = (element) => act(async () => element.click());
+
+test('the menu lists each folder over its scripts, and a pick opens the script', async (context) => {
+  const readScripts = async () => ['src/utils/slots.ts', 'src/scripts/motion.js', 'astro.config.mjs'];
+  const { host, picked, render } = await mount(context, { project: '/menu', readScripts });
+  await render({ open: true, openPath: undefined });
+  await press(host.querySelector('.dd-trigger'));
+  const list = document.querySelector('.scripts-menu .dd-list');
+  const lines = [...list.querySelectorAll('.dd-group-label, .dd-option')].map((line) => line.textContent);
+  assert.deepEqual(lines, ['scripts', 'motion.js', 'utils', 'slots.ts', 'Project folder', 'astro.config.mjs']);
+  await press([...list.querySelectorAll('.dd-option')].find((option) => option.textContent === 'slots.ts'));
+  assert.deepEqual(picked, ['src/utils/slots.ts']);
+});
+
+test('the open script is named by folder and file, and the editor keeps its text from place to place', async (context) => {
+  const { host, render } = await mount(context, { project: '/place', readScripts: async () => ['src/scripts/motion.js'] });
+  await render({ open: false });
+  const editor = code();
+  editor.value = 'unsaved';
+  assert.ok(host.querySelector('#canvas').contains(editor), 'the editor starts over the canvas');
+  await render({ open: true, openPath: 'src/scripts/motion.js' });
+  assert.equal(host.querySelector('.dd-label').textContent, 'scripts/motion.js');
+  assert.ok(host.querySelector('.scripts-editor').contains(code()), 'the panel holds the editor');
+  await render({ open: false });
+  assert.ok(host.querySelector('#canvas').contains(code()), 'closing the panel sends the editor back');
+  assert.equal(code(), editor, 'it is the same editor');
+  assert.equal(code().value, 'unsaved');
+});
+
+test('a file that is not a script stays out of the panel', async (context) => {
+  const { host, render } = await mount(context, { project: '/other', readScripts: async () => ['src/a.js'] });
+  await render({ open: true, openPath: 'README.md' });
+  assert.equal(host.querySelectorAll('.scripts-editor').length, 0);
+  assert.ok(host.querySelector('#canvas').contains(code()));
+  assert.equal(host.querySelector('.dd-label').textContent, 'Choose a script');
+});
+
+test('a project without scripts says so, and one that cannot be read offers to try again', async (context) => {
+  const empty = await mount(context, { project: '/empty', readScripts: async () => [] });
+  await empty.render({ open: true, openPath: undefined });
+  assert.equal(empty.host.querySelector('.ui-empty-state-title').textContent, 'No scripts yet');
+  assert.equal(empty.host.querySelector('.dd-trigger').disabled, true);
+
+  let answer;
+  const failing = await mount(context, { project: '/failing', readScripts: async () => answer });
+  await failing.render({ open: true, openPath: undefined });
+  assert.equal(failing.host.querySelector('.ui-empty-state-title').textContent, 'Couldn’t read the project’s scripts');
+  answer = ['src/a.js'];
+  await press(failing.host.querySelector('.ui-empty-state button'));
+  assert.equal(failing.host.querySelector('.ui-empty-state-title').textContent, 'Choose a script above to edit it here');
+});

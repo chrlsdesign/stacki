@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': '素材',
   'rail.audits': '稽核',
   'rail.cms': 'CMS', // same
-  'rail.code': '程式碼',
+  'rail.code': 'Astro 語法',
   'rail.collections': '集合',
   'rail.components': '元件',
   'rail.editorPanels': '編輯器面板',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': '側欄順序',
   'rail.pages': '頁面',
   'rail.properties': '屬性',
+  'rail.scripts': '指令碼',
   'rail.selectors': '樣式選取器',
   'rail.settings': '設定',
   'rail.settingsEmpty': '將側邊欄圖示拖曳到此處，即可保留在「設定」中',

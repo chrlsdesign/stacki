@@ -292,23 +292,23 @@ test('a short rail collapses into More, keeps the active panel, and hidden short
   const tall = labels();
   assert.equal(
     tall.length,
-    12,
-    'eleven panels in the top list (Files after Code), Add elements first (Style selectors and Audits start in the foot list, Properties is closed), then the pinned app',
+    13,
+    'twelve panels in the top list (Scripts and Files after Code), Add elements first (Style selectors and Audits start in the foot list, Properties is closed), then the pinned app',
   );
   // Room for four rows: three buttons and More, above the anchored Settings row (36px: its button and the gap, jsdom's fallback).
   // Desktop's rail has 10px of top padding in CSS; jsdom has none.
   await resize(ANCHOR_PX + 4 * 36 - 4);
-  assert.deepEqual(labels(), ['Add elements (⌥E)', 'Pages (⌥P)', 'Code (⌥O)', 'More']);
+  assert.deepEqual(labels(), ['Add elements (⌥E)', 'Pages (⌥P)', 'Astro Syntax (⌥O)', 'More']);
   const more = document.querySelector('button.rail-more');
   assert.ok(!more.classList.contains('on'), 'the active panel shows, so More is not active');
   await act(async () => more.click());
   await settle();
   const rows = [...document.querySelectorAll('.more-menu-item')].map((row) => row.textContent);
-  assert.deepEqual(rows, ['Navigator', 'Assets', 'CMS', 'Variables', 'Git', 'Components', 'Apps', 'Files', 'SSecret']);
+  assert.deepEqual(rows, ['Navigator', 'Assets', 'CMS', 'Variables', 'Git', 'Components', 'Apps', 'Scripts', 'Files', 'SSecret']);
   // A row's shortcut is told in a tooltip, not printed (src/ui/shortcutTip.tsx); the row carries it for screen readers.
   assert.deepEqual(
     [...document.querySelectorAll('.more-menu-item')].map((row) => row.getAttribute('aria-keyshortcuts') ?? ''),
-    ['Alt+N', 'Alt+K', 'Alt+D', 'Alt+V', 'Alt+G', 'Alt+C', 'Alt+B', 'Alt+F', ''],
+    ['Alt+N', 'Alt+K', 'Alt+D', 'Alt+V', 'Alt+G', 'Alt+C', 'Alt+B', 'Alt+W', 'Alt+F', ''],
   );
   assert.ok(document.querySelector('.more-menu-item svg'), 'rows show their icons');
   await act(async () => [...document.querySelectorAll('.more-menu-item')].find((row) => row.textContent === 'Assets').click());

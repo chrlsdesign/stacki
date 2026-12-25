@@ -166,6 +166,7 @@ const CHORDS = {
   properties: 'K',
   apps: '⌥B',
   code: '⌥O',
+  scripts: '⌥W',
   files: '⌥F',
   selectors: '⌥S',
   audits: '⌥U',

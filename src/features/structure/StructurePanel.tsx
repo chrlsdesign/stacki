@@ -171,7 +171,7 @@ function ParseErrorPage({
   const [diagnostic] = projection.diagnostics;
   return (
     <div className="panel-section grow">
-      <PanelHeader title={translate('rail.code')} />
+      <PanelHeader title={translate('props.templateCode.title')} />
       <div className="code-editor">
         <ErrorToast
           message={

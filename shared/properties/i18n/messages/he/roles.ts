@@ -29,7 +29,7 @@ export const messages = {
   'roles.feature.panelCms': 'CMS', // same
   'roles.feature.panelVariables': 'משתנים',
   'roles.feature.panelSelectors': 'סלקטורים של סגנון',
-  'roles.feature.panelCode': 'קוד',
+  'roles.feature.panelCode': 'תחביר Astro',
   'roles.feature.panelHistory': 'Git', // same
   'roles.feature.panelApps': 'אפליקציות',
   'roles.feature.panelAi': 'צ׳אט AI',

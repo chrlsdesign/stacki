@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'الأصول',
   'rail.audits': 'عمليات التدقيق',
   'rail.cms': 'CMS', // same
-  'rail.code': 'الشيفرة',
+  'rail.code': 'صياغة Astro',
   'rail.collections': 'المجموعات',
   'rail.components': 'المكوّنات',
   'rail.editorPanels': 'لوحات المحرّر',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'ترتيب الشريط',
   'rail.pages': 'الصفحات',
   'rail.properties': 'الخصائص',
+  'rail.scripts': 'السكربتات',
   'rail.selectors': 'محدِّدات التنسيق',
   'rail.settings': 'الإعدادات',
   'rail.settingsEmpty': 'اسحب أيقونات الشريط الجانبي إلى هنا لإبقائها في الإعدادات',

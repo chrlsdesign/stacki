@@ -18,6 +18,7 @@ export type RailAction =
   | 'variables'
   | 'selectors'
   | 'code'
+  | 'scripts'
   | 'files'
   | 'history'
   | 'apps'
@@ -47,6 +48,8 @@ export const RAIL_SHORTCUTS: readonly RailShortcut[] = [
   { action: 'properties', letter: 'k', alt: false, shift: false },
   { action: 'apps', letter: 'b', alt: true, shift: false },
   { action: 'code', letter: 'o', alt: true, shift: false },
+  // W, the last letter free: S is Style selectors', and C, R, I, P and T are taken too.
+  { action: 'scripts', letter: 'w', alt: true, shift: false },
   { action: 'files', letter: 'f', alt: true, shift: false },
   { action: 'selectors', letter: 's', alt: true, shift: false },
   { action: 'audits', letter: 'u', alt: true, shift: false },
@@ -61,11 +64,11 @@ export const RAIL_SHORTCUTS: readonly RailShortcut[] = [
   { action: 'sitemap', letter: 'x', alt: true, shift: false },
   // Y for tYpe: F is the Files panel's.
   { action: 'fonts', letter: 'y', alt: true, shift: false },
-  // L for the old Links Redirects send on. W (the Site screen's) is free since Site folded into Config (⌥J).
+  // L for the old Links Redirects send on. W, once the Site screen's, is the Scripts panel's.
   { action: 'redirects', letter: 'l', alt: true, shift: false },
   // H for project Health, the top of the Packages screen.
   { action: 'packages', letter: 'h', alt: true, shift: false },
-  // J, the one letter left: Config lists astro.config's options.
+  // J: Config lists astro.config's options.
   { action: 'config', letter: 'j', alt: true, shift: false },
 ];
 

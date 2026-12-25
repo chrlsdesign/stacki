@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'Varlıklar',
   'rail.audits': 'Denetimler',
   'rail.cms': 'CMS', // same
-  'rail.code': 'Kod',
+  'rail.code': 'Astro Söz Dizimi',
   'rail.collections': 'Koleksiyonlar',
   'rail.components': 'Bileşenler',
   'rail.editorPanels': 'Düzenleyici panelleri',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'Çubuk sırası',
   'rail.pages': 'Sayfalar',
   'rail.properties': 'Özellikler',
+  'rail.scripts': 'Betikler',
   'rail.selectors': 'Stil seçicileri',
   'rail.settings': 'Ayarlar',
   'rail.settingsEmpty': "Ayarlar'da tutmak için kenar çubuğu simgelerini buraya sürükleyin",

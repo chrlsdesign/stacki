@@ -192,7 +192,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} は持ち込めなかったため、{value} で始まります。',
   'editor.paste.change.import': '{path} から {name} をインポートしました。',
   'editor.paste.change.propDefault': '{name} は {value} に設定されています。これは、ほかに何も指定されていないときのコンポーネント内での値です。',
-  'editor.paste.change.propPlaceholder': '{name} はコンポーネントの設定から来ているため、{value} で始まります。コードパネルで設定してください。',
+  'editor.paste.change.propPlaceholder': '{name} はコンポーネントの設定から来ているため、{value} で始まります。「Astro 構文」パネルで設定してください。',
   'editor.paste.change.renamed': 'このファイルにはすでに {from} があるため、{from} を {to} に名前変更しました。',
   'editor.paste.change.slot': {
     other: '{count} 個の slot をデフォルトの内容に置き換えました：slot はコンポーネント内でのみ機能します。',

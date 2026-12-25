@@ -244,7 +244,7 @@ async function auditNeighbours({ driver, act, quiet, report }) {
     }
   }
   await quiet('style context');
-  for (const rail of ['Code', 'Pages', 'Variables', 'Style selectors', 'Components', 'Assets']) {
+  for (const rail of ['Astro Syntax', 'Pages', 'Variables', 'Style selectors', 'Components', 'Assets']) {
     await press(`open the ${rail} panel`, control(rail));
     await driver.sleep(500);
     await quiet(`${rail} panel`);

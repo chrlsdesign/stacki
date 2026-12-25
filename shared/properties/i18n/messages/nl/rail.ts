@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'Assets', // same
   'rail.audits': 'Audits', // same
   'rail.cms': 'CMS', // same
-  'rail.code': 'Code', // same
+  'rail.code': 'Astro-syntaxis',
   'rail.collections': 'Collecties',
   'rail.components': 'Componenten',
   'rail.editorPanels': 'Editorpanelen',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'Volgorde van de balk',
   'rail.pages': 'Pagina’s',
   'rail.properties': 'Eigenschappen',
+  'rail.scripts': 'Scripts', // same
   'rail.selectors': 'Stijlselectors',
   'rail.settings': 'Instellingen',
   'rail.settingsEmpty': 'Sleep pictogrammen uit de zijbalk hierheen om ze in Instellingen te bewaren',

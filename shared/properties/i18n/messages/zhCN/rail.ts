@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': '资源',
   'rail.audits': '审查',
   'rail.cms': 'CMS', // same
-  'rail.code': '代码',
+  'rail.code': 'Astro 语法',
   'rail.collections': '集合',
   'rail.components': '组件',
   'rail.editorPanels': '编辑器面板',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': '侧栏顺序',
   'rail.pages': '页面',
   'rail.properties': '属性',
+  'rail.scripts': '脚本',
   'rail.selectors': '样式选择器',
   'rail.settings': '设置',
   'rail.settingsEmpty': '将侧栏图标拖到此处，即可保留在“设置”中',

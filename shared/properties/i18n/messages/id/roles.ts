@@ -29,7 +29,7 @@ export const messages = {
   'roles.feature.panelCms': 'CMS', // same
   'roles.feature.panelVariables': 'Variabel',
   'roles.feature.panelSelectors': 'Selektor gaya',
-  'roles.feature.panelCode': 'Kode',
+  'roles.feature.panelCode': 'Sintaks Astro',
   'roles.feature.panelHistory': 'Git', // same
   'roles.feature.panelApps': 'Aplikasi',
   'roles.feature.panelAi': 'Chat AI',

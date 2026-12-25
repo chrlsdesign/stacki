@@ -29,7 +29,7 @@ export const messages = {
   'roles.feature.panelCms': 'CMS', // same
   'roles.feature.panelVariables': 'Variabili',
   'roles.feature.panelSelectors': 'Selettori di stile',
-  'roles.feature.panelCode': 'Codice',
+  'roles.feature.panelCode': 'Sintassi Astro',
   'roles.feature.panelHistory': 'Git', // same
   'roles.feature.panelApps': 'App',
   'roles.feature.panelAi': 'Chat IA',

@@ -88,6 +88,7 @@ export type LeftTab =
   | 'variables'
   | 'selectors'
   | 'code'
+  | 'scripts'
   | 'files'
   | 'history'
   | 'apps'

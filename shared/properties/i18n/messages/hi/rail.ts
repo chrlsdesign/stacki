@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'एसेट',
   'rail.audits': 'ऑडिट',
   'rail.cms': 'CMS', // same
-  'rail.code': 'कोड',
+  'rail.code': 'Astro सिंटैक्स',
   'rail.collections': 'कलेक्शन',
   'rail.components': 'कंपोनेंट',
   'rail.editorPanels': 'एडिटर पैनल',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'रेल का क्रम',
   'rail.pages': 'पेज',
   'rail.properties': 'प्रॉपर्टी',
+  'rail.scripts': 'स्क्रिप्ट',
   'rail.selectors': 'स्टाइल सेलेक्टर',
   'rail.settings': 'सेटिंग',
   'rail.settingsEmpty': 'साइडबार के आइकन सेटिंग में रखने के लिए यहाँ खींचें',

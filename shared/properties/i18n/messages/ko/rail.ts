@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': '에셋',
   'rail.audits': '검사',
   'rail.cms': 'CMS', // same
-  'rail.code': '코드',
+  'rail.code': 'Astro 구문',
   'rail.collections': '컬렉션',
   'rail.components': '컴포넌트',
   'rail.editorPanels': '에디터 패널',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': '레일 순서',
   'rail.pages': '페이지',
   'rail.properties': '속성',
+  'rail.scripts': '스크립트',
   'rail.selectors': '스타일 선택자',
   'rail.settings': '설정',
   'rail.settingsEmpty': '사이드바 아이콘을 여기로 드래그하면 설정에 보관됩니다',

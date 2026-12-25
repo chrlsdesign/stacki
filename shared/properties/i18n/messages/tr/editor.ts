@@ -191,7 +191,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} getirilemedi, bu yüzden {value} olarak başlıyor.',
   'editor.paste.change.import': '{name}, {path} yolundan içe aktarıldı.',
   'editor.paste.change.propDefault': '{name} değeri {value} olarak ayarlandı; başka bir şey verilmediğinde bileşendeki değeri budur.',
-  'editor.paste.change.propPlaceholder': '{name} bileşenin ayarlarından geldi, bu yüzden {value} olarak başlıyor. Kod panelinden ayarlayın.',
+  'editor.paste.change.propPlaceholder': '{name} bileşenin ayarlarından geldi, bu yüzden {value} olarak başlıyor. Astro Söz Dizimi panelinden ayarlayın.',
   'editor.paste.change.renamed': 'Bu dosyada zaten bir {from} olduğu için {from}, {to} olarak yeniden adlandırıldı.',
   'editor.paste.change.slot': {
     one: '{count} slot, varsayılan içeriğiyle değiştirildi: slotlar yalnızca bir bileşenin içinde çalışır.',

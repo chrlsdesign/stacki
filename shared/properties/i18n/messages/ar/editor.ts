@@ -217,7 +217,7 @@ export const messages = {
   'editor.paste.change.filled': 'تعذّر جلب {name}، لذلك يبدأ بالقيمة {value}.',
   'editor.paste.change.import': 'تم استيراد {name} من {path}.',
   'editor.paste.change.propDefault': 'عُيّن {name} إلى {value}، وهي القيمة التي يحملها في المكوّن عند عدم إعطاء شيء آخر.',
-  'editor.paste.change.propPlaceholder': 'جاء {name} من إعدادات المكوّن، لذلك يبدأ بالقيمة {value}. عيّنه في لوحة الشيفرة.',
+  'editor.paste.change.propPlaceholder': 'جاء {name} من إعدادات المكوّن، لذلك يبدأ بالقيمة {value}. عيّنه في لوحة «صياغة Astro».',
   'editor.paste.change.renamed': 'أُعيدت تسمية {from} إلى {to}، لأن هذا الملف يحتوي على {from} بالفعل.',
   'editor.paste.change.slot': {
     zero: 'لم يُستبدل أي slot: تعمل slots داخل المكوّن فقط.',

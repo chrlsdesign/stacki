@@ -3,12 +3,12 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/structure';
 
 export const messages = {
-  'structure.code.expressionTip': 'Code die een deel van deze pagina tekent. Bewerk het in het codepaneel.',
+  'structure.code.expressionTip': 'Code die een deel van deze pagina tekent. Bewerk het in het paneel Astro-syntaxis.',
   'structure.code.functionTip': 'Code die draait voordat deze markup wordt getekend',
   'structure.code.functionTipAround': 'Code die draait terwijl deze markup wordt getekend en bepaalt wat die toont',
   'structure.code.label': 'Code', // same
   'structure.code.returnedFixed':
-    'De code geeft deze markup terug, dus je kunt die hier niet verwijderen, verplaatsen of kopiëren. Wijzig het in het codepaneel.',
+    'De code geeft deze markup terug, dus je kunt die hier niet verwijderen, verplaatsen of kopiëren. Wijzig het in het paneel Astro-syntaxis.',
   'structure.code.tip': 'Code die draait voordat de items van deze loop worden getekend',
   'structure.code.tipAround': 'Code die draait terwijl deze loop zijn items tekent en bepaalt wat elk item toont',
   'structure.collapseAll': 'Alles samenvouwen',
@@ -24,7 +24,7 @@ export const messages = {
   'structure.expandAll': 'Alles uitvouwen',
   'structure.frontmatter': 'Frontmatter', // same
   'structure.function.label': 'Codeblok',
-  'structure.function.tip': 'Markup die code tekent. Bewerk de markup hier en de code in het codepaneel.',
+  'structure.function.tip': 'Markup die code tekent. Bewerk de markup hier en de code in het paneel Astro-syntaxis.',
   'structure.imports': { one: '1 import', other: '{count} imports' },
   'structure.menu.convertTo': 'Omzetten naar',
   'structure.menu.copy': 'Kopiëren',
