@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: इस चौड़ाई पर {px}px।\nकोई लंबाई (32px, 2rem) या प्रोजेक्ट वेरिएबल (--name)।',
   'preview.guide.size.variableFallback': 'वेरिएबल',
   'preview.guide.switch': 'गाइड',
-  'preview.guide.tip': 'कॉलम गाइड — ⇧G',
+  'preview.guide.tip': 'कॉलम गाइड — {shortcut}',
   'preview.guide.tipUnavailable': 'कॉलम गाइड — कैनवास में नहीं दिखता',
   'preview.guide.undeclared': '{name} इस पेज पर घोषित नहीं है, इसलिए उसका डिफ़ॉल्ट इस्तेमाल होता है।',
   'preview.guide.undeclaredCount': '{name} इस पेज पर घोषित नहीं है, या पूर्ण संख्या नहीं है, इसलिए उसका डिफ़ॉल्ट इस्तेमाल होता है।',

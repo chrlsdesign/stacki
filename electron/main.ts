@@ -73,6 +73,7 @@ import { registerBootChannels } from './boot/bootChannels';
 import { describeStartup, markStartup } from './app/startupTiming';
 import { guardSessionPermissions, isBrowserLink } from './app/windowSecurity';
 import { keepOnAppPage } from './app/appPageNavigation';
+import type { CustomShortcuts } from '../shared/properties/editorShortcuts';
 import { buildApplicationMenuTemplate, type ReloadCommand } from './app/applicationMenu';
 import { routeReload } from './app/reloadRouting';
 import { activeMainLocale, loadMainLocale, setMainLocale, translateMain } from './lib/mainLocale';
@@ -704,10 +705,12 @@ ipcMain.handle('shell:openExternal', async (_event, url) => {
 // sees them, so Undo/Redo/Copy/Paste forward to the renderer, which decides
 // between app-level actions (nodes) and native ones (text fields). The items
 // and their words are electron/app/applicationMenu.ts; this only supplies the actions.
+let customShortcuts: CustomShortcuts = {};
 function buildMenu() {
   const template = buildApplicationMenuTemplate({
     isMac: process.platform === 'darwin',
     isDev,
+    shortcuts: customShortcuts,
     translate: translateMain,
     send: (channel) => send(channel),
     checkForUpdates: () => void autoUpdates.checkFromMenu(),
@@ -766,6 +769,16 @@ ipcMain.handle('locale:set', async (_event, { preference }) => {
   await refreshMainLocale();
   buildMenu();
   return { saved };
+});
+
+// The person's own keyboard shortcuts, sent by the renderer at start and at every change (src/ipc/shortcutsBridge.ts). Nothing is
+// kept here: until the window has said, the menu holds the default keys.
+ipcMain.handle('shortcuts:set', (_event, { custom }) => {
+  if (JSON.stringify(custom) !== JSON.stringify(customShortcuts)) {
+    customShortcuts = custom;
+    buildMenu();
+  }
+  return { ok: true as const };
 });
 
 // A project the app has been asked to open in the window it is about to load —

@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}：在此宽度下为 {px}px。\n长度（32px、2rem）或项目变量（--name）。',
   'preview.guide.size.variableFallback': '变量',
   'preview.guide.switch': '参考线',
-  'preview.guide.tip': '列参考线 — ⇧G',
+  'preview.guide.tip': '列参考线 — {shortcut}',
   'preview.guide.tipUnavailable': '列参考线 — 画布中不显示',
   'preview.guide.undeclared': '此页面未声明 {name}，因此使用其默认值。',
   'preview.guide.undeclaredCount': '此页面未声明 {name}，或其不是整数，因此使用其默认值。',

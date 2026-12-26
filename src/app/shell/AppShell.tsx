@@ -650,7 +650,7 @@ function PreviewButton({ app }: { readonly app: ShellView }) {
 
 // What the preview button does now, with the key for it.
 function previewButtonLabel(app: Pick<ShellView, 'inPreview' | 'previewRef'>, platform: NodeJS.Platform, translate: Translator): string {
-  const key = platform === 'darwin' ? railShortcutLabel(PREVIEW_SHORTCUT) : 'Alt+Shift+P';
+  const key = railShortcutLabel(PREVIEW_SHORTCUT, platform);
   if (app.previewRef) {
     return translate('shell.preview.backToNow', { shortcut: key });
   }

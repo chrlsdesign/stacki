@@ -102,7 +102,7 @@ export const DESIGN_CHANNELS: ReadonlySet<string> = new Set([
   ...['ai:chatCreate', 'ai:chatUpdate', 'ai:chatDelete', 'ai:chatFork', 'ai:chatMove', 'ai:cancel', 'ai:setOption', 'ai:record', 'ai:pinsWrite'],
   ...['mcp:read', 'mcp:readCodex', 'mcp:readText'],
   // The window's own edit commands, the clipboard, the app's settings read, the language and the updater's state.
-  ...['native:copy', 'native:paste', 'native:redo', 'native:undo', 'selection:copy', 'settings:get', 'locale:set'],
+  ...['native:copy', 'native:paste', 'native:redo', 'native:undo', 'selection:copy', 'settings:get', 'locale:set', 'shortcuts:set'],
   ...['update:read', 'roles:identity', 'studio:status', 'microphone:status', 'dictation:status', 'dictation:cancel'],
   'shell:openExternal',
   // What the shell polls as it opens a project, read only: answered from the copy, so no refusal reaches the

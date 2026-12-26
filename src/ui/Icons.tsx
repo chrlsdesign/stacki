@@ -383,6 +383,13 @@ export const PointerEventsNoneIcon = (props: IconProps) => (
   </I>
 );
 
+// A computer keyboard, drawn here because the icon set's own "keyboard" is a piano's.
+export const KeyboardIcon = (props: IconProps) => (
+  <I {...props} size={centralIconSize(props.size ?? 16)} strokeWidth={1}>
+    <path d="M3 4h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 12H3a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 3 4Zm1 2.5h.01M6.65 6.5h.01M9.35 6.5h.01M12 6.5h.01M5.5 9.5h5" />
+  </I>
+);
+
 export const CheckIcon = /* @__PURE__ */ centralIcon(centralCheck);
 /** The microphone of the composer's dictation button, also the Dictation tab's mark in Settings. */
 export const MicrophoneIcon = /* @__PURE__ */ centralIcon(centralMicrophone);

@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px ברוחב הזה.\nאורך (32px, 2rem) או משתנה של הפרויקט (--name).',
   'preview.guide.size.variableFallback': 'משתנה',
   'preview.guide.switch': 'קווי עזר',
-  'preview.guide.tip': 'קווי עזר לעמודות — ⇧G',
+  'preview.guide.tip': 'קווי עזר לעמודות — {shortcut}',
   'preview.guide.tipUnavailable': 'קווי עזר לעמודות — לא מוצגים בקנבס',
   'preview.guide.undeclared': '{name} לא הוגדר בדף הזה, ולכן נעשה שימוש בברירת המחדל.',
   'preview.guide.undeclaredCount': '{name} לא הוגדר בדף הזה או שאינו מספר שלם, ולכן נעשה שימוש בברירת המחדל.',

@@ -1,0 +1,106 @@
+/* Settings > Keyboard shortcuts (ShortcutsSettings.tsx): a search and Reset all above one table of three columns.
+   Rows are told apart by space and a hover fill, never by lines; keys sit in quiet filled caps. */
+.app-settings-panel > .shortcuts-settings {
+  gap: 12px;
+}
+.shortcuts-settings-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shortcuts-settings-bar .ui-search {
+  flex: 1;
+  min-width: 0;
+}
+.shortcuts-settings-reset {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.shortcuts-settings-reset:hover:not(:disabled) {
+  background: var(--bg-active);
+}
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+.shortcuts-table th {
+  font-weight: 500;
+  text-align: start;
+}
+.shortcuts-table th,
+.shortcuts-table td {
+  padding: 5px 8px;
+  vertical-align: middle;
+}
+.shortcuts-table thead th {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.shortcuts-table thead th:nth-child(1) {
+  width: 38%;
+}
+.shortcuts-table thead th:nth-child(2) {
+  width: 32%;
+}
+.shortcuts-table .shortcuts-group th {
+  padding-top: 20px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.shortcuts-table tbody tr:not(.shortcuts-group):hover {
+  background: var(--bg-hover);
+}
+.shortcuts-table tbody tr > :first-child {
+  border-start-start-radius: 8px;
+  border-end-start-radius: 8px;
+}
+.shortcuts-table tbody tr > :last-child {
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
+}
+.shortcuts-table .shortcut-recorder {
+  display: flex;
+  width: 100%;
+}
+.shortcuts-table .shortcut-recorder-hint {
+  text-align: start;
+}
+.shortcuts-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.shortcuts-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+.shortcuts-key kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.shortcuts-fixed,
+.shortcuts-lost {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.shortcuts-lost {
+  display: block;
+  font-weight: 400;
+}

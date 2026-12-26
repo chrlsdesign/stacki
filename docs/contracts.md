@@ -1354,6 +1354,17 @@ file, in the code panel or a file's code window, which opens each file in its ow
 are the CSS as written. Turned off, each open editor shows plain CSS at once. Studio and the demo have
 no app settings file and keep the default.
 
+## Keyboard shortcuts
+
+`shared/properties/editorShortcuts.ts` is the table of the editor's shortcuts: id, default keys, whether the page or the application
+menu runs it, and whether it works while typing. A person's own keys (Settings > Keyboard shortcuts) are kept in localStorage as
+`stacki.shortcuts` (`{ [id]: chord }`, `parseCustomShortcuts`, entry by entry: one that no longer makes sense is dropped). The renderer sends them
+over `shortcuts:set` (`{ custom }`, returns `{ ok: true }`) at start and at every change, and main rebuilds the application menu; main keeps nothing.
+Canvas frames ask with `avb:shortcut-keys-wanted` and are answered, then told of changes, with `avb:shortcut-keys` (`{ forward, retired }`); a
+frame hands a press of a person's own key back as `avb:shortcut` with `name: 'press'`. A listener reads the default key only:
+`src/lib/shortcuts/shortcutKeys.ts` replaces a person's own key with it. A new shortcut is a row in the table, its name in
+`src/app/settings/ShortcutsSettings.tsx`, and a label from `shortcutLabel` or `currentChordLabel`, never a key written into a tooltip.
+
 ## Interface language in the main process
 
 `locale:set` takes `{ preference }` (`"system"` or a shipped locale; anything else is refused) and returns `{ saved }`. The shipped locales are

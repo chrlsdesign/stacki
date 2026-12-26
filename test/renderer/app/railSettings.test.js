@@ -79,7 +79,7 @@ test('Settings is the button immediately before AI chat, at the foot of the rail
   rail.setActualRole(rail.ADMIN_VIEW);
   await mount(true);
   const all = labels();
-  assert.equal(all.at(-1), 'AI chat (⌥A)');
+  assert.equal(all.at(-1), 'AI chat (Alt+A)');
   assert.match(all.at(-2), /^Settings \(/, 'Settings immediately before AI chat');
   const anchor = document.querySelector('.rail-anchor');
   assert.deepEqual(
@@ -111,7 +111,7 @@ test('without an AI button Settings still anchors the foot; the client role does
   rail.setActualRole(rail.roleViewOf(saved, 'client'));
   await mount(true);
   assert.ok(!labels().some((label) => label?.startsWith('Settings')));
-  assert.equal(labels().at(-1), 'AI chat (⌥A)');
+  assert.equal(labels().at(-1), 'AI chat (Alt+A)');
   await act(async () => root.unmount());
 });
 
@@ -155,40 +155,40 @@ const chordsOf = () => rail.RAIL_SHORTCUTS.map((shortcut) => rail.railShortcutLa
 
 // The owner's chords, one per panel and Settings view. Properties alone is a plain letter.
 const CHORDS = {
-  elements: '⌥E',
-  pages: '⌥P',
-  navigator: '⌥N',
-  assets: '⌥K',
-  cms: '⌥D',
-  variables: '⌥V',
-  history: '⌥G',
-  components: '⌥C',
+  elements: 'Alt+E',
+  pages: 'Alt+P',
+  navigator: 'Alt+N',
+  assets: 'Alt+K',
+  cms: 'Alt+D',
+  variables: 'Alt+V',
+  history: 'Alt+G',
+  components: 'Alt+C',
   properties: 'K',
-  apps: '⌥B',
-  code: '⌥O',
-  scripts: '⌥W',
-  files: '⌥F',
-  selectors: '⌥S',
-  audits: '⌥U',
-  projectSettings: '⌥Z',
-  ai: '⌥A',
-  secrets: '⌥R',
-  mcp: '⌥M',
-  instructions: '⌥I',
-  agents: '⌥Q',
-  robots: '⌥T',
-  sitemap: '⌥X',
-  fonts: '⌥Y',
-  redirects: '⌥L',
-  packages: '⌥H',
-  config: '⌥J',
+  apps: 'Alt+B',
+  code: 'Alt+O',
+  scripts: 'Alt+W',
+  files: 'Alt+F',
+  selectors: 'Alt+S',
+  audits: 'Alt+U',
+  projectSettings: 'Alt+Z',
+  ai: 'Alt+A',
+  secrets: 'Alt+R',
+  mcp: 'Alt+M',
+  instructions: 'Alt+I',
+  agents: 'Alt+Q',
+  robots: 'Alt+T',
+  sitemap: 'Alt+X',
+  fonts: 'Alt+Y',
+  redirects: 'Alt+L',
+  packages: 'Alt+H',
+  config: 'Alt+J',
 };
 
 test('no two chords are the same, the preview toggle among them', () => {
   const chords = [...chordsOf(), rail.railShortcutLabel(rail.PREVIEW_SHORTCUT), rail.railShortcutLabel(rail.PULL_SHORTCUT)];
   assert.equal(new Set(chords).size, chords.length, `no chord twice: ${chords.join(' ')}`);
-  assert.equal(rail.railShortcutLabel(rail.PREVIEW_SHORTCUT), '⌥⇧P');
-  assert.equal(rail.railShortcutLabel(rail.PULL_SHORTCUT), '⌥⇧G');
+  assert.equal(rail.railShortcutLabel(rail.PREVIEW_SHORTCUT), 'Alt+Shift+P');
+  assert.equal(rail.railShortcutLabel(rail.PULL_SHORTCUT), 'Alt+Shift+G');
   const by = Object.fromEntries(rail.RAIL_SHORTCUTS.map((shortcut) => [shortcut.action, rail.railShortcutLabel(shortcut)]));
   assert.deepEqual(by, CHORDS);
 });
@@ -197,11 +197,11 @@ test('each chord is matched on the physical key, and the old and modified presse
   const press = (code, fields = {}) =>
     rail.railActionOf({ altKey: true, shiftKey: false, metaKey: false, ctrlKey: false, key: 'Dead', code, ...fields })?.action;
   for (const [action, chord] of Object.entries(CHORDS)) {
-    if (chord.startsWith('⌥')) {
-      assert.equal(press(`Key${chord.slice(1)}`), action, chord);
-      assert.equal(press(`Key${chord.slice(1)}`, { shiftKey: true }), undefined, `⇧ with ${chord} is another chord`);
-      assert.equal(press(`Key${chord.slice(1)}`, { ctrlKey: true }), undefined, 'AltGr is Ctrl+Alt: it types');
-      assert.equal(press(`Key${chord.slice(1)}`, { metaKey: true }), undefined);
+    if (chord.startsWith('Alt+')) {
+      assert.equal(press(`Key${chord.slice('Alt+'.length)}`), action, chord);
+      assert.equal(press(`Key${chord.slice('Alt+'.length)}`, { shiftKey: true }), undefined, `⇧ with ${chord} is another chord`);
+      assert.equal(press(`Key${chord.slice('Alt+'.length)}`, { ctrlKey: true }), undefined, 'AltGr is Ctrl+Alt: it types');
+      assert.equal(press(`Key${chord.slice('Alt+'.length)}`, { metaKey: true }), undefined);
     }
   }
   // The plain and ⇧ letters the panels used to have are not kept as aliases.

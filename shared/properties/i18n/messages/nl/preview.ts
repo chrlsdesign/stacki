@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px bij deze breedte.\nEen lengte (32px, 2rem) of een projectvariabele (--name).',
   'preview.guide.size.variableFallback': 'Variabele',
   'preview.guide.switch': 'Hulplijn',
-  'preview.guide.tip': 'Kolomhulplijn — ⇧G',
+  'preview.guide.tip': 'Kolomhulplijn — {shortcut}',
   'preview.guide.tipUnavailable': 'Kolomhulplijn — niet getoond in Canvas',
   'preview.guide.undeclared': '{name} is niet gedeclareerd op deze pagina, dus de standaardwaarde wordt gebruikt.',
   'preview.guide.undeclaredCount': '{name} is niet gedeclareerd op deze pagina of is geen geheel getal, dus de standaardwaarde wordt gebruikt.',

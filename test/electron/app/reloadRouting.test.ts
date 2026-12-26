@@ -32,6 +32,7 @@ interface ViewItem {
 function viewItems(mode: 'dev' | 'packaged'): ViewItem[] {
   let asked: ReloadCommand | undefined;
   const template = buildApplicationMenuTemplate({
+    shortcuts: {},
     isMac: true,
     isDev: mode === 'dev',
     translate: MAIN_ENGLISH.translate,
@@ -59,7 +60,7 @@ for (const mode of ['dev', 'packaged'] as const) {
   test(`a ${mode} run maps ⌘R to the site refresh and ⇧⌘R to the hard one`, () => {
     const items = viewItems(mode);
     assert.equal(items.find((item) => item.accelerator === 'CmdOrCtrl+R')?.asked, 'refreshSite');
-    assert.equal(items.find((item) => item.accelerator === 'Shift+CmdOrCtrl+R')?.asked, 'hardRefreshSite');
+    assert.equal(items.find((item) => item.accelerator === 'CmdOrCtrl+Shift+R')?.asked, 'hardRefreshSite');
   });
 }
 

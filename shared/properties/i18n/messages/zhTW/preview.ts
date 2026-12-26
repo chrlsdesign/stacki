@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}：在此寬度下為 {px}px。\n長度（32px、2rem）或專案變數（--name）。',
   'preview.guide.size.variableFallback': '變數',
   'preview.guide.switch': '參考線',
-  'preview.guide.tip': '欄參考線——⇧G',
+  'preview.guide.tip': '欄參考線——{shortcut}',
   'preview.guide.tipUnavailable': '欄參考線——不會在畫布中顯示',
   'preview.guide.undeclared': '此頁面未宣告 {name}，因此使用其預設值。',
   'preview.guide.undeclaredCount': '此頁面未宣告 {name}，或其不是整數，因此使用其預設值。',

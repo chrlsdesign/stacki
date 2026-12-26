@@ -31,6 +31,7 @@ import { FORMATTING_PAYLOADS } from './formattingChannels';
 import { LINT_AUDITS_PAYLOADS } from './lintAuditsChannels';
 import { DESIGN_SESSION_PAYLOADS } from './designSession'; // Design mode (experimental): docs/design-mode/REMOVE.md
 import { parseLocaleSet } from './localeChannel';
+import { parseCustomShortcuts } from '../properties/editorShortcuts';
 import { parseMergeResolution } from './mergeResolution';
 import { parseAccountRequest } from './publishAccount';
 import { parseSyncApply, parseSyncRestore, parseSyncScan, parseUsageRequest } from '../properties/breakpointSyncPlan';
@@ -733,6 +734,7 @@ export const IPC_PAYLOADS = {
   'dictation:remove': parseModelRequest,
   'dictation:reveal': parseModelRequest,
   'locale:set': parseLocaleSet,
+  'shortcuts:set': object({ custom: parseCustomShortcuts }),
   'microphone:openSettings': nothing,
   'microphone:request': nothing,
   'microphone:status': nothing,

@@ -12,7 +12,7 @@ import StudioSetup from '../../features/studioSetup/StudioSetup';
 import { cleanError } from '../../lib/cleanError';
 import { readPreferences, savePreference } from '../../ipc/preferencesBridge';
 import './settings.css';
-import { BracesIcon, CloseIcon, MicrophoneIcon } from '../../ui/Icons';
+import { BracesIcon, CloseIcon, KeyboardIcon, MicrophoneIcon } from '../../ui/Icons';
 import { Switch } from '../../ui/Switch';
 import { useScrollEdges } from '../../ui/useScrollEdges';
 import { FolderSettings } from './FolderSettings';
@@ -37,6 +37,7 @@ import { DictationSetting } from './DictationSetting';
 import { useVoiceEnvironment } from '../../features/ai/voice/voiceEnvironment';
 import { RailOrderSetting } from './RailOrderSetting';
 import { FormattingSettings } from './FormattingSettings';
+import { ShortcutsSettings } from './ShortcutsSettings';
 import { SettingsEmpty, SettingsRow, SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
 
 interface Props {
@@ -97,6 +98,7 @@ export default function Settings(props: Props) {
 
 const TAB_LABELS: Readonly<Record<SettingsTab, MessageKey>> = {
   editor: 'settings.tab.editor',
+  shortcuts: 'settings.tab.shortcuts',
   dictation: 'settings.tab.dictation',
   folders: 'settings.tab.folders',
   cms: 'settings.tab.cms',
@@ -117,11 +119,12 @@ function TabIcon(props: { readonly tab: SettingsTab }) {
 // roles file has to learn a new feature. Its icon is the code braces of the template it edits.
 // Dictation is a person's way of working like the Editor's preferences, so it is governed by `settings:editor`
 // (its words and quality are kept on this computer, not in the project); its icon is the composer's microphone.
-function accessTabOf(tab: SettingsTab): Exclude<SettingsTab, 'styles' | 'dictation'> {
+// Keyboard shortcuts are the same kind of preference, kept the same way.
+function accessTabOf(tab: SettingsTab): Exclude<SettingsTab, 'styles' | 'dictation' | 'shortcuts'> {
   if (tab === 'styles') {
     return 'breakpoints';
   }
-  return tab === 'dictation' ? 'editor' : tab;
+  return tab === 'dictation' || tab === 'shortcuts' ? 'editor' : tab;
 }
 
 function SettingsTabIcon(props: { readonly tab: SettingsTab; readonly size: number }) {
@@ -130,6 +133,9 @@ function SettingsTabIcon(props: { readonly tab: SettingsTab; readonly size: numb
   }
   if (props.tab === 'dictation') {
     return <MicrophoneIcon size={props.size} />;
+  }
+  if (props.tab === 'shortcuts') {
+    return <KeyboardIcon size={props.size} />;
   }
   return <FeatureIcon feature={`settings:${accessTabOf(props.tab)}`} size={props.size} />;
 }
@@ -251,6 +257,8 @@ function SettingsPanel(props: Props & { readonly tab: SettingsTab; readonly onCl
   switch (props.tab) {
     case 'editor':
       return <Preferences projectPath={props.projectPath} />;
+    case 'shortcuts':
+      return <ShortcutsSettings />;
     case 'dictation':
       return <DictationSetting projectPath={props.projectPath} />;
     case 'folders':

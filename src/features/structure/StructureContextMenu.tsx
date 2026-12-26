@@ -4,7 +4,7 @@ import { useUnlinkMenu } from './unlinkMenu';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import Popup from '../../ui/Popup';
 import { ChevronRightIcon } from '../../ui/Icons';
-import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
+import { currentDesktopPlatform, deleteKeyLabel, shortcutLabel } from '../../lib/shortcutLabel';
 import { useShortcutTip } from '../../ui/shortcutTip';
 import { wrapShortcutLabel } from '../../editor/wrapShortcuts';
 
@@ -93,7 +93,7 @@ export function ContextMenu(props: MenuProps) {
       />
       <MenuItem
         label={translate('structure.menu.delete')}
-        shortcut={currentDesktopPlatform() === 'darwin' ? '⌫' : 'Del'}
+        shortcut={deleteKeyLabel(currentDesktopPlatform())}
         disabled={!props.canDelete}
         onSelect={() => props.onAction('delete')}
       />

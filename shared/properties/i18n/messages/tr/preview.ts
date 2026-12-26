@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: bu genişlikte {px}px.\nBir uzunluk (32px, 2rem) veya bir proje değişkeni (--name).',
   'preview.guide.size.variableFallback': 'Değişken',
   'preview.guide.switch': 'Kılavuz',
-  'preview.guide.tip': 'Sütun kılavuzu — ⇧G',
+  'preview.guide.tip': 'Sütun kılavuzu — {shortcut}',
   'preview.guide.tipUnavailable': 'Sütun kılavuzu — Tuval’de gösterilmez',
   'preview.guide.undeclared': '{name} bu sayfada tanımlı değil, bu yüzden varsayılanı kullanılıyor.',
   'preview.guide.undeclaredCount': '{name} bu sayfada tanımlı değil veya tam sayı değil, bu yüzden varsayılanı kullanılıyor.',

@@ -773,6 +773,9 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'locale:set': {
     readonly saved: boolean;
   };
+  readonly 'shortcuts:set': {
+    readonly ok: true;
+  };
   readonly 'microphone:openSettings': {
     readonly ok: true;
   };

@@ -26,6 +26,8 @@ export interface ShortcutRules {
   /** What an accepted shortcut looks like, shown when a press is outside it ("Use ⌘⌥⇧ with a number from 1 to 9"). */
   readonly hint: string;
   readonly accepts: (shortcut: string) => boolean;
+  /** Names a press as canonical text; the app command rule unless the caller also takes function keys and punctuation. */
+  readonly nameOf?: (press: AppKeyPress) => string | undefined;
   /** Why an accepted shortcut cannot be taken ("Used by Heat map"), or undefined when it is free. */
   readonly conflict: (shortcut: string) => string | undefined;
 }
@@ -100,7 +102,7 @@ export function recorderStep(press: AppKeyPress, platform: ShortcutPlatform, rul
       return { kind: 'refuse', hint: rules.hint };
     }
   }
-  const shortcut = shortcutOfPress(press);
+  const shortcut = (rules.nameOf ?? shortcutOfPress)(press);
   if (shortcut === undefined) {
     return { kind: 'refuse', hint: rules.hint };
   }

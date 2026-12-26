@@ -6,6 +6,8 @@
 // What a find sees is what the transcript draws: the messages that hold a match are opened first, and
 // the transcript shows its earlier rows while a query is typed (TranscriptView.tsx). A match split by
 // formatting (half of it bold) is not found, because each text node is searched on its own.
+import { currentDesktopPlatform } from '../../../lib/shortcutLabel';
+import { platformKeyText } from '../../../lib/shortcuts/platformKeyText';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChatId } from '../../../../shared/properties/ai/chatModel';
 import type { Translator } from '../../../lib/i18n/localeContext';
@@ -116,7 +118,12 @@ export function ChatFindBar({
       <span className="ai-find-count" aria-live="polite">
         {status}
       </span>
-      <FindButton label={translate('ai.find.previous')} shortcut="⇧Enter" disabled={count === 0} onPress={() => step('previous')}>
+      <FindButton
+        label={translate('ai.find.previous')}
+        shortcut={platformKeyText('⇧ Enter', currentDesktopPlatform())}
+        disabled={count === 0}
+        onPress={() => step('previous')}
+      >
         <ChevronUpIcon size={16} />
       </FindButton>
       <FindButton label={translate('ai.find.next')} shortcut="Enter" disabled={count === 0} onPress={() => step('next')}>

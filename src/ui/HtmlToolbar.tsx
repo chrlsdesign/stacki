@@ -45,7 +45,7 @@ const BLOCK_CHOICES: readonly {
   readonly level?: number;
   readonly hint: string;
 }[] = [
-  { value: 'p', label: 'ui.htmlToolbar.paragraph', hint: `${MOD}⌥0` },
+  { value: 'p', label: 'ui.htmlToolbar.paragraph', hint: MOD === '⌘' ? '⌘⌥0' : 'Ctrl+Alt+0' },
   { value: 'h1', label: 'ui.htmlToolbar.heading', level: 1, hint: '#' },
   { value: 'h2', label: 'ui.htmlToolbar.heading', level: 2, hint: '##' },
   { value: 'h3', label: 'ui.htmlToolbar.heading', level: 3, hint: '###' },

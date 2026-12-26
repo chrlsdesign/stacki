@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px عند هذا العرض.\nطول (32px, 2rem) أو متغيّر في المشروع (--name).',
   'preview.guide.size.variableFallback': 'متغيّر',
   'preview.guide.switch': 'الدليل',
-  'preview.guide.tip': 'دليل الأعمدة — ⇧G',
+  'preview.guide.tip': 'دليل الأعمدة — {shortcut}',
   'preview.guide.tipUnavailable': 'دليل الأعمدة — لا يظهر في اللوحة',
   'preview.guide.undeclared': '{name} غير معرَّف في هذه الصفحة، لذا تُستخدم قيمته الافتراضية.',
   'preview.guide.undeclaredCount': '{name} غير معرَّف في هذه الصفحة أو ليس عددًا صحيحًا، لذا تُستخدم قيمته الافتراضية.',

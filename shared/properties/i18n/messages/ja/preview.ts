@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: この幅では {px}px。\n長さ（32px、2rem）またはプロジェクト変数（--name）。',
   'preview.guide.size.variableFallback': '変数',
   'preview.guide.switch': 'ガイド',
-  'preview.guide.tip': 'カラムガイド — ⇧G',
+  'preview.guide.tip': 'カラムガイド — {shortcut}',
   'preview.guide.tipUnavailable': 'カラムガイド — キャンバスでは表示されません',
   'preview.guide.undeclared': '{name} はこのページで宣言されていないため、既定値を使用します。',
   'preview.guide.undeclaredCount': '{name} はこのページで宣言されていないか整数ではないため、既定値を使用します。',

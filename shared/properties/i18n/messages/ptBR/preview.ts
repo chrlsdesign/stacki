@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px nesta largura.\nUm comprimento (32px, 2rem) ou uma variável do projeto (--nome).',
   'preview.guide.size.variableFallback': 'Variável',
   'preview.guide.switch': 'Guia',
-  'preview.guide.tip': 'Guia de colunas — ⇧G',
+  'preview.guide.tip': 'Guia de colunas — {shortcut}',
   'preview.guide.tipUnavailable': 'Guia de colunas: não aparece no canvas',
   'preview.guide.undeclared': '{name} não está declarado nesta página, então o padrão é usado.',
   'preview.guide.undeclaredCount': '{name} não está declarado nesta página ou não é um número inteiro, então o padrão é usado.',

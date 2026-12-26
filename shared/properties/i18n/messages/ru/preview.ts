@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px при этой ширине.\nДлина (32px, 2rem) или переменная проекта (--name).',
   'preview.guide.size.variableFallback': 'Переменная',
   'preview.guide.switch': 'Сетка',
-  'preview.guide.tip': 'Колоночная сетка — ⇧G',
+  'preview.guide.tip': 'Колоночная сетка — {shortcut}',
   'preview.guide.tipUnavailable': 'Колоночная сетка — не показывается на холсте',
   'preview.guide.undeclared': '{name} не объявлена на этой странице, поэтому используется значение по умолчанию.',
   'preview.guide.undeclaredCount': '{name} не объявлена на этой странице или не является целым числом, поэтому используется значение по умолчанию.',

@@ -53,6 +53,7 @@ test('the application menu is built from translate and keeps its shape in every 
     const loaded = await loadMainLocale(locale);
     const sent: string[] = [];
     const template = buildApplicationMenuTemplate({
+      shortcuts: {},
       isMac: true,
       isDev: true,
       translate: loaded.translate,
@@ -80,6 +81,7 @@ test('the application menu is built from translate and keeps its shape in every 
 
 test('a packaged non-Mac menu spells out the View menu and ends File with Quit', () => {
   const template = buildApplicationMenuTemplate({
+    shortcuts: {},
     isMac: false,
     isDev: false,
     translate: MAIN_ENGLISH.translate,

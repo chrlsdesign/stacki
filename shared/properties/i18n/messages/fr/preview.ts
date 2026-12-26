@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name} : {px}px à cette largeur.\nUne longueur (32px, 2rem) ou une variable du projet (--nom).',
   'preview.guide.size.variableFallback': 'Variable', // same
   'preview.guide.switch': 'Repère',
-  'preview.guide.tip': 'Repère de colonnes — ⇧G',
+  'preview.guide.tip': 'Repère de colonnes — {shortcut}',
   'preview.guide.tipUnavailable': 'Repère de colonnes : non affiché dans le canevas',
   'preview.guide.undeclared': '{name} n’est pas déclaré sur cette page, la valeur par défaut est donc utilisée.',
   'preview.guide.undeclaredCount': '{name} n’est pas déclaré sur cette page ou n’est pas un nombre entier, la valeur par défaut est donc utilisée.',

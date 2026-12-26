@@ -8,6 +8,7 @@
 // the renderer, Studio and the canvas preload are read from source and compared
 // with APP_RESERVED_SHORTCUTS, so a new Stacki shortcut in the range fails here;
 // Desktop's and Studio's canvas frames are read to hold that both forward it.
+import { EDITOR_SHORTCUTS, FIXED_SHORTCUTS } from '#dist/shared/properties/editorShortcuts.js';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
@@ -266,6 +267,12 @@ test('no Stacki, menu, browser or OS shortcut is in the reserved app range', () 
   const main = readFileSync(join(ROOT, 'electron/app/applicationMenu.ts'), 'utf8');
   // Punctuation (`CmdOrCtrl+,`) is no shortcut text an app can write, so it is compared as written.
   const accelerators = [...main.matchAll(/accelerator:\s*'([^']+)'/g)].map((match) => canonicalOrRaw((match[1] ?? '').replace('CmdOrCtrl', 'Mod')));
+  // The items a person can give another key take theirs from the shortcut table, and no key of theirs may be in the range either.
+  accelerators.push(...EDITOR_SHORTCUTS.flatMap((shortcut) => shortcut.keys));
+  assert.ok(
+    APP_RESERVED_SHORTCUTS.every((reserved) => FIXED_SHORTCUTS.includes(reserved)),
+    'the range is refused as a custom key',
+  );
   assert.ok(accelerators.includes('Mod+Z'), 'the menu accelerators were read');
   for (const shortcut of [...accelerators, ...OS_AND_BROWSER, ...Object.keys(APP_FORWARDED_KEYS)]) {
     assert.ok(!APP_RESERVED_SHORTCUTS.some((reserved) => reserved === shortcut), `${shortcut} is in the app range`);
