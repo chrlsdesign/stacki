@@ -993,6 +993,10 @@ export function useCanvasMessages(coreState: ReturnType<typeof useCoreState>, in
           return;
         // ⌘⌥G / ⌘⌥A from the canvas, replayed as the platform's own press so the one handler
         // (handleSelectionKey) and the defaults canvas's guard decide what it does.
+        // A person's own key from the canvas: replayed as pressed, so shortcutKeys.ts decides what it means, as in the app.
+        case 'press':
+          document.dispatchEvent(new KeyboardEvent('keydown', { ...message.press, bubbles: true, cancelable: true }));
+          return;
         case 'wrap':
           document.dispatchEvent(
             new KeyboardEvent('keydown', { ...wrapShortcutPress(message.shortcut, currentDesktopPlatform()), bubbles: true, cancelable: true }),

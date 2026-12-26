@@ -404,6 +404,7 @@ interface InvokeChannels {
   readonly settings: 'settings:get';
   readonly setPreference: 'settings:set';
   readonly setLocale: 'locale:set';
+  readonly setShortcuts: 'shortcuts:set';
   readonly readUpdateState: 'update:read';
   readonly actOnUpdate: 'update:act';
   readonly dictationStatus: 'dictation:status';

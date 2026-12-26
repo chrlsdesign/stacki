@@ -1,11 +1,13 @@
+import { currentChordLabel, customShortcuts } from './shortcuts/shortcutStore';
+
 type ShortcutModifier = 'primary' | 'primary-shift' | 'primary-alt';
 
-// Each modifier as a Mac label writes it (glyphs, ⌘ first, as the rest of the app does) and as Windows and Linux do.
+// Each modifier in canonical shortcut text (shared/properties/keyPress.ts); chordLabel writes it as the platform does.
 const MODIFIER_PREFIXES = {
-  primary: { mac: '⌘', other: 'Ctrl+' },
-  'primary-shift': { mac: '⌘⇧', other: 'Ctrl+Shift+' },
-  'primary-alt': { mac: '⌘⌥', other: 'Ctrl+Alt+' },
-} as const satisfies Record<ShortcutModifier, { readonly mac: string; readonly other: string }>;
+  primary: 'Mod+',
+  'primary-shift': 'Mod+Shift+',
+  'primary-alt': 'Mod+Alt+',
+} as const satisfies Record<ShortcutModifier, string>;
 
 export function currentDesktopPlatform(): NodeJS.Platform {
   if (typeof window === 'undefined') {
@@ -14,9 +16,20 @@ export function currentDesktopPlatform(): NodeJS.Platform {
   return window.avb?.platform ?? (/Mac|iPhone|iPad/.test(navigator.platform) ? 'darwin' : /Win/.test(navigator.platform) ? 'win32' : 'linux');
 }
 
+/**
+ * The label for one of Stacki's keys: "⌘⇧A" on a Mac, "Ctrl+Shift+A" elsewhere, or the person's own key where they chose
+ * one (Settings > Shortcuts), so a tooltip always names the key that works.
+ */
 export function shortcutLabel(key: string, modifier: ShortcutModifier, platform: NodeJS.Platform): string {
-  const prefixes = MODIFIER_PREFIXES[modifier];
-  return `${platform === 'darwin' ? prefixes.mac : prefixes.other}${key}`;
+  return currentChordLabel(`${MODIFIER_PREFIXES[modifier]}${key === ',' ? 'Comma' : key}`, platform);
+}
+
+/** The key that deletes the selection. A Mac keyboard's own is Backspace, drawn ⌫, though both keys do it. */
+export function deleteKeyLabel(platform: NodeJS.Platform): string {
+  if (customShortcuts()['edit.delete'] === undefined && platform === 'darwin') {
+    return '⌫';
+  }
+  return currentChordLabel('Delete', platform);
 }
 
 // The modifier glyphs a Mac label is written with, as the names `aria-keyshortcuts` expects.

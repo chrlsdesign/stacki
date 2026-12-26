@@ -7,7 +7,6 @@ import { PullButton } from '../../features/git/PullButton';
 import { readIncomingGitCommits } from '../../features/git/gitChipBridge';
 import { useCommitReminder, useGitSession, type CommitReminder, type GitSession } from '../../features/git/useGitSession';
 import type { ComponentCanvasControl } from '../../features/preview/componentCanvas/componentCanvasSession';
-import { currentDesktopPlatform } from '../../lib/shortcutLabel';
 import { translateFailure } from '../../lib/i18n/translateErrorText';
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
 import { commitReminderText } from '../../features/git/useGitSession';
@@ -17,11 +16,6 @@ import { canRailTab } from '../../lib/roleAccess';
 import { windowHeld } from '../../ui/busyLock';
 import { isPullChord, PULL_SHORTCUT, railShortcutLabel } from '../railShortcuts';
 import type { ShellView } from '../App';
-
-/** The chord as this platform writes it. */
-function pullShortcutLabel(platform: NodeJS.Platform): string {
-  return platform === 'darwin' ? railShortcutLabel(PULL_SHORTCUT) : 'Alt+Shift+G';
-}
 
 // Places that keep Option letters to type with, and dialogs, which must not have the files change underneath them.
 const KEEPS_THE_CHORD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), .cm-editor, dialog, [role="dialog"], [role="alertdialog"]';
@@ -76,7 +70,7 @@ export function useDesktopGit(app: DesktopGitSource, componentCanvas: ComponentC
   });
   const quickPull = useQuickPull(app, session);
   useGitPullKey(access, quickPull);
-  return { session, incoming: app.gitIncoming, access, shortcut: pullShortcutLabel(currentDesktopPlatform()) };
+  return { session, incoming: app.gitIncoming, access, shortcut: railShortcutLabel(PULL_SHORTCUT) };
 }
 
 // Component defaults and the component canvas edit a scratch page under .stacki/ that a reload from disk would leave,

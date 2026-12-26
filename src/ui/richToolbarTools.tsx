@@ -30,6 +30,8 @@ import {
   UndoIcon,
 } from './richTextIcons';
 
+/** Shift as the platform writes it, after `MOD`. */
+const SHIFT = /Mac|iPhone|iPad/.test(navigator.platform) ? '⇧' : 'Shift+'; // i18n-ignore: key names are not translated.
 /** The platform's modifier as tooltips write it. */
 export const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
@@ -55,7 +57,7 @@ export const RICH_TOOL_SPECS: { readonly [tool in RichTool]: RichToolSpec } = {
   bold: markSpec('bold', 'ui.htmlToolbar.bold', `${MOD}B`, <BoldIcon size={ICON_PX} />),
   italic: markSpec('italic', 'ui.htmlToolbar.italic', `${MOD}I`, <ItalicIcon size={ICON_PX} />),
   underline: markSpec('underline', 'ui.htmlToolbar.underline', `${MOD}U`, <UnderlineIcon size={ICON_PX} />),
-  strike: markSpec('strike', 'ui.htmlToolbar.strikethrough', `${MOD}⇧X`, <StrikeIcon size={ICON_PX} />),
+  strike: markSpec('strike', 'ui.htmlToolbar.strikethrough', `${MOD}${SHIFT}X`, <StrikeIcon size={ICON_PX} />),
   code: markSpec('code', 'ui.htmlToolbar.inlineCode', `${MOD}E`, <InlineCodeIcon size={ICON_PX} />),
   superscript: markSpec('superscript', 'ui.htmlToolbar.superscript', `${MOD}.`, <SuperscriptIcon size={ICON_PX} />),
   subscript: markSpec('subscript', 'ui.htmlToolbar.subscript', `${MOD},`, <SubscriptIcon size={ICON_PX} />),
@@ -72,21 +74,21 @@ export const RICH_TOOL_SPECS: { readonly [tool in RichTool]: RichToolSpec } = {
   footnote: { label: 'ui.htmlToolbar.footnote', keys: '[^1]', icon: <FootnoteIcon size={ICON_PX} />, pressed: never, action: 'footnote' },
   bulletList: {
     label: 'ui.htmlToolbar.bulletedList',
-    keys: `${MOD}⇧8`,
+    keys: `${MOD}${SHIFT}8`,
     icon: <BulletListIcon size={ICON_PX} />,
     pressed: (format) => format.list === 'ul',
     action: { kind: 'list', list: 'ul' },
   },
   numberList: {
     label: 'ui.htmlToolbar.numberedList',
-    keys: `${MOD}⇧7`,
+    keys: `${MOD}${SHIFT}7`,
     icon: <NumberListIcon size={ICON_PX} />,
     pressed: (format) => format.list === 'ol',
     action: { kind: 'list', list: 'ol' },
   },
   quote: {
     label: 'ui.htmlToolbar.quote',
-    keys: `${MOD}⇧9`,
+    keys: `${MOD}${SHIFT}9`,
     icon: <QuoteIcon size={ICON_PX} />,
     pressed: (format) => format.block === 'blockquote',
     action: { kind: 'block', block: 'blockquote' },
@@ -103,7 +105,7 @@ export const RICH_TOOL_SPECS: { readonly [tool in RichTool]: RichToolSpec } = {
   htmlBlock: { label: 'ui.htmlToolbar.htmlBlock', keys: '', icon: <HtmlBlockIcon size={ICON_PX} />, pressed: never, action: { kind: 'htmlBlock' } },
   clear: { label: 'ui.htmlToolbar.clearFormatting', keys: `${MOD}\\`, icon: <ClearFormatIcon size={ICON_PX} />, pressed: never, action: { kind: 'clear' } },
   undo: { label: 'ui.htmlToolbar.undo', keys: `${MOD}Z`, icon: <UndoIcon size={ICON_PX} />, pressed: never, action: { kind: 'history', step: 'undo' } },
-  redo: { label: 'ui.htmlToolbar.redo', keys: `${MOD}⇧Z`, icon: <RedoIcon size={ICON_PX} />, pressed: never, action: { kind: 'history', step: 'redo' } },
+  redo: { label: 'ui.htmlToolbar.redo', keys: `${MOD}${SHIFT}Z`, icon: <RedoIcon size={ICON_PX} />, pressed: never, action: { kind: 'history', step: 'redo' } },
 };
 
 function markSpec(mark: Mark, label: MessageKey, keys: string, icon: ReactNode): RichToolSpec {

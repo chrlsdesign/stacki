@@ -46,6 +46,7 @@ test('rebuilding the menu after a language change relabels every item and keeps 
     const loaded = await loadMainLocale(locale);
     const sent: string[] = [];
     const template = buildApplicationMenuTemplate({
+      shortcuts: {},
       isMac: true,
       isDev: false,
       translate: loaded.translate,

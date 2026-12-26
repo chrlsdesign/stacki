@@ -4,6 +4,7 @@
 // Every item is spelled out with its role and a translated label (the app, View and Window menus included), so the whole bar follows
 // the language chosen in Settings instead of mixing it with the operating system's.
 import type { MenuItemConstructorOptions } from 'electron';
+import { chordAccelerator, keysInUse, type CustomShortcuts, type EditorShortcutId } from '../../shared/properties/editorShortcuts';
 import type { MainMessageKey } from '../lib/mainLocale';
 
 /**
@@ -15,6 +16,8 @@ export type ReloadCommand = 'refreshSite' | 'hardRefreshSite' | 'reloadStacki';
 export interface ApplicationMenuOptions {
   readonly isMac: boolean;
   readonly isDev: boolean;
+  /** The keys the person chose, for the items that have one. */
+  readonly shortcuts: CustomShortcuts;
   readonly translate: (key: MainMessageKey) => string;
   /** Forwards a menu command to the renderer, which decides between app-level actions and native ones. */
   readonly send: (channel: string) => void;
@@ -29,6 +32,8 @@ export interface ApplicationMenuOptions {
 export function buildApplicationMenuTemplate(options: ApplicationMenuOptions): MenuItemConstructorOptions[] {
   const translate = options.translate;
   const send = options.send;
+  // The key in force: the person's own (Settings > Shortcuts) or the first default (shared/properties/editorShortcuts.ts).
+  const key = (id: EditorShortcutId): string => chordAccelerator(keysInUse(id, options.shortcuts)[0] ?? '');
   return [
     ...(options.isMac ? [appMenu(translate)] : []),
     {
@@ -36,12 +41,12 @@ export function buildApplicationMenuTemplate(options: ApplicationMenuOptions): M
       // macOS, Quit everywhere else), so the menu keeps exactly what it had, with the update check above it.
       label: translate('menu.file.title'),
       submenu: [
-        { label: translate('menu.file.settings'), accelerator: 'CmdOrCtrl+,', click: () => send('menu:settings') }, // i18n-ignore: keyboard accelerator.
+        { label: translate('menu.file.settings'), accelerator: key('project.settings'), click: () => send('menu:settings') },
         { type: 'separator' },
         // The only way out of a project used to be closing the app, and on macOS closing the app is not what people think it is: the
         // window goes and the process stays, so coming back lands on the same project and nothing says otherwise.
-        { label: translate('menu.file.openProject'), accelerator: 'CmdOrCtrl+O', click: () => send('menu:openProject') }, // i18n-ignore: keyboard accelerator.
-        { label: translate('menu.file.closeProject'), accelerator: 'Shift+CmdOrCtrl+W', click: () => send('menu:closeProject') }, // i18n-ignore: keyboard accelerator.
+        { label: translate('menu.file.openProject'), accelerator: key('project.open'), click: () => send('menu:openProject') },
+        { label: translate('menu.file.closeProject'), accelerator: key('project.close'), click: () => send('menu:closeProject') },
         { type: 'separator' },
         { label: translate('menu.file.checkForUpdates'), click: () => options.checkForUpdates() },
         { type: 'separator' },
@@ -51,23 +56,23 @@ export function buildApplicationMenuTemplate(options: ApplicationMenuOptions): M
     {
       label: translate('menu.edit.title'),
       submenu: [
-        { label: translate('menu.edit.undo'), accelerator: 'CmdOrCtrl+Z', click: () => send('menu:undo') }, // i18n-ignore: keyboard accelerator.
-        { label: translate('menu.edit.redo'), accelerator: 'Shift+CmdOrCtrl+Z', click: () => send('menu:redo') }, // i18n-ignore: keyboard accelerator.
+        { label: translate('menu.edit.undo'), accelerator: key('edit.undo'), click: () => send('menu:undo') },
+        { label: translate('menu.edit.redo'), accelerator: key('edit.redo'), click: () => send('menu:redo') },
         { type: 'separator' },
         { role: 'cut', label: translate('menu.edit.cut') },
         { label: translate('menu.edit.copy'), accelerator: 'CmdOrCtrl+C', click: () => send('menu:copy') }, // i18n-ignore: keyboard accelerator.
         { label: translate('menu.edit.paste'), accelerator: 'CmdOrCtrl+V', click: () => send('menu:paste') }, // i18n-ignore: keyboard accelerator.
         { role: 'selectAll', label: translate('menu.edit.selectAll') },
         { type: 'separator' },
-        { label: translate('menu.edit.copySelection'), accelerator: 'Shift+CmdOrCtrl+C', click: () => send('menu:copySelection') }, // i18n-ignore: keyboard accelerator.
-        { label: translate('menu.edit.insertElement'), accelerator: 'CmdOrCtrl+E', click: () => send('menu:insert') }, // i18n-ignore: keyboard accelerator.
+        { label: translate('menu.edit.copySelection'), accelerator: key('edit.copySelection'), click: () => send('menu:copySelection') },
+        { label: translate('menu.edit.insertElement'), accelerator: key('edit.insert'), click: () => send('menu:insert') },
       ],
     },
     {
       label: translate('menu.view.title'),
       submenu: [
-        { label: translate('menu.view.reload'), accelerator: 'CmdOrCtrl+R', click: () => options.reload('refreshSite') }, // i18n-ignore: keyboard accelerator.
-        { label: translate('menu.view.forceReload'), accelerator: 'Shift+CmdOrCtrl+R', click: () => options.reload('hardRefreshSite') }, // i18n-ignore: keyboard accelerator.
+        { label: translate('menu.view.reload'), accelerator: key('view.refresh'), click: () => options.reload('refreshSite') },
+        { label: translate('menu.view.forceReload'), accelerator: key('view.hardRefresh'), click: () => options.reload('hardRefreshSite') },
         // Always here, whatever the preview's state: a restart of its dev server (src/features/preview/server/).
         { label: translate('menu.view.restartPreview'), click: () => send('menu:restartPreview') },
         options.isDev

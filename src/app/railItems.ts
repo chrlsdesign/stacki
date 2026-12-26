@@ -20,22 +20,22 @@ const FilesRailIcon = centralIcon(centralFolder, 20);
 
 export const RAIL_PANEL_TABS = [
   // Add elements is gated by `panel:elements` (shared/properties/projectRoles.ts); inserting through the palette (⌘K) is not.
-  { id: 'elements', titleKey: 'rail.elements', shortcut: shortcutOf('elements'), Icon: FEATURE_ICONS['panel:elements'] },
-  { id: 'pages', titleKey: 'rail.pages', shortcut: shortcutOf('pages'), Icon: FEATURE_ICONS['panel:pages'] },
-  { id: 'navigator', titleKey: 'rail.navigator', shortcut: shortcutOf('navigator'), Icon: FEATURE_ICONS['panel:navigator'] },
-  { id: 'properties', titleKey: 'rail.properties', shortcut: shortcutOf('properties'), Icon: FEATURE_ICONS['panel:properties'] },
-  { id: 'components', titleKey: 'rail.components', shortcut: shortcutOf('components'), Icon: FEATURE_ICONS['panel:components'] },
-  { id: 'assets', titleKey: 'rail.assets', shortcut: shortcutOf('assets'), Icon: FEATURE_ICONS['panel:assets'] },
-  { id: 'cms', titleKey: 'rail.cms', shortcut: shortcutOf('cms'), Icon: FEATURE_ICONS['panel:cms'] },
-  { id: 'variables', titleKey: 'rail.variables', shortcut: shortcutOf('variables'), Icon: FEATURE_ICONS['panel:variables'] },
-  { id: 'selectors', titleKey: 'rail.selectors', shortcut: shortcutOf('selectors'), Icon: FEATURE_ICONS['panel:selectors'] },
-  { id: 'code', titleKey: 'rail.code', shortcut: shortcutOf('code'), Icon: FEATURE_ICONS['panel:code'] },
+  { id: 'elements', titleKey: 'rail.elements', Icon: FEATURE_ICONS['panel:elements'] },
+  { id: 'pages', titleKey: 'rail.pages', Icon: FEATURE_ICONS['panel:pages'] },
+  { id: 'navigator', titleKey: 'rail.navigator', Icon: FEATURE_ICONS['panel:navigator'] },
+  { id: 'properties', titleKey: 'rail.properties', Icon: FEATURE_ICONS['panel:properties'] },
+  { id: 'components', titleKey: 'rail.components', Icon: FEATURE_ICONS['panel:components'] },
+  { id: 'assets', titleKey: 'rail.assets', Icon: FEATURE_ICONS['panel:assets'] },
+  { id: 'cms', titleKey: 'rail.cms', Icon: FEATURE_ICONS['panel:cms'] },
+  { id: 'variables', titleKey: 'rail.variables', Icon: FEATURE_ICONS['panel:variables'] },
+  { id: 'selectors', titleKey: 'rail.selectors', Icon: FEATURE_ICONS['panel:selectors'] },
+  { id: 'code', titleKey: 'rail.code', Icon: FEATURE_ICONS['panel:code'] },
   // Files has no access feature of its own: it edits raw source, so a role sees it with `code:edit` (roleAccess.ts).
-  { id: 'files', titleKey: 'rail.files', shortcut: shortcutOf('files'), Icon: FilesRailIcon },
-  { id: 'history', titleKey: 'rail.history', shortcut: shortcutOf('history'), Icon: FEATURE_ICONS['panel:history'] },
-  { id: 'apps', titleKey: 'rail.apps', shortcut: shortcutOf('apps'), Icon: FEATURE_ICONS['panel:apps'] },
-  { id: 'audits', titleKey: 'rail.audits', shortcut: shortcutOf('audits'), Icon: FEATURE_ICONS['panel:audits'] },
-] as const satisfies readonly { readonly id: string; readonly titleKey: MessageKey; readonly shortcut: string; readonly Icon: unknown }[];
+  { id: 'files', titleKey: 'rail.files', Icon: FilesRailIcon },
+  { id: 'history', titleKey: 'rail.history', Icon: FEATURE_ICONS['panel:history'] },
+  { id: 'apps', titleKey: 'rail.apps', Icon: FEATURE_ICONS['panel:apps'] },
+  { id: 'audits', titleKey: 'rail.audits', Icon: FEATURE_ICONS['panel:audits'] },
+] as const satisfies readonly { readonly id: string; readonly titleKey: MessageKey; readonly Icon: unknown }[];
 
 export type RailPanelId = (typeof RAIL_PANEL_TABS)[number]['id'];
 
@@ -100,7 +100,7 @@ export function railItemSpec(id: string): RailItemSpec | undefined {
   assert(id.length > 0, 'A rail item id is never empty');
   const tab = RAIL_PANEL_TABS.find((each) => each.id === id);
   if (tab !== undefined) {
-    return { kind: 'panel', id: tab.id, titleKey: tab.titleKey, shortcut: tab.shortcut, Icon: tab.Icon };
+    return { kind: 'panel', id: tab.id, titleKey: tab.titleKey, shortcut: shortcutOf(tab.id), Icon: tab.Icon };
   }
   if (isRailSettingsViewId(id)) {
     return { kind: 'settingsView', id, titleKey: SETTINGS_VIEW_TITLE_KEYS[id], shortcut: shortcutOf(id), Icon: SETTINGS_VIEW_ICONS[id] };

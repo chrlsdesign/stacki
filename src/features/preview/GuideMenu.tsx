@@ -1,4 +1,6 @@
 import { ErrorToast } from '../../ui/ErrorToast';
+import { currentDesktopPlatform } from '../../lib/shortcutLabel';
+import { currentChordLabel } from '../../lib/shortcuts/shortcutStore';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import type { GuidePersistence } from './guidePersistence';
@@ -58,7 +60,9 @@ export function GuideMenu(props: GuideMenuProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | undefined>(undefined);
   const close = useCallback(() => setAnchor(undefined), []);
-  const title = props.available ? translate('preview.guide.tip') : translate('preview.guide.tipUnavailable');
+  const title = props.available
+    ? translate('preview.guide.tip', { shortcut: currentChordLabel('Shift+G', currentDesktopPlatform()) })
+    : translate('preview.guide.tipUnavailable');
   return (
     <div className="device-btns guide-btns">
       <button

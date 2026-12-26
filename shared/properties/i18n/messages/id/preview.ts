@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px pada lebar ini.\nPanjang (32px, 2rem) atau variabel proyek (--name).',
   'preview.guide.size.variableFallback': 'Variabel',
   'preview.guide.switch': 'Panduan',
-  'preview.guide.tip': 'Panduan kolom — ⇧G',
+  'preview.guide.tip': 'Panduan kolom — {shortcut}',
   'preview.guide.tipUnavailable': 'Panduan kolom — tidak ditampilkan di Kanvas',
   'preview.guide.undeclared': '{name} tidak dideklarasikan di halaman ini, jadi nilai bawaannya dipakai.',
   'preview.guide.undeclaredCount': '{name} tidak dideklarasikan di halaman ini atau bukan bilangan bulat, jadi nilai bawaannya dipakai.',

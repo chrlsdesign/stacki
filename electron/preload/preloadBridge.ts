@@ -687,6 +687,7 @@ function eventBridge() {
     settings: invoke('settings:get'),
     setPreference: invoke('settings:set'),
     setLocale: invoke('locale:set'),
+    setShortcuts: invoke('shortcuts:set'),
     readUpdateState: invoke('update:read'),
     actOnUpdate: invoke('update:act'),
 

@@ -143,7 +143,18 @@ test('the tabs show their own panel and carry tab semantics', async () => {
   assert.ok(document.querySelector('.app-settings footer') === null, 'nothing is unsaved, so no action bar');
   assert.deepEqual(
     tabs().map((item) => item.textContent.trim()),
-    ['Editor settings', 'Folders', 'CMS connections', 'Stacki Studio', 'Instructions', 'Audits', 'Breakpoints', 'New style locations', 'Roles'],
+    [
+      'Editor settings',
+      'Keyboard shortcuts',
+      'Folders',
+      'CMS connections',
+      'Stacki Studio',
+      'Instructions',
+      'Audits',
+      'Breakpoints',
+      'New style locations',
+      'Roles',
+    ],
   );
   assert.equal(document.querySelector('[role="tablist"]').getAttribute('aria-orientation'), 'vertical');
   for (const item of tabs()) {
@@ -195,6 +206,8 @@ test('the arrow keys move between tabs and wrap', async () => {
   await mount();
   await act(async () => settings.openAppSettings());
   tab('Editor settings').focus();
+  await pressKey(document.activeElement, 'ArrowDown');
+  assert.equal(selectedTab().textContent.trim(), 'Keyboard shortcuts');
   await pressKey(document.activeElement, 'ArrowDown');
   assert.equal(selectedTab().textContent.trim(), 'Folders');
   assertSameElement(document.activeElement, selectedTab(), 'focus follows the selection');
@@ -280,7 +293,7 @@ test('a stored tab is parsed, and storage failures fall back to the first tab', 
     Object.defineProperty(global, 'localStorage', original);
   }
   assert.throws(() => model.saveSettingsTab('top'), /Assertion failed: A Settings tab is one of SETTINGS_TABS/);
-  assert.equal(model.settingsTabAfterKey('editor', 'ArrowRight'), 'dictation', 'Dictation follows Editor in the tab row');
+  assert.equal(model.settingsTabAfterKey('shortcuts', 'ArrowRight'), 'dictation', 'Dictation follows Keyboard shortcuts in the tab row');
   assert.equal(model.settingsTabAfterKey('dictation', 'ArrowRight'), 'folders', 'the narrow tab row moves sideways');
   assert.equal(model.settingsTabAfterKey('editor', 'ArrowRight', ['editor', 'folders']), 'folders', 'a hidden Dictation tab is stepped over');
   assert.equal(model.settingsTabAfterKey('editor', 'ArrowLeft'), 'roles');
@@ -295,7 +308,7 @@ test('a role sees only the Settings tabs it is allowed, and Roles always', async
   await act(async () => settings.openAppSettings('studio'));
   assert.deepEqual(
     tabs().map((item) => item.textContent.trim()),
-    ['Editor settings', 'Roles'],
+    ['Editor settings', 'Keyboard shortcuts', 'Roles'],
   );
   assert.equal(selectedTab().textContent.trim(), 'Editor settings', 'a hidden tab opens on the first shown one');
   await close();

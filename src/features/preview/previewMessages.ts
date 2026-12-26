@@ -1,3 +1,4 @@
+import { parseKeyPress, type KeyPress } from '../../../shared/properties/keyPress';
 import { parseDeepHoverNode, type DeepHoverNode } from '../../../shared/properties/deepOutline';
 import type { Ownership } from '../../../shared/properties/outlineOwnership';
 import { isReservedShortcut, type AppReservedShortcut } from '../../../shared/properties/appShortcuts';
@@ -164,6 +165,8 @@ export type ShortcutMessage =
   | { readonly name: 'key'; readonly key: string; readonly meta: boolean }
   /** A wrap chord, ⌘⌥G or ⌘⌥A (src/editor/wrapShortcuts.ts), which the app replays as the platform's own press. */
   | { readonly name: 'wrap'; readonly shortcut: WrapShortcut }
+  /** A person's own key for a shortcut (shared/properties/editorShortcuts.ts), as it was pressed. */
+  | { readonly name: 'press'; readonly press: KeyPress }
   /** A key in the app command range (shared/properties/appShortcuts.ts), which runs an app's command. */
   | { readonly name: 'appCommand'; readonly shortcut: AppReservedShortcut };
 
@@ -206,6 +209,10 @@ export function parseShortcutMessage(input: unknown): ShortcutMessage | undefine
       case 'wrap': {
         const shortcut = shortcutKey(value['shortcut']);
         return isWrapShortcut(shortcut) ? { name: 'wrap', shortcut } : undefined;
+      }
+      case 'press': {
+        const press = parseKeyPress(value['press']);
+        return press.ok ? { name: 'press', press: press.value } : undefined;
       }
       case 'appCommand': {
         const shortcut = shortcutKey(value['shortcut']);
