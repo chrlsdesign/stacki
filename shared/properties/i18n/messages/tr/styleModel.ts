@@ -215,9 +215,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'henüz stil yok',
   'styleModel.embed.picker.chipRemoved': '{name} kaldırıldı',
   'styleModel.embed.picker.classRefusal': 'Sınıf adını kontrol edip yeniden deneyin.',
-  'styleModel.embed.picker.comboClasses': 'Kombinasyon sınıfları', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Yeni bir sınıfı, öğede zaten bulunan sınıflarla birlikte biçimlendirir (Webflow gibi). Sonraki sınıftan veya öğeden itibaren geçerlidir.', // review
   'styleModel.embed.picker.create': '{name} oluştur',
   'styleModel.embed.picker.finding': 'Bu öğeyi stilleyen seçiciler bulunuyor…',
   'styleModel.embed.picker.hideGlobals': 'Genel seçicileri gizle ({count})',
@@ -241,6 +238,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Yeni sınıf', // review
   'styleModel.embed.picker.section.newCombo': 'Yeni kombinasyon sınıfı', // review
   'styleModel.embed.picker.section.tag': 'HTML etiketi', // review
+  'styleModel.embed.picker.separateClasses': 'Ayrı sınıflar', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Yeni bir sınıfı, öğede zaten bulunan sınıflarla birlikte (.card.is-dark) değil, tek başına (.is-dark) biçimlendirir. Sonraki sınıftan veya öğeden itibaren geçerlidir.', // review
   'styleModel.embed.picker.state.active': 'Etkin (basılı)', // review
   'styleModel.embed.picker.state.focus': 'Odaklanmış', // review
   'styleModel.embed.picker.state.focusVisible': 'Odaklanmış (klavye)', // review

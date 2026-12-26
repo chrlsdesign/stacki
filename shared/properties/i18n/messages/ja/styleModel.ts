@@ -215,9 +215,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'スタイルはまだありません',
   'styleModel.embed.picker.chipRemoved': '{name}を削除しました',
   'styleModel.embed.picker.classRefusal': 'クラス名を確認して再試行してください。',
-  'styleModel.embed.picker.comboClasses': 'コンボクラス', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Webflowのように、新しいクラスを要素の既存クラスと組み合わせてスタイル設定します。次のクラスまたは要素から適用されます。', // review
   'styleModel.embed.picker.create': '{name}を作成',
   'styleModel.embed.picker.finding': 'この要素にスタイルを適用しているセレクターを探しています…',
   'styleModel.embed.picker.hideGlobals': 'グローバルセレクターを非表示（{count}）',
@@ -241,6 +238,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': '新しいクラス', // review
   'styleModel.embed.picker.section.newCombo': '新しいコンボクラス', // review
   'styleModel.embed.picker.section.tag': 'HTMLタグ', // review
+  'styleModel.embed.picker.separateClasses': '個別のクラス', // review
+  'styleModel.embed.picker.separateClassesTip':
+    '新しいクラスを、要素の既存クラスとの組み合わせ（.card.is-dark）ではなく単独（.is-dark）でスタイル設定します。次のクラスまたは要素から適用されます。', // review
   'styleModel.embed.picker.state.active': 'アクティブ（押下中）', // review
   'styleModel.embed.picker.state.focus': 'フォーカス', // review
   'styleModel.embed.picker.state.focusVisible': 'フォーカス（キーボード）', // review

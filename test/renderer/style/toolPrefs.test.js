@@ -14,9 +14,9 @@ const {
   parseStoredSelectorFilters,
   loadSelectorFilters,
   saveSelectorFilters,
+  saveSeparateClasses,
   SELECTOR_FILTERS_DEFAULT,
   loadComboClasses,
-  saveComboClasses,
 } = require('../../helpers/rendererModule')('src/features/style/model/toolPreferences.ts');
 
 // A boundary can receive null — JSON, structured clone and postMessage all carry it —
@@ -78,24 +78,24 @@ test('the selector Hide toggles are off by default and remembered for the person
   saveSelectorFilters({ hideGlobals: true, hideInherited: false });
 });
 
-test('combo classes are off until turned on, and stay as set', (context) => {
+test('classes are styled as combos until separate classes are chosen, which stays as set', (context) => {
   const previous = globalThis.localStorage;
   context.after(() => {
     globalThis.localStorage = previous;
   });
   const stored = new Map();
   globalThis.localStorage = { getItem: (key) => stored.get(key), setItem: (key, value) => stored.set(key, value) };
-  assert.equal(loadComboClasses(), false, 'nothing stored');
-  saveComboClasses('on');
-  assert.equal(loadComboClasses(), true);
-  saveComboClasses('off');
+  assert.equal(loadComboClasses(), true, 'nothing stored');
+  saveSeparateClasses('on');
   assert.equal(loadComboClasses(), false);
+  saveSeparateClasses('off');
+  assert.equal(loadComboClasses(), true);
   globalThis.localStorage = { getItem: () => 'true' };
-  assert.equal(loadComboClasses(), false, 'a value this build never writes is off');
+  assert.equal(loadComboClasses(), true, 'a value this build never writes: the default');
   globalThis.localStorage = {
     getItem: () => {
       throw new Error('denied');
     },
   };
-  assert.equal(loadComboClasses(), false, 'unreadable storage is off');
+  assert.equal(loadComboClasses(), true, 'unreadable storage: the default');
 });

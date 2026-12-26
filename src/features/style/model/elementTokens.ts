@@ -96,14 +96,9 @@ export function selectorToClassTokens(selectorText: string, tokens: ClassToken[]
  * Which tokens a newly selected element is styled through, before anyone picks:
  * its FIRST class, else its last data attribute, else its tag.
  *
- * The first class, not all of them. Every class joined is Webflow's model, where
- * a combo is itself a thing to style — but writing CSS to a file it means the
- * first property set on an element creates
- * `.layout.card.theme-dark.flex-grow.theme-brand { … }`, and since the combo
- * then counts as a styled selector, everything after it lands there too: a rule
- * of five classes that nothing else can reuse, assembled a property at a time
- * from a default nobody chose. A combo is a deliberate act; it takes picking
- * that chip.
+ * The first class, not all of them: this is the default with separate classes, and for
+ * the classes that never join a combo. Otherwise the element's combo is styled, as in
+ * Webflow (comboClasses.ts), and the callers ask for that first.
  */
 export function defaultSelectorTokens(tokens: ClassToken[]): string[] {
   const classes = tokens.filter((token) => token.kind === 'class');

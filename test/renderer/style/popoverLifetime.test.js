@@ -13,6 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+require('../../helpers/separateClasses.js');
 const { mountStylePanel, press, key, fieldRow, seededRandom } = require('../../helpers/stylePanelHarness.js');
 
 const FIXTURE = {

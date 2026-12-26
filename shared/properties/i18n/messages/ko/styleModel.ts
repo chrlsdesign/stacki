@@ -214,8 +214,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': '아직 스타일 없음',
   'styleModel.embed.picker.chipRemoved': '{name} 제거됨',
   'styleModel.embed.picker.classRefusal': '클래스 이름을 확인하고 다시 시도하세요.',
-  'styleModel.embed.picker.comboClasses': '콤보 클래스', // review
-  'styleModel.embed.picker.comboClassesTip': 'Webflow처럼 새 클래스를 요소의 기존 클래스와 함께 스타일링합니다. 다음 클래스나 요소부터 적용됩니다.', // review
   'styleModel.embed.picker.create': '{name} 만들기',
   'styleModel.embed.picker.finding': '이 요소에 스타일을 지정하는 선택자를 찾는 중…',
   'styleModel.embed.picker.hideGlobals': '전역 선택자 숨기기({count})',
@@ -239,6 +237,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': '새 클래스', // review
   'styleModel.embed.picker.section.newCombo': '새 콤보 클래스', // review
   'styleModel.embed.picker.section.tag': 'HTML 태그', // review
+  'styleModel.embed.picker.separateClasses': '개별 클래스', // review
+  'styleModel.embed.picker.separateClassesTip':
+    '새 클래스를 요소의 기존 클래스와 함께(.card.is-dark)가 아니라 단독으로(.is-dark) 스타일링합니다. 다음 클래스나 요소부터 적용됩니다.', // review
   'styleModel.embed.picker.state.active': '활성(누름)', // review
   'styleModel.embed.picker.state.focus': '포커스됨', // review
   'styleModel.embed.picker.state.focusVisible': '포커스됨(키보드)', // review

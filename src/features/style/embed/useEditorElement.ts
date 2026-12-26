@@ -45,20 +45,11 @@ export function useTokenDefault(
 ) {
   const { setNativeFallback } = scanState;
   const { defaultTokensRef, pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, tokenIdentityRef, typedClassesRef } = selectionState;
-  const { instanceClasses, tokens } = elementTokens;
+  const { tokens, unwrittenClasses } = elementTokens;
 
-  // Re-default the picked selector when the element changes: the element's FIRST
-  // class → else last data attribute → else the tag. Also reset context/state.
-  //
-  // It used to be every class the element has, joined — Webflow's model, where
-  // a combo IS the thing being styled. Here it meant the first property written
-  // created `.layout.card.theme-dark.flex-grow.theme-brand { … }`, and because
-  // the combo then counted as "already styled", the upgrade below kept it and
-  // every property after it landed there too. A five-class rule nothing else can
-  // reuse, built one property at a time, from a default nobody chose.
-  //
-  // The primary class is what a class system is authored against; a combo is a
-  // deliberate act, so it takes picking that chip.
+  // Re-default the picked selector when the element changes: the element's combo, as in
+  // Webflow, or with separate classes (or no combo) its first class → else last data
+  // attribute → else the tag. Also reset context/state.
   //
   // Adjusted during render, not in an effect: an effect runs after the commit, so the
   // render that first drew the new element's chips and fields drew them with no pick,
@@ -83,8 +74,8 @@ export function useTokenDefault(
     // Another element: nothing typed for the last one is on its way to this one.
     typedClassesRef.current = [];
     const next = defaultSelectorTokens(tokens);
-    // With combo classes on, the element's combo is what is styled (comboClasses.ts).
-    const combo = loadComboClasses() ? comboTokens(tokens, instanceClasses) : [];
+    // Unless classes are kept separate, the element's combo is what is styled (comboClasses.ts).
+    const combo = loadComboClasses() ? comboTokens(tokens, unwrittenClasses) : [];
     const picked = combo.length > 1 ? [...combo] : next;
     setSelectedTokens(picked);
     setSelectedSelectorText(undefined);
@@ -369,7 +360,7 @@ export function useTypedSelector(
   const { pendingDefaultRef, setSelectedSelectorText, setSelectedTokens, setStateKey, typedClassesRef } = selectionState;
   const { classGatesRef } = applyEditHook;
   const { selectActiveSelector, selectNested } = selectorPick;
-  const { instanceClasses, tokens } = elementTokens;
+  const { tokens, unwrittenClasses } = elementTokens;
 
   const addTypedSelector = useCallback(
     (input: string, placement: ClassPlacement) => {
@@ -388,12 +379,12 @@ export function useTypedSelector(
       // `Button`'s `emphasis="secondary"`) is only picked: writing it into the
       // markup again would change the component for every instance.
       const newClasses = classesToAddForTyped(trimmed, tokens);
-      // With combo classes on, a class new to the element is styled together with the
+      // By default a class new to the element is styled together with the
       // ones it joins. One already there is picked as typed: that is how to style it alone.
       const loneClass = loadComboClasses() ? classToAddForTyped(trimmed, tokens) : undefined;
       // A class typed a moment ago may still be on its way onto the element; it counts.
       const awaited = typedClassesRef.current.map((name) => ({ name: `class:${name}` }));
-      const selector = loneClass === undefined ? trimmed : comboWithAdded(loneClass, [...tokens, ...awaited], instanceClasses);
+      const selector = loneClass === undefined ? trimmed : comboWithAdded(loneClass, [...tokens, ...awaited], unwrittenClasses);
       if (newClasses.length > 0) {
         typedClassesRef.current = [...typedClassesRef.current.filter((name) => !newClasses.includes(name)), ...newClasses];
         const gate = addClassesInOrder(newClasses, placement);
@@ -414,7 +405,7 @@ export function useTypedSelector(
       }
       selectActiveSelector(selector);
     },
-    [selectActiveSelector, selectNested, classGatesRef, instanceClasses, primedRef, tokens, typedClassesRef],
+    [selectActiveSelector, selectNested, classGatesRef, primedRef, tokens, typedClassesRef, unwrittenClasses],
   );
   // Deselect (click the active chip again): no selector is picked, so the panel
   // shows every property's cascade winner read-only. The first edit re-picks a

@@ -67,7 +67,7 @@ export function useDefaultUpgrade(
 ) {
   const { context, defaultTokensRef, pendingDefaultRef } = selectionState;
   const { nativeIdentityRef, nativeModel } = nativeState;
-  const { instanceClasses, model, snapshot, tokens } = elementTokens;
+  const { model, snapshot, tokens, unwrittenClasses } = elementTokens;
   const { elementIdentity } = tokenDefault;
   const { selectActiveSelector } = selectorPick;
   const { styleContexts } = styleContextsHook;
@@ -103,10 +103,10 @@ export function useDefaultUpgrade(
     if (!activeContext) {
       return;
     }
-    // With combo classes on, the default is the element's combo, styled or not, shown as a
+    // Unless classes are kept separate, the default is the element's combo, styled or not, shown as a
     // chip so it is plain what an edit changes. Falling back to `.card` because
     // `.card.is-dark` has no rule yet would send the first edit to every card.
-    const combo = loadComboClasses() && readPseudoTarget() === undefined ? comboTokens(tokens, instanceClasses) : [];
+    const combo = loadComboClasses() && readPseudoTarget() === undefined ? comboTokens(tokens, unwrittenClasses) : [];
     const comboSelector = tokensToSelector([...combo], tokens);
     if (combo.length > 1) {
       pendingDefaultRef.current = false;
@@ -128,7 +128,7 @@ export function useDefaultUpgrade(
     // globals styling this element, the composed token selector stays the pick.
     const local = styled.filter((entry) => !isGlobalSelector(entry.text));
     if (!local.length) {
-      // That pick is hidden while unstyled. With combo classes on it shows, for the reason above.
+      // That pick is hidden while unstyled. As a combo it shows, for the reason above.
       if (comboSelector !== '') {
         selectActiveSelector(comboSelector);
       }
@@ -880,7 +880,7 @@ export function useAutoSelect(
   selectorPick: ReturnType<typeof useSelectorPick>,
 ) {
   const { nativeModelRef } = nativeState;
-  const { instanceClasses, tokens } = elementTokens;
+  const { tokens, unwrittenClasses } = elementTokens;
   const { selectActiveSelector } = selectorPick;
 
   // First edit with no chip selected: pick a default target — the element's first
@@ -896,8 +896,8 @@ export function useAutoSelect(
       selectActiveSelector(`.${base.className}`);
       return { native: baseIndex };
     }
-    // With combo classes on, the element is styled through its combo (comboClasses.ts).
-    const combo = loadComboClasses() ? tokensToSelector([...comboTokens(tokens, instanceClasses)], tokens) : '';
+    // Unless classes are kept separate, the element is styled through its combo (comboClasses.ts).
+    const combo = loadComboClasses() ? tokensToSelector([...comboTokens(tokens, unwrittenClasses)], tokens) : '';
     const selector = combo === '' ? unpickedEditSelector(tokens) : combo;
     if (selector !== undefined) {
       selectActiveSelector(selector);

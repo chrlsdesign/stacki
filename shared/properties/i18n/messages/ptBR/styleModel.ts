@@ -215,9 +215,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'ainda sem estilos',
   'styleModel.embed.picker.chipRemoved': '{name} removido',
   'styleModel.embed.picker.classRefusal': 'Confira o nome da classe e tente novamente.',
-  'styleModel.embed.picker.comboClasses': 'Classes combo', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Estiliza uma nova classe junto com as que o elemento já tem, como no Webflow. Vale a partir da próxima classe ou elemento.', // review
   'styleModel.embed.picker.create': 'Criar {name}',
   'styleModel.embed.picker.finding': 'Procurando os seletores que estilizam este elemento…',
   'styleModel.embed.picker.hideGlobals': 'Ocultar seletores globais ({count})',
@@ -241,6 +238,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Nova classe', // review
   'styleModel.embed.picker.section.newCombo': 'Nova classe combo', // review
   'styleModel.embed.picker.section.tag': 'Tag HTML', // review
+  'styleModel.embed.picker.separateClasses': 'Classes separadas', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Estiliza uma nova classe sozinha (.is-dark) em vez de junto com as que o elemento já tem (.card.is-dark). Vale a partir da próxima classe ou elemento.', // review
   'styleModel.embed.picker.state.active': 'Ativo (pressionado)', // review
   'styleModel.embed.picker.state.focus': 'Com foco', // review
   'styleModel.embed.picker.state.focusVisible': 'Com foco (teclado)', // review

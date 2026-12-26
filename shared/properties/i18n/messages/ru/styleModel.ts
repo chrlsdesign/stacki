@@ -215,9 +215,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'стилей пока нет',
   'styleModel.embed.picker.chipRemoved': '{name} удалён',
   'styleModel.embed.picker.classRefusal': 'Проверьте имя класса и повторите попытку.',
-  'styleModel.embed.picker.comboClasses': 'Комбо-классы', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Стилизовать новый класс вместе с уже заданными классами элемента, как в Webflow. Действует со следующего класса или элемента.', // review
   'styleModel.embed.picker.create': 'Создать {name}',
   'styleModel.embed.picker.finding': 'Поиск селекторов, задающих стиль этого элемента…',
   'styleModel.embed.picker.hideGlobals': 'Скрыть глобальные селекторы ({count})',
@@ -241,6 +238,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Новый класс', // review
   'styleModel.embed.picker.section.newCombo': 'Новый комбо-класс', // review
   'styleModel.embed.picker.section.tag': 'HTML-тег', // review
+  'styleModel.embed.picker.separateClasses': 'Отдельные классы', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Стилизовать новый класс отдельно (.is-dark), а не вместе с уже заданными классами элемента (.card.is-dark). Действует со следующего класса или элемента.', // review
   'styleModel.embed.picker.state.active': 'Активно (нажато)', // review
   'styleModel.embed.picker.state.focus': 'В фокусе', // review
   'styleModel.embed.picker.state.focusVisible': 'В фокусе (клавиатура)', // review

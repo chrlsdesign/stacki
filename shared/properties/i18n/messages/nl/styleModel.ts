@@ -217,9 +217,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'nog geen stijlen',
   'styleModel.embed.picker.chipRemoved': '{name} verwijderd',
   'styleModel.embed.picker.classRefusal': 'Controleer de classnaam en probeer het opnieuw.',
-  'styleModel.embed.picker.comboClasses': 'Comboclasses', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Style een nieuwe class samen met de classes die al op het element staan, zoals in Webflow. Geldt vanaf de volgende class of het volgende element.', // review
   'styleModel.embed.picker.create': '{name} maken',
   'styleModel.embed.picker.finding': 'De selectors zoeken die dit element stijlen…',
   'styleModel.embed.picker.hideGlobals': 'Globale selectors verbergen ({count})',
@@ -243,6 +240,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Nieuwe class', // review
   'styleModel.embed.picker.section.newCombo': 'Nieuwe comboclass', // review
   'styleModel.embed.picker.section.tag': 'HTML-tag', // review
+  'styleModel.embed.picker.separateClasses': 'Losse classes', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Style een nieuwe class apart (.is-dark) in plaats van samen met de classes die al op het element staan (.card.is-dark). Geldt vanaf de volgende class of het volgende element.', // review
   'styleModel.embed.picker.state.active': 'Actief (ingedrukt)', // review
   'styleModel.embed.picker.state.focus': 'Gefocust', // review
   'styleModel.embed.picker.state.focusVisible': 'Gefocust (toetsenbord)', // review

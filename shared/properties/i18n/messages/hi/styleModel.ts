@@ -215,8 +215,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'अभी कोई स्टाइल नहीं',
   'styleModel.embed.picker.chipRemoved': '{name} हटाया गया',
   'styleModel.embed.picker.classRefusal': 'क्लास का नाम जाँचें और फिर कोशिश करें।',
-  'styleModel.embed.picker.comboClasses': 'कॉम्बो क्लास', // review
-  'styleModel.embed.picker.comboClassesTip': 'नई क्लास को एलिमेंट की मौजूदा क्लास के साथ मिलाकर स्टाइल करें, जैसे Webflow में। अगली क्लास या एलिमेंट से लागू।', // review
   'styleModel.embed.picker.create': '{name} बनाएँ',
   'styleModel.embed.picker.finding': 'इस एलिमेंट को स्टाइल करने वाले सेलेक्टर खोजे जा रहे हैं…',
   'styleModel.embed.picker.hideGlobals': 'ग्लोबल सेलेक्टर छिपाएँ ({count})',
@@ -240,6 +238,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'नई क्लास', // review
   'styleModel.embed.picker.section.newCombo': 'नई कॉम्बो क्लास', // review
   'styleModel.embed.picker.section.tag': 'HTML टैग', // review
+  'styleModel.embed.picker.separateClasses': 'अलग क्लास', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'नई क्लास को एलिमेंट की मौजूदा क्लास के साथ (.card.is-dark) नहीं, अकेले (.is-dark) स्टाइल करें। अगली क्लास या एलिमेंट से लागू।', // review
   'styleModel.embed.picker.state.active': 'सक्रिय (दबाया हुआ)', // review
   'styleModel.embed.picker.state.focus': 'फ़ोकस में', // review
   'styleModel.embed.picker.state.focusVisible': 'फ़ोकस में (कीबोर्ड)', // review

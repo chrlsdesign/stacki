@@ -17,6 +17,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+require('../../helpers/separateClasses.js');
 const timers = require('node:timers');
 const { mountStylePanel, press, key, fieldRow, seededRandom } = require('../../helpers/stylePanelHarness.js');
 const { pollUntil } = require('../../helpers/waitFor.js');

@@ -1,7 +1,7 @@
-// Goal: with "Combo classes" on, classes behave as they do in Webflow. Adding `is-dark` to a
+// Goal: by default, classes behave as they do in Webflow. Adding `is-dark` to a
 // `.card` styles `.card.is-dark`, so other cards keep their look; coming back to that element
-// styles the combo again, never `.card`; Backspace takes the last class off. With it off (the
-// default) a new class is styled alone, as it always was. Utilities (`u-`) and classes a
+// styles the combo again, never `.card`; Backspace takes the last class off. With "Separate
+// classes" ticked a new class is styled alone. Utilities (`u-`) and classes a
 // component instance passed never join a combo.
 // Method: the pure model first. Then the real EmbedEditor mounted in jsdom over a host shaped
 // like Desktop's: the page holds one `<style is:global>` node and one div, addClass and
@@ -26,7 +26,7 @@ esbuild.buildSync({
       "export { setHost } from './src/features/style/model/host';",
       "export { setCanvasFrame, receiveCanvasReply } from './src/editor/canvasQuery';",
       "export { comboLastClass, comboTokens, comboWithAdded } from './src/features/style/model/comboClasses';",
-      "export { saveComboClasses } from './src/features/style/model/toolPreferences';",
+      "export { saveSeparateClasses } from './src/features/style/model/toolPreferences';",
     ].join('\n'),
     resolveDir: ROOT,
     loader: 'tsx',
@@ -122,7 +122,8 @@ test.afterEach(() => {
   }
 });
 
-async function mountPanel(classes, css = CSS_INITIAL) {
+// `scripted`: classes the rendered page has and the source does not, as a script adds them.
+async function mountPanel(classes, css = CSS_INITIAL, scripted = []) {
   // A panel of its own per mount: its modules remember the last scan and view across mounts.
   mounted += 1;
   delete require.cache[bundle];
@@ -130,12 +131,13 @@ async function mountPanel(classes, css = CSS_INITIAL) {
   const elementId = `n${mounted}-div`;
   const filePath = `/p${mounted}/src/pages/index.astro`;
   const page = { css, classes: [...classes] };
+  const rendered = () => [...scripted, ...page.classes];
   const nodes = () => [
     { id: elementId, kind: 'element', name: 'div', props: { class: { type: 'string', value: page.classes.join(' ') } }, children: [] },
     { id: 'n9', kind: 'raw', name: 'style', props: { 'is:global': { type: 'bare' } }, inner: page.css },
   ];
   // The app's model reaches the panel on its next render, not inside the call.
-  const publish = () => setTimeout(() => panel.setHost({ nodes: nodes(), renderedClasses: [...page.classes] }), 0);
+  const publish = () => setTimeout(() => panel.setHost({ nodes: nodes(), renderedClasses: rendered() }), 0);
   dom.window.avb = {
     onCssChanged: () => () => {},
     listStyleFiles: async () => ({ files: [] }),
@@ -149,8 +151,8 @@ async function mountPanel(classes, css = CSS_INITIAL) {
       if (message?.type !== 'avb:query') {
         return;
       }
-      const matched = Object.fromEntries((message.selectors ?? []).map((text) => [text, classesIn(text).every((name) => page.classes.includes(name))]));
-      const identity = { tag: 'div', classes: [...page.classes], attributes: {} };
+      const matched = Object.fromEntries((message.selectors ?? []).map((text) => [text, classesIn(text).every((name) => rendered().includes(name))]));
+      const identity = { tag: 'div', classes: rendered(), attributes: {} };
       setTimeout(() => panel.receiveCanvasReply({ id: message.id, found: true, identity, matched, computed: {}, computedProps: {} }), 5);
     },
   });
@@ -161,7 +163,7 @@ async function mountPanel(classes, css = CSS_INITIAL) {
     astroFiles: [],
     openFilePath: filePath,
     openFileKind: 'page',
-    renderedClasses: [...page.classes],
+    renderedClasses: rendered(),
     pathOf: () => undefined,
     nodes: nodes(),
     historyTick: 0,
@@ -225,7 +227,7 @@ async function mountPanel(classes, css = CSS_INITIAL) {
       await waitFor({ what: 'the class menu to open', read: row, until: (entry) => entry !== undefined });
       row().click();
     },
-    toggle: () => [...container.querySelectorAll('.embed-editor_selector-filter')].find((entry) => entry.textContent === 'Combo classes'),
+    toggle: () => [...container.querySelectorAll('.embed-editor_selector-filter')].find((entry) => entry.textContent === 'Separate classes'),
   };
 }
 
@@ -236,8 +238,8 @@ function ruleBody(css, selector) {
   return bodies[0];
 }
 
-test('on: a second class is styled as the combo, and the first class keeps its rule', async () => {
-  model.saveComboClasses('on');
+test('combos: a second class is styled as the combo, and the first class keeps its rule', async () => {
+  model.saveSeparateClasses('off');
   const panel = await mountPanel(['card']);
   await panel.activeIs('.card');
   await panel.addClass('is-dark');
@@ -253,8 +255,8 @@ test('on: a second class is styled as the combo, and the first class keeps its r
   assert.deepEqual(panel.page.classes, ['card']);
 });
 
-test('on: an element that already has two classes starts on its combo, though only the first is styled', async () => {
-  model.saveComboClasses('on');
+test('combos: an element that already has two classes starts on its combo, though only the first is styled', async () => {
+  model.saveSeparateClasses('off');
   const panel = await mountPanel(['card', 'is-wide']);
   await panel.activeIs('.card.is-wide');
   await panel.setField('Letter spacing', 'letter-spacing', '4px');
@@ -269,9 +271,9 @@ test('on: an element that already has two classes starts on its combo, though on
   assert.doesNotMatch(ruleBody(panel.page.css, '.card'), /text-indent/);
 });
 
-test('on: a lone class with no styles yet is styled, not every element of its tag', async () => {
+test('combos: a lone class with no styles yet is styled, not every element of its tag', async () => {
   const css = '\n  div {\n    color: red;\n  }\n';
-  model.saveComboClasses('on');
+  model.saveSeparateClasses('off');
   const panel = await mountPanel(['hero_title'], css);
   await panel.activeIs('.hero_title');
   await panel.setField('Letter spacing', 'letter-spacing', '5px');
@@ -282,8 +284,16 @@ test('on: a lone class with no styles yet is styled, not every element of its ta
   await component.activeIs(':where(.heading)');
 });
 
-test('off: an edit with nothing picked goes to the class, never to every element of the tag', async () => {
-  stored.clear();
+test('combos: a class a script added joins no combo', async () => {
+  model.saveSeparateClasses('off');
+  const panel = await mountPanel(['card'], CSS_INITIAL, ['is-ready']);
+  await panel.activeIs('.card');
+  await panel.addClass('is-dark');
+  await panel.activeIs('.card.is-dark');
+});
+
+test('separate: an edit with nothing picked goes to the class, never to every element of the tag', async () => {
+  model.saveSeparateClasses('on');
   const panel = await mountPanel(['card']);
   await panel.activeIs('.card');
   await panel.deselect();
@@ -293,19 +303,19 @@ test('off: an edit with nothing picked goes to the class, never to every element
   assert.equal(ruleBody(panel.page.css, 'div'), undefined);
 });
 
-test('off, the default: a second class is styled alone, and the checkbox turns combos on', async () => {
+test('the default: a second class is styled as a combo, and the checkbox styles the next one alone', async () => {
   stored.clear();
   const panel = await mountPanel(['card']);
   await panel.activeIs('.card');
   await panel.addClass('is-dark');
-  await panel.activeIs('.is-dark');
+  await panel.activeIs('.card.is-dark');
   panel.toggle().querySelector('input').click();
   await panel.addClass('is-tall');
-  await panel.activeIs('.card.is-dark.is-tall');
+  await panel.activeIs('.is-tall');
 });
 
-test('a typed combo puts its missing class on the element, with combos off too', async () => {
-  stored.clear();
+test('a typed combo puts its missing class on the element, with separate classes too', async () => {
+  model.saveSeparateClasses('on');
   const panel = await mountPanel(['card']);
   await panel.activeIs('.card');
   await panel.addClass('.card.is-dark.is-tall');

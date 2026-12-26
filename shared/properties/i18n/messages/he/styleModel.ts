@@ -213,8 +213,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'עדיין ללא סגנונות',
   'styleModel.embed.picker.chipRemoved': '{name} הוסר',
   'styleModel.embed.picker.classRefusal': 'יש לבדוק את שם המחלקה ולנסות שוב.',
-  'styleModel.embed.picker.comboClasses': 'מחלקות combo', // review
-  'styleModel.embed.picker.comboClassesTip': 'עיצוב מחלקה חדשה יחד עם המחלקות שכבר נמצאות על הרכיב, כמו ב-Webflow. חל מהמחלקה או מהרכיב הבאים.', // review
   'styleModel.embed.picker.create': 'יצירת {name}',
   'styleModel.embed.picker.finding': 'מחפש את הסלקטורים שמעצבים את האלמנט הזה…',
   'styleModel.embed.picker.hideGlobals': 'הסתרת סלקטורים גלובליים ({count})',
@@ -238,6 +236,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'מחלקה חדשה', // review
   'styleModel.embed.picker.section.newCombo': 'מחלקת combo חדשה', // review
   'styleModel.embed.picker.section.tag': 'תג HTML', // review
+  'styleModel.embed.picker.separateClasses': 'מחלקות נפרדות', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'עיצוב מחלקה חדשה בפני עצמה (.is-dark) במקום יחד עם המחלקות שכבר נמצאות על הרכיב (.card.is-dark). חל מהמחלקה או מהרכיב הבאים.', // review
   'styleModel.embed.picker.state.active': 'פעיל (לחוץ)', // review
   'styleModel.embed.picker.state.focus': 'במיקוד', // review
   'styleModel.embed.picker.state.focusVisible': 'במיקוד (מקלדת)', // review

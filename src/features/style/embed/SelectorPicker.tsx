@@ -11,11 +11,11 @@ import Popup from '../../../ui/Popup';
 // one, and filtering global selectors (EmbedEditor.tsx).
 
 import { comboLastClass, comboTokens, comboWithAdded } from '../model/comboClasses';
-import { loadComboClasses, loadSelectorFilters, saveComboClasses, saveSelectorFilters, type SelectorFilters } from '../model/toolPreferences';
+import { loadComboClasses, loadSelectorFilters, saveSelectorFilters, saveSeparateClasses, type SelectorFilters } from '../model/toolPreferences';
 import { parentClassPrefix } from '../model/classPrefix';
 import { findNode, getHost } from '../model/host';
 import { typedSelectorText } from '../model/typedSelector';
-import { selectedInstanceClasses } from '../model/webflowElement';
+import { selectedUnwrittenClasses } from '../model/webflowElement';
 import { assert } from '../../../../shared/core/assert';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
@@ -136,7 +136,7 @@ export function SelectorPicker({
         <SelectorStateMenu activeSelector={activeSelector} busy={busy} onSelect={onSelect} />
       </div>
       <SelectorFilterToggles view={view} pending={pending} />
-      <ComboClassesToggle />
+      <SeparateClassesToggle />
       <span className="u-sr-only" role="status" aria-live="polite">
         {removal.announcement}
       </span>
@@ -612,16 +612,16 @@ function hasClassChip(selectors: SelectorPickerProps['selectors'], name: string)
   return selectors.some((entry) => selectorKey(entry.text) === key);
 }
 
-/** The element's classes, and the ones a component instance passed in, which join no combo. */
+/** The element's classes, and those its own source does not name, which join no combo. */
 export interface CarriedClasses {
   readonly names: readonly string[];
-  readonly instance: readonly string[];
+  readonly unwritten: readonly string[];
 }
 
 function useCarriedClasses(suggestions: readonly SelectorSuggestion[]): CarriedClasses {
   return useMemo(() => {
     const names = suggestions.filter((suggestion) => suggestion.kind === 'class').map((suggestion) => suggestion.selector.slice(1));
-    return { names, instance: selectedInstanceClasses(names) };
+    return { names, unwritten: selectedUnwrittenClasses(names) };
   }, [suggestions]);
 }
 
@@ -636,9 +636,9 @@ function newClassKind(name: string | undefined, carried: CarriedClasses): 'class
   }
   const tokens = carried.names.map((carriedName) => ({ name: `class:${carriedName}` }));
   if (name === undefined) {
-    return comboTokens(tokens, carried.instance).length > 0 ? 'combo' : 'class';
+    return comboTokens(tokens, carried.unwritten).length > 0 ? 'combo' : 'class';
   }
-  return comboWithAdded(name, tokens, carried.instance) === `.${name}` ? 'class' : 'combo';
+  return comboWithAdded(name, tokens, carried.unwritten) === `.${name}` ? 'class' : 'combo';
 }
 
 /** The list's parts, each under a heading of its own, as in Webflow. */
@@ -1160,23 +1160,23 @@ export function SelectorFilterToggles({ view, pending = false }: { view: Selecto
   );
 }
 
-// Whether adding a class styles it with the ones already there (model/comboClasses.ts).
+// Whether adding a class styles it alone, not with the ones already there (model/comboClasses.ts).
 // Read where a class is added and where an element's default is chosen, so turning it
 // on leaves the chip now picked alone and takes effect from the next one.
-function ComboClassesToggle() {
+function SeparateClassesToggle() {
   const translate = useTranslate();
-  const [on, setOn] = useState(loadComboClasses);
+  const [on, setOn] = useState(() => !loadComboClasses());
   return (
-    <label className="embed-editor_check embed-editor_selector-filter" data-tooltip={translate('styleModel.embed.picker.comboClassesTip')}>
+    <label className="embed-editor_check embed-editor_selector-filter" data-tooltip={translate('styleModel.embed.picker.separateClassesTip')}>
       <input
         type="checkbox"
         checked={on}
         onChange={(event) => {
           setOn(event.target.checked);
-          saveComboClasses(event.target.checked ? 'on' : 'off');
+          saveSeparateClasses(event.target.checked ? 'on' : 'off');
         }}
       />
-      <span>{translate('styleModel.embed.picker.comboClasses')}</span>
+      <span>{translate('styleModel.embed.picker.separateClasses')}</span>
     </label>
   );
 }

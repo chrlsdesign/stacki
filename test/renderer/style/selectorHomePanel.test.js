@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
+require('../../helpers/separateClasses.js');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
 const PAGE = '/p/src/pages/index.astro';

@@ -212,8 +212,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'بلا أنماط بعد',
   'styleModel.embed.picker.chipRemoved': 'تمت إزالة {name}',
   'styleModel.embed.picker.classRefusal': 'تحقق من اسم الصنف وأعد المحاولة.',
-  'styleModel.embed.picker.comboClasses': 'أصناف مركّبة', // review
-  'styleModel.embed.picker.comboClassesTip': 'تنسيق الصنف الجديد مع الأصناف الموجودة على العنصر، كما في Webflow. يسري بدءًا من الصنف أو العنصر التالي.', // review
   'styleModel.embed.picker.create': 'إنشاء {name}',
   'styleModel.embed.picker.finding': 'جارٍ البحث عن المحدِّدات التي تنسّق هذا العنصر…',
   'styleModel.embed.picker.hideGlobals': 'إخفاء المحدِّدات العامة ({count})',
@@ -237,6 +235,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'صنف جديد', // review
   'styleModel.embed.picker.section.newCombo': 'صنف مركّب جديد', // review
   'styleModel.embed.picker.section.tag': 'وسم HTML', // review
+  'styleModel.embed.picker.separateClasses': 'أصناف منفصلة', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'تنسيق الصنف الجديد وحده (.is-dark) بدلًا من تنسيقه مع الأصناف الموجودة على العنصر (.card.is-dark). يسري بدءًا من الصنف أو العنصر التالي.', // review
   'styleModel.embed.picker.state.active': 'نشط (مضغوط)', // review
   'styleModel.embed.picker.state.focus': 'عليه التركيز', // review
   'styleModel.embed.picker.state.focusVisible': 'عليه التركيز (لوحة المفاتيح)', // review

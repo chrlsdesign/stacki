@@ -214,9 +214,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'noch keine Stile',
   'styleModel.embed.picker.chipRemoved': '{name} entfernt',
   'styleModel.embed.picker.classRefusal': 'Prüfe den Klassennamen und versuche es erneut.',
-  'styleModel.embed.picker.comboClasses': 'Combo-Klassen', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Eine neue Klasse zusammen mit den vorhandenen Klassen des Elements gestalten, wie in Webflow. Gilt ab der nächsten Klasse oder dem nächsten Element.', // review
   'styleModel.embed.picker.create': '{name} erstellen',
   'styleModel.embed.picker.finding': 'Selektoren, die dieses Element gestalten, werden gesucht …',
   'styleModel.embed.picker.hideGlobals': 'Globale Selektoren ausblenden ({count})',
@@ -240,6 +237,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Neue Klasse', // review
   'styleModel.embed.picker.section.newCombo': 'Neue Combo-Klasse', // review
   'styleModel.embed.picker.section.tag': 'HTML-Tag', // review
+  'styleModel.embed.picker.separateClasses': 'Einzelne Klassen', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Eine neue Klasse für sich gestalten (.is-dark) statt zusammen mit den vorhandenen Klassen des Elements (.card.is-dark). Gilt ab der nächsten Klasse oder dem nächsten Element.', // review
   'styleModel.embed.picker.state.active': 'Aktiv (gedrückt)', // review
   'styleModel.embed.picker.state.focus': 'Fokussiert', // review
   'styleModel.embed.picker.state.focusVisible': 'Fokussiert (Tastatur)', // review

@@ -171,7 +171,7 @@ const { class: className } = Astro.props;
     /await flushSave\(\);\s*return \{ tag: 'applied' \};/.test(app),
     'the style panel cannot tell whether the class reached the page',
   );
-  check('a typed class gates its rule', /classGatesRef\.current\.set\(trimmed, gate\)/.test(embed), 'the rule is written whatever became of the class');
+  check('a typed class gates its rule', /classGatesRef\.current\.set\(selector, gate\)/.test(embed), 'the rule is written whatever became of the class');
   check(
     'and a refused class cancels the rule before it is written',
     /if \(outcome\.tag !== 'refused'\) \{\s*return true;\s*\}[\s\S]{0,300}?return false;/.test(embed) &&

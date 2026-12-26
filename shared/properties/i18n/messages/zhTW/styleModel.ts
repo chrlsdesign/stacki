@@ -211,8 +211,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': '尚無樣式',
   'styleModel.embed.picker.chipRemoved': '已移除 {name}',
   'styleModel.embed.picker.classRefusal': '請檢查 class 名稱後再試一次。',
-  'styleModel.embed.picker.comboClasses': '組合 class', // review
-  'styleModel.embed.picker.comboClassesTip': '像 Webflow 一樣，將新 class 與元素既有的 class 組合起來設定樣式。從下一個 class 或元素開始生效。', // review
   'styleModel.embed.picker.create': '建立 {name}',
   'styleModel.embed.picker.finding': '正在尋找為此元素設定樣式的選取器…',
   'styleModel.embed.picker.hideGlobals': '隱藏全域選取器（{count}）',
@@ -236,6 +234,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': '新的 class', // review
   'styleModel.embed.picker.section.newCombo': '新的組合 class', // review
   'styleModel.embed.picker.section.tag': 'HTML 標籤', // review
+  'styleModel.embed.picker.separateClasses': '單獨的 class', // review
+  'styleModel.embed.picker.separateClassesTip':
+    '單獨為新 class 設定樣式（.is-dark），而不是與元素既有的 class 組合（.card.is-dark）。從下一個 class 或元素開始生效。', // review
   'styleModel.embed.picker.state.active': '作用中（按下）', // review
   'styleModel.embed.picker.state.focus': '聚焦', // review
   'styleModel.embed.picker.state.focusVisible': '聚焦（鍵盤）', // review

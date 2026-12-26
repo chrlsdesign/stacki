@@ -22,7 +22,7 @@ require('esbuild').buildSync({
     contents: `
       export { SelectorPicker } from './src/features/style/embed/SelectorPicker'
       export { hasSwitchableState, selectorStateOf, withSelectorState } from './src/features/style/model/selectorState'
-      export { saveComboClasses } from './src/features/style/model/toolPreferences'
+      export { saveSeparateClasses } from './src/features/style/model/toolPreferences'
       export { setHost } from './src/features/style/model/host'
       export { classSwap, copyName } from './src/app/state/appClassMenu'
     `,
@@ -98,6 +98,8 @@ async function mount({ chips, classes, tag = 'div', active = chips.at(-1) ?? '' 
     };
   box.setHost({
     projectClasses: PROJECT,
+    selectedId: 'n1',
+    nodes: [{ id: 'n1', kind: 'element', name: tag, props: { class: { type: 'string', value: classes.join(' ') } }, children: [] }],
     renameClass: record('rename', () => ({ tag: 'applied' })),
     duplicateClass: record('duplicate', (names) => ({ tag: 'applied', name: `${names.at(-1)}-copy` })),
     removeClass: record('remove', () => ({ tag: 'applied' })),
@@ -172,7 +174,7 @@ async function mount({ chips, classes, tag = 'div', active = chips.at(-1) ?? '' 
 }
 
 test('an empty box on an element with a class: a new combo class first, then what exists', async () => {
-  box.saveComboClasses('on');
+  box.saveSeparateClasses('off');
   const well = await mount({ chips: ['.card'], classes: ['card'] });
   await well.openWell();
   assert.deepEqual(well.list(), [
@@ -188,11 +190,11 @@ test('an empty box on an element with a class: a new combo class first, then wha
 });
 
 test('an element without a class, or with combo classes off, is offered a new class', async () => {
-  box.saveComboClasses('on');
+  box.saveSeparateClasses('off');
   const bare = await mount({ chips: [], classes: [], tag: 'h1' });
   await bare.openWell();
   assert.deepEqual(bare.list().slice(0, 4), ['# New class', 'Type to create a new class', '# HTML tag', 'h1 | tag']);
-  box.saveComboClasses('off');
+  box.saveSeparateClasses('on');
   const plain = await mount({ chips: ['.card'], classes: ['card'] });
   await plain.openWell();
   assert.equal(plain.list()[0], '# New class');
@@ -201,7 +203,7 @@ test('an element without a class, or with combo classes off, is offered a new cl
 });
 
 test('typing: a new name is a combo class, a name that exists is a class', async () => {
-  box.saveComboClasses('on');
+  box.saveSeparateClasses('off');
   const well = await mount({ chips: ['.card'], classes: ['card'] });
   await well.openWell();
   await well.type(well.field(), 'sec');
@@ -216,7 +218,7 @@ test('typing: a new name is a combo class, a name that exists is a class', async
 });
 
 test('a second click on a class chip opens its menu and keeps the pick', async () => {
-  box.saveComboClasses('on');
+  box.saveSeparateClasses('off');
   const well = await mount({ chips: ['.card', '.card.is-dark'], classes: ['card', 'is-dark'] });
   await well.click(well.chipOf('.card'));
   assert.equal(well.picked(), '.card');
@@ -228,7 +230,7 @@ test('a second click on a class chip opens its menu and keeps the pick', async (
 });
 
 test('the menu renames, duplicates and removes the class the chip stands for', async () => {
-  box.saveComboClasses('on');
+  box.saveSeparateClasses('off');
   const well = await mount({ chips: ['.card', '.card.is-dark'], classes: ['card', 'is-dark'] });
   const chevron = (text) => well.chipOf(text).querySelector('.embed-editor_selector-chip-menu');
   const clickChevron = async (text) => {

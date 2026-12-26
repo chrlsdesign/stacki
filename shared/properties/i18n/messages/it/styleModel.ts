@@ -216,9 +216,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'ancora senza stili',
   'styleModel.embed.picker.chipRemoved': '{name} rimosso',
   'styleModel.embed.picker.classRefusal': 'Controlla il nome della classe e riprova.',
-  'styleModel.embed.picker.comboClasses': 'Classi combo', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Applica gli stili a una nuova classe insieme a quelle già presenti sull’elemento, come in Webflow. Vale dalla prossima classe o dal prossimo elemento.', // review
   'styleModel.embed.picker.create': 'Crea {name}',
   'styleModel.embed.picker.finding': 'Ricerca dei selettori che stilizzano questo elemento…',
   'styleModel.embed.picker.hideGlobals': 'Nascondi i selettori globali ({count})',
@@ -242,6 +239,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Nuova classe', // review
   'styleModel.embed.picker.section.newCombo': 'Nuova classe combo', // review
   'styleModel.embed.picker.section.tag': 'Tag HTML', // review
+  'styleModel.embed.picker.separateClasses': 'Classi separate', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Applica gli stili a una nuova classe da sola (.is-dark) invece che insieme a quelle già presenti sull’elemento (.card.is-dark). Vale dalla prossima classe o dal prossimo elemento.', // review
   'styleModel.embed.picker.state.active': 'Attivo (premuto)', // review
   'styleModel.embed.picker.state.focus': 'Con focus', // review
   'styleModel.embed.picker.state.focusVisible': 'Con focus (tastiera)', // review

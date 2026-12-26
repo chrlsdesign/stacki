@@ -179,6 +179,15 @@ export function selectedInstanceClasses(classList: readonly string[]): string[] 
   return instanceClassesOf({ authored: authoredClassTokens(nodeById(host.selectedId)), rendered: classList });
 }
 
+/**
+ * The classes the selected element shows that its own source does not name: a script's
+ * (`is-ready`), an instance's, or one an expression computes. They come and go or belong to
+ * another file, so they are no part of a combo someone made here (comboClasses.ts).
+ */
+export function selectedUnwrittenClasses(classList: readonly string[]): string[] {
+  return instanceClassesOf({ authored: authoredClassTokens(nodeById(getHost().selectedId)), rendered: classList });
+}
+
 // What the selected element's node writes in the open component file: the classes
 // and attributes that come with every instance (componentMarkup.ts). Undefined on a
 // page, where nothing is the component's, and when nothing is selected.

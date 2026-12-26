@@ -216,9 +216,6 @@ export const messages = {
   'styleModel.embed.picker.chipPending': 'belum ada gaya',
   'styleModel.embed.picker.chipRemoved': '{name} dihapus',
   'styleModel.embed.picker.classRefusal': 'Periksa nama class lalu coba lagi.',
-  'styleModel.embed.picker.comboClasses': 'Class combo', // review
-  'styleModel.embed.picker.comboClassesTip':
-    'Beri gaya pada class baru bersama class yang sudah ada di elemen, seperti Webflow. Berlaku mulai class atau elemen berikutnya.', // review
   'styleModel.embed.picker.create': 'Buat {name}',
   'styleModel.embed.picker.finding': 'Mencari selektor yang memberi gaya pada elemen ini…',
   'styleModel.embed.picker.hideGlobals': 'Sembunyikan selektor global ({count})',
@@ -242,6 +239,9 @@ export const messages = {
   'styleModel.embed.picker.section.newClass': 'Class baru', // review
   'styleModel.embed.picker.section.newCombo': 'Class combo baru', // review
   'styleModel.embed.picker.section.tag': 'Tag HTML', // review
+  'styleModel.embed.picker.separateClasses': 'Class terpisah', // review
+  'styleModel.embed.picker.separateClassesTip':
+    'Beri gaya pada class baru secara tersendiri (.is-dark), bukan bersama class yang sudah ada di elemen (.card.is-dark). Berlaku mulai class atau elemen berikutnya.', // review
   'styleModel.embed.picker.state.active': 'Aktif (ditekan)', // review
   'styleModel.embed.picker.state.focus': 'Terfokus', // review
   'styleModel.embed.picker.state.focusVisible': 'Terfokus (keyboard)', // review
