@@ -74,6 +74,8 @@ export type MatchTarget = {
    * engine rejected).
    */
   domMatched?: Map<string, boolean>;
+  /** The files the rendered page's styles came from (model/loadedSheets.ts); absent until the canvas said. */
+  loadedSheets?: readonly string[] | undefined;
 };
 
 /** Match every selector in a list against the target element; results in order. */

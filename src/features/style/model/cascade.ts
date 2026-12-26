@@ -10,6 +10,7 @@
 
 import type { LayerPosition } from './cascadeLayers';
 import { compareCandidates, type CascadeCandidate } from './cascadeResolve';
+import { carriedToPage } from './loadedSheets';
 import { canonicalCompound, compareSpecificity, matchSelectorList, type MatchTarget } from './selectors';
 import { spacingSides } from './spacingShorthand';
 import type { ParsedRule, SelectorInfo, Specificity } from './styleTypes';
@@ -82,6 +83,10 @@ function strongestOf(selectors: SelectorInfo[]): { selector: SelectorInfo; speci
 export async function computeRuleModel(rules: ParsedRule[], target: MatchTarget): Promise<RuleModel> {
   const hits: Hit[] = [];
   for (const rule of rules) {
+    // A rule in a file the page does not load styles nothing here, whatever its selector matches.
+    if (!carriedToPage(rule.carriers, target.loadedSheets)) {
+      continue;
+    }
     const results = await matchSelectorList(rule.selectorText, target);
     const matchedSelectors = rule.selectors.filter((_, index) => results[index]?.matched);
     if (matchedSelectors.length) {

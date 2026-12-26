@@ -2,6 +2,7 @@ import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
 import { record, string } from '../../shared/validation';
 import { queryAuthoredStyles } from '../../../vendor/stacki/electron/preload/frameStyleSources';
 import { mapped } from '../../../vendor/stacki/electron/preload/frameRegions';
+import { loadedSheetFiles } from '../../../vendor/stacki/electron/preload/frameLoadedSheets';
 import { ownClasses } from '../../../vendor/stacki/electron/preload/frameMeasure';
 import { styleElements, textStyleHost } from './styleQueryTargets';
 import { renderedPageImage, renderedPageType } from '../../../vendor/stacki/electron/preload/framePageMetadata';
@@ -59,6 +60,7 @@ export function answerPreviewQuery(input: unknown, selectionCursor?: CSSStyleShe
         }
       : undefined,
     matched,
+    ...(data['sheets'] === true ? { sheets: loadedSheetFiles(document) } : {}),
     computedProps: styleHost ? computedProperties(styleHost, props, selectionCursor) : {},
     ...(styleHost ? queryAuthoredStyles(styleHost, props, element ? 'element' : 'text') : {}),
     computed: resolveColors(styleHost ?? document.documentElement, values(data['compute'])),

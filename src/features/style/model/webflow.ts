@@ -26,6 +26,7 @@ import { assert } from '../../../../shared/core/assert';
 import { englishText, messageRef } from '../../../../shared/properties/i18n/messageRef';
 import { failureOf, type Failure } from './failureMessage';
 import { getHost, walkNodes, type HostNode } from './host';
+import { carriersOf, type SheetText } from './loadedSheets';
 import type { ElementSnapshot, NativeStyle, ParsedRule, StyleRegion } from './styleTypes';
 import type { MatchTarget, TreeView } from './selectors';
 import { hasCanvas, queryCanvas } from '../../../editor/canvasQuery';
@@ -735,6 +736,7 @@ export function rebuildRules(docs: EmbedDocument[]): ParsedRule[] {
   // One layer registry for the whole page, so a layer keeps one place in the order wherever it is named.
   const layers = new LayerRegistry();
   const { ordered, baseLayers } = documentsInCascadeOrder(docs);
+  const carriersByKey = carriersOf(docs.map(sheetTextOf), getHost().projectPath);
 
   for (const embedDocument of ordered) {
     const origin = embedDocument.source.origin;
@@ -757,10 +759,19 @@ export function rebuildRules(docs: EmbedDocument[]): ParsedRule[] {
       // A scoped block of the page reaches the open component only through
       // selectors written `:global(…)`; its other rules style the page alone.
       const scopedToPage = reachesPage && !isGlobalRegion(region);
-      rules.push(...(scopedToPage ? collected.filter(reachesComponent) : collected));
+      const reaching = scopedToPage ? collected.filter(reachesComponent) : collected;
+      const carriers = carriersByKey.get(embedDocument.source.key);
+      rules.push(...(carriers === undefined ? reaching : reaching.map((rule) => ({ ...rule, carriers }))));
     });
   }
   return rules;
+}
+
+// The page a component is open on counts as the page itself: the component's canvas shows its styles too.
+function sheetTextOf(embedDocument: EmbedDocument): SheetText {
+  const { key, origin } = embedDocument.source;
+  const path = origin.kind === 'node' || (origin.kind === 'astro' && origin.reach === 'page') ? undefined : origin.path;
+  return { key, path, code: embedDocument.code };
 }
 
 // The documents in the order the page applies them. Stylesheets come first, in the order their

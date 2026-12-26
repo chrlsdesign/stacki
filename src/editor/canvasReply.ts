@@ -31,6 +31,8 @@ const reply = object({
   pageText: optional(parsePageText),
   identity: optional(identity),
   matched: optional(dictionary(optional(boolean))),
+  // Absent when the page cannot tell, and when it was not asked.
+  sheets: optional(list(text)),
   computed: optional(dictionary(optional(text))),
   computedProps: optional(dictionary(optional(text))),
   authoredProps: optional(dictionary(optional(text))),
@@ -49,6 +51,8 @@ export type CanvasAnswer = {
   readonly pageType?: string | undefined;
   readonly identity: CanvasReply['identity'];
   readonly matched: NonNullable<CanvasReply['matched']>;
+  /** The files the page's stylesheets came from, when asked with `sheets` and the page can tell. */
+  readonly sheets?: CanvasReply['sheets'];
   readonly computed: NonNullable<CanvasReply['computed']>;
   readonly computedProps: NonNullable<CanvasReply['computedProps']>;
   readonly authoredProps: NonNullable<CanvasReply['authoredProps']>;

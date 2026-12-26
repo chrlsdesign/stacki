@@ -15,6 +15,7 @@ interface QueryMessage {
   readonly pageText?: boolean;
   readonly winning?: readonly string[];
   readonly scoped?: boolean;
+  readonly sheets?: boolean;
 }
 interface PendingQuery {
   readonly resolve: (answer: CanvasAnswer | undefined) => void;
@@ -164,6 +165,8 @@ export function queryCanvas(
     readonly winning?: readonly string[];
     /** Also report the custom properties declared in scope of the element (its rules' and its parents'). */
     readonly scoped?: boolean;
+    /** Also report which files the page's stylesheets came from. */
+    readonly sheets?: boolean;
   } = {},
 ): Promise<CanvasAnswer | undefined> {
   if (!frame || typeof path !== 'string') {
@@ -274,6 +277,7 @@ export function receiveCanvasReply(input: unknown): void {
       ? {
           identity: data.identity,
           matched: data.matched || {},
+          ...(data.sheets === undefined ? {} : { sheets: data.sheets }),
           computed: data.computed || {},
           computedProps: data.computedProps || {},
           authoredProps: data.authoredProps || {},

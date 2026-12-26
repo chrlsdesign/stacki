@@ -5,9 +5,10 @@
 import { type RuleModel } from '../model/cascade';
 import { listMatchedSelectors, selectorKey, type MatchedSelector, type StyleContext } from '../model/resolved';
 import { nativeSelectorChips } from '../model/nativeStyles';
-import { canonicalCompound, compareSpecificity } from '../model/selectors';
+import { canonicalCompound, compareSpecificity, type MatchTarget } from '../model/selectors';
 import { getHost, walkNodes, type HostNode } from '../model/host';
 import type { ElementSnapshot, NativeModel, ParsedRule, Specificity } from '../model/styleTypes';
+import { sameLoadedSheets } from '../model/loadedSheets';
 import { matchedTexts, type CanvasAsk } from '../model/canvasAsk';
 
 // Re-read every embed no more than this often when just switching selection.
@@ -61,9 +62,14 @@ export function snapshotSignature(snap: ElementSnapshot): string {
 // `:last-child`, `:first-child`, `+` and `:has()` without touching the element's own tag, classes
 // or attributes, so the snapshot signature alone never noticed. Nothing is compared until the
 // panel has a match to compare with, and an unanswered question is not a change.
-export function domMatchesChanged(shown: ReadonlyMap<string, boolean> | undefined, ask: CanvasAsk): boolean {
+export function domMatchesChanged(target: Pick<MatchTarget, 'domMatched' | 'loadedSheets'> | undefined, ask: CanvasAsk): boolean {
+  const shown = target?.domMatched;
   if (shown === undefined || ask.kind !== 'asked' || ask.answer === undefined) {
     return false;
+  }
+  // The page loaded a stylesheet, or dropped one.
+  if (!sameLoadedSheets(target?.loadedSheets, ask.answer.sheets)) {
+    return true;
   }
   for (const [text, hit] of matchedTexts(ask)) {
     if (shown.get(text) !== hit) {

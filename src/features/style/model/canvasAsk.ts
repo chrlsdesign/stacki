@@ -141,6 +141,8 @@ export type CanvasAsk =
         | {
             readonly identity: CanvasIdentity | undefined;
             readonly matched: Readonly<Record<string, boolean>>;
+            /** The files the page's styles came from; undefined when it cannot tell. */
+            readonly sheets: readonly string[] | undefined;
           }
         | undefined;
       readonly askedFor: Map<string, string[]>;
@@ -184,7 +186,7 @@ export async function askCanvasAbout(rootKey: string, rules: ParsedRule[]): Prom
     return { kind: 'unasked' };
   }
   const askedFor = askableSelectors(rules);
-  const answer = await queryCanvas(path, [...askedFor.keys()]);
+  const answer = await queryCanvas(path, [...askedFor.keys()], [], [], { sheets: true });
   return {
     kind: 'asked',
     answer:
@@ -193,6 +195,7 @@ export async function askCanvasAbout(rootKey: string, rules: ParsedRule[]): Prom
         : {
             identity: canvasIdentityOf(answer.identity),
             matched: matchedAnswers(answer.matched),
+            sheets: answer.sheets,
           },
     askedFor,
   };
@@ -217,10 +220,14 @@ export async function primeDomMatches(
   asked?: CanvasAsk,
 ): Promise<void> {
   const ask = asked ?? (await askCanvasAbout(target.rootKey, rules));
-  if (ask.kind === 'unasked') {
-    return;
+  const answer = ask.kind === 'asked' ? ask.answer : undefined;
+  if (answer !== undefined) {
+    rememberedSheets = { page: pageKey(), sheets: answer.sheets };
   }
-  if (!ask.answer) {
+  // The files are the page's, not the element's: until this element has its answer, the page's last one holds.
+  // eslint-disable-next-line no-param-reassign -- fills the matcher's cache slot by design
+  target.loadedSheets = rememberedSheets.page === pageKey() ? rememberedSheets.sheets : undefined;
+  if (ask.kind === 'unasked' || answer === undefined) {
     return;
   }
   const matched = new Map<string, boolean>();
@@ -231,6 +238,14 @@ export async function primeDomMatches(
   // so its match cache is filled in place rather than copied.
   // eslint-disable-next-line no-param-reassign -- fills the matcher's cache slot by design
   target.domMatched = matched;
+}
+
+// The files the canvas last named, and the page it named them for.
+let rememberedSheets: { readonly page: string; readonly sheets: readonly string[] | undefined } = { page: '', sheets: undefined };
+
+function pageKey(): string {
+  const host = getHost();
+  return [host.projectPath ?? '', host.openFilePath ?? '', host.contextPagePath ?? ''].join('\u0000');
 }
 
 export function* matchedTexts(ask: Extract<CanvasAsk, { kind: 'asked' }>): Generator<[string, boolean]> {

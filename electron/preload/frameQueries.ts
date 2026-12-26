@@ -20,6 +20,7 @@ import { setCanvasInteraction, setCanvasSitePages } from './frameInteraction';
 
 import { isElement, isText } from './frameBasics';
 import { computeValues } from './frameColorProbe';
+import { loadedSheetFiles } from './frameLoadedSheets';
 import { queryAuthoredStyles } from './frameStyleSources';
 import { inspectScopedProperties, inspectWinningDeclarations, WINNING_LIMITS, type WinningDeclaration } from './frameAuthoredStyles';
 import { pathText } from '../../shared/core/boundary';
@@ -348,6 +349,7 @@ const answerQuery = (data: Record<string, unknown>, id: number) => {
       ...(answered.scoped === undefined ? {} : { scoped: answered.scoped }),
       identity: els[0] ? identityOf(els[0]) : undefined,
       matched,
+      ...(data['sheets'] === true ? { sheets: loadedSheetFiles(document) } : {}),
     },
     '*',
   );

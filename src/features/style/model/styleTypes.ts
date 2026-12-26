@@ -66,6 +66,8 @@ export type ParsedRule = {
   written?: { readonly parents: readonly string[]; readonly head: string };
   selectors: SelectorInfo[];
   declarations: ParsedDeclaration[];
+  /** The files that bring the rule to a page (model/loadedSheets.ts), absent when it may be there unnamed. */
+  carriers?: readonly string[];
   /** The cascade layer the rule is written in, absent when it is unlayered (model/cascadeLayers.ts). */
   layer?: LayerPosition;
 };

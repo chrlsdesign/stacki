@@ -240,7 +240,7 @@ export function useDesignerSync(
     // The element itself is the same, but the page around it may have changed what its selectors
     // match (a sibling deleted, a child inserted): the frame answers natively, so a differing
     // answer is a change. The pick, scroll and open sections are not touched by a rematch.
-    const matchesChanged = domMatchesChanged(targetRef.current?.domMatched, asked);
+    const matchesChanged = domMatchesChanged(targetRef.current, asked);
     if (!snapChanged && !nativeChanged && !matchesChanged) {
       return;
     }
