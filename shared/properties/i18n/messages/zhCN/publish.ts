@@ -50,6 +50,7 @@ export const messages = {
   'publish.branchWarning.titleDetached': '从此处发布？',
   'publish.busy': '正在发布…',
   'publish.command.exitFailed': '{executable} 失败（退出码 {code}）。请检查其配置。',
+  'publish.command.fileTooLarge': '{file} 对 Cloudflare 来说太大，它不接受超过 25 MB 的文件。请缩小该文件，或将其托管在其他位置并使用链接，然后重新发布。',
   'publish.command.installTool': '请在此项目的开发依赖中安装 {executable}。',
   'publish.command.outputLimit': '命令输出超过了 512 MiB 上限。',
   'publish.command.startFailed': '无法启动 {executable}。请先安装并完成认证。',

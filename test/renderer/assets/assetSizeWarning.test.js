@@ -1,4 +1,4 @@
-// Goal: a video Cloudflare would refuse (over 25 MiB) carries a warning sign with its size in the Assets panel, only
+// Goal: a file of any type that Cloudflare would refuse (over 25 MiB) carries a warning sign with its size in the Assets panel, only
 // when the project publishes to Cloudflare: production, a destination such as staging, a custom host known by its name
 // or address, or an unsaved project linked by its Wrangler config. Everything else stays unmarked.
 // Methodology: bundle Desktop's panel (src/app/shell/DesktopAssets.tsx) with esbuild, render it in jsdom over a preload
@@ -29,6 +29,7 @@ const LISTING = [
   file('at-limit.mp4', LIMIT),
   file('over-limit.mp4', LIMIT + 1),
   file('photo.png', LIMIT + 1),
+  file('small.pdf', 1000),
   file('showreel.webm', 48_200_000),
 ];
 
@@ -117,13 +118,13 @@ async function mount() {
   return { open, tiles, marked, run, writeMetadata, close: () => run(() => root.unmount()) };
 }
 
-test('only videos over Cloudflare’s limit are marked, and only when the site goes there', async (context) => {
+test('only files over Cloudflare’s limit are marked, and only when the site goes there', async (context) => {
   const panel = await mount();
   for (const [index, entry] of CASES.entries()) {
     await context.test(entry.name, async () => {
       await panel.open(`/project-${index}`, { publish: entry.publish, publishDestinations: entry.destinations, linked: entry.linked });
-      assert.equal(panel.tiles().length, 4, 'every file is drawn');
-      assert.deepEqual(panel.marked().sort(), entry.marked ? ['over-limit.mp4', 'showreel.webm'] : []);
+      assert.equal(panel.tiles().length, 5, 'every file is drawn');
+      assert.deepEqual(panel.marked().sort(), entry.marked ? ['over-limit.mp4', 'photo.png', 'showreel.webm'] : []);
     });
   }
   await context.test('the sign says the size and the limit', async () => {
@@ -138,7 +139,7 @@ test('only videos over Cloudflare’s limit are marked, and only when the site g
     assert.deepEqual(panel.marked(), []);
     const source = JSON.stringify(staging({ kind: 'host', hosting: PAGES }));
     await panel.run(() => panel.writeMetadata('/live', { kind: 'publishDestinations', source }));
-    assert.equal(panel.marked().length, 2);
+    assert.equal(panel.marked().length, 3);
   });
   await panel.close();
 });

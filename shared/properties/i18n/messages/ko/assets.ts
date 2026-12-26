@@ -249,7 +249,7 @@ export const messages = {
   'assets.tile.replace': '교체…',
   'assets.tile.showInFolder': '폴더에서 보기',
   'assets.tile.tooBigForCloudflare':
-    '이 동영상은 {size}입니다. Cloudflare는 25MB가 넘는 파일을 받지 않으므로 이 파일이 있으면 게시에 실패합니다. 파일 크기를 줄이거나 다른 곳에 호스팅하고 링크하세요.',
+    '이 파일은 {size}입니다. Cloudflare는 25MB가 넘는 파일을 받지 않으므로 이 파일이 있으면 게시에 실패합니다. 파일 크기를 줄이거나 다른 곳에 호스팅하고 링크하세요.',
   'assets.tile.use': '{path} 사용',
   'assets.title': '에셋',
   'assets.toast.alreadyGone': '해당 에셋은 이미 없습니다.',

@@ -8,6 +8,7 @@ import { checkWorkerReady, withWorkerAccount } from './publishWorkerConfig';
 import { described, type Described } from '../../shared/properties/i18n/messageRef';
 import { ok, type Result } from '../../shared/core/result';
 import { netlifyEnvironment, publishEnvironment } from './publishEnvironment';
+import { errorTail, fileTooLarge } from './publishFileTooLarge';
 import { checkDeployScript } from './publishCustom';
 import { deployNetlify, netlifyBuildPlan } from './publishNetlifyDeploy';
 import { DescribedError } from '../../shared/properties/describedError';
@@ -132,7 +133,12 @@ async function runPublishProcess(root: string, command: ExecutableCommand, outpu
         }
       }
     });
-    child.stderr.resume();
+    // The end of the error output is searched for one known refusal after a failure, then dropped with the rest.
+    let errors = '';
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => {
+      errors = errorTail(errors, chunk);
+    });
     const timer = setTimeout(() => stop(described('publish.command.timeLimit')), PUBLISH_LIMITS.commandTimeoutMs);
     child.once('error', () => {
       clearTimeout(timer);
@@ -143,7 +149,11 @@ async function runPublishProcess(root: string, command: ExecutableCommand, outpu
       if (code === 0 && failure === undefined) {
         resolve(Buffer.concat(printed).toString('utf8'));
       } else {
-        reject(new DescribedError(failure ?? described('publish.command.exitFailed', { executable: command.executable, code: String(code) })));
+        reject(
+          new DescribedError(
+            failure ?? fileTooLarge(root, errors) ?? described('publish.command.exitFailed', { executable: command.executable, code: String(code) }),
+          ),
+        );
       }
     });
   });

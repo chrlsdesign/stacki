@@ -258,7 +258,7 @@ export const messages = {
   'assets.tile.replace': 'Vervangen…',
   'assets.tile.showInFolder': 'Tonen in map',
   'assets.tile.tooBigForCloudflare':
-    'Deze video is {size}. Cloudflare accepteert geen bestanden groter dan 25 MB, dus publiceren met deze video mislukt. Maak het bestand kleiner, of host het ergens anders en link ernaar.',
+    'Dit bestand is {size}. Cloudflare accepteert geen bestanden groter dan 25 MB, dus publiceren met dit bestand mislukt. Maak het bestand kleiner, of host het ergens anders en link ernaar.',
   'assets.tile.use': '{path} gebruiken',
   'assets.title': 'Assets', // same
   'assets.toast.alreadyGone': 'Dat asset was al verdwenen.',

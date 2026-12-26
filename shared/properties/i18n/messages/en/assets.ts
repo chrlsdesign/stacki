@@ -255,7 +255,7 @@ export const messages = {
   'assets.tile.replace': 'Replace…',
   'assets.tile.showInFolder': 'Show in folder',
   'assets.tile.tooBigForCloudflare':
-    'This video is {size}. Cloudflare doesn’t accept files over 25 MB, so publishing with it will fail. Make the file smaller, or host it somewhere else and link to it.',
+    'This file is {size}. Cloudflare doesn’t accept files over 25 MB, so publishing with it will fail. Make the file smaller, or host it somewhere else and link to it.',
   'assets.tile.use': 'Use {path}',
   'assets.title': 'Assets',
   'assets.toast.alreadyGone': 'That asset was already gone.',

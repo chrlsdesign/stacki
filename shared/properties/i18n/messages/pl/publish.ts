@@ -52,6 +52,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'Opublikować stąd?',
   'publish.busy': 'Publikowanie…',
   'publish.command.exitFailed': '{executable} zakończył się błędem (kod {code}). Sprawdź jego konfigurację.',
+  'publish.command.fileTooLarge':
+    'Plik {file} jest za duży dla Cloudflare, które nie przyjmuje plików większych niż 25 MB. Zmniejsz go albo umieść na innym hostingu i dodaj do niego link, a potem opublikuj ponownie.',
   'publish.command.installTool': 'Zainstaluj {executable} w zależnościach deweloperskich tego projektu.',
   'publish.command.outputLimit': 'Polecenie przekroczyło limit 512 MiB danych wyjściowych.',
   'publish.command.startFailed': 'Nie można uruchomić {executable}. Najpierw zainstaluj go i uwierzytelnij.',

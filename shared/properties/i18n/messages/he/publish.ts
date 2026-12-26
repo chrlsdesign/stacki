@@ -51,6 +51,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'לפרסם מכאן?',
   'publish.busy': 'מפרסם…',
   'publish.command.exitFailed': '{executable} נכשל (קוד יציאה {code}). יש לבדוק את ההגדרה שלו.',
+  'publish.command.fileTooLarge':
+    'הקובץ {file} גדול מדי עבור Cloudflare, שלא מקבל קבצים מעל 25 MB. אפשר להקטין אותו, או לאחסן אותו במקום אחר ולקשר אליו, ואז לפרסם שוב.',
   'publish.command.installTool': 'התקנת {executable} בתלויות הפיתוח של הפרויקט הזה.',
   'publish.command.outputLimit': 'הפקודה חרגה ממגבלת הפלט של 512 MiB.',
   'publish.command.startFailed': 'לא ניתן להפעיל את {executable}. יש להתקין אותו ולהתחבר אליו קודם.',

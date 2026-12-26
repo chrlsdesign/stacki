@@ -52,6 +52,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'Buradan yayımlansın mı?',
   'publish.busy': 'Yayımlanıyor…',
   'publish.command.exitFailed': '{executable} başarısız oldu (çıkış {code}). Kurulumunu kontrol edin.',
+  'publish.command.fileTooLarge':
+    '{file}, 25 MB’tan büyük dosyaları kabul etmeyen Cloudflare için çok büyük. Dosyayı küçültün veya başka bir yerde barındırıp bağlantısını kullanın, sonra yeniden yayımlayın.',
   'publish.command.installTool': '{executable} aracını bu projenin geliştirme bağımlılıklarına yükle.',
   'publish.command.outputLimit': 'Komut 512 MiB çıktı sınırını aştı.',
   'publish.command.startFailed': '{executable} başlatılamadı. Önce yükleyip kimlik doğrulaması yapın.',

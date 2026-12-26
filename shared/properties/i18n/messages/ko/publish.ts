@@ -52,6 +52,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': '여기에서 게시할까요?',
   'publish.busy': '게시 중…',
   'publish.command.exitFailed': '{executable}이(가) 실패했습니다(종료 코드 {code}). 설정을 확인하세요.',
+  'publish.command.fileTooLarge':
+    '{file} 파일이 Cloudflare에 올리기에는 너무 큽니다. Cloudflare는 25MB가 넘는 파일을 받지 않습니다. 파일 크기를 줄이거나 다른 곳에 호스팅하고 링크한 다음 다시 게시하세요.',
   'publish.command.installTool': '이 프로젝트의 개발 의존성에 {executable}을(를) 설치하세요.',
   'publish.command.outputLimit': '명령이 512 MiB 출력 제한을 초과했습니다.',
   'publish.command.startFailed': '{executable}을(를) 시작할 수 없습니다. 먼저 설치하고 인증하세요.',

@@ -240,7 +240,7 @@ export const messages = {
   'assets.tile.replace': 'Ganti…',
   'assets.tile.showInFolder': 'Tampilkan di folder',
   'assets.tile.tooBigForCloudflare':
-    'Video ini berukuran {size}. Cloudflare tidak menerima file di atas 25 MB, jadi publikasi dengan video ini akan gagal. Perkecil file, atau host di tempat lain lalu tautkan.',
+    'File ini berukuran {size}. Cloudflare tidak menerima file di atas 25 MB, jadi publikasi dengan file ini akan gagal. Perkecil file, atau host di tempat lain lalu tautkan.',
   'assets.tile.use': 'Gunakan {path}',
   'assets.title': 'Aset',
   'assets.toast.alreadyGone': 'Aset itu sudah hilang.',

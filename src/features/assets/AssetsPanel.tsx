@@ -65,7 +65,7 @@ interface AssetsPanelProps {
   readonly onRecordUndo?: (command: AssetUndo) => void;
   /** The host's toggle for filling the editor (src/lib/panelExpansion.ts); absent where it has none (Studio, a pick). */
   readonly expansion?: PanelExpansion | undefined;
-  /** The site goes to Cloudflare, so a video over its file limit is marked; absent where the host does not say (Studio). */
+  /** The site goes to Cloudflare, so a file over its limit is marked; absent where the host does not say (Studio). */
   readonly publishesToCloudflare?: boolean;
 }
 

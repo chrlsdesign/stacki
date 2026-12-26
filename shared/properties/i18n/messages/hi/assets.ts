@@ -256,7 +256,7 @@ export const messages = {
   'assets.tile.replace': 'बदलें…',
   'assets.tile.showInFolder': 'फ़ोल्डर में दिखाएँ',
   'assets.tile.tooBigForCloudflare':
-    'यह वीडियो {size} का है। Cloudflare 25 MB से बड़ी फ़ाइलें स्वीकार नहीं करता, इसलिए इसके साथ प्रकाशन विफल होगा। फ़ाइल को छोटा करें, या इसे कहीं और होस्ट करके लिंक करें।',
+    'यह फ़ाइल {size} की है। Cloudflare 25 MB से बड़ी फ़ाइलें स्वीकार नहीं करता, इसलिए इसके साथ प्रकाशन विफल होगा। फ़ाइल को छोटा करें, या इसे कहीं और होस्ट करके लिंक करें।',
   'assets.tile.use': '{path} उपयोग करें',
   'assets.title': 'एसेट',
   'assets.toast.alreadyGone': 'वह एसेट पहले ही हट चुका था।',

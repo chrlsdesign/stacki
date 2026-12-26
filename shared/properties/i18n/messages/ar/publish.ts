@@ -51,6 +51,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'النشر من هنا؟',
   'publish.busy': 'جارٍ النشر…',
   'publish.command.exitFailed': 'فشل {executable} (رمز الخروج {code}). تحقق من إعداده.',
+  'publish.command.fileTooLarge':
+    'الملف {file} أكبر مما يقبله Cloudflare، فهو لا يقبل الملفات التي تتجاوز 25 ميغابايت. صغّر حجمه، أو استضفه في مكان آخر واربط به، ثم انشر مرة أخرى.',
   'publish.command.installTool': 'ثبّت {executable} في تبعيات التطوير لهذا المشروع.',
   'publish.command.outputLimit': 'تجاوز الأمر حد المخرجات البالغ 512 MiB.',
   'publish.command.startFailed': 'تعذّر بدء {executable}. ثبّته وسجّل الدخول به أولًا.',

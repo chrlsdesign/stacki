@@ -57,6 +57,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'Von hier veröffentlichen?',
   'publish.busy': 'Wird veröffentlicht …',
   'publish.command.exitFailed': '{executable} ist fehlgeschlagen (Exit-Code {code}). Prüfe die Einrichtung.',
+  'publish.command.fileTooLarge':
+    '{file} ist zu groß für Cloudflare, das keine Dateien über 25 MB akzeptiert. Verkleinere die Datei oder hoste sie anderswo und verlinke sie, dann veröffentliche erneut.',
   'publish.command.installTool': 'Installiere {executable} in den Entwicklungsabhängigkeiten dieses Projekts.',
   'publish.command.outputLimit': 'Der Befehl hat das Ausgabelimit von 512 MiB überschritten.',
   'publish.command.startFailed': '{executable} konnte nicht gestartet werden. Installiere es und melde dich zuerst an.',

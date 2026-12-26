@@ -51,6 +51,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'Опубликовать отсюда?',
   'publish.busy': 'Публикация…',
   'publish.command.exitFailed': '{executable} завершился с ошибкой (код {code}). Проверьте его настройку.',
+  'publish.command.fileTooLarge':
+    'Файл {file} слишком большой для Cloudflare: он не принимает файлы больше 25 МБ. Уменьшите его или разместите в другом месте и добавьте ссылку, затем опубликуйте снова.',
   'publish.command.installTool': 'Установите {executable} в зависимости разработки этого проекта.',
   'publish.command.outputLimit': 'Команда превысила ограничение вывода в 512 МиБ.',
   'publish.command.startFailed': 'Не удалось запустить {executable}. Сначала установите его и выполните вход.',

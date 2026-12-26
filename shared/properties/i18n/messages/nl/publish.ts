@@ -56,6 +56,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'Vanaf hier publiceren?',
   'publish.busy': 'Publiceren…',
   'publish.command.exitFailed': '{executable} is mislukt (exitcode {code}). Controleer de configuratie.',
+  'publish.command.fileTooLarge':
+    '{file} is te groot voor Cloudflare, dat geen bestanden groter dan 25 MB accepteert. Maak het kleiner, of host het ergens anders en link ernaar, en publiceer opnieuw.',
   'publish.command.installTool': 'Installeer {executable} in de ontwikkelafhankelijkheden van dit project.',
   'publish.command.outputLimit': 'Het commando overschreed de uitvoerlimiet van 512 MiB.',
   'publish.command.startFailed': '{executable} kon niet worden gestart. Installeer het eerst en log in.',

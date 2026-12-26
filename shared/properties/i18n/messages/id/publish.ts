@@ -51,6 +51,8 @@ export const messages = {
   'publish.branchWarning.titleDetached': 'Publikasikan dari sini?',
   'publish.busy': 'Memublikasikan…',
   'publish.command.exitFailed': '{executable} gagal (kode keluar {code}). Periksa penyiapannya.',
+  'publish.command.fileTooLarge':
+    '{file} terlalu besar untuk Cloudflare, yang tidak menerima file di atas 25 MB. Perkecil file, atau host di tempat lain lalu tautkan, kemudian publikasikan lagi.',
   'publish.command.installTool': 'Instal {executable} di dependensi pengembangan proyek ini.',
   'publish.command.outputLimit': 'Perintah melebihi batas output 512 MiB.',
   'publish.command.startFailed': 'Tidak dapat memulai {executable}. Instal dan autentikasi terlebih dahulu.',

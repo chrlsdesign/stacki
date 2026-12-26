@@ -2251,7 +2251,7 @@ html[data-platform='win32'] .titlebar {
 .asset-tile:hover .asset-badge {
   opacity: 0;
 }
-/* A video the site's host would refuse: in the thumbnail's free corner (the ▶, the checkbox and the "⋯" menu have the others). */
+/* A file the site's host would refuse: in the thumbnail's free corner (the ▶, the checkbox and the "⋯" menu have the others). */
 .asset-size-warning {
   position: absolute;
   bottom: 4px;

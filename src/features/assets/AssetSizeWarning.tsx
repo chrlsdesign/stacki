@@ -1,8 +1,7 @@
-// The warning sign on a video that Cloudflare would refuse. One file past the limit fails the whole deployment, and the
+// The warning sign on a file, whatever its type, that Cloudflare would refuse. One file past the limit fails the whole deployment, and the
 // error does not reach the person in words that name the file, so the panel says it before they publish.
 import { useFormat, useTranslate } from '../../lib/i18n/useTranslate';
 import { WarningTriangleIcon } from '../../ui/Icons';
-import { assetKind } from './AssetItemParts';
 import type { AssetFile } from './assetPaths';
 
 /**
@@ -11,8 +10,8 @@ import type { AssetFile } from './assetPaths';
  */
 export const CLOUDFLARE_FILE_BYTES_MAX = 25 * 1024 * 1024;
 
-export function tooBigForCloudflare(file: Pick<AssetFile, 'name' | 'size'>): boolean {
-  return assetKind(file.name) === 'video' && file.size > CLOUDFLARE_FILE_BYTES_MAX;
+export function tooBigForCloudflare(file: Pick<AssetFile, 'size'>): boolean {
+  return file.size > CLOUDFLARE_FILE_BYTES_MAX;
 }
 
 export function AssetSizeWarning({ file }: { readonly file: AssetFile }) {
