@@ -55,7 +55,7 @@ import { useComponentSourceTick } from './useComponentSourceTick';
 import { nativeStylingAvailable, rebuildRules } from '../model/webflow';
 import { indexQueriesByClass, orderContexts, relativeContexts, relativesOf } from '../model/contextOrder';
 import { getHost, onHostChange } from '../model/host';
-import { instanceSourceKey, type InstanceStyleDocument } from '../model/instanceClasses';
+import { instanceSourceKey } from '../model/instanceClasses';
 import { followSource, selectorHomeKey } from '../model/selectorHome';
 import { CREATE_STYLE_TAG_KEY, chosenFileSourceKey, defaultStyleTarget, defaultTargetKey, type StyleTagFact } from '../model/newStyleTarget';
 import { getNewStyleLocations, newStyleFileOf, onNewStyleLocations, openStyleScope } from '../model/newStyleTagSettings';
@@ -434,9 +434,9 @@ export function useComponentSource(
   // defaults to its own <style> rather than whichever source sorts first.
   const ownKey = embedList.find((embedDocument) => embedDocument.source.fromComponent && embedDocument.source.origin.kind === 'node')?.source.key;
   const inComponentContext = (scan?.inComponentContext ?? false) || ownKey !== undefined;
+  // A component that chose a stylesheet keeps new styles there instead of in its own `<style>` tag.
+  const componentSourceKey = chosenFileKey ?? ownKey ?? embedList.find((embedDocument) => embedDocument.source.fromComponent)?.source.key;
   useEffect(() => {
-    // A component that chose a stylesheet keeps new styles there instead of in its own `<style>` tag.
-    const componentSourceKey = chosenFileKey ?? ownKey ?? embedList.find((embedDocument) => embedDocument.source.fromComponent)?.source.key;
     if (inComponentContext !== previousInComponentRef.current) {
       previousInComponentRef.current = inComponentContext;
       if (inComponentContext) {
@@ -453,8 +453,8 @@ export function useComponentSource(
       wantCompSourceRef.current = false;
       setSourceSelection(componentSourceKey);
     }
-  }, [inComponentContext, chosenFileKey, embedList, ownKey, pageSourceRef, previousInComponentRef, setSourceSelection, sourceSelectionRef, wantCompSourceRef]);
-  return { inComponentContext };
+  }, [inComponentContext, componentSourceKey, pageSourceRef, previousInComponentRef, setSourceSelection, sourceSelectionRef, wantCompSourceRef]);
+  return { componentSourceKey, inComponentContext };
 }
 
 // The layer edits go to, and the resolved style for the pick.
@@ -470,13 +470,13 @@ export function useResolved(
   inlineState: InlineState,
 ) {
   const { stateKey } = selectionState;
-  const { manualSourcePick, nativeModel, setSourceSelection, sourceSelectionRef } = nativeState;
+  const { manualSourcePick, nativeModel, setSourceSelection } = nativeState;
   const { instanceClasses, model } = elementTokens;
   const { elementIdentity } = tokenDefault;
   const { activeSelector } = activeSelectorHook;
   const { currentContext } = styleContextsHook;
   const { canNative, defaultKey, effectiveSourceSelection, embedList, nativeIndex, pinnedSource } = nativeTarget;
-  const { inComponentContext } = componentSource;
+  const { componentSourceKey, inComponentContext } = componentSource;
 
   // Webflow's native style system only supports its own breakpoints (Base/Tablet/…)
   // and interaction states — NOT a custom `@media`/`@container` the user added (those
@@ -589,89 +589,28 @@ export function useResolved(
   // already defines it, so a new declaration joins the rule that's there instead of
   // landing in whichever stylesheet happens to be first in page order (followSource,
   // model/selectorHome.ts). The person's own pick wins until the element or selector
-  // changes. Selecting only reads; nothing is written. Left alone inside a component,
-  // where the source is pinned to that component's own embed.
+  // changes. Selecting only reads; nothing is written.
   selectionKeyRef.current = selectionKey;
+  // Inside a component the start is that component's own styles, whatever file was picked for the
+  // element before. The exception is a selector naming a class its instance passed (`.hero_copy` from
+  // `column1Class="hero_copy"`): that one is the page's, so it starts where the page's class rules
+  // live (model/instanceClasses.ts), not in the file every instance shares.
+  const { contextPagePath } = getHost();
+  const instanceKey = useMemo(
+    () => (inComponentContext ? instanceSourceKey({ activeSelector, instanceClasses, documents: embedList, contextPagePath, homeEmbedKey }) : undefined),
+    [inComponentContext, activeSelector, instanceClasses, embedList, contextPagePath, homeEmbedKey],
+  );
+  // A selector with no rules anywhere has no home: on a page it goes to the page's own tag, or to the
+  // virtual "Create <style>" entry (newStyleTarget.ts). Selecting only moves the dropdown.
+  const startKey = inComponentContext ? (instanceKey ?? componentSourceKey) : (homeEmbedKey ?? defaultKey);
   useEffect(() => {
-    if (inComponentContext) {
-      return;
-    }
-    // A selector with no rules anywhere has no home: it goes to the page's own tag, or to the
-    // virtual "Create <style>" entry (newStyleTarget.ts). Selecting only moves the dropdown.
-    const follow = followSource({ selectionKey, homeKey: homeEmbedKey ?? defaultKey, manualPick: manualSourcePickRef.current });
+    const follow = followSource({ selectionKey, homeKey: startKey, manualPick: manualSourcePickRef.current });
     setManualSourcePick(follow.manualPick);
     if (follow.kind === 'move') {
       setSourceSelection((previous) => (previous === follow.sourceKey ? previous : follow.sourceKey));
     }
-  }, [selectionKey, homeEmbedKey, defaultKey, inComponentContext, manualSourcePickRef, setManualSourcePick, setSourceSelection]);
-
-  useInstanceSource({
-    activeSelector,
-    contextPagePath: getHost().contextPagePath,
-    elementIdentity,
-    embedList,
-    homeEmbedKey,
-    inComponentContext,
-    instanceClasses,
-    setSourceSelection,
-    sourceSelectionRef,
-  });
+  }, [selectionKey, startKey, manualSourcePickRef, setManualSourcePick, setSourceSelection]);
   return { effectiveSource, fileForContext, nativeContextOk, resolved, selectedEmbedKey, selectedNativeIndex, writeFileKey: selectedEmbedKey ?? '' };
-}
-
-// Inside a component opened from an instance, a selector naming a class that
-// instance passed (`.hero_copy` from `column1Class="hero_copy"`) is the page's:
-// "Add custom styles in" moves to where the page's class rules live
-// (model/instanceClasses.ts), not the component file every instance shares.
-// Picking a component selector again moves it back, unless the person chose
-// another source since. Runs only when the element, the selector or that
-// target changes, so an explicit pick wins until then.
-function useInstanceSource(input: {
-  readonly activeSelector: string;
-  readonly contextPagePath: string | undefined;
-  readonly elementIdentity: string;
-  readonly embedList: readonly InstanceStyleDocument[];
-  readonly homeEmbedKey: string | undefined;
-  readonly inComponentContext: boolean;
-  readonly instanceClasses: readonly string[];
-  readonly setSourceSelection: (key: string | undefined) => void;
-  readonly sourceSelectionRef: { readonly current: string | undefined };
-}): void {
-  const {
-    activeSelector,
-    contextPagePath,
-    elementIdentity,
-    embedList,
-    homeEmbedKey,
-    inComponentContext,
-    instanceClasses,
-    setSourceSelection,
-    sourceSelectionRef,
-  } = input;
-  const target = useMemo(
-    () => (inComponentContext ? instanceSourceKey({ activeSelector, instanceClasses, documents: embedList, contextPagePath, homeEmbedKey }) : undefined),
-    [inComponentContext, activeSelector, instanceClasses, embedList, contextPagePath, homeEmbedKey],
-  );
-  // The source this hook moved to, and the one to go back to.
-  const movedRef = useRef<{ readonly key: string; readonly restore: string | undefined } | undefined>(undefined);
-  useEffect(() => {
-    const moved = movedRef.current;
-    if (target !== undefined) {
-      if (sourceSelectionRef.current !== target) {
-        movedRef.current = { key: target, restore: moved === undefined ? sourceSelectionRef.current : moved.restore };
-        setSourceSelection(target);
-      }
-      return;
-    }
-    if (moved === undefined) {
-      return;
-    }
-    movedRef.current = undefined;
-    // Leaving the component restores the page's pick on its own (useComponentSource).
-    if (inComponentContext && sourceSelectionRef.current === moved.key) {
-      setSourceSelection(moved.restore);
-    }
-  }, [elementIdentity, target, inComponentContext, setSourceSelection, sourceSelectionRef]);
 }
 
 // The chip picker's selectors and the context dropdown's info.

@@ -1668,8 +1668,9 @@ first that is not `define:vars`, preferring one whose scope matches the setting,
 it with a plus icon. Selecting, hovering and choosing it write nothing: the tag is created, with the template
 and `is:global` per the setting, by the first style written, as one page edit (one undo step; undo removes
 the tag, and the class it needed). It is appended at the end of the file, never inside the frontmatter.
-Picking another source holds until the element or selector changes, at every breakpoint; inside a component
-opened from an instance the source stays pinned as before.
+Picking another source holds until the element or selector changes, at every breakpoint. Inside a component
+opened from an instance the next selection starts again in the component's own styles, or, for a class the
+instance passed in, where the page's class rules live (`model/instanceClasses.ts`).
 
 **The file shown is the file written** (`embed/useEditorContexts.ts` `fileForContext`). "Add custom styles in"
 names the file the next edit is saved in. Left to the panel, that is the file the selector is already styled
