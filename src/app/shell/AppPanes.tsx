@@ -78,6 +78,7 @@ import { PropPreviewContext } from '../../features/props/propPreviewContext';
 import { propPreviewInstance, useDesktopPropPreview } from './desktopPropPreview';
 import type { PseudoLayer } from '../../../shared/page/pseudoPath';
 import { selectedPseudo } from '../model/selectionStructure';
+import { outlineParentsOf } from '../model/outlineParents';
 import { appOverlayLayer, useAppOverlayPaths } from './DesktopApps';
 import { usePinCanvas } from './DesktopPins';
 import { useCanvasDrag } from '../state/appCanvasDrag';
@@ -180,6 +181,13 @@ export function CanvasPane({ app }: { readonly app: ShellView }) {
         navHoverPseudo={hoverPseudo}
         selPseudo={selectedPseudo(app.selectedId, app.pseudoPick)}
         overlayInfo={app.overlayInfo}
+        outlineParents={{
+          entries: outlineParentsOf({ ...app, pseudoSelected: selectedPseudo(app.selectedId, app.pseudoPick) !== undefined }),
+          onPick: (id) => {
+            app.setPseudoPick(undefined);
+            app.setSelectedId(id);
+          },
+        }}
         focusPath={app.focusPath}
         focusOcc={app.focusOcc}
         openedOcc={app.openedOcc}

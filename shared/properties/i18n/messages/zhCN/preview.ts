@@ -88,6 +88,7 @@ export const messages = {
   'preview.offline.usingNode': '正在使用 Node {version} — {path}',
   'preview.overlay.editComponent': '编辑 {name} 组件',
   'preview.overlay.editTip': '编辑组件',
+  'preview.overlay.pickParent': '选择父元素',
   'preview.pane.empty': '未选择要预览的内容。请在左侧选择一个页面。',
   'preview.pane.title': '站点预览',
   'preview.phone.confirm.body': '开启期间，同一 Wi-Fi 中扫描过二维码的设备可以打开此网站。',

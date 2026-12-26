@@ -91,8 +91,9 @@ export interface MenuDivider {
 export type MenuEntry = MenuItem | MenuSubmenu | MenuToggle | MenuHeading | MenuNote | MenuDivider;
 export type MenuRow = MenuItem | MenuSubmenu | MenuToggle;
 
-/** Where a menu opens: on which side of its anchor, and which edge lines up. */
-export type MenuPlacement = 'below-start' | 'below-end' | 'above-start' | 'above-end' | 'right-start';
+/** Where a menu opens: on which side of its anchor, and which edge lines up. `stacked-start` continues the anchor
+ *  upwards, its rows spaced as the anchor is from the last one, and opens below it where there is no room above. */
+export type MenuPlacement = 'below-start' | 'below-end' | 'above-start' | 'above-end' | 'right-start' | 'stacked-start';
 
 export function isMenuRow(entry: MenuEntry): entry is MenuRow {
   return entry.kind === 'item' || entry.kind === 'submenu' || entry.kind === 'toggle';
@@ -118,8 +119,12 @@ export function assertMenuEntries(entries: readonly MenuEntry[]): void {
   }
 }
 
-/** The row to focus when a menu opens: the one marked as current, else the first. */
-export function initialIndex(entries: readonly MenuEntry[]): number | undefined {
+/** The row to focus when a menu opens: the one marked as current, else the first; in a stack, the last, which is next to
+ *  its anchor. */
+export function initialIndex(entries: readonly MenuEntry[], placement?: MenuPlacement): number | undefined {
+  if (placement === 'stacked-start') {
+    return stepIndex(entries, undefined, -1);
+  }
   let first: number | undefined;
   for (let index = 0; index < entries.length; index += 1) {
     const entry = entries[index];
@@ -300,6 +305,8 @@ export interface MenuPosition {
 }
 
 export const MENU_GAP_PX = 6;
+/** Between a `stacked-start` menu and its anchor: the gap between the menu's own rows. */
+const STACK_GAP_PX = 2;
 export const MENU_EDGE_PX = 8;
 // A submenu overlaps its parent's padding so the pointer crosses no dead gap on the way over.
 const SUBMENU_OVERLAP_PX = 4;
@@ -311,7 +318,7 @@ const SUBMENU_TOP_OFFSET_PX = 6;
  * It flips to the other side when the preferred one has no room and the other has more,
  * and caps its height when neither fits.
  */
-export function placeMenu(anchor: Box, size: Size, viewport: Size, placement: MenuPlacement): MenuPosition {
+export function placeMenu(anchor: Box, size: Size, viewport: Size, placement: MenuPlacement, topPxMin: number = MENU_EDGE_PX): MenuPosition {
   assert(size.width > 0, 'placeMenu: the menu has width');
   assert(size.height > 0, 'placeMenu: the menu has height');
   assert(viewport.width > 0, 'placeMenu: the window has width');
@@ -321,6 +328,15 @@ export function placeMenu(anchor: Box, size: Size, viewport: Size, placement: Me
   const heightMax = size.height > roomHeight ? roomHeight : undefined;
   const clampLeft = (left: number): number => Math.max(MENU_EDGE_PX, Math.min(left, viewport.width - size.width - MENU_EDGE_PX));
   const clampTop = (top: number): number => Math.max(MENU_EDGE_PX, Math.min(top, viewport.height - height - MENU_EDGE_PX));
+  if (placement === 'stacked-start') {
+    // Only this placement can reach far above its anchor, so only it is held below `topPxMin`.
+    const room = Math.max(viewport.height - topPxMin - MENU_EDGE_PX, 1);
+    const heightStacked = Math.min(size.height, room);
+    const above = anchor.top - STACK_GAP_PX - heightStacked;
+    const below = Math.min(anchor.top + anchor.height + STACK_GAP_PX, viewport.height - MENU_EDGE_PX - heightStacked);
+    const top = above >= topPxMin ? above : Math.max(topPxMin, below);
+    return { left: clampLeft(anchor.left), top, heightMax: size.height > room ? room : undefined };
+  }
   if (placement === 'right-start') {
     const spaceRight = viewport.width - (anchor.left + anchor.width) - MENU_EDGE_PX;
     const spaceLeft = anchor.left - MENU_EDGE_PX;

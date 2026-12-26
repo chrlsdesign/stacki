@@ -91,6 +91,7 @@ export const messages = {
   'preview.offline.usingNode': 'Uso di Node {version} — {path}',
   'preview.overlay.editComponent': 'Modifica il componente {name}',
   'preview.overlay.editTip': 'Modifica componente',
+  'preview.overlay.pickParent': 'Seleziona un elemento superiore',
   'preview.pane.empty': 'Nessuna selezione da visualizzare. Scegli una pagina a sinistra.',
   'preview.pane.title': 'Anteprima del sito',
   'preview.phone.confirm.body': 'Finché è attivo, i dispositivi della tua rete Wi-Fi che scansionano il codice possono aprire questo sito.',

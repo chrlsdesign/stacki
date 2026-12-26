@@ -6,6 +6,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { assert } from '../../../shared/core/assert';
 import { pseudoPath, type PseudoLayer } from '../../../shared/page/pseudoPath';
 import type { Box } from './outlineBoxes';
+import { OutlineTagMenu, type OutlineTagRow } from './OutlineTagMenu';
 import type { PreviewMessage } from './previewMessages';
 import { outlineKind, type OutlineKind } from '../../../shared/properties/outlineOwnership';
 import { NO_TEXT_MARKS, type TextMarkBox, type TextMarks } from './previewMessages';
@@ -67,6 +68,20 @@ export interface RenderedMark {
   readonly onOpen: () => void;
 }
 
+/** An element around the selection, as its outline's name tag offers it. */
+export interface OutlineParent {
+  readonly id: string;
+  /** Its name as shown: a class has no leading dot. */
+  readonly label: string;
+  readonly info: OverlayInfo;
+}
+
+/** The elements around the selection, outermost first, and what picking one does. */
+export interface OutlineParents {
+  readonly entries: readonly OutlineParent[];
+  readonly onPick: (id: string) => void;
+}
+
 interface PreviewOverlaysProps {
   readonly rects: RectMap;
   readonly spacing: SpacingMap;
@@ -90,6 +105,8 @@ interface PreviewOverlaysProps {
   readonly overlayInfo?: (path: string, occurrence?: number) => OverlayInfo | undefined;
   readonly onOpenComponent?: ((path: string, occurrence: number) => void) | undefined;
   readonly rendered?: RenderedMark | undefined;
+  /** What the selection's name tag lists when it is clicked; without it the tag lets the pointer through. */
+  readonly parents?: OutlineParents | undefined;
   /** The open file's path prefix ('' for a page): a hover outside it is a deep hover (shared/properties/deepOutline.ts). */
   readonly pathScope?: string | undefined;
 }
@@ -210,7 +227,7 @@ function NodeOutlines(props: PreviewOverlaysProps) {
         insideSlot: false,
         nodeKind: props.overlayInfo?.(outline.path)?.kind === 'component' ? 'component' : 'element',
       });
-      return <PseudoOutline key={`${outline.slot}-pseudo`} outline={outline} rects={props.rects} scale={props.scale} kind={kind} />;
+      return <PseudoOutline key={`${outline.slot}-pseudo`} outline={outline} rects={props.rects} scale={props.scale} kind={kind} parents={props.parents} />;
     }
     // A deep hover or a highlight names a node inside a closed component, which the open file's tree cannot label.
     const info =
@@ -260,8 +277,14 @@ function NodeOutlines(props: PreviewOverlaysProps) {
         >
           {!covered && (
             <span className={`node-outline-tag ${box.y * props.scale < 20 ? 'inside' : ''}`}>
-              {outlineIcon(boxInfo)}
-              {boxInfo.label}
+              <OutlineTagName
+                key={outline.path}
+                name={boxInfo.label}
+                icon={outlineIcon(boxInfo)}
+                box={box}
+                scale={props.scale}
+                parents={outline.slot === 'sel' ? props.parents : undefined}
+              />
               {outline.slot === 'sel' && (
                 <ComponentEditButton info={boxInfo} path={outline.path} occurrence={all.indexOf(box)} onOpen={props.onOpenComponent} />
               )}
@@ -277,6 +300,37 @@ function NodeOutlines(props: PreviewOverlaysProps) {
       );
     });
   });
+}
+
+// The icon and name in an outline's tag. The selection's opens the list of the elements around it.
+function OutlineTagName({
+  name,
+  icon,
+  box,
+  scale,
+  parents,
+}: {
+  readonly name: string;
+  readonly icon: React.ReactNode;
+  readonly box: Box;
+  readonly scale: number;
+  readonly parents: OutlineParents | undefined;
+}) {
+  if (parents === undefined || parents.entries.length === 0) {
+    return (
+      <>
+        {icon}
+        {name}
+      </>
+    );
+  }
+  const rows = parents.entries.map(({ id, label, info }) => ({ id, label, icon: outlineIcon(info), tone: toneOf(info) }));
+  return <OutlineTagMenu name={name} icon={icon} rows={rows} corner={{ x: box.x * scale, y: box.y * scale }} scale={scale} onPick={parents.onPick} />;
+}
+
+// The color a name tag has, by the same rules as the outline it names (styles.css `.node-outline`).
+function toneOf({ kind, bound }: OverlayInfo): OutlineTagRow['tone'] {
+  return bound ? 'map' : kind;
 }
 
 // The kind of outline around words: the element holding them is the component's own unless the page wrote it (a slot child), and
@@ -353,11 +407,21 @@ function RenderedOutline(props: PreviewOverlaysProps) {
   if (box === undefined || props.rendered === undefined) {
     return undefined;
   }
+  // Where the selection's own tag gave way to this one, this one lists the elements around it instead.
+  const selection = props.selPath === undefined ? undefined : props.rects[props.selPath];
+  const holder = selection?.[props.selOcc ?? 0] ?? selection?.[0];
+  const covers = holder !== undefined && tagsCollide(holder, box, props.scale);
   return (
     <div className="node-outline sel component rendered" style={boxStyle(box, props.scale)}>
       <span className={`node-outline-tag ${box.y * props.scale < 20 ? 'inside' : ''}`}>
-        <ElementComponentIcon size={11} />
-        {props.rendered.label}
+        <OutlineTagName
+          key={props.rendered.path}
+          name={props.rendered.label}
+          icon={<ElementComponentIcon size={11} />}
+          box={box}
+          scale={props.scale}
+          parents={covers ? props.parents : undefined}
+        />
         <EditButton name={props.rendered.label} onOpen={props.rendered.onOpen} />
       </span>
     </div>
@@ -405,11 +469,13 @@ function PseudoOutline({
   rects,
   scale,
   kind,
+  parents,
 }: {
   readonly outline: OutlineTarget;
   readonly rects: RectMap;
   readonly scale: number;
   readonly kind: OutlineKind;
+  readonly parents: OutlineParents | undefined;
 }) {
   assert(outline.pseudo !== undefined, 'PseudoOutline: the outline is a pseudo-element');
   const all = rects[pseudoPath(outline.path, outline.pseudo)];
@@ -420,8 +486,14 @@ function PseudoOutline({
   return boxes.map((box, index) => (
     <div key={`${outline.type}-pseudo-${index}`} className={`node-outline ${outline.type} pseudo ${kind}`} style={boxStyle(box, scale)}>
       <span className={`node-outline-tag ${box.y * scale < 20 ? 'inside' : ''}`}>
-        <PseudoElementIcon size={11} />
-        ::{outline.pseudo}
+        <OutlineTagName
+          key={outline.path}
+          name={`::${outline.pseudo ?? ''}`}
+          icon={<PseudoElementIcon size={11} />}
+          box={box}
+          scale={scale}
+          parents={outline.slot === 'sel' ? parents : undefined}
+        />
       </span>
     </div>
   ));

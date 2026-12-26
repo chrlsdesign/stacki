@@ -14,7 +14,7 @@ import { useCanvasWidthRequest, usePreviewDimensions, usePreviewSizing, type Can
 import { SizedFrame } from './SizedFrame';
 import CanvasView from './CanvasView';
 import type { DevDiagnosis } from './DevOffline';
-import type { OverlayInfo, RectMap, RenderedMark, SpacingHover } from './PreviewOverlays';
+import type { OutlineParents, OverlayInfo, RectMap, RenderedMark, SpacingHover } from './PreviewOverlays';
 import type { PreviewCrumb, PreviewDevice } from './PreviewToolbar';
 import { DevOffline } from './DevOffline';
 import { PreviewOverlays } from './PreviewOverlays';
@@ -75,6 +75,8 @@ interface PreviewPaneProps {
   readonly onOpenPath?: (path: string | undefined, occurrence: number) => void;
   /** A component the selection renders at the clicked place, outlined and named with its own open button. */
   readonly rendered?: RenderedMark | undefined;
+  /** The elements around the selection, listed from its name tag on the canvas. */
+  readonly outlineParents?: OutlineParents | undefined;
   readonly onEditImage?: PreviewRuntimeProps['onEditImage'];
   readonly onCloseImage?: PreviewRuntimeProps['onCloseImage'];
   readonly judgeEvent: JudgeCanvasEvent;
@@ -310,6 +312,8 @@ function DesignPreview({
           {...(props.overlayInfo === undefined ? {} : { overlayInfo: props.overlayInfo })}
           onOpenComponent={props.onOpenPath}
           rendered={props.rendered}
+          // A click still being judged is drawn as the selection, but these are the last selection's parents.
+          parents={runtime.pendingSelection === undefined ? props.outlineParents : undefined}
           pathScope={props.pathScope ?? ''}
         />
         <CanvasDropOverlay scale={scale} overlayInfo={props.overlayInfo} />

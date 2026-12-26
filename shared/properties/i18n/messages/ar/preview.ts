@@ -88,6 +88,7 @@ export const messages = {
   'preview.offline.usingNode': 'يُستخدم Node {version} — {path}',
   'preview.overlay.editComponent': 'تعديل المكوّن {name}',
   'preview.overlay.editTip': 'تعديل المكوّن',
+  'preview.overlay.pickParent': 'تحديد عنصر أب',
   'preview.pane.empty': 'لم يتم تحديد شيء للمعاينة. اختر صفحة من القائمة.',
   'preview.pane.title': 'معاينة الموقع',
   'preview.phone.confirm.body': 'لا يمكن فتح هذا الموقع أثناء تشغيل هذا الخيار إلا للأجهزة التي تمسح الرمز على شبكة Wi-Fi لديك.',

@@ -46,6 +46,8 @@ export interface MenuProps {
   readonly label: string;
   readonly onClose: () => void;
   readonly placement?: MenuPlacement;
+  /** A `stacked-start` menu stays below this element's top edge (the canvas, for a menu opened inside it). */
+  readonly boundary?: HTMLElement | undefined;
   /** The narrowest the menu may be, in pixels. */
   readonly widthPxMin?: number;
   readonly className?: string;
@@ -60,6 +62,7 @@ export default function Menu(props: MenuProps) {
       entries={props.entries}
       label={props.label}
       placement={props.placement ?? 'below-start'}
+      boundary={props.boundary}
       widthPxMin={props.widthPxMin ?? MENU_WIDTH_PX_MIN}
       className={props.className ?? ''}
       autoFocus
@@ -94,6 +97,7 @@ interface LayerProps {
   readonly entries: readonly MenuEntry[];
   readonly label: string;
   readonly placement: MenuPlacement;
+  readonly boundary: HTMLElement | undefined;
   readonly widthPxMin: number;
   readonly className: string;
   readonly autoFocus: boolean;
@@ -113,15 +117,13 @@ function MenuLayer(props: LayerProps) {
   const estimate = useRef<MenuPosition | undefined>(undefined);
   // Stable, so the ref is not detached and re-attached (and the state set twice) on every render.
   const attachSurface = useCallback<RefCallback<HTMLDivElement>>((element) => setSurface(element ?? undefined), []);
-  useMenuPlacement({ surface, anchor: props.anchor, placement: props.placement, open: props.open, setPosition });
+  useMenuPlacement({ surface, anchor: props.anchor, placement: props.placement, boundary: props.boundary, open: props.open, setPosition });
   const widthPx = Math.max(props.widthPxMin, 0);
   if (estimate.current === undefined && props.anchor) {
-    estimate.current = placeMenuInReadingDirection(
-      boxOf(props.anchor),
-      { width: widthPx, height: estimateHeightPx(props.entries) },
-      windowSize(),
-      props.placement,
-    );
+    estimate.current = placeMenuInReadingDirection(boxOf(props.anchor), { width: widthPx, height: estimateHeightPx(props.entries) }, windowSize(), {
+      placement: props.placement,
+      boundary: props.boundary,
+    });
   }
   const shown = position ?? estimate.current;
   const style: CSSProperties = {
@@ -149,6 +151,7 @@ function MenuLayer(props: LayerProps) {
         <MenuRows
           entries={props.entries}
           autoFocus={props.autoFocus}
+          placement={props.placement}
           closeAll={props.closeAll ?? (() => actions.finish(props.onDismiss))}
           onCloseSelf={props.onCloseSelf}
         />
@@ -161,13 +164,14 @@ interface PlacementInput {
   readonly surface: HTMLDivElement | undefined;
   readonly anchor: HTMLElement | undefined;
   readonly placement: MenuPlacement;
+  readonly boundary: HTMLElement | undefined;
   readonly open: boolean;
   readonly setPosition: (position: MenuPosition) => void;
 }
 
 // The menu's real size is only known once it is drawn; measuring in a layout effect
 // corrects the estimate before the browser paints, so nothing visibly jumps.
-function useMenuPlacement({ surface, anchor, placement, open, setPosition }: PlacementInput): void {
+function useMenuPlacement({ surface, anchor, placement, boundary, open, setPosition }: PlacementInput): void {
   useLayoutEffect(() => {
     if (!open || surface === undefined || anchor === undefined) {
       return;
@@ -176,19 +180,26 @@ function useMenuPlacement({ surface, anchor, placement, open, setPosition }: Pla
     if (rectangle.width > 0 && rectangle.height > 0) {
       // A menu that scrolls was capped to the window: its natural height is its content's.
       const height = Math.max(rectangle.height, surface.scrollHeight);
-      setPosition(placeMenuInReadingDirection(boxOf(anchor), { width: rectangle.width, height }, windowSize(), placement));
+      setPosition(placeMenuInReadingDirection(boxOf(anchor), { width: rectangle.width, height }, windowSize(), { placement, boundary }));
     }
-  }, [surface, anchor, placement, open, setPosition]);
+  }, [surface, anchor, placement, boundary, open, setPosition]);
 }
 
 // A placement names reading-order sides: `below-start` lines the menu up with where its trigger's text starts, and a
 // submenu opens on the side reading continues to. In a right-to-left interface that is the right edge and the left
 // side, so the window is mirrored, the menu placed in the mirror, and the result mirrored back. Left to right is unchanged.
-function placeMenuInReadingDirection(anchor: Box, size: Size, viewport: Size, placement: MenuPlacement): MenuPosition {
+function placeMenuInReadingDirection(
+  anchor: Box,
+  size: Size,
+  viewport: Size,
+  { placement, boundary }: { readonly placement: MenuPlacement; readonly boundary: HTMLElement | undefined },
+): MenuPosition {
+  // Left out, the model keeps its own distance from the window's top edge.
+  const topPxMin = boundary === undefined ? undefined : Math.max(boundary.getBoundingClientRect().top, 0);
   if (document.documentElement.dir !== 'rtl') {
-    return placeMenu(anchor, size, viewport, placement);
+    return placeMenu(anchor, size, viewport, placement, topPxMin);
   }
-  const mirrored = placeMenu({ ...anchor, left: viewport.width - anchor.left - anchor.width }, size, viewport, placement);
+  const mirrored = placeMenu({ ...anchor, left: viewport.width - anchor.left - anchor.width }, size, viewport, placement, topPxMin);
   const left = viewport.width - mirrored.left - size.width;
   assert(Number.isFinite(left), 'placeMenuInReadingDirection: a mirrored menu has a finite left edge');
   return { ...mirrored, left };
@@ -240,11 +251,12 @@ interface OpenSubmenu {
 interface RowsProps {
   readonly entries: readonly MenuEntry[];
   readonly autoFocus: boolean;
+  readonly placement: MenuPlacement;
   readonly closeAll: () => void;
   readonly onCloseSelf: (() => void) | undefined;
 }
 
-function MenuRows({ entries, autoFocus, closeAll, onCloseSelf }: RowsProps) {
+function MenuRows({ entries, autoFocus, placement, closeAll, onCloseSelf }: RowsProps) {
   const rowRefs = useRef<(HTMLButtonElement | undefined)[]>([]);
   const [submenu, setSubmenu] = useState<OpenSubmenu | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -267,7 +279,7 @@ function MenuRows({ entries, autoFocus, closeAll, onCloseSelf }: RowsProps) {
     }
   }, []);
   useLayoutEffect(() => {
-    const initial = initialIndex(entries);
+    const initial = initialIndex(entries, placement);
     // A long menu (a catalog of models) opens on its checked row, in the middle of the box so its neighbours show,
     // whether it took focus or was opened by hover.
     const row = initial === undefined ? undefined : rowRefs.current[initial];
@@ -395,6 +407,7 @@ function MenuRows({ entries, autoFocus, closeAll, onCloseSelf }: RowsProps) {
           entries={open.entries}
           label={open.label}
           placement="right-start"
+          boundary={undefined}
           widthPxMin={SUBMENU_WIDTH_PX_MIN}
           className=""
           autoFocus={submenu.focusInto}

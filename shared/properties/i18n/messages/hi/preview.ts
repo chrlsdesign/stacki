@@ -89,6 +89,7 @@ export const messages = {
   'preview.offline.usingNode': 'Node {version} इस्तेमाल हो रहा है — {path}',
   'preview.overlay.editComponent': '{name} कंपोनेंट संपादित करें',
   'preview.overlay.editTip': 'कंपोनेंट संपादित करें',
+  'preview.overlay.pickParent': 'पैरेंट एलिमेंट चुनें',
   'preview.pane.empty': 'प्रीव्यू के लिए कुछ चुना नहीं गया है। बाईं ओर से कोई पेज चुनें।',
   'preview.pane.title': 'साइट प्रीव्यू',
   'preview.phone.confirm.body': 'यह चालू रहने पर आपके Wi-Fi के वे डिवाइस यह साइट खोल सकते हैं जो कोड स्कैन करते हैं।',

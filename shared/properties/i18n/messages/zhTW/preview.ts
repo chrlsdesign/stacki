@@ -88,6 +88,7 @@ export const messages = {
   'preview.offline.usingNode': '使用 Node {version}——{path}',
   'preview.overlay.editComponent': '編輯 {name} 元件',
   'preview.overlay.editTip': '編輯元件',
+  'preview.overlay.pickParent': '選取父元素',
   'preview.pane.empty': '沒有選取要預覽的內容。請在左側選擇頁面。',
   'preview.pane.title': '網站預覽',
   'preview.phone.confirm.body': '開啟期間，同一 Wi-Fi 上掃描過 QR 碼的裝置可以開啟此網站。',

@@ -20,6 +20,8 @@ async function overlays() {
     format: 'cjs',
     jsx: 'automatic',
     external: ['react', 'react/jsx-runtime', 'react-dom'],
+    // Only the markup is read here: the styles the overlays import have no place in one script.
+    loader: { '.css': 'empty' },
     write: false,
   });
   const file = repoPath('node_modules/.stacki-test/slot-host-hover.cjs');

@@ -90,6 +90,7 @@ export const messages = {
   'preview.offline.usingNode': 'Memakai Node {version} — {path}',
   'preview.overlay.editComponent': 'Sunting komponen {name}',
   'preview.overlay.editTip': 'Sunting komponen',
+  'preview.overlay.pickParent': 'Pilih elemen induk',
   'preview.pane.empty': 'Tidak ada yang dipilih untuk dipratinjau. Pilih halaman di sebelah kiri.',
   'preview.pane.title': 'Pratinjau situs',
   'preview.phone.confirm.body': 'Selama ini aktif, perangkat di Wi-Fi Anda yang memindai kode dapat membuka situs ini.',

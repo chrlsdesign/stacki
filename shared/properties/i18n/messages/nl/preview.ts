@@ -90,6 +90,7 @@ export const messages = {
   'preview.offline.usingNode': 'Gebruikt Node {version} — {path}',
   'preview.overlay.editComponent': 'Component {name} bewerken',
   'preview.overlay.editTip': 'Component bewerken',
+  'preview.overlay.pickParent': 'Bovenliggend element selecteren',
   'preview.pane.empty': 'Niets geselecteerd om te previewen. Kies links een pagina.',
   'preview.pane.title': 'Sitepreview',
   'preview.phone.confirm.body': 'Zolang dit aanstaat, kunnen apparaten op je wifi die de code scannen deze site openen.',

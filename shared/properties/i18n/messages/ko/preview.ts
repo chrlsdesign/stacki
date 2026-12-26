@@ -89,6 +89,7 @@ export const messages = {
   'preview.offline.usingNode': 'Node {version} 사용 중 — {path}',
   'preview.overlay.editComponent': '{name} 컴포넌트 편집',
   'preview.overlay.editTip': '컴포넌트 편집',
+  'preview.overlay.pickParent': '상위 요소 선택',
   'preview.pane.empty': '미리 볼 항목이 선택되지 않았습니다. 왼쪽에서 페이지를 선택하세요.',
   'preview.pane.title': '사이트 미리보기',
   'preview.phone.confirm.body': '켜져 있는 동안 같은 Wi-Fi에서 코드를 스캔한 기기가 이 사이트를 열 수 있습니다.',

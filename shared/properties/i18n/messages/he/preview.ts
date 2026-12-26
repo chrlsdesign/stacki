@@ -88,6 +88,7 @@ export const messages = {
   'preview.offline.usingNode': 'משתמשים ב-Node {version} — {path}',
   'preview.overlay.editComponent': 'עריכת הרכיב {name}',
   'preview.overlay.editTip': 'עריכת רכיב',
+  'preview.overlay.pickParent': 'בחירת רכיב אב',
   'preview.pane.empty': 'לא נבחר דבר לתצוגה מקדימה. אפשר לבחור דף משמאל.',
   'preview.pane.title': 'תצוגה מקדימה של האתר',
   'preview.phone.confirm.body': 'כל עוד זה פועל, מכשירים ברשת ה-Wi-Fi שלכם שסורקים את הקוד יכולים לפתוח את האתר.',

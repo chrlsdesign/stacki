@@ -153,3 +153,18 @@ test('a long menu scrolls to show a row: centred on open, only as far as needed 
   assert.equal(revealScrollTop({ scrollTop: 0, height: 600, contentHeight: 400 }, { top: 300, height: 32 }, 'center'), 0);
   assert.throws(() => revealScrollTop(view, { top: 0, height: -1 }, 'nearest'), /a row has a height/);
 });
+
+test('a stack continues its anchor upwards, below a given top, and opens under it where it does not fit', () => {
+  const size = { width: 120, height: 60 };
+  const viewport = { width: 800, height: 600 };
+  const at = (top, height = size.height) => placeMenu({ left: 100, top, width: 40, height: 20 }, { ...size, height }, viewport, 'stacked-start', 84);
+  assert.deepEqual(at(200), { left: 100, top: 138, heightMax: undefined }, 'just above the anchor');
+  assert.equal(at(146).top, 84, 'exactly fits under the top');
+  assert.equal(at(145).top, 167, 'one pixel short: below the anchor');
+  // Taller than all the room there is: it starts at the top and scrolls inside.
+  assert.deepEqual(at(200, 5_000), { left: 100, top: 84, heightMax: 508 });
+});
+
+test('a stack starts the keyboard on its last enabled row, the one next to its anchor', () => {
+  assert.equal(initialIndex([item('a'), item('b'), item('c', { disabled: true })], 'stacked-start'), 1);
+});

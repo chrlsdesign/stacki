@@ -90,6 +90,7 @@ export const messages = {
   'preview.offline.usingNode': 'Node {version} kullanılıyor — {path}',
   'preview.overlay.editComponent': '{name} bileşenini düzenle',
   'preview.overlay.editTip': 'Bileşeni düzenle',
+  'preview.overlay.pickParent': 'Üst öğe seç',
   'preview.pane.empty': 'Önizlenecek bir şey seçilmedi. Soldan bir sayfa seçin.',
   'preview.pane.title': 'Site önizlemesi',
   'preview.phone.confirm.body': 'Bu açıkken, Wi-Fi ağınızda kodu tarayan cihazlar bu siteyi açabilir.',

@@ -89,6 +89,7 @@ export const messages = {
   'preview.offline.usingNode': 'Using Node {version} — {path}',
   'preview.overlay.editComponent': 'Edit {name} component',
   'preview.overlay.editTip': 'Edit component',
+  'preview.overlay.pickParent': 'Select a parent element',
   'preview.pane.empty': 'Nothing selected to preview. Pick a page on the left.',
   'preview.pane.title': 'Site preview',
   'preview.phone.confirm.body': 'Devices on your Wi-Fi that scan the code can open this site while this is on.',
