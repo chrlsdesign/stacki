@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'アセット',
   'rail.audits': '監査',
   'rail.cms': 'CMS', // same
-  'rail.code': 'コード',
+  'rail.code': 'Astro 構文',
   'rail.collections': 'コレクション',
   'rail.components': 'コンポーネント',
   'rail.editorPanels': 'エディターパネル',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'レールの順序',
   'rail.pages': 'ページ',
   'rail.properties': 'プロパティ',
+  'rail.scripts': 'スクリプト',
   'rail.selectors': 'スタイルセレクター',
   'rail.settings': '設定',
   'rail.settingsEmpty': 'サイドバーのアイコンをここにドラッグすると設定に保持されます',

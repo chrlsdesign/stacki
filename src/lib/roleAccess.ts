@@ -9,7 +9,8 @@ import type { SettingsViewId } from './settingsSections';
 export function panelFeature(id: string): AccessFeature | undefined {
   assert(id.length > 0, 'A panel id is never empty');
   // The Files panel lists and edits every file in the project, which is raw source: it follows `code:edit`.
-  if (id === 'files') {
+  // The Scripts panel is the same editor over the project's scripts alone.
+  if (id === 'files' || id === 'scripts') {
     return 'code:edit';
   }
   const feature = ACCESS_FEATURES.find((item) => item === `panel:${id}`);

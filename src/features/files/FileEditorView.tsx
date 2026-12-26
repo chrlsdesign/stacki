@@ -282,9 +282,12 @@ function EditorHead(props: {
           </span>
         )}
         {props.children}
-        <FilesTipButton label={translate('workspace.files.editor.close')} onClick={props.onClose}>
-          <CloseIcon size={13} />
-        </FilesTipButton>
+        {/* Named, so a panel that has its own way out of a file can leave this one undrawn (scripts.css). */}
+        <span className="files-editor-close">
+          <FilesTipButton label={translate('workspace.files.editor.close')} onClick={props.onClose}>
+            <CloseIcon size={13} />
+          </FilesTipButton>
+        </span>
       </span>
     </div>
   );

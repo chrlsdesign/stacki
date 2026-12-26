@@ -1,0 +1,47 @@
+/* The Scripts panel: the dropdown over the code of the script it names. */
+.scripts-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.scripts-picker {
+  flex: none;
+  padding: 0 10px 8px;
+}
+.scripts-picker .dd-trigger {
+  width: 100%;
+}
+/* The cards that stand in for a script line up with the dropdown. */
+.scripts-panel > .ui-empty-state {
+  margin-inline: 10px;
+}
+/* The scripts are set in from their folder's name, and each folder stands a little apart from the one above it. */
+.scripts-menu .dd-option {
+  padding-inline-start: 20px;
+}
+.scripts-menu .dd-group-label:not(:first-child) {
+  margin-top: 10px;
+}
+/* The Files editor covers whatever it is placed in (styles.css, .cms-view), so its place is the box it is held to. */
+.scripts-editor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+/* The dropdown above already names the file, and picking another is how one is left. What stays is what the person acts
+   on: whether the file is saved, Format and Save. The status stays at any width, as the name that carries the unsaved
+   dot is not here. */
+.scripts-editor .files-editor-title,
+.scripts-editor .files-editor-path,
+.scripts-editor .files-editor-close {
+  display: none;
+}
+.scripts-editor .files-editor-actions {
+  flex: 1;
+  margin-inline-start: 0;
+}
+.scripts-editor .files-editor-status {
+  display: inline;
+  margin-inline-end: auto;
+}

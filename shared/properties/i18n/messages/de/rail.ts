@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'Assets', // same
   'rail.audits': 'Audits', // same
   'rail.cms': 'CMS', // same
-  'rail.code': 'Code', // same
+  'rail.code': 'Astro-Syntax',
   'rail.collections': 'Sammlungen',
   'rail.components': 'Komponenten',
   'rail.editorPanels': 'Editor-Bereiche',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'Reihenfolge der Leiste',
   'rail.pages': 'Seiten',
   'rail.properties': 'Eigenschaften',
+  'rail.scripts': 'Skripte',
   'rail.selectors': 'Stil-Selektoren',
   'rail.settings': 'Einstellungen',
   'rail.settingsEmpty': 'Ziehe Symbole der Seitenleiste hierher, um sie in den Einstellungen zu behalten',

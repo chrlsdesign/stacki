@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'Aset',
   'rail.audits': 'Audit',
   'rail.cms': 'CMS', // same
-  'rail.code': 'Kode',
+  'rail.code': 'Sintaks Astro',
   'rail.collections': 'Koleksi',
   'rail.components': 'Komponen',
   'rail.editorPanels': 'Panel editor',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'Urutan rail',
   'rail.pages': 'Halaman',
   'rail.properties': 'Properti',
+  'rail.scripts': 'Skrip',
   'rail.selectors': 'Selektor gaya',
   'rail.settings': 'Pengaturan',
   'rail.settingsEmpty': 'Seret ikon sidebar ke sini untuk menyimpannya di Pengaturan',

@@ -3,11 +3,12 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/structure';
 
 export const messages = {
-  'structure.code.expressionTip': 'Bu sayfanın bir bölümünü çizen kod. Kod panelinde düzenleyin.',
+  'structure.code.expressionTip': 'Bu sayfanın bir bölümünü çizen kod. Astro Söz Dizimi panelinde düzenleyin.',
   'structure.code.functionTip': 'Bu işaretleme çizilmeden önce çalışan kod',
   'structure.code.functionTipAround': 'Bu işaretleme çizilirken çalışan ve neyi göstereceğini seçen kod',
   'structure.code.label': 'Kod',
-  'structure.code.returnedFixed': 'Kod bu işaretlemeyi döndürdüğü için burada kaldırılamaz, taşınamaz veya kopyalanamaz. Kod panelinde değiştirin.',
+  'structure.code.returnedFixed':
+    'Kod bu işaretlemeyi döndürdüğü için burada kaldırılamaz, taşınamaz veya kopyalanamaz. Astro Söz Dizimi panelinde değiştirin.',
   'structure.code.tip': 'Bu döngünün öğeleri çizilmeden önce çalışan kod',
   'structure.code.tipAround': 'Bu döngü öğelerini çizerken çalışan ve her birinin neyi göstereceğini seçen kod',
   'structure.collapseAll': 'Tümünü daralt',
@@ -23,7 +24,7 @@ export const messages = {
   'structure.expandAll': 'Tümünü genişlet',
   'structure.frontmatter': 'Frontmatter', // same
   'structure.function.label': 'Kod bloğu',
-  'structure.function.tip': 'Kodun çizdiği işaretleme. İşaretlemeyi burada, kodu Kod panelinde düzenleyin.',
+  'structure.function.tip': 'Kodun çizdiği işaretleme. İşaretlemeyi burada, kodu Astro Söz Dizimi panelinde düzenleyin.',
   'structure.imports': { one: '1 içe aktarma', other: '{count} içe aktarma' },
   'structure.menu.convertTo': 'Şuna dönüştür',
   'structure.menu.copy': 'Kopyala',

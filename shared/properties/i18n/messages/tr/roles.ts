@@ -29,7 +29,7 @@ export const messages = {
   'roles.feature.panelCms': 'CMS', // same
   'roles.feature.panelVariables': 'Değişkenler',
   'roles.feature.panelSelectors': 'Stil seçicileri',
-  'roles.feature.panelCode': 'Kod',
+  'roles.feature.panelCode': 'Astro Söz Dizimi',
   'roles.feature.panelHistory': 'Git', // same
   'roles.feature.panelApps': 'Uygulamalar',
   'roles.feature.panelAi': 'Yapay zekâ sohbeti',

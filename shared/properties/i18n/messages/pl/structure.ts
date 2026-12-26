@@ -3,11 +3,11 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/structure';
 
 export const messages = {
-  'structure.code.expressionTip': 'Kod, który rysuje część tej strony. Edytuj go w panelu kodu.',
+  'structure.code.expressionTip': 'Kod, który rysuje część tej strony. Edytuj go w panelu Składnia Astro.',
   'structure.code.functionTip': 'Kod uruchamiany, zanim zostaną narysowane te znaczniki',
   'structure.code.functionTipAround': 'Kod uruchamiany, gdy rysowane są te znaczniki; decyduje, co pokazują',
   'structure.code.label': 'Kod',
-  'structure.code.returnedFixed': 'Kod zwraca te znaczniki, więc nie można ich tu usunąć, przenieść ani skopiować. Zmień je w panelu kodu.',
+  'structure.code.returnedFixed': 'Kod zwraca te znaczniki, więc nie można ich tu usunąć, przenieść ani skopiować. Zmień je w panelu Składnia Astro.',
   'structure.code.tip': 'Kod uruchamiany, zanim zostaną narysowane elementy tej pętli',
   'structure.code.tipAround': 'Kod uruchamiany, gdy ta pętla rysuje swoje elementy; decyduje, co pokazuje każdy z nich',
   'structure.collapseAll': 'Zwiń wszystko',
@@ -23,7 +23,7 @@ export const messages = {
   'structure.expandAll': 'Rozwiń wszystko',
   'structure.frontmatter': 'Frontmatter', // same
   'structure.function.label': 'Blok kodu',
-  'structure.function.tip': 'Znaczniki rysowane przez kod. Edytuj znaczniki tutaj, a kod w panelu kodu.',
+  'structure.function.tip': 'Znaczniki rysowane przez kod. Edytuj znaczniki tutaj, a kod w panelu Składnia Astro.',
   'structure.imports': { one: '1 import', few: '{count} importy', many: '{count} importów', other: '{count} importu' },
   'structure.menu.convertTo': 'Konwertuj na',
   'structure.menu.copy': 'Kopiuj',

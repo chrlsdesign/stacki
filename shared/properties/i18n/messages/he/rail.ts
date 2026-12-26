@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'נכסים',
   'rail.audits': 'ביקורות',
   'rail.cms': 'CMS', // same
-  'rail.code': 'קוד',
+  'rail.code': 'תחביר Astro',
   'rail.collections': 'אוספים',
   'rail.components': 'רכיבים',
   'rail.editorPanels': 'חלוניות העורך',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'סדר הסרגל',
   'rail.pages': 'דפים',
   'rail.properties': 'מאפיינים',
+  'rail.scripts': 'סקריפטים',
   'rail.selectors': 'סלקטורים של סגנון',
   'rail.settings': 'הגדרות',
   'rail.settingsEmpty': 'גררו לכאן סמלים מסרגל הצד כדי לשמור אותם בהגדרות',

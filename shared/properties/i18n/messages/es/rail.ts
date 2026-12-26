@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'Recursos',
   'rail.audits': 'Auditorías',
   'rail.cms': 'CMS', // same
-  'rail.code': 'Código',
+  'rail.code': 'Sintaxis de Astro',
   'rail.collections': 'Colecciones',
   'rail.components': 'Componentes',
   'rail.editorPanels': 'Paneles del editor',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'Orden de la barra',
   'rail.pages': 'Páginas',
   'rail.properties': 'Propiedades',
+  'rail.scripts': 'Scripts', // same
   'rail.selectors': 'Selectores de estilo',
   'rail.settings': 'Ajustes',
   'rail.settingsEmpty': 'Arrastra aquí los iconos de la barra lateral para mantenerlos en Ajustes',

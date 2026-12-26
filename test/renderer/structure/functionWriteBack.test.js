@@ -32,7 +32,7 @@ const EARLY = [
   '',
 ].join('\n');
 
-const REFUSED = 'Code returns this markup, so it can’t be removed, moved or copied here. Change it in the Code panel.';
+const REFUSED = 'Code returns this markup, so it can’t be removed, moved or copied here. Change it in the Astro Syntax panel.';
 
 async function mounted(context, source, build) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-function-markup-'));

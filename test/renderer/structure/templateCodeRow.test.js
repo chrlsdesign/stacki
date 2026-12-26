@@ -267,7 +267,10 @@ async function checkNavigator(StructurePanel, page, loop, codeId) {
   // The Code block reads as one, its Code row names what its code declares, and the markup it returns follows.
   const iifeRow = container.querySelector(`.structure-node[data-node-id="${iife.id}"]`);
   assert.equal(iifeRow.querySelector('.label').textContent, 'Code block');
-  assert.equal(iifeRow.querySelector('.label').getAttribute('data-tooltip'), 'Markup that code draws. Edit the markup here, and the code in the Code panel.');
+  assert.equal(
+    iifeRow.querySelector('.label').getAttribute('data-tooltip'),
+    'Markup that code draws. Edit the markup here, and the code in the Astro Syntax panel.',
+  );
   assert.equal(rows()[1].querySelector('.prop-preview').textContent, 'total');
   assert.equal(rows()[1].getAttribute('data-tooltip'), 'Code that runs before this markup is drawn');
   assert.equal(rows()[2].querySelector('.prop-preview').textContent, 'top');
@@ -278,7 +281,7 @@ async function checkNavigator(StructurePanel, page, loop, codeId) {
   assert.equal(opaque.kind, 'expr');
   const opaqueLabel = container.querySelector(`.structure-node[data-node-id="${opaque.id}"] .label`);
   assert.equal(opaqueLabel.textContent, 'Code · n');
-  assert.equal(opaqueLabel.getAttribute('data-tooltip'), 'Code that draws part of this page. Edit it in the Code panel.');
+  assert.equal(opaqueLabel.getAttribute('data-tooltip'), 'Code that draws part of this page. Edit it in the Astro Syntax panel.');
   await act(async () => reactRoot.unmount());
 }
 
@@ -327,7 +330,7 @@ async function checkFunctionPanel(FunctionCodePanel, node) {
   assert.equal(container.querySelector('.panel-header h2').textContent, 'Code block');
   assert.equal(
     container.querySelector('.panel-header h2').getAttribute('data-tooltip'),
-    'Markup that code draws. Edit the markup here, and the code in the Code panel.',
+    'Markup that code draws. Edit the markup here, and the code in the Astro Syntax panel.',
   );
   assert.equal(container.querySelector('.template-code-block pre.code-block').textContent, '(() => { const total = items.length; return <p>{total}</p>; })()');
   assert.equal(container.querySelectorAll('textarea, input, [contenteditable]').length, 0, 'nothing in the panel edits the code');

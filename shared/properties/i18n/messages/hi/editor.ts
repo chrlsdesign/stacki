@@ -189,7 +189,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} साथ नहीं आ सका, इसलिए यह {value} से शुरू होता है।',
   'editor.paste.change.import': '{name} को {path} से इम्पोर्ट किया गया।',
   'editor.paste.change.propDefault': '{name} को {value} पर सेट किया गया, जो कंपोनेंट में तब होता है जब कुछ और न दिया जाए।',
-  'editor.paste.change.propPlaceholder': '{name} कंपोनेंट की सेटिंग से आया था, इसलिए यह {value} से शुरू होता है। इसे कोड पैनल में सेट करें।',
+  'editor.paste.change.propPlaceholder': '{name} कंपोनेंट की सेटिंग से आया था, इसलिए यह {value} से शुरू होता है। इसे Astro सिंटैक्स पैनल में सेट करें।',
   'editor.paste.change.renamed': '{from} का नाम बदलकर {to} किया गया, क्योंकि इस फ़ाइल में पहले से {from} है।',
   'editor.paste.change.slot': {
     one: '{count} स्लॉट को उसकी डिफ़ॉल्ट सामग्री से बदला गया: स्लॉट सिर्फ़ कंपोनेंट के अंदर काम करते हैं।',

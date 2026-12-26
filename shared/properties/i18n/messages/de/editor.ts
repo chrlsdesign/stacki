@@ -195,7 +195,8 @@ export const messages = {
   'editor.paste.change.filled': '{name} konnte nicht mitkommen und beginnt daher als {value}.',
   'editor.paste.change.import': '{name} aus {path} importiert.',
   'editor.paste.change.propDefault': '{name} ist auf {value} gesetzt, den Wert, den es in der Komponente hat, wenn nichts anderes übergeben wird.',
-  'editor.paste.change.propPlaceholder': '{name} kam aus den Einstellungen der Komponente und beginnt daher als {value}. Lege es im Code-Bereich fest.',
+  'editor.paste.change.propPlaceholder':
+    '{name} kam aus den Einstellungen der Komponente und beginnt daher als {value}. Lege es im Bereich „Astro-Syntax“ fest.',
   'editor.paste.change.renamed': '{from} in {to} umbenannt, weil diese Datei schon ein {from} hat.',
   'editor.paste.change.slot': {
     one: '{count} Slot durch seinen Standardinhalt ersetzt: Slots funktionieren nur in einer Komponente.',

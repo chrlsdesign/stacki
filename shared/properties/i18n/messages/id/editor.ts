@@ -192,7 +192,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} tidak dapat ikut, jadi dimulai sebagai {value}.',
   'editor.paste.change.import': '{name} diimpor dari {path}.',
   'editor.paste.change.propDefault': '{name} diatur ke {value}, nilai yang dimilikinya di komponen saat tidak ada yang lain diberikan.',
-  'editor.paste.change.propPlaceholder': '{name} berasal dari pengaturan komponen, jadi dimulai sebagai {value}. Atur di panel Kode.',
+  'editor.paste.change.propPlaceholder': '{name} berasal dari pengaturan komponen, jadi dimulai sebagai {value}. Atur di panel Sintaks Astro.',
   'editor.paste.change.renamed': '{from} diganti namanya menjadi {to}, karena file ini sudah memiliki {from}.',
   'editor.paste.change.slot': {
     other: '{count} slot diganti dengan konten bawaannya: slot hanya berfungsi di dalam komponen.',

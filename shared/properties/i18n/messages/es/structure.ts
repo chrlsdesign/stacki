@@ -3,11 +3,11 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/structure';
 
 export const messages = {
-  'structure.code.expressionTip': 'Código que dibuja una parte de esta página. Edítalo en el panel de código.',
+  'structure.code.expressionTip': 'Código que dibuja una parte de esta página. Edítalo en el panel Sintaxis de Astro.',
   'structure.code.functionTip': 'Código que se ejecuta antes de dibujar este marcado',
   'structure.code.functionTipAround': 'Código que se ejecuta mientras se dibuja este marcado y decide qué muestra',
   'structure.code.label': 'Código',
-  'structure.code.returnedFixed': 'El código devuelve este marcado, así que no se puede quitar, mover ni copiar aquí. Cámbialo en el panel de código.',
+  'structure.code.returnedFixed': 'El código devuelve este marcado, así que no se puede quitar, mover ni copiar aquí. Cámbialo en el panel Sintaxis de Astro.',
   'structure.code.tip': 'Código que se ejecuta antes de dibujar los elementos de este bucle',
   'structure.code.tipAround': 'Código que se ejecuta mientras este bucle dibuja sus elementos y decide qué muestra cada uno',
   'structure.collapseAll': 'Contraer todo',
@@ -23,7 +23,7 @@ export const messages = {
   'structure.expandAll': 'Expandir todo',
   'structure.frontmatter': 'Frontmatter', // same
   'structure.function.label': 'Bloque de código',
-  'structure.function.tip': 'Marcado que dibuja el código. Edita el marcado aquí y el código en el panel de código.',
+  'structure.function.tip': 'Marcado que dibuja el código. Edita el marcado aquí y el código en el panel Sintaxis de Astro.',
   'structure.imports': { one: '1 importación', other: '{count} importaciones' },
   'structure.menu.convertTo': 'Convertir en',
   'structure.menu.copy': 'Copiar',

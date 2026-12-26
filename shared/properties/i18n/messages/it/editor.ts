@@ -194,7 +194,8 @@ export const messages = {
   'editor.paste.change.filled': '{name} non ha potuto essere portato, quindi parte come {value}.',
   'editor.paste.change.import': 'Importato {name} da {path}.',
   'editor.paste.change.propDefault': '{name} è impostato su {value}, il valore che ha nel componente quando non viene dato altro.',
-  'editor.paste.change.propPlaceholder': '{name} proveniva dalle impostazioni del componente, quindi parte come {value}. Impostalo nel pannello Codice.',
+  'editor.paste.change.propPlaceholder':
+    '{name} proveniva dalle impostazioni del componente, quindi parte come {value}. Impostalo nel pannello Sintassi Astro.',
   'editor.paste.change.renamed': 'Rinominato {from} in {to}, perché questo file ha già un {from}.',
   'editor.paste.change.slot': {
     one: 'Sostituito {count} slot con il suo contenuto predefinito: gli slot funzionano solo dentro un componente.',

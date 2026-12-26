@@ -189,7 +189,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} couldn’t come along, so it starts as {value}.',
   'editor.paste.change.import': 'Imported {name} from {path}.',
   'editor.paste.change.propDefault': '{name} is set to {value}, the value it has in the component when nothing else is given.',
-  'editor.paste.change.propPlaceholder': '{name} came from the component’s settings, so it starts as {value}. Set it in the Code panel.',
+  'editor.paste.change.propPlaceholder': '{name} came from the component’s settings, so it starts as {value}. Set it in the Astro Syntax panel.',
   'editor.paste.change.renamed': 'Renamed {from} to {to}, because this file already has a {from}.',
   'editor.paste.change.slot': {
     one: 'Replaced {count} slot with its default content: slots only work inside a component.',

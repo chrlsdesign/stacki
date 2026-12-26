@@ -189,7 +189,7 @@ export const messages = {
   'editor.paste.change.filled': '{name} 无法一同带入，因此初始为 {value}。',
   'editor.paste.change.import': '已从 {path} 导入 {name}。',
   'editor.paste.change.propDefault': '{name} 设为 {value}，即未提供其他值时它在组件中的值。',
-  'editor.paste.change.propPlaceholder': '{name} 来自组件的设置，因此初始为 {value}。请在代码面板中设置。',
+  'editor.paste.change.propPlaceholder': '{name} 来自组件的设置，因此初始为 {value}。请在“Astro 语法”面板中设置。',
   'editor.paste.change.renamed': '已将 {from} 重命名为 {to}，因为此文件中已有 {from}。',
   'editor.paste.change.slot': {
     other: '已将 {count} 个 slot 替换为其默认内容：slot 只在组件内有效。',

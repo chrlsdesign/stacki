@@ -3,6 +3,7 @@ import { ChipKindBody } from '../../ui/chipKind/ChipKinds';
 import { useCodeIntel } from '../../features/codeIntel/useCodeIntel';
 import { PREVIEW_SHORTCUT, railShortcutLabel } from '../railShortcuts';
 import { FilesTab, useGitChangesHost } from './DesktopFiles';
+import { ScriptsTab } from './DesktopScripts';
 import { revealInFiles } from '../../features/files/fileEditorControl';
 import { FilesKeeper } from '../../features/files/FilesKeeper';
 import { DesktopPageSettings } from './PageSettingsDesktop';
@@ -695,7 +696,7 @@ export function LeftPanel({ app, tab }: { readonly app: ShellView; readonly tab:
   const backToSettings = useCallback(() => setLeftTab('projectSettings'), [setLeftTab]);
   return (
     <RenderProbe name={`LeftPanel:${tab}`}>
-      <ResizablePanel kind={tab === 'code' ? 'code' : 'left'}>
+      <ResizablePanel kind={tab === 'code' || tab === 'scripts' ? 'code' : 'left'}>
         <PanelBoundary name="The left panel" label={translate('recovery.pane.leftPanel')} resetKey={tab}>
           {/* A panel a person moved into Settings gets Settings' back chevron in its header (SettingsBackScope.tsx). */}
           <SettingsBackScope tab={tab} onBack={backToSettings}>
@@ -719,6 +720,7 @@ function LeftPanelBody({ app, tab }: { readonly app: ShellView; readonly tab: Le
       {tab === 'variables' && <VariablesPanel project={app.project} place={variablePlace(app)} selected={app.varsGroup} onSelect={app.setVarsGroup} />}
       {tab === 'selectors' && <SelectorsPanel project={app.project} showToast={app.showToast} onRecordUndo={app.pushCommand} />}
       {tab === 'code' && <CodeTab app={app} />}
+      {tab === 'scripts' && <ScriptsTab app={app} />}
       {tab === 'files' && <FilesTab app={app} />}
       {tab === 'history' && <HistoryTab app={app} />}
       {tab === 'apps' && <AppsTab app={app} />}

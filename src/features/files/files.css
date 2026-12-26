@@ -243,6 +243,10 @@
 .files-editor-path + .files-editor-actions {
   margin-inline-start: 0;
 }
+/* Only a hook for the panels that leave Close out: the button lays out as the actions' own child. */
+.files-editor-close {
+  display: contents;
+}
 .files-editor-status {
   color: var(--text-faint);
   font-size: 11px;

@@ -9,7 +9,7 @@ export const messages = {
   'rail.assets': 'Ресурсы',
   'rail.audits': 'Аудиты',
   'rail.cms': 'CMS', // same
-  'rail.code': 'Код',
+  'rail.code': 'Синтаксис Astro',
   'rail.collections': 'Коллекции',
   'rail.components': 'Компоненты',
   'rail.editorPanels': 'Панели редактора',
@@ -25,6 +25,7 @@ export const messages = {
   'rail.orderMenu': 'Порядок на панели',
   'rail.pages': 'Страницы',
   'rail.properties': 'Свойства',
+  'rail.scripts': 'Скрипты',
   'rail.selectors': 'Селекторы стилей',
   'rail.settings': 'Настройки',
   'rail.settingsEmpty': 'Перетащите сюда значки боковой панели, чтобы оставить их в настройках',

@@ -4278,6 +4278,22 @@ collision, and for `filesystem` the system's error code; never a path or file co
   code); an older commit needs `code:edit` or `component:edit`, and the History panel hides Put it back from other roles.
 - **Access.** The panel follows `code:edit` (`src/lib/roleAccess.ts`). Its shortcut is ⌥F. Studio has no Files panel yet.
 
+### Scripts panel
+
+The Scripts panel (`src/features/scripts/`, Desktop's host `src/app/shell/DesktopScripts.tsx`) is a dropdown of the
+project's JavaScript and TypeScript files, grouped by folder, over the code of the one picked. It adds no channel: the
+list is two `files:find` questions (`js`, `ts`) narrowed by `scriptsModel.ts`, which leaves out declarations, dot-folders,
+`node_modules` and a root `dist`, `build` or `coverage`. It is read when the panel opens, when its menu opens, when the
+open file changes and on window return; a held list stays on screen meanwhile.
+
+- **One editor.** The code is the Files panel's own editor, moved into this panel while it is open
+  (`features/files/FileEditorPlace.tsx`), so a file has one writer, one draft and one undo history whichever panel shows
+  it, and unsaved text is settled as above before another script opens. Saves are explicit here too: half-typed code never
+  reaches the running page.
+- **Beside the canvas.** The page stays in view, and a click on the canvas keeps the panel open, as with the Astro Syntax
+  panel (`rail.code`, the page's own source).
+- **Access.** `code:edit`, as for Files. Its shortcut is ⌥W. Studio has no Scripts panel yet.
+
 ## Code intelligence
 
 `shared/ipc/codeIntel.ts` is what a full code editor may ask about its file (suggestions, a
