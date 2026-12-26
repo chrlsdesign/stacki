@@ -31,7 +31,7 @@ esbuild.buildSync({
       "export { instanceClassesOf, instanceSourceKey, namesInstanceClass, withInstanceChips, writableRegion } from './src/features/style/model/instanceClasses';",
       "export { chipsFor, classToAddForTyped, classesToAddForTyped, embedWriteTarget, createRuleForWrite } from './src/features/style/embed/editorModel';",
       "export { classifySelector, selectorAccessibleLabel } from './src/features/style/embed/LayoutRows';",
-      "export { chipHint } from './src/features/style/embed/SelectorPicker';",
+      "export { chipHint } from './src/features/style/embed/chipState';",
       "export { setHost, getHost } from './src/features/style/model/host';",
     ].join('\n'),
     resolveDir: ROOT,

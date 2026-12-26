@@ -50,12 +50,12 @@ test('loading falls back to no preference when storage is corrupt or unreadable'
   assert.equal(loadEmbedSource(), 'embed:node-7');
 });
 
-test('the selector Hide toggles are off by default and remembered for the person', (context) => {
+test('global selectors are hidden by default, and the Hide toggles are remembered for the person', (context) => {
   // Not a site setting: one entry for the app, read by every project.
-  assert.deepEqual(SELECTOR_FILTERS_DEFAULT, { hideGlobals: false, hideInherited: false });
-  assert.deepEqual(parseStoredSelectorFilters('{"hideGlobals":true,"hideInherited":false}'), { hideGlobals: true, hideInherited: false });
+  assert.deepEqual(SELECTOR_FILTERS_DEFAULT, { hideGlobals: true, hideInherited: false });
+  assert.deepEqual(parseStoredSelectorFilters('{"hideGlobals":false,"hideInherited":true}'), { hideGlobals: false, hideInherited: true });
   for (const raw of [PLATFORM_NULL, undefined, '', 'not json', '[]', 'null', '{"hideGlobals":"yes"}', 'x'.repeat(200)]) {
-    assert.deepEqual(parseStoredSelectorFilters(raw), { hideGlobals: false, hideInherited: false }, String(raw).slice(0, 20));
+    assert.deepEqual(parseStoredSelectorFilters(raw), { hideGlobals: true, hideInherited: false }, String(raw).slice(0, 20));
   }
   const previous = globalThis.localStorage;
   context.after(() => {
@@ -63,7 +63,7 @@ test('the selector Hide toggles are off by default and remembered for the person
   });
   const stored = new Map();
   globalThis.localStorage = { getItem: (key) => stored.get(key), setItem: (key, value) => stored.set(key, value) };
-  assert.deepEqual(loadSelectorFilters(), SELECTOR_FILTERS_DEFAULT, 'nothing stored: everything shows');
+  assert.deepEqual(loadSelectorFilters(), SELECTOR_FILTERS_DEFAULT, 'nothing stored: global selectors are folded away');
   saveSelectorFilters({ hideGlobals: true, hideInherited: true });
   assert.deepEqual(loadSelectorFilters(), { hideGlobals: true, hideInherited: true }, 'read back as saved');
   globalThis.localStorage = {

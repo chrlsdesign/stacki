@@ -207,6 +207,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, селектор: {categories}',
   'styleModel.embed.picker.addLabel': 'Добавить селектор',
   'styleModel.embed.picker.addPlaceholder': 'Добавить селектор (например, {example})',
+  'styleModel.embed.picker.allTag': 'Все {tag}', // review
+  'styleModel.embed.picker.back': 'Назад', // review
   'styleModel.embed.picker.chipDeselect': 'нажмите, чтобы снять выбор',
   'styleModel.embed.picker.chipInstance': 'из этого экземпляра',
   'styleModel.embed.picker.chipInstancePending': 'из этого экземпляра, стилей пока нет',
@@ -223,6 +225,13 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'Скрыть унаследованные стили ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'Скрыть унаследованные стили',
   'styleModel.embed.picker.hideInheritedTip': 'Селекторы, которые применяются, потому что элемент находится внутри подходящего родителя или предка',
+  'styleModel.embed.picker.inheritance': 'Наследование', // review
+  'styleModel.embed.picker.inheriting': {
+    one: 'Наследует {count} селектор',
+    few: 'Наследует {count} селектора',
+    many: 'Наследует {count} селекторов',
+    other: 'Наследует {count} селектора',
+  }, // review
   'styleModel.embed.picker.kind.attribute': 'атрибут',
   'styleModel.embed.picker.kind.class': 'класс',
   'styleModel.embed.picker.kind.combo': 'комбо-класс', // review
@@ -248,6 +257,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'Нет', // review
   'styleModel.embed.picker.state.title': 'Состояния', // review
   'styleModel.embed.picker.suggestions': 'Подсказки селекторов',
+  'styleModel.embed.picker.title': 'Селектор стиля', // review
   'styleModel.embed.picker.typeToCreate': 'Введите имя, чтобы создать новый класс', // review
   'styleModel.embed.picker.typeToCreateCombo': 'Введите имя, чтобы создать новый комбо-класс', // review
   'styleModel.embed.query.add': 'Добавить',

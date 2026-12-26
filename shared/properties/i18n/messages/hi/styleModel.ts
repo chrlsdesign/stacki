@@ -207,6 +207,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, {categories} सेलेक्टर',
   'styleModel.embed.picker.addLabel': 'सेलेक्टर जोड़ें',
   'styleModel.embed.picker.addPlaceholder': 'सेलेक्टर जोड़ें (जैसे {example})',
+  'styleModel.embed.picker.allTag': 'सभी {tag}', // review
+  'styleModel.embed.picker.back': 'वापस', // review
   'styleModel.embed.picker.chipDeselect': 'अचयनित करने के लिए क्लिक करें',
   'styleModel.embed.picker.chipInstance': 'इस इंस्टेंस से',
   'styleModel.embed.picker.chipInstancePending': 'इस इंस्टेंस से, अभी कोई स्टाइल नहीं',
@@ -223,6 +225,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'विरासत में मिले स्टाइल छिपाएँ ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'विरासत में मिले स्टाइल छिपाएँ',
   'styleModel.embed.picker.hideInheritedTip': 'वे सेलेक्टर जो इसलिए लागू होते हैं क्योंकि यह एलिमेंट किसी मेल खाते पैरेंट या पूर्वज के अंदर है',
+  'styleModel.embed.picker.inheritance': 'इनहेरिटेंस', // review
+  'styleModel.embed.picker.inheriting': { one: '{count} सेलेक्टर से इनहेरिट', other: '{count} सेलेक्टर से इनहेरिट' }, // review
   'styleModel.embed.picker.kind.attribute': 'एट्रिब्यूट',
   'styleModel.embed.picker.kind.class': 'क्लास',
   'styleModel.embed.picker.kind.combo': 'कॉम्बो क्लास', // review
@@ -248,6 +252,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'कोई नहीं', // review
   'styleModel.embed.picker.state.title': 'स्थितियाँ', // review
   'styleModel.embed.picker.suggestions': 'सेलेक्टर सुझाव',
+  'styleModel.embed.picker.title': 'स्टाइल सेलेक्टर', // review
   'styleModel.embed.picker.typeToCreate': 'नई क्लास बनाने के लिए टाइप करें', // review
   'styleModel.embed.picker.typeToCreateCombo': 'नई कॉम्बो क्लास बनाने के लिए टाइप करें', // review
   'styleModel.embed.query.add': 'जोड़ें',

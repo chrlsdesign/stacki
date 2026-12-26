@@ -912,7 +912,7 @@ test('picking a variable, a class and an asset inserts chips that send only thei
   await act(async () => void press(record.view, 'Enter'));
   await untilPills(1);
   await typeText(record, '@button-pri');
-  await untilRow('.button-primary');
+  await untilRow('button-primary');
   await act(async () => void press(record.view, 'Enter'));
   await untilPills(2);
   await typeText(record, '@intro');
@@ -1075,7 +1075,7 @@ test('related classes: the chip’s own first, its family, then its stylesheet, 
   const items = model.relatedItems(swapIndex, { kind: 'css', target: 'class', name: 'text-style-h3', path: 'src/styles/type.css' });
   assert.deepEqual(
     items.map((item) => item.label),
-    ['.text-style-h3', '.text-style-h1', '.text-style-h6', '.lead', '.card'],
+    ['text-style-h3', 'text-style-h1', 'text-style-h6', 'lead', 'card'],
   );
   assert.deepEqual(
     items.map((item) => item.current),
@@ -1094,7 +1094,7 @@ test('related classes: the chip’s own first, its family, then its stylesheet, 
   );
   assert.deepEqual(
     button.map((item) => item.label),
-    ['.button', '.buttons-row', '.card'],
+    ['button', 'buttons-row', 'card'],
     'a name with no dash is its own family',
   );
 });
@@ -1123,9 +1123,9 @@ test('clicking a class chip swaps it for a related class in place, the text arou
   await clickPill(0);
   const list = () => document.querySelector('.related-css');
   await waitUntil('the swap list opens', () => list() !== null);
-  assert.equal(list().querySelector('[aria-selected="true"] .related-css-label').textContent, '.text-style-h3', 'the current one is highlighted');
+  assert.equal(list().querySelector('[aria-selected="true"] .related-css-label').textContent, 'text-style-h3', 'the current one is highlighted');
   assert.ok(list().querySelector('.related-css-check svg'), 'and checked');
-  const target = [...list().querySelectorAll('.related-css-row')].find((row) => row.textContent.includes('.text-style-h1'));
+  const target = [...list().querySelectorAll('.related-css-row')].find((row) => row.textContent.includes('text-style-h1'));
   await act(async () => target.click());
   await waitUntil('the chip is swapped', () => model.plainTextOf(record.segments).includes('text-style-h1'));
   assert.equal(model.plainTextOf(record.segments), 'Use css:.text-style-h1 (src/styles/type.css) for titles');

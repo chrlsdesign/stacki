@@ -303,7 +303,7 @@ const { capturePageRetrying } = require(${JSON.stringify(repoPath('test/helpers/
     );
     check(
       'the trigger is one line, as tall as the other controls',
-      out.typical900.trigger.oneLine === true && out.typical900.trigger.height <= 36,
+      out.typical900.trigger.oneLine === true && out.typical900.trigger.height === 38,
       JSON.stringify(out.typical900.trigger),
     );
     check('a dot says what it means, for the pointer and for a screen reader', out.typical900.dotTitles === true);

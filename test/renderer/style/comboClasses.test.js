@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { activeSelector } = require('../../helpers/inheritanceList.js');
 const { waitFor } = require('../../helpers/waitFor.js');
 
 const directory = repoPath('node_modules/.stacki-test');
@@ -191,7 +192,7 @@ async function mountPanel(classes, css = CSS_INITIAL, scripted = []) {
     container.remove();
   });
   root.render(React.createElement(panel.EmbedEditor));
-  const active = () => container.querySelector('.embed-editor_selector-chip.is-active')?.textContent;
+  const active = () => activeSelector(container) || undefined;
   const setInput = (input, text) => {
     Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input, text);
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
@@ -200,7 +201,7 @@ async function mountPanel(classes, css = CSS_INITIAL, scripted = []) {
   const field = () => container.querySelector('.embed-editor_selector-add');
   return {
     page,
-    activeIs: (text) => waitFor({ what: `the active chip to be ${text}`, read: active, until: (shown) => shown === text }),
+    activeIs: (text) => waitFor({ what: `the styled selector to be ${text}`, read: active, until: (shown) => shown === text }),
     addClass: async (text) => {
       field().focus();
       setInput(field(), text);

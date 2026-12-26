@@ -52,7 +52,7 @@ test('a component instance inside closed components draws as a component, an ele
   assert.deepEqual(world.deepHoverNode(shown.path), shown.node, 'the outline labels it from the highlight');
   // An element: its first class.
   await ask(pins, { ref: steps([PAGE, 'layout'], ['src/layouts/BaseLayout.astro', 'n0.0'], ['src/components/Nav.astro', 'n0.1']) });
-  assert.deepEqual(world.canvasHighlight().node, { kind: 'element', label: '.nav_logo', tag: 'a' });
+  assert.deepEqual(world.canvasHighlight().node, { kind: 'element', label: 'nav_logo', tag: 'a' });
   // An open-page element by id: its tag when it has no class.
   await ask(pins, { nodeId: 'n0.0' });
   assert.deepEqual(world.canvasHighlight(), { path: '0.0', occurrence: 0, node: { kind: 'element', label: 'section', tag: 'section' }, style: 'selected' });
@@ -116,7 +116,7 @@ test('the outline draws a highlight in the selected look, in its own slot beside
         overlayInfo: (path) =>
           path === '0.0'
             ? {
-                label: '.hero',
+                label: 'hero',
                 kind: 'element',
                 tag: 'section',
                 astroAsset: false,
@@ -137,13 +137,13 @@ test('the outline draws a highlight in the selected look, in its own slot beside
   );
   assert.match(component, /class="node-outline sel component[^"]*"[^>]*>.*NavLink/);
   assert.match(component, /node-outline-edit/, 'the component chip shows its icon');
-  assert.match(component, /class="node-outline sel element[^"]*"[^>]*>.*\.hero/, 'the real selection still shows beside it');
+  assert.match(component, /class="node-outline sel element[^"]*"[^>]*>.*hero/, 'the real selection still shows beside it');
   // An element: the selected element outline and its label.
-  const element = draw({ path: '0.0', occurrence: 0, node: { kind: 'element', label: '.hero', tag: 'section' }, style: 'selected' }, undefined);
-  assert.match(element, /class="node-outline sel element[^"]*"[^>]*>.*\.hero/);
+  const element = draw({ path: '0.0', occurrence: 0, node: { kind: 'element', label: 'hero', tag: 'section' }, style: 'selected' }, undefined);
+  assert.match(element, /class="node-outline sel element[^"]*"[^>]*>.*hero/);
   // The hover look on request; and nothing once cleared.
   assert.match(
-    draw({ path: '0.0', occurrence: 0, node: { kind: 'element', label: '.hero', tag: 'section' }, style: 'hover' }, undefined),
+    draw({ path: '0.0', occurrence: 0, node: { kind: 'element', label: 'hero', tag: 'section' }, style: 'hover' }, undefined),
     /node-outline hover element/,
   );
   assert.doesNotMatch(draw(undefined, undefined), /node-outline/);

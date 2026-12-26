@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type FrameLocator, type Page } from 'playwright';
 import { bakeFixture, makeProject, serveDemo } from './demoFixture';
+import { pickSelector } from './inheritanceList.browser';
 
 const project = await makeProject();
 const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-demo-out-'));
@@ -69,10 +70,7 @@ async function editText(page: Page, frame: FrameLocator, selector: string, text:
 async function checkStyle(page: Page, frame: FrameLocator): Promise<void> {
   await select(frame, 'h1');
   await page.locator('.right-tabs button').filter({ hasText: 'Style' }).click();
-  await page
-    .locator('.embed-editor_selector-chip')
-    .filter({ hasText: /^\.headline$/ })
-    .click();
+  await pickSelector(page, '.headline');
   const opacity = page.getByRole('textbox', { name: 'Opacity', exact: true });
   await opacity.fill('0.5');
   await opacity.press('Enter');

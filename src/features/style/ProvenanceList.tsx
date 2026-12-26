@@ -8,6 +8,8 @@ import { useGrowingSlice } from '../../ui/growingSlice';
 import type { Contributor } from './model/resolved';
 import { withImportant } from './model/styleDisplay';
 import { useTranslate } from '../../lib/i18n/useTranslate';
+import { selectorLabel } from './model/selectorPieces';
+import { SelectorPieces } from './embed/SelectorPieces';
 
 // Lets any ProvenanceList rendered under it name a contributor's source embed
 // (its full label, like "Global Styles #1") and select it on the Webflow canvas —
@@ -86,7 +88,7 @@ function lossTip(contributor: Contributor, winner: Contributor | undefined, tran
   if (contributor.lossReason === undefined) {
     return undefined;
   }
-  const selector = winner === undefined ? '' : (winner.display ?? winner.selectorText);
+  const selector = winner === undefined ? '' : (winner.display ?? selectorLabel(winner.selectorText));
   return translate(`style.provenanceList.loss.${contributor.lossReason}`, { selector });
 }
 
@@ -121,7 +123,7 @@ function ProvenanceItem({
         {contributor.origin === 'browser' ? (
           <span className="embed-editor_provenance-sel">{browserLabel}</span>
         ) : (
-          <code className="embed-editor_provenance-sel">{contributor.display ?? contributor.selectorText}</code>
+          <SelectorPieces className="embed-editor_provenance-sel" selector={contributor.selectorText} code={contributor.display} />
         )}
         <span className="embed-editor_provenance-val" data-tooltip={rawValue}>
           {rawValue}
@@ -137,7 +139,7 @@ function ProvenanceItem({
         <button
           type="button"
           className={`${className} is-clickable`}
-          {...(tip === undefined ? { title: translate('style.provenanceList.edit', { selector: contributor.selectorText }) } : {})}
+          {...(tip === undefined ? { title: translate('style.provenanceList.edit', { selector: selectorLabel(contributor.selectorText) }) } : {})}
           onClick={() => select(contributor.selectorText, prop)}
         >
           {body}

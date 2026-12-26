@@ -76,5 +76,5 @@ function elementLabel(node: EditorNode): string {
   const tag = node.name ?? 'element';
   const classValue = node.props?.['class'];
   const first = classValue?.type === 'string' ? classValue.value.trim().split(/\s+/)[0] : undefined;
-  return first === undefined || first === '' ? tag : `${tag}.${first}`;
+  return first === undefined || first === '' ? tag : first;
 }

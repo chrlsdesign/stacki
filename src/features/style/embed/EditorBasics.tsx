@@ -185,18 +185,14 @@ export function SaveIndicator({ busy, error, pending }: { busy: boolean; error: 
   const translate = useTranslate();
   const [target, setTarget] = useState<HTMLElement | undefined>(undefined);
   // Re-acquire the slot every render (no dep array) so the indicator follows it if the
-  // selector row remounts; the functional update no-ops when it's unchanged, so there's
-  // no render loop. The slot sits next to the `div.test` label, right-aligned.
+  // title bar remounts; the functional update no-ops when it's unchanged, so there's
+  // no render loop. The slot sits in the title bar, beside the terminal button
+  // (AppShell.tsx); a host without one still gets the error.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs every render on purpose
   useEffect(() => {
     const slot = document.getElementById('embed-editor_save-slot') ?? undefined;
     setTarget((previous) => (previous === slot ? previous : slot));
   });
-  if (!target) {
-    return undefined;
-  }
-  // Native `title` tooltips are unreliable inside the Designer iframe, so we
-  // render our own hover/focus tooltip (styled to match the dark UI).
   const state = busy
     ? { cls: 'is-saving', tip: translate('styleModel.embed.save.saving'), icon: <SpinnerIcon /> }
     : error
@@ -205,17 +201,14 @@ export function SaveIndicator({ busy, error, pending }: { busy: boolean; error: 
         ? { cls: 'is-unsaved', tip: pending, icon: <UnsavedIcon /> }
         : { cls: 'is-saved', tip: translate('styleModel.embed.save.saved'), icon: <CheckIcon /> };
   const node = (
-    <span className={`embed-editor_save ${state.cls}`} tabIndex={0} aria-label={state.tip}>
+    <span className={`embed-editor_save ${state.cls}`} tabIndex={0} aria-label={state.tip} data-tooltip={state.tip}>
       {state.icon}
-      <span className="embed-editor_tip" role="tooltip">
-        {state.tip}
-      </span>
     </span>
   );
   return (
     <>
       <ErrorToast message={error} />
-      {createPortal(node, target)}
+      {target === undefined ? undefined : createPortal(node, target)}
     </>
   );
 }

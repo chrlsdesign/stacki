@@ -1,11 +1,8 @@
 import { centralIcon } from '../../../ui/central/CentralIcon';
-import { ENGLISH_TRANSLATE } from '../../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { add as centralAdd } from '../../../ui/central/centralGeometry';
 import { ErrorToast } from '../../../ui/ErrorToast';
-import { ChevronDownIcon } from '../../../ui/Icons';
-import Menu, { useMenuTrigger } from '../../../ui/Menu';
 import Popup from '../../../ui/Popup';
 // The selector well: the chips a selection is styled by, picking and adding
 // one, and filtering global selectors (EmbedEditor.tsx).
@@ -17,18 +14,17 @@ import { findNode, getHost } from '../model/host';
 import { typedSelectorText } from '../model/typedSelector';
 import { selectedUnwrittenClasses } from '../model/webflowElement';
 import { assert } from '../../../../shared/core/assert';
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
-import { useHoverTip } from '../components/CssPropertyTip';
 import { type SegmentedOption } from '../../../ui/SegmentedControl';
-import { CodeInline } from '../../../ui/CodeBlock';
 import { useGrowingSlice } from '../../../ui/growingSlice';
-import { selectorKey, selectorsMatch } from '../model/resolved';
+import { type MatchedSelector, selectorKey, selectorsMatch } from '../model/resolved';
 import { SpinnerIcon } from './EditorBasics';
-import { chipClassNames, classMenuEntries, ClassRenameField, renamedSelector } from './ClassChipMenu';
-import { InlineStyleChip } from './InlineStyleChip';
+import { type BoxChip, ClassBoxChips } from './ClassBoxChips';
+import { ClassBoxHeader, inheritanceRows } from './InheritanceMenu';
+import { classBoxOf, type ClassBox, type ClassBoxInput } from '../model/classBox';
+import { selectorLabel, selectorPieces, withoutClass } from '../model/selectorPieces';
 import { SelectorStateMenu } from './SelectorStateMenu';
-import type { InlineChip } from './useInlineTarget';
 import { Skeleton } from '../../../ui/Skeleton';
 import { loneTypedClass, usePseudoTarget } from './editorModel';
 import { classRowMatch, classRows, classRowStep, fuzzySegments, isClassName, rankFuzzy, type ClassRow, type ClassRowList } from '../../../lib/fuzzyRank';
@@ -40,7 +36,6 @@ import {
   SUGGESTION_KIND_LABEL_KEY,
   type ClassifiedSelector,
   classifySelector,
-  selectorAccessibleLabel,
   type SelectorPickerProps,
 } from './LayoutRows';
 
@@ -66,26 +61,44 @@ export function SelectorPicker({
   // An element seen before is settled at once (scanSnapshotCache.ts).
   const pending = settled === false;
   const view = useSelectorView({ selectors, activeSelector, activePicked, onVisibleSelectorsChange });
-  const removal = useChipRemoval({ shown: view.shownSelectors, activeSelector, onSelect, onDeselect });
+  const input = classBoxInput(suggestions, activeSelector);
+  const box = classBoxOf(input);
+  const chips = useMemo(() => boxChips(classBoxOf(classBoxInput(suggestions, activeSelector)), selectors), [suggestions, activeSelector, selectors]);
+  const entries = useMemo(() => chips.map((chip) => chip.entry), [chips]);
+  const removal = useChipRemoval({ shown: entries, activeSelector, onSelect, onDeselect });
+  const visible = chips.filter((chip) => removal.visible.includes(chip.entry));
   const field = useAddSelectorField({
     selectors,
     suggestions,
-    activeSelector,
     busy,
-    onSelect,
-    onDeselect,
     onAdd,
     shown: removal.visible,
     removeChip: removal.remove,
   });
   const { add, showInput } = field;
+  // Always in the list, whatever the filters hide: what is being styled, a default nobody
+  // picked included, and the element's own tag, where what it inherits starts.
+  const listed = view.classified.filter(
+    (entry) => view.shownSelectors.includes(entry) || selectorsMatch(entry.selector.text, activeSelector) || entry.selector.text === input.tag,
+  );
+  // A tag that nothing styles yet is no answer either while the scan still runs.
+  const empty = visible.length === 0 && (box.other === undefined || view.shownSelectors.length === 0);
   const removeChip = (entry: ClassifiedSelector) => {
     removal.remove(entry, 'chip');
   };
+  // A ::before or ::after row keeps its pick (useTypedSelector), so it has nothing to leave.
+  const showAll = usePseudoTarget() === undefined && activeSelector !== '' ? onDeselect : undefined;
 
   return (
     <>
-      <div className="embed-editor_selectors">
+      <ClassBoxHeader
+        back={pending ? undefined : box.back}
+        rows={pending ? [] : inheritanceRows(listed, input)}
+        activeSelector={activeSelector}
+        busy={busy}
+        onSelect={onSelect}
+      />
+      <div className="embed-editor_selectors" data-active-selector={activeSelector}>
         {/* One grey well wraps the selector tags; clicking empty space puts the caret in
           the add input inline after the last chip (the input has no chrome of its own). A click in a gap
           between two chips is empty space too: the field has no caret between chips,
@@ -98,7 +111,7 @@ export function SelectorPicker({
             which one it is, and holds the box's height so nothing jumps when the
             chips arrive. */}
           {pending ? <SelectorChipsPlaceholder label={translate('styleModel.embed.picker.finding')} /> : undefined}
-          {!pending && loading && !removal.visible.length ? (
+          {!pending && loading && empty ? (
             <div className="embed-editor_selector-loading" aria-live="polite">
               <SpinnerIcon />
               <span className="u-sr-only">{translate('styleModel.embed.picker.finding')}</span>
@@ -108,15 +121,16 @@ export function SelectorPicker({
             not, so focusing and leaving it never changes the well's height: the panel
             under the pointer stays put while a press that blurred it lands. Only while
             the scan runs with nothing to show does the spinner stand alone. */}
-          {!pending && (removal.visible.length || showInput || inline !== undefined || !loading) ? (
-            <SelectorChips
+          {!pending && (!empty || showInput || inline !== undefined || !loading) ? (
+            <ClassBoxChips
               chipsRef={removal.chipsRef}
-              entries={removal.visible}
+              chips={visible}
+              other={box.other === undefined ? undefined : { selector: box.other, code: selectors.find((entry) => entry.text === box.other)?.display }}
               inline={inline}
               activeSelector={activeSelector}
               busy={busy}
               onSelect={onSelect}
-              onDeselect={onDeselect}
+              onShowAll={showAll}
               onRemove={removeChip}
             >
               <SelectorAddField
@@ -130,7 +144,7 @@ export function SelectorPicker({
                 apply={field.apply}
                 onCaretKey={field.onCaretKey}
               />
-            </SelectorChips>
+            </ClassBoxChips>
           ) : undefined}
         </div>
         <SelectorStateMenu activeSelector={activeSelector} busy={busy} onSelect={onSelect} />
@@ -142,6 +156,32 @@ export function SelectorPicker({
       </span>
     </>
   );
+}
+
+function classBoxInput(suggestions: readonly SelectorSuggestion[], activeSelector: string): ClassBoxInput {
+  const { names, unwritten } = carriedClasses(suggestions);
+  const tag = suggestions.find((suggestion) => suggestion.kind === 'tag')?.selector;
+  return { names, unwritten, tag, activeSelector, styling: loadComboClasses() ? 'combo' : 'separate' };
+}
+
+// Each class with what is known of it: its own rule's chip, else one that names it with others,
+// so a component's class stays green before it has a rule of its own.
+function boxChips(box: ClassBox, selectors: SelectorPickerProps['selectors']): readonly BoxChip[] {
+  return box.chips.map((chip) => {
+    const text = `.${chip.name}`;
+    const own = selectors.find((entry) => selectorsMatch(entry.text, text));
+    const near = own ?? selectors.find((entry) => selectorPieces(entry.text)?.some((piece) => piece.kind === 'class' && piece.text === chip.name) === true);
+    // Whose class it is carries over; which rule names it does not.
+    const known =
+      near === undefined
+        ? {}
+        : { fromComponent: near.fromComponent, inComponentMarkup: near.inComponentMarkup === true, fromInstance: near.fromInstance === true };
+    return { chip, entry: classifySelector({ ...plainClass(text), ...known, key: `class:${chip.name}` }) };
+  });
+}
+
+function plainClass(text: string): MatchedSelector {
+  return { text, specificity: [0, 1, 0], state: '', simple: true, key: text, inContext: true, fromComponent: false };
 }
 
 // The chip widths a placeholder row draws: fixed, so the row never changes between renders.
@@ -212,7 +252,9 @@ export function removeChipFromElement(
   if (request === undefined) {
     return false;
   }
-  const wasActive = selectorsMatch(entry.selector.text, panel.activeSelector);
+  // A combo is styled by all of its classes, so any one of them going ends the pick.
+  const without = part.kind === 'class' ? withoutClass(panel.activeSelector, part.name) : undefined;
+  const wasActive = without !== undefined || selectorsMatch(entry.selector.text, panel.activeSelector);
   outcome.onRequested?.();
   void request.then((answer) => {
     // The removed chip can't stay the edit target: nothing it names is left.
@@ -223,14 +265,14 @@ export function removeChipFromElement(
     if (wasActive) {
       panel.onDeselect();
     }
-    outcome.onApplied?.({ wasActive });
+    outcome.onApplied?.({ wasActive, remaining: without === '' ? undefined : without });
   });
   return true;
 }
 
 export interface ChipRemovalOutcome {
   readonly onRequested?: () => void;
-  readonly onApplied?: (removed: { readonly wasActive: boolean }) => void;
+  readonly onApplied?: (removed: { readonly wasActive: boolean; readonly remaining: string | undefined }) => void;
   readonly onRefused?: () => void;
 }
 
@@ -278,13 +320,14 @@ export function useChipRemoval({
         onRefused: () => {
           setHidden((current) => new Set([...current].filter((hiddenKey) => hiddenKey !== key)));
         },
-        onApplied: ({ wasActive }) => {
-          setAnnouncement(translate('styleModel.embed.picker.chipRemoved', { name: entry.selector.display ?? entry.selector.text }));
+        onApplied: ({ wasActive, remaining }) => {
+          setAnnouncement(translate('styleModel.embed.picker.chipRemoved', { name: selectorLabel(entry.selector.text) }));
           if (neighbour === undefined) {
             return;
           }
           if (wasActive) {
-            onSelect(neighbour.selector.text);
+            // What is left of the combo is what was being styled, less the class that went.
+            onSelect(remaining ?? neighbour.selector.text);
           }
           if (focus === 'chip') {
             focusChip(chipsRef.current ?? undefined, neighbour.selector.key);
@@ -314,14 +357,11 @@ function focusChip(container: HTMLElement | undefined, key: string): void {
 export function useAddSelectorField({
   selectors,
   suggestions,
-  activeSelector,
   busy,
-  onSelect,
-  onDeselect,
   onAdd,
   shown,
   removeChip,
-}: Pick<SelectorPickerProps, 'selectors' | 'suggestions' | 'activeSelector' | 'busy' | 'onSelect' | 'onDeselect' | 'onAdd'> & {
+}: Pick<SelectorPickerProps, 'selectors' | 'suggestions' | 'busy' | 'onAdd'> & {
   readonly shown: readonly ClassifiedSelector[];
   /** Takes a chip off; `stay` keeps the focus where it is (the add field). */
   readonly removeChip: (entry: ClassifiedSelector, focus: 'chip' | 'stay') => boolean;
@@ -336,9 +376,6 @@ export function useAddSelectorField({
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const wantFocus = useRef(false);
-  // The selector that was active when the add input took focus — restored on blur
-  // if no new selector was added (cleared once one is, or a chip is clicked instead).
-  const restoreRef = useRef<string | undefined>(undefined);
   const pressWatch = useRef<PressWatch | undefined>(undefined);
 
   useEffect(() => {
@@ -389,7 +426,7 @@ export function useAddSelectorField({
   );
 
   const onWellMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (!wellMouseDown(event, { busy, inputRef }, restoreRef)) {
+    if (!wellMouseDown(event, { busy, inputRef })) {
       return;
     }
     const input = inputRef.current;
@@ -405,7 +442,6 @@ export function useAddSelectorField({
     if (!trimmed) {
       return;
     }
-    restoreRef.current = undefined; // a new selector is now the active one — nothing to restore
     // The caret is always after the last chip, so a typed class goes last.
     onAdd(trimmed, PLACEMENT_END);
     setDraft('');
@@ -415,8 +451,6 @@ export function useAddSelectorField({
   const onFocus = () => {
     pressWatch.current?.cancel();
     setInputOpen(true);
-    restoreRef.current = activeSelector || undefined;
-    onDeselect();
     setOpen(true);
   };
   const onBlur = () => {
@@ -427,10 +461,6 @@ export function useAddSelectorField({
     // waits for the click that caused this blur, as any change to the panel under
     // the pointer must (createPressWatch, which also hands a missed click on).
     pressWatch.current?.whenPressEnds(() => setInputOpen(false));
-    if (restoreRef.current) {
-      onSelect(restoreRef.current);
-      restoreRef.current = undefined;
-    }
   };
   // Backspace with nothing typed takes off the last chip, the one before the
   // caret. ← and → are left to the input: there is no caret between chips.
@@ -450,7 +480,7 @@ export function useAddSelectorField({
     assert(index === shown.length - 1, 'onCaretKey: Backspace takes the last chip');
     return removeChip(entry, 'stay');
   };
-  const carried = useCarriedClasses(suggestions);
+  const carried = carriedClasses(suggestions);
   const add = { draft, setDraft, open, setOpen, highlight, setHighlight, typed, list, carried, refusal, setRefused, showList };
   return { add, showInput, listRef, inputRef, onWellMouseDown, apply, onFocus, onBlur, onCaretKey };
 }
@@ -458,11 +488,7 @@ export function useAddSelectorField({
 // Clicking empty space in the well reveals + focuses the add input; clicks on a chip
 // (select/deselect), the input, or the suggestion list are left alone. Returns whether
 // the add input should be revealed.
-export function wellMouseDown(
-  event: ReactMouseEvent<HTMLDivElement>,
-  well: { busy: boolean; inputRef: React.RefObject<HTMLInputElement> },
-  restoreRef: React.MutableRefObject<string | undefined>,
-): boolean {
+export function wellMouseDown(event: ReactMouseEvent<HTMLDivElement>, well: { busy: boolean; inputRef: React.RefObject<HTMLInputElement> }): boolean {
   if (well.busy) {
     return false;
   }
@@ -470,10 +496,7 @@ export function wellMouseDown(
   if (!(target instanceof HTMLElement)) {
     return false;
   }
-  // Clicking a chip selects it — don't let the input's blur restore the
-  // previously-active selector over that choice.
   if (target.closest('.embed-editor_selector-chip')) {
-    restoreRef.current = undefined;
     return false;
   }
   if (target.closest('.embed-editor_selector-suggest')) {
@@ -489,7 +512,7 @@ export function wellMouseDown(
 
 export type SelectorView = ReturnType<typeof useSelectorView>;
 
-// Broad selectors can be folded away behind category toggles (shown by default). A selector the user picked
+// Broad selectors can be folded away behind category toggles (global ones are at first). A selector the user picked
 // stays visible so the editor below always has an understandable target. The texts
 // shown are reported to `onVisibleSelectorsChange`.
 export function useSelectorView({
@@ -528,6 +551,7 @@ export function useSelectorView({
   return {
     globals,
     inherited,
+    classified,
     shownSelectors,
     filters,
     setHideGlobals: (hideGlobals: boolean) => updateFilters({ ...filters, hideGlobals }),
@@ -618,11 +642,9 @@ export interface CarriedClasses {
   readonly unwritten: readonly string[];
 }
 
-function useCarriedClasses(suggestions: readonly SelectorSuggestion[]): CarriedClasses {
-  return useMemo(() => {
-    const names = suggestions.filter((suggestion) => suggestion.kind === 'class').map((suggestion) => suggestion.selector.slice(1));
-    return { names, unwritten: selectedUnwrittenClasses(names) };
-  }, [suggestions]);
+function carriedClasses(suggestions: readonly SelectorSuggestion[]): CarriedClasses {
+  const names = suggestions.filter((suggestion) => suggestion.kind === 'class').map((suggestion) => suggestion.selector.slice(1));
+  return { names, unwritten: selectedUnwrittenClasses(names) };
 }
 
 /**
@@ -663,7 +685,7 @@ function bySection(rows: readonly ClassRow<RankedSuggestion>[]): readonly ClassR
   return grouped;
 }
 
-/** A suggestion row, with the positions in its selector the query matched. */
+/** A suggestion row, with the positions in its shown text (`dotless`) the query matched. */
 export type RankedSuggestion = SelectorSuggestion & {
   readonly hits: readonly number[];
   /** The element's own token, or a class found elsewhere in the project. */
@@ -701,290 +723,8 @@ function dotless(suggestion: SelectorSuggestion): string {
   return suggestion.selector.startsWith('.') ? suggestion.selector.slice(1) : suggestion.selector;
 }
 
-// Matched positions are in the dotless text; the row shows the dot, so they shift by one.
-function withHits(suggestion: SelectorSuggestion, origin: RankedSuggestion['origin'], indexes: readonly number[]): RankedSuggestion {
-  const offset = suggestion.selector.startsWith('.') ? 1 : 0;
-  return { ...suggestion, origin, hits: indexes.map((index) => index + offset) };
-}
-
-// The chips, with the add field (children) inline after the last one, wrapping to a
-// row of its own only when the last row has no room left. It never stands between
-// two chips: see SelectorPicker.
-export function SelectorChips({
-  chipsRef,
-  entries,
-  activeSelector,
-  busy,
-  onSelect,
-  onDeselect,
-  onRemove,
-  inline,
-  children,
-}: {
-  /** The row's element, where a removal finds the neighbouring chip to focus. */
-  chipsRef?: React.RefObject<HTMLDivElement> | undefined;
-  entries: readonly ClassifiedSelector[];
-  /** The style attribute's chip, after every selector: it outranks them all. */
-  inline?: InlineChip | undefined;
-  activeSelector: string;
-  busy: boolean;
-  onSelect: (selector: string) => void;
-  onDeselect: () => void;
-  /** Delete or Backspace on a chip: take what it stands for off the element. */
-  onRemove?: (entry: ClassifiedSelector) => void;
-  children?: React.ReactNode;
-}) {
-  // A ::before or ::after row keeps its pick (useTypedSelector), so its chip has no
-  // deselect to offer.
-  const deselectable = usePseudoTarget() === undefined;
-  return (
-    <div ref={chipsRef} className="embed-editor_selector-chips">
-      {entries.map((entry) => (
-        <SelectorChip
-          key={entry.selector.key}
-          entry={entry}
-          activeSelector={activeSelector}
-          busy={busy}
-          deselectable={deselectable}
-          onSelect={onSelect}
-          onDeselect={onDeselect}
-          onRemove={onRemove}
-        />
-      ))}
-      {inline === undefined ? undefined : <InlineStyleChip chip={inline} busy={busy} />}
-      {children === undefined ? undefined : <div className="embed-editor_selector-caret-slot">{children}</div>}
-    </div>
-  );
-}
-
-// One chip. A chip whose text the well cuts off shows the whole selector in the app's
-// tooltip after the panel's usual rest (useHoverTip, which also drops it on a press, a
-// key, a scroll or the pointer moving off). A chip showing all its text keeps the
-// native title: there is nothing more to read, only the hint.
-function SelectorChip({
-  entry,
-  activeSelector,
-  busy,
-  deselectable,
-  onSelect,
-  onDeselect,
-  onRemove,
-}: {
-  readonly entry: ClassifiedSelector;
-  readonly activeSelector: string;
-  readonly busy: boolean;
-  readonly deselectable: boolean;
-  readonly onSelect: (selector: string) => void;
-  readonly onDeselect: () => void;
-  readonly onRemove: ((entry: ClassifiedSelector) => void) | undefined;
-}) {
-  const translate = useTranslate();
-  const selectorText = entry.selector;
-  const active = selectorsMatch(selectorText.text, activeSelector);
-  const state: ChipState = { active, dimmed: selectorText.inContext === false, deselectable, menu: chipClassNames(selectorText.text) !== undefined };
-  // Nested rules show their nesting (`.hero { .title }`); selection/matching
-  // still uses the resolved selector (sel.text).
-  const label = selectorText.display ?? selectorText.text;
-  const [truncated, setTruncated] = useState(false);
-  const classes = chipClassNames(selectorText.text);
-  const [renaming, setRenaming] = useState(false);
-  const menu = useMenuTrigger();
-  const { ref, hoverProps, hide, tip } = useHoverTip<HTMLButtonElement>(<SelectorChipTip label={label} hint={chipHint(entry, state, translate)} />);
-  const name = classes?.at(-1);
-  const openMenu = (): void => {
-    if (!active) {
-      onSelect(selectorText.text);
-    }
-    menu.toggle();
-  };
-  if (renaming && classes !== undefined && name !== undefined) {
-    return (
-      <ClassRenameField
-        name={name}
-        onClose={() => setRenaming(false)}
-        onRename={(to) => {
-          void getHost()
-            .renameClass?.(name, to)
-            .then((outcome) => {
-              // The chip renamed is the one being worked on; a refusal is the host's to say.
-              if (outcome.tag === 'applied') {
-                onSelect(renamedSelector(classes, to));
-              }
-            });
-        }}
-      />
-    );
-  }
-  return (
-    <>
-      <button
-        ref={ref}
-        type="button"
-        className={chipClassName(entry, state)}
-        data-selector-key={entry.selector.key}
-        disabled={busy}
-        aria-pressed={active}
-        aria-haspopup={classes === undefined ? undefined : 'menu'}
-        aria-expanded={classes === undefined ? undefined : menu.open}
-        aria-label={selectorAccessibleLabel(entry, label)}
-        onMouseEnter={(event) => {
-          // Measured here: the well's width and the chip's text both change under it.
-          // The text's own box is what cuts it (embedEditor.css).
-          const text = event.currentTarget.firstElementChild;
-          const cut = text !== null && chipTruncated(text);
-          setTruncated(cut);
-          if (cut) {
-            hoverProps.onMouseEnter?.();
-          }
-        }}
-        onMouseLeave={hoverProps.onMouseLeave}
-        // A class chip picks its class; its chevron, or a click once picked, opens its menu,
-        // so a second click never quietly drops the pick. Any other chip, which has no menu,
-        // is left by clicking it again (show all winners read-only).
-        onClick={() => {
-          // Also stops a rest still running: its tip would open over the new pick.
-          hide();
-          if (!active) {
-            onSelect(selectorText.text);
-          } else if (classes !== undefined) {
-            openMenu();
-          } else if (deselectable) {
-            onDeselect();
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'Delete' && event.key !== 'Backspace') {
-            return;
-          }
-          // Kept from the app's Delete shortcut, which would delete the element.
-          event.preventDefault();
-          event.stopPropagation();
-          // A held key repeats: the first press removes this chip and moves the focus
-          // to its neighbour, which a repeat must not take as well.
-          if (event.repeat) {
-            return;
-          }
-          onRemove?.(entry);
-        }}
-        data-tooltip={truncated ? undefined : chipTitle(label, entry, state, translate)}
-      >
-        {/* The chip cuts from the start, so chips sharing a long prefix differ where
-            they can be read. The whole selector stays here as text; embedEditor.css says how. */}
-        <span className="embed-editor_selector-chip-text">
-          <bdi dir="ltr">{label}</bdi>
-        </span>
-        {classes === undefined ? undefined : (
-          // Not a control of its own: the keyboard opens the menu with Enter on the picked chip.
-          <span
-            className="embed-editor_selector-chip-menu"
-            aria-hidden="true"
-            onClick={(event) => {
-              event.stopPropagation();
-              hide();
-              openMenu();
-            }}
-          >
-            <ChevronDownIcon size={10} />
-          </span>
-        )}
-      </button>
-      {classes === undefined || !menu.open ? undefined : (
-        <Menu
-          open={menu.open}
-          anchor={ref.current ?? undefined}
-          label={translate('styleModel.embed.picker.menu.label', { name: label })}
-          widthPxMin={180}
-          onClose={menu.close}
-          entries={classMenuEntries(
-            {
-              onRename: () => {
-                // The field takes the chip's place and the menu with it, before the menu could say it closed.
-                menu.close();
-                setRenaming(true);
-              },
-              onDuplicate: () => {
-                void getHost()
-                  .duplicateClass?.(classes)
-                  .then((outcome) => {
-                    if (outcome.tag === 'applied') {
-                      onSelect(renamedSelector(classes, outcome.name));
-                    }
-                  });
-              },
-              onRemove: () => onRemove?.(entry),
-              onShowAll: deselectable ? onDeselect : undefined,
-            },
-            translate,
-          )}
-        />
-      )}
-      {tip}
-    </>
-  );
-}
-
-/** Whether a chip's text runs past its box, where the ellipsis cuts it. */
-export function chipTruncated(text: Pick<Element, 'scrollWidth' | 'clientWidth'>): boolean {
-  return text.scrollWidth > text.clientWidth;
-}
-
-// The whole selector as code, and what a click does on a line of its own.
-function SelectorChipTip({ label, hint }: { readonly label: string; readonly hint: string | undefined }): ReactNode {
-  return (
-    <>
-      <CodeInline text={label} language="css" className="embed-editor_selector-tip-code" />
-      {hint === undefined ? undefined : <div className="u-prop-tip-note">{hint}</div>}
-    </>
-  );
-}
-
-export interface ChipState {
-  readonly active: boolean;
-  readonly dimmed: boolean;
-  /** False where a click on the active chip keeps the pick. */
-  readonly deselectable?: boolean;
-  /** Whether a click on the active chip opens a class menu instead. */
-  readonly menu?: boolean;
-}
-
-export function chipClassName(entry: ClassifiedSelector, state: ChipState): string {
-  return [
-    'embed-editor_selector-chip',
-    `is-${entry.kind}`,
-    state.active && 'is-active',
-    entry.selector.pending && 'is-pending',
-    entry.selector.inComponentMarkup === true && 'is-component',
-    entry.selector.fromInstance === true && 'is-instance',
-    entry.global && 'is-global',
-    entry.inherited && 'is-inherited',
-    state.dimmed && 'is-dimmed',
-  ]
-    .filter(Boolean)
-    .join(' ');
-}
-
-export function chipTitle(label: string, entry: ClassifiedSelector, state: ChipState, translate: Translator = ENGLISH_TRANSLATE): string {
-  const hint = chipHint(entry, state, translate);
-  return hint === undefined ? label : `${label} — ${hint}`;
-}
-
-/** What a chip says beyond its selector: what a click does, or why it reads as it does. */
-export function chipHint(entry: ClassifiedSelector, state: ChipState, translate: Translator = ENGLISH_TRANSLATE): string | undefined {
-  if (state.active && state.menu === true) {
-    return translate('styleModel.embed.picker.chipMenu');
-  }
-  if (state.active) {
-    return state.deselectable === false ? undefined : translate('styleModel.embed.picker.chipDeselect');
-  }
-  if (state.dimmed) {
-    return translate('styleModel.embed.picker.chipOtherQuery');
-  }
-  // A class the instance passed in says so: it is the page's class, and its rule
-  // is written there rather than into the component (model/instanceClasses.ts).
-  if (entry.selector.fromInstance === true) {
-    return entry.selector.pending ? translate('styleModel.embed.picker.chipInstancePending') : translate('styleModel.embed.picker.chipInstance');
-  }
-  return entry.selector.pending ? translate('styleModel.embed.picker.chipPending') : undefined;
+function withHits(suggestion: SelectorSuggestion, origin: RankedSuggestion['origin'], hits: readonly number[]): RankedSuggestion {
+  return { ...suggestion, origin, hits };
 }
 
 export interface AddSelectorState {
@@ -1035,7 +775,7 @@ export function SelectorAddField({
         ref={inputRef}
         className="u-input embed-editor_selector-add"
         value={draft}
-        placeholder={translate('styleModel.embed.picker.addPlaceholder', { example: '.card:hover' })}
+        placeholder={translate('styleModel.embed.picker.addPlaceholder', { example: 'card:hover' })}
         spellCheck={false}
         disabled={busy}
         tabIndex={inTabOrder ? 0 : -1}
@@ -1043,14 +783,11 @@ export function SelectorAddField({
         aria-expanded={showList}
         aria-autocomplete="list"
         aria-invalid={add.refusal || undefined}
-        // Focusing the add field clears the active pick — you're composing a new
-        // selector, so the panel drops back to showing all winners read-only. Stash
-        // the previously-active selector to restore if you leave without adding one.
+        // What is styled stays as it is while a class is typed: leaving without one changes nothing.
         onFocus={onFocus}
         // On blur the half-typed selector is abandoned: clicking away from it is
         // not a way of adding one (Enter and the suggestion list are), and text
-        // left sitting in a field without its caret reads as applied. Clear it and
-        // re-select whatever was active before focus.
+        // left sitting in a field without its caret reads as applied, so it is cleared.
         onBlur={onBlur}
         onChange={(event) => {
           add.setDraft(event.target.value);
@@ -1082,12 +819,12 @@ export function selectorKeyDown(event: ReactKeyboardEvent<HTMLInputElement>, add
   const { highlight, list, showList } = add;
   if (event.key === 'ArrowRight' && add.draft === '') {
     // → in the empty box starts a class in the parent's naming scheme:
-    // `.stat_card_` from a parent's `stat_card_title` (classPrefix.ts).
+    // `stat_card_` from a parent's `stat_card_title` (classPrefix.ts).
     const host = getHost();
     const prefix = parentClassPrefix(host.nodes, host.selectedId);
     if (prefix !== undefined) {
       event.preventDefault();
-      add.setDraft(prefix);
+      add.setDraft(prefix.replace(/^\./, ''));
       add.setOpen(true);
       add.setHighlight(-1);
     }
@@ -1116,7 +853,7 @@ export function selectorKeyDown(event: ReactKeyboardEvent<HTMLInputElement>, add
     const pick = classRowMatch(list, highlight);
     if (showList && pick) {
       event.preventDefault();
-      add.setDraft(pick.selector);
+      add.setDraft(typedForm(pick.selector));
       add.setHighlight(-1);
     }
   } else if (event.key === 'Escape' && add.open) {
@@ -1124,6 +861,12 @@ export function selectorKeyDown(event: ReactKeyboardEvent<HTMLInputElement>, add
     add.setOpen(false);
     add.setHighlight(-1);
   }
+}
+
+// A suggestion as it would be typed: a class by its name, unless that name would be read as a tag.
+function typedForm(selector: string): string {
+  const name = selector.replace(/^\./, '');
+  return typedSelectorText(name, selectedElementTag()) === selector ? name : selector;
 }
 
 // Outside the well's box — a view option, not one of the selectors. Always here, even
@@ -1379,7 +1122,7 @@ function SelectorRowLabel({ row, carried }: { readonly row: ClassRow<RankedSugge
   return (
     <>
       <span className={`embed-editor_suggest-sel is-${suggestion.kind}`}>
-        {fuzzySegments(suggestion.selector, suggestion.hits).map((segment, index) =>
+        {fuzzySegments(dotless(suggestion), suggestion.hits).map((segment, index) =>
           segment.hit ? (
             <mark key={index} className="embed-editor_suggest-hit">
               {segment.text}

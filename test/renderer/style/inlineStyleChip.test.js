@@ -247,7 +247,7 @@ function well(inlineChip) {
   return renderToStaticMarkup(
     React.createElement(model.SelectorPicker, {
       selectors: [{ text: '.card', specificity: [0, 1, 0], state: '', simple: true, key: '.card', fromComponent: false }],
-      suggestions: [],
+      suggestions: [{ selector: '.card', kind: 'class' }],
       activeSelector: '',
       activePicked: false,
       busy: false,
@@ -263,7 +263,7 @@ function well(inlineChip) {
 test('the well draws the chip after the last selector, and only when given one', () => {
   assert.equal(well(undefined).includes('is-inline'), false);
   const markup = well({ state: 'editable', active: false, onSelect: () => undefined, onDeselect: () => undefined, onClear: () => undefined });
-  assert.ok(markup.indexOf('.card') < markup.indexOf('Inline styles'), 'the chip ends the list');
+  assert.ok(markup.indexOf('>card<') < markup.indexOf('Inline styles'), 'the chip ends the list');
   assert.match(markup, /Inline styles options/);
   // Code has nothing to clear from here: no menu.
   const code = well({ state: 'code', active: false, onSelect: () => undefined, onDeselect: () => undefined, onClear: undefined });

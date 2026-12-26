@@ -13,7 +13,7 @@ import { isDataBound } from '../../editor/bindings';
 import { thenBranch } from '../../editor/branches';
 import { canvasEventSelectsSource, type CanvasEventRequest } from '../../editor/canvasClick';
 import { nodeAtPath } from '../../editor/editorTree';
-import { classLabel, elementLabel } from '../../editor/classNames';
+import { elementLabel } from '../../editor/classNames';
 import type { OverlayInfo } from '../../features/preview/PreviewOverlays';
 import type { PreviewCrumb } from '../../features/preview/PreviewToolbar';
 import type { SpacingHover } from '../../features/preview/PreviewOverlays';
@@ -204,7 +204,7 @@ export function useCanvasNotices(
       return fromSource;
     }
     const live = liveClassesById?.get(node.id)?.[0];
-    return live === undefined ? fromSource : classLabel(live);
+    return live ?? fromSource;
   };
   return { editedRel, liveClassesById, liveLabel, onCanvasNotice, onPreviewReload };
 }

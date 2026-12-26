@@ -21,6 +21,7 @@ require('../../helpers/separateClasses.js');
 const timers = require('node:timers');
 const { mountStylePanel, press, key, fieldRow, seededRandom } = require('../../helpers/stylePanelHarness.js');
 const { pollUntil } = require('../../helpers/waitFor.js');
+const { activeSelector } = require('../../helpers/inheritanceList.js');
 
 const CSS = [
   ':root { --display-font-family: "Inter", sans-serif; --display-font-weight: 600; --text-size: 3rem; --tracking: 0.02em; --brand: #0059ff; }',
@@ -68,13 +69,12 @@ async function panelEvents(panel, { seed }) {
   await panel.data('the late queries are answered', () => panel.bridge.release({ order: 'fifo' }));
   await panel.data('the page adds a class that moves the default pick', () => panel.setPageClasses('n2', ['is-ready', 'heading']));
   // The rematch lands when it lands: a loaded runner took longer than the 100 ms once waited here (1.4.12, macOS),
-  // so wait on the active chip (a bounded poll, test/helpers/waitFor.js) and read it after.
-  const activeChips = () => [...panel.container.querySelectorAll('.embed-editor_selector-chip.is-active')].map((chip) => chip.textContent);
+  // so wait on the styled selector (a bounded poll, test/helpers/waitFor.js) and read it after.
+  const active = () => activeSelector(panel.container);
   await panel.data('the rematch is answered', () =>
-    pollUntil({ what: 'the default pick to move to .is-ready', read: () => activeChips().join(','), until: (active) => active === '.is-ready' }),
+    pollUntil({ what: 'the default pick to move to .is-ready', read: active, until: (selector) => selector === '.is-ready' }),
   );
-  const picked = activeChips();
-  assert.deepEqual(picked, ['.is-ready'], 'the default pick moved, with no one pressing anything');
+  assert.equal(active(), '.is-ready', 'the default pick moved, with no one pressing anything');
   await panel.data('a scroll that moves nothing', () => panel.container.dispatchEvent(new panel.window.Event('scroll')));
   await panel.data('focus leaves and returns', () => {
     panel.window.dispatchEvent(new panel.window.Event('blur'));

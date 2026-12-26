@@ -206,6 +206,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, {categories} 선택자',
   'styleModel.embed.picker.addLabel': '선택자 추가',
   'styleModel.embed.picker.addPlaceholder': '선택자 추가(예: {example})',
+  'styleModel.embed.picker.allTag': '모든 {tag}', // review
+  'styleModel.embed.picker.back': '뒤로', // review
   'styleModel.embed.picker.chipDeselect': '클릭하여 선택 해제',
   'styleModel.embed.picker.chipInstance': '이 인스턴스에서',
   'styleModel.embed.picker.chipInstancePending': '이 인스턴스에서, 아직 스타일 없음',
@@ -222,6 +224,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': '상속된 스타일 숨기기({count})',
   'styleModel.embed.picker.hideInheritedPending': '상속된 스타일 숨기기',
   'styleModel.embed.picker.hideInheritedTip': '이 요소가 일치하는 부모나 상위 요소 안에 있어서 적용되는 선택자',
+  'styleModel.embed.picker.inheritance': '상속', // review
+  'styleModel.embed.picker.inheriting': { other: '선택자 {count}개 상속' }, // review
   'styleModel.embed.picker.kind.attribute': '속성',
   'styleModel.embed.picker.kind.class': '클래스',
   'styleModel.embed.picker.kind.combo': '콤보 클래스', // review
@@ -247,6 +251,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': '없음', // review
   'styleModel.embed.picker.state.title': '상태', // review
   'styleModel.embed.picker.suggestions': '선택자 제안',
+  'styleModel.embed.picker.title': '스타일 선택자', // review
   'styleModel.embed.picker.typeToCreate': '입력하여 새 클래스 만들기', // review
   'styleModel.embed.picker.typeToCreateCombo': '입력하여 새 콤보 클래스 만들기', // review
   'styleModel.embed.query.add': '추가',

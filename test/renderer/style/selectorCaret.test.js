@@ -94,7 +94,8 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
     unobserve() {}
     disconnect() {}
   };
-  const stored = new Map();
+  // Each class on its own: what a removal does to a combo is in selectorBox.test.js.
+  const stored = new Map([['stacki.styleEditor.separateClasses', 'on']]);
   global.localStorage = { getItem: (key) => stored.get(key), setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) };
   global.MutationObserver = dom.window.MutationObserver;
   global.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
@@ -385,7 +386,7 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
     chipKeys: new Set(),
   });
   check('the field finds .button-primary from btnprim', ranked.length === 1 && ranked[0].selector === '.button-primary', JSON.stringify(ranked));
-  check('with hits shifted past the dot', ranked[0]?.hits[0] === 1, JSON.stringify(ranked[0]?.hits));
+  check('with hits in the name it is shown by', ranked[0]?.hits[0] === 0, JSON.stringify(ranked[0]?.hits));
   const dotted = bundle.rankedSuggestions({ query: '.hrtit', own: [], projectClasses: ['hero_title'], chipKeys: new Set() });
   check('a typed dot is optional', dotted[0]?.selector === '.hero_title');
   const empty = bundle.rankedSuggestions({ query: '', own: [{ selector: '.a', kind: 'class' }], projectClasses: ['zzz'], chipKeys: new Set() });
@@ -415,7 +416,7 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
     },
   });
   const chip = (text) => ({ key: text, text, specificity: [0, 1, 0], state: '', simple: true, fromComponent: false });
-  const CHIPS = [chip('h1'), chip('.hero_title'), chip('.text-style-h1'), chip('[data-foo]')];
+  const CHIPS = [chip('h1'), chip('.hero_title'), chip('.lead'), chip('.text-style-h1'), chip('[data-foo]')];
   const root = createRoot(document.getElementById('root'));
   await act(async () => {
     root.render(
@@ -462,7 +463,7 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   check('a click between .hero_title and .text-style-h1 opens the field', input() !== null);
   check('with the field after the last chip, not in that gap', fieldAtEnd(), slot()?.outerHTML);
   check('and not the narrow, between-chips kind', document.querySelector('.embed-editor_selector-field')?.classList.contains('is-between') === false);
-  check('with its normal placeholder', input()?.getAttribute('placeholder') === 'Add a selector (e.g. .card:hover)');
+  check('with its normal placeholder', input()?.getAttribute('placeholder') === 'Add a selector (e.g. card:hover)');
   check('and the input focused', document.activeElement === input());
   await act(async () => {
     well.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, clientX: 2, clientY: 10 }));
@@ -489,21 +490,19 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   await key(input(), 'Enter');
   check('a name typed without a dot is added as a class', added.at(-1)?.selector === '.developer_wrap', JSON.stringify(added));
   await key(input(), 'Backspace');
-  check('Backspace with nothing typed takes off the last chip', same(removedAttributes, ['data-foo']), JSON.stringify(removedAttributes));
-  // The host took [data-foo] off: the chips follow, and Backspace reaches the class before it.
-  const remaining = CHIPS.filter((entry) => entry.text !== '[data-foo]');
+  check('Backspace with nothing typed takes off the last class', same(removedClasses, ['text-style-h1']), JSON.stringify(removedClasses));
+  // The host took .text-style-h1 off: the chips follow, and Backspace reaches the class before it.
+  const remaining = CHIPS.filter((entry) => entry.text !== '.text-style-h1');
   await act(async () => {
     root.render(React.createElement(SelectorPickerHarness, { React, SelectorPicker: bundle.SelectorPicker, selectors: remaining, onAdd: () => {} }));
   });
   await key(input(), 'Backspace');
-  check('Backspace again takes off the class that is now last', same(removedClasses, ['text-style-h1']), JSON.stringify(removedClasses));
+  check('Backspace again takes off the class that is now last', same(removedClasses, ['text-style-h1', 'lead']), JSON.stringify(removedClasses));
   await key(input(), 'Delete');
-  check('Delete in the field takes nothing: nothing is after the caret', same(removedClasses, ['text-style-h1']), JSON.stringify(removedClasses));
-  await key(chipElements()[1], 'Delete');
-  check('Delete on a class chip takes the class off', same(removedClasses, ['text-style-h1', 'hero_title']), JSON.stringify(removedClasses));
-  const before = removedClasses.length + removedAttributes.length;
+  check('Delete in the field takes nothing: nothing is after the caret', same(removedClasses, ['text-style-h1', 'lead']), JSON.stringify(removedClasses));
   await key(chipElements()[0], 'Delete');
-  check('Delete on a tag chip removes nothing', removedClasses.length + removedAttributes.length === before);
+  check('Delete on a class chip takes the class off', same(removedClasses, ['text-style-h1', 'lead', 'hero_title']), JSON.stringify(removedClasses));
+  check('nothing but classes is ever taken off from the box', removedAttributes.length === 0, JSON.stringify(removedAttributes));
   await act(async () => {
     well.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, clientX: 500, clientY: 60 }));
   });
@@ -532,7 +531,7 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
       second.render(
         React.createElement(bundle.SelectorPicker, {
           selectors,
-          suggestions: [],
+          suggestions: classSuggestions(selectors),
           activeSelector,
           activePicked: false,
           busy: false,
@@ -546,12 +545,12 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   await renderList(LIST_CHIPS, '.is-open');
   const labels = () => chipElements().map((element) => element.textContent);
   const chipNamed = (text) => chipElements().find((element) => element.textContent === text);
-  chipNamed('.is-open').focus();
+  chipNamed('is-open').focus();
   await act(async () => {
-    chipNamed('.is-open').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
+    chipNamed('is-open').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
   });
   check('Delete on the active chip asks once', same(asked, ['is-open']), JSON.stringify(asked));
-  check('and the chip goes before the host answers', same(labels(), ['.card', '.is-wide']), JSON.stringify(labels()));
+  check('and the chip goes before the host answers', same(labels(), ['card', 'is-wide']), JSON.stringify(labels()));
   await act(async () => {
     document.activeElement?.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Delete', repeat: true, bubbles: true, cancelable: true }));
   });
@@ -561,22 +560,22 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
     await Promise.resolve();
   });
   check('the neighbour after it takes the selection', selected.at(-1) === '.is-wide', JSON.stringify(selected));
-  check('and the focus, so the next Delete keeps going', document.activeElement === chipNamed('.is-wide'), document.activeElement?.outerHTML);
+  check('and the focus, so the next Delete keeps going', document.activeElement === chipNamed('is-wide'), document.activeElement?.outerHTML);
   const status = () => document.querySelector('[role="status"][aria-live="polite"]')?.textContent;
-  check('the removal is announced', status() === 'Removed .is-open', status());
+  check('the removal is announced', status() === 'Removed is-open', status());
   // The list catches up (the source no longer names it): nothing is left hidden.
   await renderList([chip('.card'), chip('.is-wide')], '.is-wide');
-  check('and once the list catches up it stays gone', same(labels(), ['.card', '.is-wide']), JSON.stringify(labels()));
+  check('and once the list catches up it stays gone', same(labels(), ['card', 'is-wide']), JSON.stringify(labels()));
   answer = { tag: 'refused', message: 'no' };
   await act(async () => {
-    chipNamed('.card').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+    chipNamed('card').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
   });
-  check('Backspace on a chip removes it too', same(asked, ['is-open', 'card']) && same(labels(), ['.is-wide']), JSON.stringify({ asked, labels: labels() }));
+  check('Backspace on a chip removes it too', same(asked, ['is-open', 'card']) && same(labels(), ['is-wide']), JSON.stringify({ asked, labels: labels() }));
   await act(async () => {
     release();
     await Promise.resolve();
   });
-  check('a refused removal puts the chip back where it was', same(labels(), ['.card', '.is-wide']), JSON.stringify(labels()));
+  check('a refused removal puts the chip back where it was', same(labels(), ['card', 'is-wide']), JSON.stringify(labels()));
   await act(async () => second.unmount());
 
   if (failures.length) {
@@ -589,11 +588,16 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   process.exit(1);
 });
 
+// The element's own classes, as the panel names them beside the selectors that match it.
+function classSuggestions(selectors) {
+  return selectors.filter(({ text }) => text.startsWith('.')).map(({ text }) => ({ selector: text, kind: 'class' }));
+}
+
 // The picker with the props a test does not vary.
 function SelectorPickerHarness({ React, SelectorPicker, selectors, onAdd }) {
   return React.createElement(SelectorPicker, {
     selectors,
-    suggestions: [],
+    suggestions: classSuggestions(selectors),
     activeSelector: '',
     activePicked: false,
     busy: false,

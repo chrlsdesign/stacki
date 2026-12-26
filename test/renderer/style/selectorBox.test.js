@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const { listedSelectors, pickSelector, styledSelectors } = require('../../helpers/inheritanceList.js');
 const { waitFor } = require('../../helpers/waitFor.js');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
@@ -21,9 +22,10 @@ require('esbuild').buildSync({
   stdin: {
     contents: `
       export { SelectorPicker } from './src/features/style/embed/SelectorPicker'
+      export { selectorLabel, selectorPieces, withoutClass } from './src/features/style/model/selectorPieces'
       export { hasSwitchableState, selectorStateOf, withSelectorState } from './src/features/style/model/selectorState'
       export { saveSeparateClasses } from './src/features/style/model/toolPreferences'
-      export { setHost } from './src/features/style/model/host'
+      export { getHost, setHost } from './src/features/style/model/host'
       export { classSwap, copyName } from './src/app/state/appClassMenu'
     `,
     resolveDir: ROOT,
@@ -88,7 +90,8 @@ test.afterEach(async () => {
 
 const PROJECT = ['button', 'card', 'is-dark', 'second'];
 
-async function mount({ chips, classes, tag = 'div', active = chips.at(-1) ?? '' }) {
+async function mount({ chips, classes: classesAtFirst, tag = 'div', active = chips.at(-1) ?? '' }) {
+  let classes = classesAtFirst;
   const asked = [];
   const record =
     (name, answer) =>
@@ -96,19 +99,31 @@ async function mount({ chips, classes, tag = 'div', active = chips.at(-1) ?? '' 
       asked.push([name, ...input]);
       return answer(...input);
     };
+  const nodes = () => [{ id: 'n1', kind: 'element', name: tag, props: { class: { type: 'string', value: classes.join(' ') } }, children: [] }];
+  const setClasses = (next) => {
+    classes = next;
+    box.setHost({ ...box.getHost(), nodes: nodes() });
+  };
   box.setHost({
     projectClasses: PROJECT,
     selectedId: 'n1',
-    nodes: [{ id: 'n1', kind: 'element', name: tag, props: { class: { type: 'string', value: classes.join(' ') } }, children: [] }],
-    renameClass: record('rename', () => ({ tag: 'applied' })),
-    duplicateClass: record('duplicate', (names) => ({ tag: 'applied', name: `${names.at(-1)}-copy` })),
+    nodes: nodes(),
+    renameClass: record('rename', (from, to) => {
+      setClasses(classes.map((name) => (name === from ? to : name)));
+      return { tag: 'applied' };
+    }),
+    duplicateClass: record('duplicate', (names) => {
+      const name = `${names.at(-1)}-copy`;
+      setClasses(classes.map((each) => (each === names.at(-1) ? name : each)));
+      return { tag: 'applied', name };
+    }),
     removeClass: record('remove', () => ({ tag: 'applied' })),
   });
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
   let picked = active;
-  const chip = (text) => ({ key: text, text, specificity: [0, 1, 0], state: '', simple: true, fromComponent: false, inContext: true });
+  const chip = (text) => ({ key: text, text, specificity: [0, text.split('.').length - 1, 0], state: '', simple: true, fromComponent: false, inContext: true });
   const repaint = () => root.render(picker());
   const picker = () =>
     React.createElement(box.SelectorPicker, {
@@ -142,8 +157,16 @@ async function mount({ chips, classes, tag = 'div', active = chips.at(-1) ?? '' 
     });
   const press = (element, key) => act(async () => element.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
   return {
+    container,
     asked,
     picked: () => picked,
+    // The box's classes, `*` on those being styled.
+    names: () =>
+      [...container.querySelectorAll('button.embed-editor_selector-chip')].map(
+        (chip) => `${chip.textContent}${chip.classList.contains('is-active') ? '*' : ''}`,
+      ),
+    header: () => [...container.querySelector('.embed-editor_class-head').children].map((part) => part.textContent).join(' / '),
+    back: () => container.querySelector('.embed-editor_class-back'),
     chipOf,
     click,
     type,
@@ -183,9 +206,9 @@ test('an empty box on an element with a class: a new combo class first, then wha
     '# HTML tag',
     'div | tag',
     '# Existing classes',
-    '.button | class',
-    '.is-dark | class',
-    '.second | class',
+    'button | class',
+    'is-dark | class',
+    'second | class',
   ]);
 });
 
@@ -207,9 +230,9 @@ test('typing: a new name is a combo class, a name that exists is a class', async
   const well = await mount({ chips: ['.card'], classes: ['card'] });
   await well.openWell();
   await well.type(well.field(), 'sec');
-  assert.deepEqual(well.list(), ['# New combo class', 'Create sec | combo class', '# Existing classes', '.second | class']);
+  assert.deepEqual(well.list(), ['# New combo class', 'Create sec | combo class', '# Existing classes', 'second | class']);
   await well.type(well.field(), 'second');
-  assert.deepEqual(well.list(), ['# Existing classes', '.second | class'], 'nothing offers to create it again');
+  assert.deepEqual(well.list(), ['# Existing classes', 'second | class'], 'nothing offers to create it again');
   await well.press(well.field(), 'Enter');
   assert.deepEqual(well.asked, [['add', '.second']]);
   // A utility joins no combo, so it is a class even here.
@@ -217,14 +240,11 @@ test('typing: a new name is a combo class, a name that exists is a class', async
   assert.equal(well.list()[1], 'Create u-new | class');
 });
 
-test('a second click on a class chip opens its menu and keeps the pick', async () => {
+test('a click on a class chip opens its menu and keeps the pick', async () => {
   box.saveSeparateClasses('off');
   const well = await mount({ chips: ['.card', '.card.is-dark'], classes: ['card', 'is-dark'] });
-  await well.click(well.chipOf('.card'));
-  assert.equal(well.picked(), '.card');
-  assert.equal(well.menuOpen(), false, 'the first click only picks');
-  await well.click(well.chipOf('.card'));
-  assert.equal(well.picked(), '.card');
+  await well.click(well.chipOf('card'));
+  assert.equal(well.picked(), '.card.is-dark', 'what is styled is chosen in the Inheriting list');
   await well.click(well.menuRow('Show all styles'));
   assert.equal(well.picked(), '');
 });
@@ -240,7 +260,7 @@ test('the menu renames, duplicates and removes the class the chip stands for', a
     global.IS_REACT_ACT_ENVIRONMENT = true;
     await act(async () => chevron(text).dispatchEvent(new window.MouseEvent('click', { bubbles: true })));
   };
-  await clickChevron('.card.is-dark');
+  await clickChevron('is-dark');
   await well.click(well.menuRow('Rename class'));
   assert.equal(well.renameField().value, 'is-dark', 'a combo renames the class it adds');
   await well.type(well.renameField(), '1bad');
@@ -251,21 +271,21 @@ test('the menu renames, duplicates and removes the class the chip stands for', a
   assert.deepEqual(well.asked.at(-1), ['rename', 'is-dark', 'is-night']);
   assert.equal(well.picked(), '.card.is-night');
 
-  await clickChevron('.card');
+  await clickChevron('card');
   await well.click(well.menuRow('Rename class'));
   await well.type(well.renameField(), 'tile');
   await well.press(well.renameField(), 'Escape');
   assert.equal(well.renameField() ?? undefined, undefined);
   assert.equal(well.asked.length, 1, 'Escape renames nothing');
 
-  await clickChevron('.card.is-dark');
+  await clickChevron('is-night');
   await well.click(well.menuRow('Duplicate class'));
-  assert.deepEqual(well.asked.at(-1), ['duplicate', ['card', 'is-dark']]);
-  assert.equal(well.picked(), '.card.is-dark-copy');
+  assert.deepEqual(well.asked.at(-1), ['duplicate', ['card', 'is-night']]);
+  assert.equal(well.picked(), '.card.is-night-copy');
 
-  await clickChevron('.card.is-dark');
+  await clickChevron('is-night-copy');
   await well.click(well.menuRow('Remove class'));
-  assert.deepEqual(well.asked.at(-1), ['remove', 'is-dark']);
+  assert.deepEqual(well.asked.at(-1), ['remove', 'is-night-copy']);
 });
 
 test('the States menu switches the picked class’s state and names it', async () => {
@@ -306,4 +326,71 @@ test('a duplicate takes a free name and the class’s own place on the element',
     'class:list': { type: 'expr', value: "['card-copy', on && 'card-copy']" },
   });
   assert.equal(box.classSwap({ class: { type: 'expr', value: 'names' } }, rename), undefined, 'a computed class cannot be swapped');
+});
+
+test('the Inheriting list goes from the tag down through each step of the combo, and picks what is styled', async () => {
+  box.saveSeparateClasses('off');
+  const well = await mount({ chips: ['.card', '.card.is-dark.wide'], classes: ['card', 'is-dark', 'wide'] });
+  assert.equal(well.header(), 'Style selector / Inheriting 1 selector', 'only the steps with styles count');
+  assert.deepEqual(await listedSelectors(well.container, act), ['div', '.card', '.card.is-dark', '.card.is-dark.wide']);
+  assert.deepEqual(await styledSelectors(well.container, act), ['.card', '.card.is-dark.wide']);
+  assert.deepEqual(well.names(), ['card*', 'is-dark*', 'wide*'], 'each class once');
+
+  await pickSelector(well.container, act, '.card.is-dark');
+  assert.equal(well.picked(), '.card.is-dark');
+  assert.deepEqual(well.names(), ['card*', 'is-dark*'], 'a parent shows only its own classes');
+  await pickSelector(well.container, act, '.card');
+  assert.deepEqual(well.names(), ['card*']);
+  assert.equal(well.header(), 'Back / Inheritance', 'the first class inherits nothing here');
+  await well.click(well.back());
+  assert.equal(well.picked(), '.card.is-dark.wide');
+  assert.deepEqual(well.names(), ['card*', 'is-dark*', 'wide*']);
+
+  await pickSelector(well.container, act, 'div');
+  assert.deepEqual(well.names(), []);
+  assert.equal(well.container.querySelector('.embed-editor_selector-well .embed-editor_pieces').textContent, 'All div');
+});
+
+test('with separate classes the box keeps every class and lights the one styled', async () => {
+  box.saveSeparateClasses('on');
+  const well = await mount({ chips: ['.card'], classes: ['card', 'is-dark'] });
+  assert.deepEqual(well.names(), ['card*', 'is-dark']);
+  assert.deepEqual(await listedSelectors(well.container, act), ['div', '.card', '.is-dark']);
+  await pickSelector(well.container, act, '.is-dark');
+  assert.deepEqual(well.names(), ['card', 'is-dark*']);
+  assert.match(well.header(), /^Style selector/);
+});
+
+test('removing a class of the combo leaves the rest of it being styled', async () => {
+  box.saveSeparateClasses('off');
+  const well = await mount({ chips: ['.card'], classes: ['card', 'is-dark', 'wide'], active: '.card.is-dark.wide' });
+  await well.press(well.chipOf('is-dark'), 'Delete');
+  assert.deepEqual(well.asked.at(-1), ['remove', 'is-dark']);
+  assert.equal(well.picked(), '.card.wide');
+});
+
+test('typing a class leaves what is styled alone until one is added', async () => {
+  box.saveSeparateClasses('off');
+  const well = await mount({ chips: ['.card'], classes: ['card'] });
+  await well.openWell();
+  await well.type(well.field(), 'fre');
+  assert.equal(well.picked(), '.card');
+  await act(async () => well.field().blur());
+  assert.equal(well.picked(), '.card');
+});
+
+test('selectors are read as names, and as code when names cannot say all of it', () => {
+  const read = (selector) => box.selectorPieces(selector)?.map((piece) => `${piece.kind}:${piece.text}`);
+  assert.deepEqual(read('.card.is-dark:hover'), ['class:card', 'class:is-dark', 'state:hover']);
+  assert.deepEqual(read(':where(.heading)::before'), ['class:heading', 'state:before']);
+  assert.deepEqual(read('.nav > a[href]'), ['class:nav', 'inside:', 'tag:a', 'attribute:[href]']);
+  assert.deepEqual(read('.md\\:flex'), ['class:md:flex']);
+  for (const code of [':target', '*', '.a, .b', '.a:not(.b)', '.a + .b', '.a { .b }', '']) {
+    assert.equal(read(code), undefined, code);
+    assert.equal(box.selectorLabel(code), code);
+  }
+  assert.equal(box.selectorLabel('.card .title:hover'), 'card › title hover');
+  assert.equal(box.withoutClass('.card.is-dark:hover', 'is-dark'), '.card');
+  assert.equal(box.withoutClass('.card .title', 'card'), '', 'a nested rule has no remainder of its own');
+  assert.equal(box.withoutClass('.card', 'other'), undefined);
 });

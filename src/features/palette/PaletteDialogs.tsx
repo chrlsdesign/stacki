@@ -252,7 +252,7 @@ function MoveStyleRow({
         aria-label={translate('palette.create.styles.checkAria', { name: candidate.name })}
         onChange={() => onToggle(candidate.name)}
       />
-      <CodeInline className="extract-value-name move-style-name" text={`.${candidate.name}`} />
+      <CodeInline className="extract-value-name move-style-name" text={candidate.name} />
       {reach.kind === 'onlyHere' ? undefined : (
         <span className="extract-value-tag">
           {translate('palette.create.styles.alsoUsed')}

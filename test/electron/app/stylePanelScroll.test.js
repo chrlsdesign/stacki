@@ -118,7 +118,7 @@ async function selectStackedFrame(window) {
   await window.locator('[data-right-tab="style"]').click();
   await waitFor({
     what: 'the Style panel shows the stacked frame',
-    read: () => window.evaluate(() => document.querySelector('.embed-editor_element-id')?.textContent ?? ''),
+    read: () => window.evaluate(() => document.querySelector('.embed-editor_selectors')?.dataset.activeSelector ?? ''),
     until: (text) => text.includes('variant=stacked'),
     pollCountMax: START_POLLS_MAX,
   });
@@ -145,7 +145,7 @@ async function selectStackedImage(window) {
   await window.locator('[data-right-tab="style"]').click();
   await waitFor({
     what: 'the Style panel shows the Img',
-    read: () => window.evaluate(() => document.querySelector('.embed-editor_element-id')?.textContent ?? ''),
+    read: () => window.evaluate(() => document.querySelector('.embed-editor_selectors')?.dataset.activeSelector ?? ''),
     until: (text) => text.includes('img'),
     pollCountMax: START_POLLS_MAX,
   });

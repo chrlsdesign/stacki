@@ -157,7 +157,7 @@ const finders = {
     }
     return `(() => { const input = document.querySelector(${jsLiteral(family.field)}); const box = input && input.closest('.embed-editor_varconnect'); return (box && box.querySelector('.embed-editor_varconnect-dot')) || undefined; })()`;
   },
-  neutral: `document.querySelector('.embed-editor_element-id') || undefined`,
+  neutral: `document.querySelector('.embed-editor_class-head') || undefined`,
   context: `document.querySelector('button[aria-label="Style context"]') || undefined`,
   pickerItem: (index) =>
     `(() => { const items = [...document.querySelectorAll('.embed-editor_varpicker .embed-editor_varpicker-item-name')].map((e) => e.parentElement).filter((e) => e.getClientRects().length > 0); return items[${index}] || undefined; })()`,
@@ -407,7 +407,7 @@ function createRunner({ driver, window, outDirectory, seed }) {
   async function waitForNewChip(family, headerBefore) {
     for (let poll = 0; poll < CHIP_POLLS_MAX; poll += 1) {
       const ready = await driver.evaluate(
-        `(() => { const header = document.querySelector('.embed-editor_element-id'); const chip = (${finders.opener(family)}); return !!header && header.textContent !== ${jsLiteral(headerBefore)} && !!chip && chip.matches('[data-chip]'); })()`,
+        `(() => { const header = document.querySelector('.embed-editor_selectors'); const chip = (${finders.opener(family)}); return !!header && header.dataset.activeSelector !== ${jsLiteral(headerBefore)} && !!chip && chip.matches('[data-chip]'); })()`,
       );
       if (ready) {
         return;
@@ -442,7 +442,7 @@ function createRunner({ driver, window, outDirectory, seed }) {
               `switch ${from}->${to} by ${method}${fresh ? ' on a fresh canvas' : ''}, press ${family.id} after ${delay} ms`,
               'switch',
               async () => {
-                const headerBefore = await driver.evaluate(`document.querySelector('.embed-editor_element-id')?.textContent ?? ''`);
+                const headerBefore = await driver.evaluate(`document.querySelector('.embed-editor_selectors')?.dataset.activeSelector ?? ''`);
                 await select(to, method);
                 if (delay === 'chip') {
                   await waitForNewChip(family, headerBefore);

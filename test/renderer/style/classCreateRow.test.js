@@ -321,7 +321,7 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   check('Style: the field opened', field() !== null);
   check(
     'Style: an empty box lists the element’s tokens, then the project’s classes',
-    same(labels(), ['section', '.content-own', ...SUGGESTIONS.filter((name) => name !== 'hero_content').map((name) => `.${name}`)]),
+    same(labels(), ['section', 'content-own', ...SUGGESTIONS.filter((name) => name !== 'hero_content')]),
     JSON.stringify(labels()),
   );
   check('Style: with nothing selected', selected() === undefined, selected());
@@ -329,10 +329,10 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   check('Style: Enter on an empty box adds nothing', added.length === 0, JSON.stringify(added));
 
   await type('content');
-  check('Style: the create row comes first', same(labels(), ['Create content', '.content-own', '.dev_content', '.faq_content']), JSON.stringify(labels()));
+  check('Style: the create row comes first', same(labels(), ['Create content', 'content-own', 'dev_content', 'faq_content']), JSON.stringify(labels()));
   check('Style: selected by default', selected() === 'Create content', selected());
   await key('ArrowDown');
-  check('Style: ↓ moves to the first suggestion', selected() === '.content-own', selected());
+  check('Style: ↓ moves to the first suggestion', selected() === 'content-own', selected());
   await key('ArrowUp');
   check('Style: ↑ comes back to the create row', selected() === 'Create content', selected());
   await key('ArrowUp');
@@ -352,12 +352,12 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
   check('Style: clicking it creates the class', added.at(-1) === '.zzz', JSON.stringify(added));
 
   await type('faq_content');
-  check('Style: an exact class comes first with no create row', same(labels(), ['.faq_content']), JSON.stringify(labels()));
-  check('Style: selected', selected() === '.faq_content', selected());
+  check('Style: an exact class comes first with no create row', same(labels(), ['faq_content']), JSON.stringify(labels()));
+  check('Style: selected', selected() === 'faq_content', selected());
   await key('Enter');
   check('Style: Enter applies it', added.at(-1) === '.faq_content', JSON.stringify(added));
   await type('content-own');
-  check('Style: the element’s own exact class leads', labels()[0] === '.content-own', JSON.stringify(labels()));
+  check('Style: the element’s own exact class leads', labels()[0] === 'content-own', JSON.stringify(labels()));
 
   await type('hero_content');
   check('Style: a class in the well offers no create row', !labels().some((label) => label.startsWith('Create')), JSON.stringify(labels()));
@@ -399,7 +399,7 @@ const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
   await type('content');
   await key('Tab');
-  check('Style: Tab still fills the first suggestion in', field().value === '.content-own', field().value);
+  check('Style: Tab still fills the first suggestion in', field().value === 'content-own', field().value);
   await act(async () => pickerRoot.unmount());
 
   if (failures.length) {

@@ -96,7 +96,7 @@ test('deep hover outlines what editing the footer would: its plain link as an el
     assert.deepEqual(frame.deepHoverAt(document.getElementById('footer-link'), '0'), {
       path: `${FOOT}0.0`,
       occurrence: 0,
-      node: { kind: 'element', label: '.footer_link', tag: 'a' },
+      node: { kind: 'element', label: 'footer_link', tag: 'a' },
     });
     assert.deepEqual(frame.deepHoverAt(document.getElementById('footer-logo'), '0'), {
       path: `${FOOT}0.1`,
@@ -110,7 +110,7 @@ test('deep hover outlines what editing the footer would: its plain link as an el
     dom.window.close();
   }
   // Labels as the editor's own: the first authored class, else the tag; build classes never name it.
-  assert.deepEqual(elementHoverNode('A', 'astro-x1 nav_link is-current'), { kind: 'element', label: '.nav_link', tag: 'a' });
+  assert.deepEqual(elementHoverNode('A', 'astro-x1 nav_link is-current'), { kind: 'element', label: 'nav_link', tag: 'a' });
   assert.deepEqual(elementHoverNode('SECTION', ''), { kind: 'element', label: 'section', tag: 'section' });
   assert.deepEqual(parseDeepHoverNode({ kind: 'element', label: '.x', tag: 'a' }), { kind: 'element', label: '.x', tag: 'a' });
   assert.equal(parseDeepHoverNode({ kind: 'element', label: '.x' }), undefined);

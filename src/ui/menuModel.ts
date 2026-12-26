@@ -13,6 +13,8 @@ export interface MenuItem {
   /** Stable within its menu: the React key and how a test finds the row. */
   readonly id: string;
   readonly label: string;
+  /** Drawn in the row where the label would be, when a row is more than words (a selector's chips). */
+  readonly content?: ReactNode;
   /** A muted second line under the label. */
   readonly description?: string;
   readonly icon?: ReactNode;

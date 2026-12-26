@@ -204,6 +204,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}، محدِّد {categories}',
   'styleModel.embed.picker.addLabel': 'إضافة محدِّد',
   'styleModel.embed.picker.addPlaceholder': 'إضافة محدِّد (مثل {example})',
+  'styleModel.embed.picker.allTag': 'كل {tag}', // review
+  'styleModel.embed.picker.back': 'رجوع', // review
   'styleModel.embed.picker.chipDeselect': 'انقر لإلغاء التحديد',
   'styleModel.embed.picker.chipInstance': 'من هذه النسخة',
   'styleModel.embed.picker.chipInstancePending': 'من هذه النسخة، بلا أنماط بعد',
@@ -220,6 +222,15 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'إخفاء الأنماط الموروثة ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'إخفاء الأنماط الموروثة',
   'styleModel.embed.picker.hideInheritedTip': 'محدِّدات تنطبق لأن هذا العنصر داخل عنصر أب أو سلف مطابق',
+  'styleModel.embed.picker.inheritance': 'الوراثة', // review
+  'styleModel.embed.picker.inheriting': {
+    zero: 'لا يرث أي محدد',
+    one: 'يرث محددًا واحدًا',
+    two: 'يرث محددين',
+    few: 'يرث {count} محددات',
+    many: 'يرث {count} محددًا',
+    other: 'يرث {count} محدد',
+  }, // review
   'styleModel.embed.picker.kind.attribute': 'سمة',
   'styleModel.embed.picker.kind.class': 'صنف',
   'styleModel.embed.picker.kind.combo': 'صنف مركّب', // review
@@ -245,6 +256,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'بلا', // review
   'styleModel.embed.picker.state.title': 'الحالات', // review
   'styleModel.embed.picker.suggestions': 'اقتراحات المحدِّدات',
+  'styleModel.embed.picker.title': 'محدد النمط', // review
   'styleModel.embed.picker.typeToCreate': 'اكتب لإنشاء صنف جديد', // review
   'styleModel.embed.picker.typeToCreateCombo': 'اكتب لإنشاء صنف مركّب جديد', // review
   'styleModel.embed.query.add': 'إضافة',

@@ -14,6 +14,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { pickSelector } = require('../../helpers/inheritanceList.js');
 const path = require('node:path');
 const esbuild = require('esbuild');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -54,7 +55,7 @@ dom.window.ResizeObserver = class {
   disconnect() {}
 };
 global.ResizeObserver = dom.window.ResizeObserver;
-const stored = new Map();
+const stored = new Map([['stacki.styleEditor.separateClasses', 'on']]);
 global.localStorage = {
   getItem: (key) => stored.get(key),
   setItem: (key, value) => stored.set(key, String(value)),
@@ -74,6 +75,10 @@ const PARAGRAPH = ['.text', '.text-style-large', ':target', ':focus-visible', 'p
 const HEADING = ['.heading', '.text-style-display', ':target', ':focus-visible', 'h1'].map(chip);
 const GLOBALS_ONLY = [':target', ':focus-visible'].map(chip);
 
+// The element's own classes and tag, as the panel reads them off the selectors' element.
+const suggestionsOf = (selectors) =>
+  selectors.flatMap(({ text }) => (text.startsWith('.') ? [{ selector: text, kind: 'class' }] : text.startsWith(':') ? [] : [{ selector: text, kind: 'tag' }]));
+
 const root = createRoot(document.getElementById('root'));
 let picks = [];
 const show = (props) =>
@@ -81,7 +86,7 @@ const show = (props) =>
     root.render(
       React.createElement(SelectorPicker, {
         selectors: [],
-        suggestions: [],
+        suggestions: suggestionsOf(props.selectors),
         activeSelector: '',
         activePicked: false,
         busy: false,
@@ -126,7 +131,7 @@ function record() {
 test('a selection switch draws the previous list, a placeholder, then the next one, and nothing between', async () => {
   await show({ selectors: PARAGRAPH, activeSelector: '.text' });
   const paragraph = wellText();
-  assert.equal(paragraph, '.text* .text-style-large :target :focus-visible p');
+  assert.equal(paragraph, 'text* text-style-large');
   const recording = record();
   // The panel's stages on a switch (useElementReset, then applyResolve).
   await show({ selectors: [], activeSelector: '', settled: false, loading: true });
@@ -134,7 +139,7 @@ test('a selection switch draws the previous list, a placeholder, then the next o
   await show({ selectors: HEADING, activeSelector: '', settled: false, loading: true });
   await show({ selectors: HEADING, activeSelector: '.heading', settled: true });
   recording.stop();
-  assert.deepEqual(recording.seen, [paragraph, PLACEHOLDER, '.heading* .text-style-display :target :focus-visible h1']);
+  assert.deepEqual(recording.seen, [paragraph, PLACEHOLDER, 'heading* text-style-display']);
 });
 
 test("while unsettled no chip is offered, and the counts wait instead of showing the last element's", async () => {
@@ -146,15 +151,14 @@ test("while unsettled no chip is offered, and the counts wait instead of showing
   assert.equal(document.querySelectorAll('.embed-editor_selector-filter-pending .ui-skeleton').length, 2, 'each count waits with a fill');
   picks = [];
   await show({ selectors: HEADING, activeSelector: '.heading', settled: true });
-  const live = [...document.querySelectorAll('.embed-editor_selector-chip')].find((element) => element.textContent === 'h1');
-  await act(async () => live.click());
+  await pickSelector(document.body, act, 'h1');
   assert.deepEqual(picks, ['h1']);
 });
 
 test('outside a switch, deselecting shows every chip unhighlighted at once', async () => {
   await show({ selectors: HEADING, activeSelector: '.heading', settled: true });
   await show({ selectors: HEADING, activeSelector: '', settled: true });
-  assert.equal(wellText(), '.heading .text-style-display :target :focus-visible h1');
+  assert.equal(wellText(), 'heading text-style-display');
 });
 
 test('the first selection, with nothing settled before it, draws the placeholder, not its stages', async () => {

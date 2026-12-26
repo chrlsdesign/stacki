@@ -71,9 +71,14 @@
       "reason": "Content of the field label menu (a popup the person opens), not a paragraph appended to the panel."
     },
     {
-      "file": "src/features/style/embed/SelectorPicker.tsx",
+      "file": "src/features/style/embed/ClassBoxChips.tsx",
       "pattern": "u-prop-tip-note",
       "reason": "Body of the selector chip tooltip itself: a tooltip is where explanations belong."
+    },
+    {
+      "file": "src/features/style/embed/SelectorPicker.tsx",
+      "pattern": "embed-editor_suggest-hint",
+      "reason": "Content of the class box's open suggestion list while nothing is typed: a popup the person opens, not a paragraph appended to the panel."
     },
     {
       "file": "src/ui/TipAnchor.tsx",

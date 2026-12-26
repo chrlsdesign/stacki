@@ -208,6 +208,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, sélecteur {categories}', // review
   'styleModel.embed.picker.addLabel': 'Ajouter un sélecteur',
   'styleModel.embed.picker.addPlaceholder': 'Ajoutez un sélecteur (p. ex. {example})',
+  'styleModel.embed.picker.allTag': 'Tous les {tag}', // review
+  'styleModel.embed.picker.back': 'Retour', // review
   'styleModel.embed.picker.chipDeselect': 'cliquez pour désélectionner',
   'styleModel.embed.picker.chipInstance': 'de cette instance',
   'styleModel.embed.picker.chipInstancePending': 'de cette instance, pas encore de styles',
@@ -224,6 +226,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'Masquer les styles hérités ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'Masquer les styles hérités',
   'styleModel.embed.picker.hideInheritedTip': 'Sélecteurs qui s’appliquent parce que cet élément se trouve dans un parent ou un ancêtre correspondant',
+  'styleModel.embed.picker.inheritance': 'Héritage', // review
+  'styleModel.embed.picker.inheriting': { one: 'Hérite de {count} sélecteur', other: 'Hérite de {count} sélecteurs' }, // review
   'styleModel.embed.picker.kind.attribute': 'attribut',
   'styleModel.embed.picker.kind.class': 'classe',
   'styleModel.embed.picker.kind.combo': 'classe combo', // review
@@ -249,6 +253,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'Aucun', // review
   'styleModel.embed.picker.state.title': 'États', // review
   'styleModel.embed.picker.suggestions': 'Suggestions de sélecteurs',
+  'styleModel.embed.picker.title': 'Sélecteur de style', // review
   'styleModel.embed.picker.typeToCreate': 'Saisissez un nom pour créer une classe', // review
   'styleModel.embed.picker.typeToCreateCombo': 'Saisissez un nom pour créer une classe combo', // review
   'styleModel.embed.query.add': 'Ajouter',

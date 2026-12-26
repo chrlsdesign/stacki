@@ -209,6 +209,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, selector ({categories})',
   'styleModel.embed.picker.addLabel': 'Een selector toevoegen',
   'styleModel.embed.picker.addPlaceholder': 'Een selector toevoegen (bijv. {example})',
+  'styleModel.embed.picker.allTag': 'Alle {tag}', // review
+  'styleModel.embed.picker.back': 'Terug', // review
   'styleModel.embed.picker.chipDeselect': 'klik om te deselecteren',
   'styleModel.embed.picker.chipInstance': 'van deze instantie',
   'styleModel.embed.picker.chipInstancePending': 'van deze instantie, nog geen stijlen',
@@ -225,6 +227,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'Overgenomen stijlen verbergen ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'Overgenomen stijlen verbergen',
   'styleModel.embed.picker.hideInheritedTip': 'Selectors die gelden omdat dit element binnen een overeenkomende parent of voorouder staat',
+  'styleModel.embed.picker.inheritance': 'Overerving', // review
+  'styleModel.embed.picker.inheriting': { one: 'Erft {count} selector', other: 'Erft {count} selectors' }, // review
   'styleModel.embed.picker.kind.attribute': 'attribuut',
   'styleModel.embed.picker.kind.class': 'class', // same
   'styleModel.embed.picker.kind.combo': 'comboclass', // review
@@ -250,6 +254,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'Geen', // review
   'styleModel.embed.picker.state.title': 'Statussen', // review
   'styleModel.embed.picker.suggestions': 'Selectorsuggesties',
+  'styleModel.embed.picker.title': 'Stijlselector', // review
   'styleModel.embed.picker.typeToCreate': 'Typ om een nieuwe class te maken', // review
   'styleModel.embed.picker.typeToCreateCombo': 'Typ om een nieuwe comboclass te maken', // review
   'styleModel.embed.query.add': 'Toevoegen',

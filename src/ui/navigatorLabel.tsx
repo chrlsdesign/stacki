@@ -3,7 +3,7 @@
 // read them from here, so a node is named the same in both places.
 import React from 'react';
 import type { PageNode, PairedNode } from '../../shared/page/pageNode';
-import { classLabel, elementLabel } from '../editor/classNames';
+import { elementLabel } from '../editor/classNames';
 import { isFragmentNode } from '../editor/liveClasses';
 import type { Translator } from '../../shared/properties/i18n/messageRef';
 import { ENGLISH_TRANSLATE } from '../../shared/properties/i18n/englishTranslator';
@@ -100,7 +100,7 @@ function labelWithLive(node: PairedNode, live: readonly string[] | undefined): s
   if (source !== node.name) {
     return source;
   }
-  return rendered === undefined ? source : classLabel(rendered);
+  return rendered ?? source;
 }
 
 function describeComponent(node: PairedNode) {

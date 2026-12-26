@@ -207,6 +207,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, {categories} seçici',
   'styleModel.embed.picker.addLabel': 'Seçici ekle',
   'styleModel.embed.picker.addPlaceholder': 'Seçici ekleyin (örn. {example})',
+  'styleModel.embed.picker.allTag': 'Tüm {tag}', // review
+  'styleModel.embed.picker.back': 'Geri', // review
   'styleModel.embed.picker.chipDeselect': 'seçimi kaldırmak için tıklayın',
   'styleModel.embed.picker.chipInstance': 'bu örnekten',
   'styleModel.embed.picker.chipInstancePending': 'bu örnekten, henüz stil yok',
@@ -223,6 +225,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'Devralınan stilleri gizle ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'Devralınan stilleri gizle',
   'styleModel.embed.picker.hideInheritedTip': 'Bu öğe eşleşen bir üst veya atanın içinde olduğu için uygulanan seçiciler',
+  'styleModel.embed.picker.inheritance': 'Kalıtım', // review
+  'styleModel.embed.picker.inheriting': { one: '{count} seçici devralıyor', other: '{count} seçici devralıyor' }, // review
   'styleModel.embed.picker.kind.attribute': 'öznitelik',
   'styleModel.embed.picker.kind.class': 'sınıf',
   'styleModel.embed.picker.kind.combo': 'kombinasyon sınıfı', // review
@@ -248,6 +252,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'Yok', // review
   'styleModel.embed.picker.state.title': 'Durumlar', // review
   'styleModel.embed.picker.suggestions': 'Seçici önerileri',
+  'styleModel.embed.picker.title': 'Stil seçicisi', // review
   'styleModel.embed.picker.typeToCreate': 'Yeni sınıf oluşturmak için yazın', // review
   'styleModel.embed.picker.typeToCreateCombo': 'Yeni kombinasyon sınıfı oluşturmak için yazın', // review
   'styleModel.embed.query.add': 'Ekle',

@@ -10,7 +10,8 @@
 // cache that a removal does not clear, so the owner's `:where` form is checked in Chromium by hand.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
+const { mountStylePanel } = require('../../helpers/stylePanelHarness.js');
+const { activeSelector, listedSelectors, pickSelector } = require('../../helpers/inheritanceList.js');
 
 const FIXTURE = {
   sheets: [
@@ -36,7 +37,12 @@ const FIXTURE = {
 };
 
 const chips = (panel) => [...panel.container.querySelectorAll('.embed-editor_selector-chip')].map((chip) => chip.textContent.replace(/\s+/g, ' ').trim());
-const hasLastChild = (panel) => chips(panel).some((text) => text.includes(':last-child'));
+// The list is opened and closed as a person does: the panel's own steps are what is under test.
+const userAct = (panel) => async (action) => {
+  await panel.user('the Inheriting list', action);
+  await panel.settle();
+};
+const hasLastChild = async (panel) => (await listedSelectors(panel.container, userAct(panel))).some((text) => text.includes(':last-child'));
 let counter = 0;
 
 async function deleteParagraph(panel) {
@@ -55,10 +61,10 @@ test('the :last-child chip appears after the sibling is deleted, without reselec
   counter += 1;
   panel.rerender({ project: { path: `/fixture-refresh-${counter}` } });
   await panel.settle();
-  assert.equal(hasLastChild(panel), false, 'the heading is not the last child yet');
+  assert.equal(await hasLastChild(panel), false, 'the heading is not the last child yet');
   assert.ok(chips(panel).length > 0, 'the well has its chips');
   await deleteParagraph(panel);
-  assert.equal(hasLastChild(panel), true, 'the new match is listed');
+  assert.equal(await hasLastChild(panel), true, 'the new match is listed');
   assert.deepEqual(panel.writes, [], 'a refresh writes nothing');
 });
 
@@ -82,12 +88,11 @@ test('the selector the person picked survives the recompute', async (context) =>
   counter += 1;
   panel.rerender({ project: { path: `/fixture-refresh-${counter}` } });
   await panel.settle();
-  const other = [...panel.container.querySelectorAll('.embed-editor_selector-chip')].find((chip) => !chip.classList.contains('is-active'));
-  assert.ok(other, 'there is a chip to pick');
-  const pickedText = other.textContent;
-  await panel.user('pick a selector', () => press(panel, other));
-  const active = () => [...panel.container.querySelectorAll('.embed-editor_selector-chip.is-active')].map((chip) => chip.textContent);
-  assert.deepEqual(active(), [pickedText]);
+  const active = () => activeSelector(panel.container);
+  const other = (await listedSelectors(panel.container, userAct(panel))).find((selector) => selector !== active());
+  assert.ok(other, 'there is a selector to pick');
+  await pickSelector(panel.container, userAct(panel), other);
+  assert.equal(active(), other);
   await deleteParagraph(panel);
-  assert.deepEqual(active(), [pickedText], 'the manual pick is still the active selector');
+  assert.equal(active(), other, 'the manual pick is still the active selector');
 });

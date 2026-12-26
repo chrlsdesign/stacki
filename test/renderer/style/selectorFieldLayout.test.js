@@ -13,8 +13,7 @@
 // enough long chips to wrap, the well's height is read at rest and focused, and the
 // caret's row is compared with the last chip's (inline when the row has room). Then a
 // Flex button sits under the picker, behind a spacer drawn only while a selector is
-// picked: focusing the field deselects (no spacer), blurring restores the pick (the
-// spacer pushes Flex down), which is the redraw a press from the field causes. The
+// picked: taking the caret and losing it must leave the pick, so the button never moves. The
 // press is a real mouse down and up through the DevTools protocol at Flex's centre,
 // and Flex's click handler must run exactly once. Waits poll state, never a fixed pause.
 
@@ -47,17 +46,17 @@ const check = (what, condition, detail) => {
     const chip = (text) => ({ key: text, text, specificity: [0, 1, 0], state: '', simple: true, fromComponent: false })
     const SETS = {
       one: ['.header_content'],
-      three: [':target', ':focus-visible', '.header_content'],
+      three: ['.lead', '.wide', '.header_content'],
       many: Array.from({ length: 9 }, (_, index) => '.header_content_part-' + index),
     }
     window.__flexClicks = 0
     function Picker({ name }) {
-      const [active, setActive] = useState('.header_content')
+      const [active, setActive] = useState(SETS[name].join(''))
       return (
         <div className="embed-editor_root" data-set={name} style={{ width: 364, margin: '12px 16px' }}>
           <SelectorPicker
             selectors={SETS[name].map(chip)}
-            suggestions={[]}
+            suggestions={SETS[name].map((selector) => ({ selector, kind: 'class' }))}
             activeSelector={active}
             activePicked={false}
             busy={false}
@@ -68,7 +67,7 @@ const check = (what, condition, detail) => {
           />
           {/* The focused field's list covers what is just below it, as a dropdown does; the button is past it. */}
           <div style={{ height: 160 }} />
-          {/* Drawn only while a selector is picked: the panel the restored pick redraws. */}
+          {/* Drawn only while a selector is picked: a pick lost to the caret would move the button. */}
           {active === '' ? undefined : <div className="probe-spacer" style={{ height: 30 }} />}
           <button type="button" className="probe-flex" style={{ width: 60, height: 24 }} onClick={() => { window.__flexClicks += 1 }}>Flex</button>
         </div>
@@ -152,10 +151,9 @@ const check = (what, condition, detail) => {
        };
        const clicks = () => js('window.__flexClicks');
        await focus('three');
-       await waitFor({ what: 'spacer gone while focused', read: () => js("document.querySelector('[data-set=\\"three\\"] .probe-spacer') === null"), until: (gone) => gone });
+       await waitFor({ what: 'three focused again', read: () => measure('three'), until: (state) => state.focused });
        const before = await flexCentre();
        await press(before);
-       await waitFor({ what: 'the press settled', read: () => js("document.querySelector('[data-set=\\"three\\"] .probe-spacer') !== null"), until: (back) => back });
        await waitFor({ what: 'the click delivered', read: clicks, until: (count) => count >= 1 });
        out.fromField = { clicks: await clicks(), moved: (await flexCentre()).y - before.y };
        // And at rest, a press on Flex where it now is: one click, as ever.
@@ -182,7 +180,7 @@ const check = (what, condition, detail) => {
     check('one chip: the caret sits beside it', out.sets.one?.focused.inputBesideLast === true, JSON.stringify(out.sets.one?.focused));
     check('three chips: the caret sits beside the last', out.sets.three?.focused.inputBesideLast === true, JSON.stringify(out.sets.three?.focused));
     check('many chips wrap onto more than one row', (out.sets.many?.rest.rows ?? 0) > 1, JSON.stringify(out.sets.many?.rest));
-    check('the restored pick moved Flex under the pointer, as the panel does', out.fromField.moved > 0, String(out.fromField.moved));
+    check('the caret coming and going leaves Flex where it is', out.fromField.moved === 0, String(out.fromField.moved));
     check('and the press from the focused field clicked Flex once', out.fromField.clicks === 1, String(out.fromField.clicks));
     check('a press at rest clicks it once more', out.atRest.clicks === 2, String(out.atRest.clicks));
   }

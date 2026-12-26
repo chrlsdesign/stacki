@@ -207,6 +207,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}、{categories}セレクター',
   'styleModel.embed.picker.addLabel': 'セレクターを追加',
   'styleModel.embed.picker.addPlaceholder': 'セレクターを追加（例：{example}）',
+  'styleModel.embed.picker.allTag': 'すべての{tag}', // review
+  'styleModel.embed.picker.back': '戻る', // review
   'styleModel.embed.picker.chipDeselect': 'クリックで選択解除',
   'styleModel.embed.picker.chipInstance': 'このインスタンスから',
   'styleModel.embed.picker.chipInstancePending': 'このインスタンスから、スタイルはまだありません',
@@ -223,6 +225,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': '継承されたスタイルを非表示（{count}）',
   'styleModel.embed.picker.hideInheritedPending': '継承されたスタイルを非表示',
   'styleModel.embed.picker.hideInheritedTip': 'この要素が一致する親または祖先の中にあるために適用されるセレクター',
+  'styleModel.embed.picker.inheritance': '継承', // review
+  'styleModel.embed.picker.inheriting': { other: '{count}個のセレクターを継承' }, // review
   'styleModel.embed.picker.kind.attribute': '属性',
   'styleModel.embed.picker.kind.class': 'クラス',
   'styleModel.embed.picker.kind.combo': 'コンボクラス', // review
@@ -248,6 +252,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'なし', // review
   'styleModel.embed.picker.state.title': '状態', // review
   'styleModel.embed.picker.suggestions': 'セレクターの候補',
+  'styleModel.embed.picker.title': 'スタイルセレクター', // review
   'styleModel.embed.picker.typeToCreate': '入力して新しいクラスを作成', // review
   'styleModel.embed.picker.typeToCreateCombo': '入力して新しいコンボクラスを作成', // review
   'styleModel.embed.query.add': '追加',

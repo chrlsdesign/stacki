@@ -207,6 +207,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, selektor ({categories})',
   'styleModel.embed.picker.addLabel': 'Dodaj selektor',
   'styleModel.embed.picker.addPlaceholder': 'Dodaj selektor (np. {example})',
+  'styleModel.embed.picker.allTag': 'Wszystkie {tag}', // review
+  'styleModel.embed.picker.back': 'Wstecz', // review
   'styleModel.embed.picker.chipDeselect': 'kliknij, aby odznaczyć',
   'styleModel.embed.picker.chipInstance': 'z tej instancji',
   'styleModel.embed.picker.chipInstancePending': 'z tej instancji, jeszcze bez stylów',
@@ -223,6 +225,13 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'Ukryj odziedziczone style ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'Ukryj odziedziczone style',
   'styleModel.embed.picker.hideInheritedTip': 'Selektory, które działają, ponieważ element znajduje się wewnątrz pasującego rodzica lub przodka',
+  'styleModel.embed.picker.inheritance': 'Dziedziczenie', // review
+  'styleModel.embed.picker.inheriting': {
+    one: 'Dziedziczy {count} selektor',
+    few: 'Dziedziczy {count} selektory',
+    many: 'Dziedziczy {count} selektorów',
+    other: 'Dziedziczy {count} selektora',
+  }, // review
   'styleModel.embed.picker.kind.attribute': 'atrybut',
   'styleModel.embed.picker.kind.class': 'klasa',
   'styleModel.embed.picker.kind.combo': 'klasa combo', // review
@@ -248,6 +257,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'Brak', // review
   'styleModel.embed.picker.state.title': 'Stany', // review
   'styleModel.embed.picker.suggestions': 'Sugestie selektorów',
+  'styleModel.embed.picker.title': 'Selektor stylu', // review
   'styleModel.embed.picker.typeToCreate': 'Wpisz nazwę, aby utworzyć nową klasę', // review
   'styleModel.embed.picker.typeToCreateCombo': 'Wpisz nazwę, aby utworzyć nową klasę combo', // review
   'styleModel.embed.query.add': 'Dodaj',

@@ -23,6 +23,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
+const { activeSelector, inheritanceRow, inheritingButton } = require('../../helpers/inheritanceList.js');
 const { repoPath } = require('../../helpers/sources.js');
 const { waitFor } = require('../../helpers/waitFor.js');
 
@@ -154,10 +155,15 @@ function select(panel, id) {
 
 const controls = (panel) => panel.container.querySelector('fieldset.embed-editor_controls');
 const inlineChip = (panel) => panel.container.querySelector('button.embed-editor_selector-chip.is-inline');
-const classChip = (panel, selector) =>
-  [...panel.container.querySelectorAll('button.embed-editor_selector-chip:not(.is-inline)')].find((chip) => chip.textContent.trim() === selector);
-const pressed = (panel) =>
-  [...panel.container.querySelectorAll('button.embed-editor_selector-chip[aria-pressed="true"]')].map((chip) => chip.textContent.trim());
+// What an edit goes to: the attribute, a selector, or nothing. Both would be a bug, so both are listed.
+const pressed = (panel) => [
+  ...(inlineChip(panel)?.getAttribute('aria-pressed') === 'true' ? ['Inline styles'] : []),
+  ...[activeSelector(panel.container)].filter((selector) => selector !== ''),
+];
+async function pickClass(panel, selector) {
+  await step(panel, 'open the Inheriting list', () => press(panel, inheritingButton(panel.container)));
+  await step(panel, `pick ${selector}`, () => press(panel, inheritanceRow(panel.container, selector)));
+}
 const codeShown = (panel) => panel.container.querySelector('.embed-editor_css-code-body .cm-content')?.textContent ?? '';
 const button = (panel, label) => [...panel.container.querySelectorAll('button')].find((candidate) => candidate.textContent.trim() === label);
 
@@ -240,7 +246,7 @@ test('Design mode: the person picking the class is what makes a locked Grid edit
   const { panel, inlineWrites } = await mount(context);
   await step(panel, 'select the Grid', () => select(panel, 'old-grid'));
   assert.match(inlineChip(panel).getAttribute('data-tooltip'), /^OldGrid\.astro writes this/, 'the chip says why too');
-  await step(panel, 'pick the class', () => press(panel, classChip(panel, '.grid')));
+  await pickClass(panel, '.grid');
   assert.deepEqual(pressed(panel), ['.grid']);
   assert.equal(controls(panel).disabled, false);
   assert.equal(controls(panel).getAttribute('data-tooltip') ?? '', '');

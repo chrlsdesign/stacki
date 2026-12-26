@@ -5,18 +5,16 @@
 // only a raw node holding the same bytes counts as unchanged.
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
-const { classLabel, elementLabel } = load('src/editor/classNames.ts');
+const { elementLabel } = load('src/editor/classNames.ts');
 const { rawContentsMatch } = load('src/app/model/pageModelGestures.ts');
 
 const classed = (name, value) => ({ name, props: { class: { type: 'string', value } } });
 
-assert.equal(elementLabel(classed('div', 'label other')), '.label', 'a class has its dot');
-assert.equal(elementLabel(classed('label', 'label')), '.label', 'a class named like its tag is still a class');
-assert.equal(elementLabel({ name: 'label', props: {} }), 'label', 'a tag has none');
+assert.equal(elementLabel(classed('div', 'label other')), 'label', 'a class goes by its name');
+assert.equal(elementLabel(classed('label', 'label')), 'label', 'a class named like its tag reads the same');
+assert.equal(elementLabel({ name: 'label', props: {} }), 'label', 'so does a tag');
 assert.equal(elementLabel({ name: 'slot', props: { name: { type: 'string', value: 'footer' } } }), 'footer', 'a named slot keeps its name');
 assert.equal(elementLabel(undefined), '');
-assert.throws(() => classLabel(''), /classLabel: a class has a name/);
-assert.throws(() => classLabel('.a'), /classLabel: the name has no dot yet/);
 
 const style = { id: 'n1', kind: 'raw', name: 'style', props: {}, inner: '.a { top: 0; }' };
 assert.equal(rawContentsMatch(style, '.a { top: 0; }'), true);

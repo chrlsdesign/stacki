@@ -205,6 +205,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, סלקטור {categories}',
   'styleModel.embed.picker.addLabel': 'הוספת סלקטור',
   'styleModel.embed.picker.addPlaceholder': 'הוספת סלקטור (למשל {example})',
+  'styleModel.embed.picker.allTag': 'כל {tag}', // review
+  'styleModel.embed.picker.back': 'חזרה', // review
   'styleModel.embed.picker.chipDeselect': 'לחיצה לביטול הבחירה',
   'styleModel.embed.picker.chipInstance': 'מהמופע הזה',
   'styleModel.embed.picker.chipInstancePending': 'מהמופע הזה, עדיין ללא סגנונות',
@@ -221,6 +223,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'הסתרת סגנונות בירושה ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'הסתרת סגנונות בירושה',
   'styleModel.embed.picker.hideInheritedTip': 'סלקטורים שחלים כי האלמנט הזה נמצא בתוך אב או אב קדמון תואם',
+  'styleModel.embed.picker.inheritance': 'ירושה', // review
+  'styleModel.embed.picker.inheriting': { one: 'יורש מסלקטור {count}', two: 'יורש מ-{count} סלקטורים', other: 'יורש מ-{count} סלקטורים' }, // review
   'styleModel.embed.picker.kind.attribute': 'מאפיין',
   'styleModel.embed.picker.kind.class': 'מחלקה',
   'styleModel.embed.picker.kind.combo': 'מחלקת combo', // review
@@ -246,6 +250,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'ללא', // review
   'styleModel.embed.picker.state.title': 'מצבים', // review
   'styleModel.embed.picker.suggestions': 'הצעות לסלקטורים',
+  'styleModel.embed.picker.title': 'סלקטור עיצוב', // review
   'styleModel.embed.picker.typeToCreate': 'יש להקליד כדי ליצור מחלקה חדשה', // review
   'styleModel.embed.picker.typeToCreateCombo': 'יש להקליד כדי ליצור מחלקת combo חדשה', // review
   'styleModel.embed.query.add': 'הוספה',

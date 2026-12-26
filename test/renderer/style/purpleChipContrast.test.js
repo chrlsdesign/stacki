@@ -82,7 +82,7 @@ const SURFACES = {
 const WHITE = [255, 255, 255];
 
 test('attribute chip: white text on a bright purple fill, AA, as far off the tooltip as the blue chip', () => {
-  const selector = '.embed-editor_element-tip-chip.is-attribute';
+  const selector = '.embed-editor_piece.is-attribute';
   const text = parseColor(declaration(editor, selector, 'color'));
   const fill = parseColor(declaration(editor, selector, 'background'));
   assert.equal(fill.alpha, 1, 'the fill is solid');

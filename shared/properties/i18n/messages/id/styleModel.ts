@@ -208,6 +208,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}, selektor {categories}',
   'styleModel.embed.picker.addLabel': 'Tambah selektor',
   'styleModel.embed.picker.addPlaceholder': 'Tambah selektor (mis. {example})',
+  'styleModel.embed.picker.allTag': 'Semua {tag}', // review
+  'styleModel.embed.picker.back': 'Kembali', // review
   'styleModel.embed.picker.chipDeselect': 'klik untuk membatalkan pilihan',
   'styleModel.embed.picker.chipInstance': 'dari instans ini',
   'styleModel.embed.picker.chipInstancePending': 'dari instans ini, belum ada gaya',
@@ -224,6 +226,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': 'Sembunyikan gaya yang diwarisi ({count})',
   'styleModel.embed.picker.hideInheritedPending': 'Sembunyikan gaya yang diwarisi',
   'styleModel.embed.picker.hideInheritedTip': 'Selektor yang berlaku karena elemen ini berada di dalam induk atau leluhur yang cocok',
+  'styleModel.embed.picker.inheritance': 'Pewarisan', // review
+  'styleModel.embed.picker.inheriting': { other: 'Mewarisi {count} pemilih' }, // review
   'styleModel.embed.picker.kind.attribute': 'atribut',
   'styleModel.embed.picker.kind.class': 'class', // same
   'styleModel.embed.picker.kind.combo': 'class combo', // review
@@ -249,6 +253,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': 'Tidak ada', // review
   'styleModel.embed.picker.state.title': 'Status', // review
   'styleModel.embed.picker.suggestions': 'Saran selektor',
+  'styleModel.embed.picker.title': 'Pemilih gaya', // review
   'styleModel.embed.picker.typeToCreate': 'Ketik untuk membuat class baru', // review
   'styleModel.embed.picker.typeToCreateCombo': 'Ketik untuk membuat class combo baru', // review
   'styleModel.embed.query.add': 'Tambah',

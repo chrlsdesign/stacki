@@ -38,11 +38,11 @@ try {
   await style.click();
   await page
     .locator('.embed-editor_selector-chip')
-    .filter({ hasText: /^\.component$/ })
+    .filter({ hasText: /^component$/ })
     .waitFor();
   await page.waitForFunction(() => document.querySelector<HTMLInputElement>('input[aria-label="Opacity"]')?.value === '0.9');
   const settled = await snapshot(page);
-  assert.ok(settled.chips.includes('.component'), `The settled panel must list the component rule: ${settled.chips.join(', ')}`);
+  assert.ok(settled.chips.includes('component'), `The settled panel must show the component class: ${settled.chips.join(', ')}`);
   await startSampling(page, settled);
   for (let trip = 0; trip < ROUND_TRIPS; trip++) {
     await settings.click();

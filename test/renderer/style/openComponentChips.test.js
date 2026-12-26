@@ -188,7 +188,7 @@ function chipsState(container) {
   return {
     well: container.querySelector('.embed-editor_selector-well') !== null,
     placeholder: container.querySelector('.embed-editor_selector-chips.is-placeholder') !== null,
-    chips: [...container.querySelectorAll('.embed-editor_selector-chip')].map((chip) => chip.textContent.trim()),
+    chips: [...container.querySelectorAll('.embed-editor_selector-chip')].map((chip) => `.${chip.textContent.trim()}`),
   };
 }
 

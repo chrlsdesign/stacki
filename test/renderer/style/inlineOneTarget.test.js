@@ -13,6 +13,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { mountStylePanel, recordFrames, press } = require('../../helpers/stylePanelHarness.js');
+const { activeSelector, inheritanceRow, inheritingButton } = require('../../helpers/inheritanceList.js');
 
 const element = (id, className, style) => ({
   id,
@@ -48,10 +49,15 @@ async function mount(context, inlineDefault) {
 }
 
 const inlineChip = (panel) => panel.container.querySelector('button.embed-editor_selector-chip.is-inline');
-const classChip = (panel, selector) =>
-  [...panel.container.querySelectorAll('button.embed-editor_selector-chip:not(.is-inline)')].find((chip) => chip.textContent.trim() === selector);
-const pressedOf = (container) =>
-  [...container.querySelectorAll('button.embed-editor_selector-chip[aria-pressed="true"]')].map((chip) => chip.textContent.trim());
+// What an edit goes to: the attribute, a selector, or nothing. Both would be a bug, so both are listed.
+const pressedOf = (container) => [
+  ...(container.querySelector('button.embed-editor_selector-chip.is-inline')?.getAttribute('aria-pressed') === 'true' ? ['Inline styles'] : []),
+  ...[activeSelector(container)].filter((selector) => selector !== ''),
+];
+async function pickClass(panel, selector) {
+  await step(panel, 'open the Inheriting list', () => press(panel, inheritingButton(panel.container)));
+  await step(panel, `pick ${selector}`, () => press(panel, inheritanceRow(panel.container, selector)));
+}
 const pressed = (panel) => pressedOf(panel.container);
 
 async function step(panel, name, action) {
@@ -140,7 +146,7 @@ test('Design mode: toggling between the chips keeps one target, and each edit la
   const { panel, inlineWrites } = await mount(context, 'inline');
   await step(panel, 'select n2', () => panel.select('n2'));
   const check = watch(panel);
-  await step(panel, 'pick the class', () => press(panel, classChip(panel, '.card')));
+  await pickClass(panel, '.card');
   assert.deepEqual(pressed(panel), ['.card']);
   await step(panel, 'pick the attribute', () => press(panel, inlineChip(panel)));
   assert.deepEqual(pressed(panel), ['Inline styles']);
@@ -149,10 +155,7 @@ test('Design mode: toggling between the chips keeps one target, and each edit la
   await panel.data('the page adds a class', () => panel.setPageClasses('n2', ['card', 'wide']));
   await panel.settle();
   assert.equal(inlineChip(panel).getAttribute('aria-pressed'), 'false', 'a left attribute is not taken back');
-  // The element's own default may have selected its class already; a click on a selected chip would leave it.
-  if (classChip(panel, '.card').getAttribute('aria-pressed') !== 'true') {
-    await step(panel, 'pick the class again', () => press(panel, classChip(panel, '.card')));
-  }
+  await pickClass(panel, '.card');
   assert.deepEqual(pressed(panel), ['.card']);
   check();
   await chooseFlex(panel);

@@ -418,6 +418,14 @@ html[data-platform='win32'] .titlebar {
   gap: 2px;
 }
 
+/* Holds its width with nothing in it, so opening the Style panel moves no button. */
+.titlebar-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+}
+
 .titlebar-btn {
   width: 30px;
   height: 28px;

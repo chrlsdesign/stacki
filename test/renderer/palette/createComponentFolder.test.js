@@ -254,8 +254,8 @@ test('Move styles: a row per class, none checked, with where its CSS is; Create 
       row.querySelector('.move-style-home').textContent,
     ]),
     [
-      ['.card', false, 'base.css, This page'],
-      ['.centered', false, 'base.css'],
+      ['card', false, 'base.css, This page'],
+      ['centered', false, 'base.css'],
     ],
   );
   assert.ok(rows[0].querySelector('.extract-value-tag') === null, 'a class only here wears no tag');

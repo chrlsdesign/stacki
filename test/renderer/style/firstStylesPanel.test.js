@@ -18,6 +18,7 @@ const path = require('path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
+const { activeSelector } = require('../../helpers/inheritanceList.js');
 const { waitFor, waitForSteady } = require('../../helpers/waitFor.js');
 const firstStyles = require('../../helpers/rendererModule')('src/features/style/model/firstStyleBlock.ts');
 
@@ -402,7 +403,8 @@ test('no style source: one host call adds the block and the class, and the pick 
   assert.equal(request.className, 'class');
   assert.equal(request.css, '\n.class {\n\topacity: 0.5;\n}');
   assert.deepEqual(request.placement, { kind: 'end' });
-  assert.ok(panel.selectorTexts().includes('.class'), `the chip shows .class: ${panel.selectorTexts()}`);
+  assert.deepEqual(panel.selectorTexts(), ['class'], 'the box shows the class');
+  assert.equal(activeSelector(panel.container), '.class', 'and it is what is styled');
 });
 
 test('after the first edit, more edits write into the same rule and add nothing new', async (context) => {

@@ -219,8 +219,8 @@ export function chipLook(chip: MentionChip, translate: Translator, problem?: str
       return { label: `<${chip.tag}>`, title: chip.path, kind: 'element' };
     case 'css':
       return {
-        label: chip.target === 'variable' ? chip.name : `.${chip.name}`,
-        title: chip.path ?? (chip.target === 'variable' ? chip.name : `.${chip.name}`),
+        label: chip.name,
+        title: chip.path ?? chip.name,
         kind: chipStyleOf(chip),
       };
     case 'asset':

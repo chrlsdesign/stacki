@@ -41,7 +41,7 @@ esbuild.buildSync({
     contents: [
       "export { selectorKind, selectorSpecificity } from './src/features/style/model/selectors';",
       "export { classifySelector } from './src/features/style/embed/LayoutRows';",
-      "export { chipClassName } from './src/features/style/embed/SelectorPicker';",
+      "export { chipClassName } from './src/features/style/embed/chipState';",
       "export { componentMarkupOf, instanceMarkupOf, writtenInMarkup } from './src/features/style/model/componentMarkup';",
       "export { templateRootNode } from './src/features/style/model/templateRoot';",
       "export { selectedComponentMarkup, selectedInstanceMarkup } from './src/features/style/model/webflowElement';",

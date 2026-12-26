@@ -184,7 +184,7 @@ test('attributes prop: read from the rest binding and the elements that spread i
   assert.deepEqual(
     read.connections.map((connection) => [connection.id, connection.label, connection.defaults]),
     [
-      ['n0', 'a.cta', [{ name: 'href', value: '/x' }]],
+      ['n0', 'cta', [{ name: 'href', value: '/x' }]],
       ['n2', 'div', []],
     ],
   );
@@ -427,7 +427,7 @@ test('the attributes prop is a row with its connections and defaults, saved as e
   const connections = [...editor.querySelectorAll('.property-connection')];
   assert.deepEqual(
     connections.map((button) => button.textContent),
-    ['a.cta', 'div'],
+    ['cta', 'div'],
   );
   await panel.click(connections[1]);
   assert.deepEqual(selected, ['n2']);

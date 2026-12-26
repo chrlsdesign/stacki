@@ -30,10 +30,10 @@ export function parseStoredEmbedSource(raw: unknown): string | undefined {
 
 const SELECTOR_FILTERS_KEY = 'stacki.styleEditor.selectorFilters';
 
-/** Which kinds of selector the well hides. Off by default: everything shows. */
+/** Which kinds of selector are left out. Global ones are by default: they match far more than this element. */
 export type SelectorFilters = { readonly hideGlobals: boolean; readonly hideInherited: boolean };
 
-export const SELECTOR_FILTERS_DEFAULT: SelectorFilters = { hideGlobals: false, hideInherited: false };
+export const SELECTOR_FILTERS_DEFAULT: SelectorFilters = { hideGlobals: true, hideInherited: false };
 
 /** The stored filters, or the default for anything absent or malformed. */
 export function parseStoredSelectorFilters(raw: unknown): SelectorFilters {
@@ -54,7 +54,10 @@ export function parseStoredSelectorFilters(raw: unknown): SelectorFilters {
   }
   const hideGlobals: unknown = Reflect.get(parsed, 'hideGlobals');
   const hideInherited: unknown = Reflect.get(parsed, 'hideInherited');
-  return { hideGlobals: hideGlobals === true, hideInherited: hideInherited === true };
+  return {
+    hideGlobals: typeof hideGlobals === 'boolean' ? hideGlobals : SELECTOR_FILTERS_DEFAULT.hideGlobals,
+    hideInherited: typeof hideInherited === 'boolean' ? hideInherited : SELECTOR_FILTERS_DEFAULT.hideInherited,
+  };
 }
 
 // Two flags as JSON; anything longer is not one of these.

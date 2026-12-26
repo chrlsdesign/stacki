@@ -12,6 +12,7 @@ const path = require('path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../../helpers/separateClasses.js');
+const { activeSelector } = require('../../helpers/inheritanceList.js');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 
 const PAGE = '/p/src/pages/index.astro';
@@ -181,11 +182,7 @@ test('a selector that names the whole element follows the file holding the rule 
   assert.match(panel.target(), /animation\.css/);
   await panel.select('n1', ['home-hero_height']);
   await addSelector(panel, 'div.home-hero_height[data-home-hero-height]');
-  const chips = [...panel.container.querySelectorAll('.embed-editor_selector-chip.is-active')].map((chip) => chip.textContent);
-  assert.ok(
-    chips.some((text) => text.includes('data-home-hero-height')),
-    `the compound selector is active: ${chips}`,
-  );
+  assert.match(activeSelector(panel.container), /data-home-hero-height/, 'the compound selector is active');
   assert.match(panel.target(), /base\.css/, `the target is base.css: ${panel.target()}`);
   assert.deepEqual(panel.writes, [], 'adding the pending selector writes nothing');
 });
@@ -231,8 +228,7 @@ test('h2.heading.heading--2.u-text-center.u-text-balance starts on :where(.headi
   };
   const panel = await mountPanel({ nodes: [heading], files: [utilities, components], disk });
   context.after(panel.unmount);
-  const active = [...panel.container.querySelectorAll('.embed-editor_selector-chip.is-active')].map((chip) => chip.textContent);
-  assert.deepEqual(active, [':where(.heading)'], `the default chip is the component's: ${active}`);
+  assert.equal(activeSelector(panel.container), ':where(.heading)', 'the default is the component’s');
   assert.match(panel.target(), /heading\.css/, `and the target is the file defining it: ${panel.target()}`);
   assert.deepEqual(panel.writes, []);
 });

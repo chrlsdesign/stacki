@@ -21,7 +21,6 @@ import { groupContexts } from './contextGroups';
 import { getHost } from '../model/host';
 import { SelectorScopeContext } from '../model/selectorScope';
 import type { StyleContext } from '../model/resolved';
-import ElementTokenPicker from '../ElementTokenPicker';
 import SizeSection from '../SizeSection';
 import SpacingSection, { SpacingCenterButton } from '../SpacingSection';
 import BordersSection from '../BordersSection';
@@ -173,22 +172,14 @@ export function StyleCardHead({ card, onVisibleSelectorsChange }: { card: StyleC
         ) : undefined}
       </div>
       <QueryForms card={card} addingQuery={addingQuery} editingQuery={editingQuery} setAddingQuery={setAddingQuery} setEditingQuery={setEditingQuery} />
-      <div className="embed-editor_selector">
-        <div className="embed-editor_selector-box">
-          {snapshot ? (
-            <ElementTokenPicker snapshot={snapshot} />
-          ) : (
-            <div className="embed-editor_element-id is-empty">{translate('styleModel.embed.card.noElement')}</div>
-          )}
-          {/* Right-aligned slot the save indicator portals into — sits on the
-            `div.test` row (see SaveIndicator). */}
-          <span id="embed-editor_save-slot" className="embed-editor_selector-save" />
+      {snapshot === undefined ? (
+        <div className="embed-editor_selector">
+          <div className="embed-editor_selector-empty">{translate('styleModel.embed.card.noElement')}</div>
         </div>
-      </div>
+      ) : undefined}
 
-      {/* Every selector that styles this element — click to edit it (like a combo
-        class); the input adds a new one (native for a class[:state], embed for a
-        complex selector). Replaces the old None/Hover/Focus/Active switch. */}
+      {/* The element's classes, and over them the list of every selector that styles it,
+        where the one to edit is picked; the input adds a class or a selector. */}
       <SelectorPicker
         selectors={card.selectors}
         suggestions={card.suggestions}

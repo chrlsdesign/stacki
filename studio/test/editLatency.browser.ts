@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
 import { measureStyleInput } from './editLatencyProbe';
+import { pickSelector } from './inheritanceList.browser';
 
 const fixture = await startStyleFixture();
 try {
@@ -35,9 +36,7 @@ async function measureFixture(url: string) {
       .locator('#target')
       .click({ position: { x: 5, y: 5 } });
     await page.getByRole('button', { name: 'Style', exact: true }).click();
-    const selector = page.locator('.embed-editor_selector-chip').filter({ hasText: /^\.component$/ });
-    await selector.and(page.locator(':enabled')).waitFor();
-    await selector.click();
+    await pickSelector(page, '.component');
     const input = page.getByRole('textbox', { name: 'Opacity', exact: true });
     const element = await preview.elementHandle();
     assert.ok(element, 'The fixture must have a preview frame');

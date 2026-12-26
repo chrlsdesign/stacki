@@ -189,7 +189,7 @@ test('mounted chips carry their color with the component source pending, and kee
       reactRoot.render(
         React.createElement(model.SelectorPicker, {
           selectors: chips,
-          suggestions: [],
+          suggestions: chips.filter((chip) => /^\.[\w-]+$/.test(chip.text)).map((chip) => ({ selector: chip.text, kind: 'class' })),
           activeSelector: '',
           activePicked: false,
           busy: false,
@@ -201,12 +201,7 @@ test('mounted chips carry their color with the component source pending, and kee
       );
     });
   const classesByText = () =>
-    Object.fromEntries(
-      [...document.querySelectorAll('.embed-editor_selector-chip')].map((chip) => [
-        chip.querySelector('.embed-editor_selector-chip-text')?.textContent ?? chip.textContent,
-        chip.className,
-      ]),
-    );
+    Object.fromEntries([...document.querySelectorAll('.embed-editor_selector-chip')].map((chip) => [`.${chip.textContent}`, chip.className]));
 
   model.setHost({
     ...model.getHost(),
@@ -231,9 +226,9 @@ test('mounted chips carry their color with the component source pending, and kee
   const pendingMarkup = model.selectedInstanceMarkup([], () => undefined);
   await show(chipsNow(rules, { markup: pendingMarkup, rememberedGreen: model.rememberedGreenChips(scope) }));
   const unseen = classesByText();
-  assert.equal(Object.keys(unseen).length, 3, JSON.stringify(unseen));
+  assert.deepEqual(Object.keys(unseen), ['.icon', '.text'], 'the box has the classes; a tag is in the Inheriting list');
   for (const [text, className] of Object.entries(unseen)) {
-    assert.ok(className.includes(text.startsWith('.') ? 'is-class' : 'is-plain'), `${text}: ${className}`);
+    assert.ok(className.includes('is-class'), `${text}: ${className}`);
     assert.ok(!className.includes('is-provenance-pending'), `${text}: no neutral waiting state`);
     assert.ok(!className.includes('is-component'), `${text}: nothing is guessed green`);
   }
@@ -244,7 +239,6 @@ test('mounted chips carry their color with the component source pending, and kee
   const whilePending = classesByText();
   assert.ok(whilePending['.icon'].includes('is-component'), whilePending['.icon']);
   assert.ok(whilePending['.text'].includes('is-class') && !whilePending['.text'].includes('is-component'));
-  assert.ok(whilePending.svg.includes('is-plain'));
 
   // The file arrives: only true refinements may differ, and no chip went neutral on the way.
   const markup = model.selectedInstanceMarkup([], () => COMPONENT_SOURCE);

@@ -133,7 +133,7 @@ export function projectGroupRows(
   const classes = ranked(index.classes, query.replace(/^\./u, ''), limit, (entry) => ({ name: entry.name, path: entry.path ?? '' })).map(
     (entry): PickerRow => ({
       id: `class:${entry.name}`,
-      label: `.${entry.name}`,
+      label: entry.name,
       description: entry.path,
       group: classGroup,
       chip: { kind: 'css', target: 'class', name: entry.name, path: entry.path },
@@ -318,7 +318,7 @@ export function relatedItems(index: MentionIndex, chip: Extract<MentionChip, { r
     chip.target === 'class'
       ? index.classes.map((entry) => ({
           chip: { kind: 'css' as const, target: 'class' as const, name: entry.name, path: entry.path },
-          label: `.${entry.name}`,
+          label: entry.name,
           description: entry.path,
           color: undefined,
           tier: bareKey(entry.name).startsWith(family) ? 0 : entry.path !== undefined && entry.path === chip.path ? 1 : 2,
@@ -348,7 +348,7 @@ export function relatedItems(index: MentionIndex, chip: Extract<MentionChip, { r
   }
   // The chip's own item leads the list even when the index no longer holds it, so the check always has a row.
   if (!items.some((item) => item.current)) {
-    items.unshift({ chip, label: chip.target === 'class' ? `.${chip.name}` : chip.name, description: chip.path, color: undefined, current: true });
+    items.unshift({ chip, label: chip.name, description: chip.path, color: undefined, current: true });
   }
   assert(items.filter((item) => item.current).length === 1, 'relatedItems: exactly one current item');
   return items;

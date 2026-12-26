@@ -41,7 +41,7 @@ export function componentNameOf(path: string): string | undefined {
 /**
  * What a deep hover outlines, as the editor's outline draws a node of an open component
  * (PreviewOverlays.tsx OverlayInfo): an instance (green, ⬡, the component's name) or an
- * element (its first class as `.class`, else its tag, with the tag for its icon).
+ * element (its first class by name, else its tag, with the tag for its icon).
  */
 export type DeepHoverNode =
   { readonly kind: 'component'; readonly label: string; readonly tag: undefined } | { readonly kind: 'element'; readonly label: string; readonly tag: string };
@@ -53,7 +53,7 @@ const BUILD_CLASS = /^astro-/;
 export function elementHoverNode(tagName: string, classAttribute: string): DeepHoverNode {
   const tag = tagName.toLowerCase().slice(0, DEEP_COMPONENT_CHARS_MAX);
   const first = classAttribute.split(/\s+/).find((name) => name !== '' && !BUILD_CLASS.test(name));
-  const label = first === undefined ? tag : `.${first.slice(0, DEEP_COMPONENT_CHARS_MAX)}`;
+  const label = first === undefined ? tag : first.slice(0, DEEP_COMPONENT_CHARS_MAX);
   assert(label.length > 0, 'elementHoverNode: a label says something');
   return { kind: 'element', label, tag };
 }

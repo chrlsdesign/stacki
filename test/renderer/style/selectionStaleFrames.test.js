@@ -91,7 +91,7 @@ function projectFor(panel) {
     const well = container.querySelector('.embed-editor_selector-chips');
     const placeholder = well === null || well.classList.contains('is-placeholder');
     const chips = placeholder ? [] : [...container.querySelectorAll('.embed-editor_selector-chip')].map((chip) => chip.textContent.trim());
-    const line = container.querySelector('.embed-editor_selector-box')?.textContent.trim() ?? '';
+    const line = container.querySelector('.embed-editor_selectors')?.dataset.activeSelector ?? '';
     // The selection the shown DOM was rendered for, not one a test has just asked for and React has not
     // committed yet: the app's breadcrumb and this panel change in the same commit, so that is what a frame pairs.
     return { selection: selectionKey(panel.committedProps), placeholder, chips, line };
@@ -177,10 +177,7 @@ for (const order of ['fifo', 'reverse']) {
       assertNoForeignFrame(frames, label);
       const last = frames[frames.length - 1];
       assert.equal(last.placeholder, false, `${label}: the well ends with chips, not a placeholder`);
-      assert.ok(
-        last.chips.includes(`.${MARKERS.get(last.selection)}`),
-        `${label}: the well ends with the selected element's own chip: ${JSON.stringify(last)}`,
-      );
+      assert.ok(last.chips.includes(`${MARKERS.get(last.selection)}`), `${label}: the well ends with the selected element's own chip: ${JSON.stringify(last)}`);
     }
   });
 }
@@ -199,7 +196,7 @@ test('rapid navigation never paints a chip of an element passed over', async (co
   await releaseAll(panel, 'shuffle');
   const frames = recorder.stop();
   assertNoForeignFrame(frames, 'rapid navigation');
-  assert.ok(frames[frames.length - 1].chips.includes('.beta'), 'it ends on the last element selected');
+  assert.ok(frames[frames.length - 1].chips.includes('beta'), 'it ends on the last element selected');
 });
 
 test('undo and redo never paint another selection', async (context) => {
@@ -214,6 +211,6 @@ test('undo and redo never paint another selection', async (context) => {
     await releaseAll(panel, 'reverse');
     const frames = recorder.stop();
     assertNoForeignFrame(frames, label);
-    assert.ok(frames[frames.length - 1].chips.includes('.button_text'), `${label}: the component's label keeps its chips`);
+    assert.ok(frames[frames.length - 1].chips.includes('button_text'), `${label}: the component's label keeps its chips`);
   }
 });

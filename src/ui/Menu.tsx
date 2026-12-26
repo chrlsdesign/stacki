@@ -540,7 +540,7 @@ function RowButton({ entry, hasIcons, expanded, buttonRef, onChoose, onHover }: 
       {hasIcons && <span className="menu-icon">{entry.icon}</span>}
       <span className="menu-text">
         <span className="menu-title">
-          <span className="menu-label">{entry.label}</span>
+          <span className="menu-label">{entry.kind === 'item' && entry.content !== undefined ? entry.content : entry.label}</span>
           {entry.kind === 'item' && entry.pill !== undefined && <span className="menu-pill">{entry.pill}</span>}
         </span>
         {entry.description !== undefined && <span className="menu-description">{entry.description}</span>}

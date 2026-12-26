@@ -1,4 +1,5 @@
 import { chromium, type Page } from 'playwright';
+import { pickSelector } from './inheritanceList.browser';
 import { checkEditingStability } from './styleEditingStability.browser';
 import { startStyleFixture } from './stylePanelFixture';
 import { record, string } from '../src/shared/validation';
@@ -24,7 +25,7 @@ try {
     .locator('#target')
     .click({ position: { x: 5, y: 5 } });
   await page.getByRole('button', { name: 'Style', exact: true }).click();
-  const chip = page.locator('.embed-editor_selector-chip').filter({ hasText: /^\.component$/ });
+  const chip = page.locator('.embed-editor_selector-chip').filter({ hasText: /^component$/ });
   await chip.waitFor();
   await page.waitForFunction(() => document.querySelector<HTMLInputElement>('input[aria-label="Opacity"]')?.value === '0.9');
   await page.waitForTimeout(2000);
@@ -54,6 +55,8 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-style-value-flashes'), '0');
   await page.unroute(fileRoute);
   await checkRecovery(page, fixture.url);
+  // Its styles are in another file than the one just changed from outside.
+  await pickSelector(page, '.sheet');
   await checkEditingStability(page);
   assert.deepEqual(errors, []);
   console.log('Stable idle/hover panel; failed stylesheet reads retain chips and values; successful background reads still update styles.');

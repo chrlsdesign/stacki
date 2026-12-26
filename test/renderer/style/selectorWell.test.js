@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
 const { readSourceFolder } = require('../../helpers/sourceText.js');
+const { activeSelector, inheritanceRow, inheritingButton, withInheritance } = require('../../helpers/inheritanceList.js');
 const { pollUntil } = require('../../helpers/waitFor.js');
 
 const failures = [];
@@ -131,10 +132,11 @@ const contrastRatio = (first, second) => {
   const { act } = require('react');
   const { SelectorPicker, listMatchedSelectors, selectorDependsOnAncestor } = require(bundlePath);
 
+  const CHIP_BASE = { specificity: [0, 1, 0], state: '', simple: true, fromComponent: false };
   const CHIPS = [
-    { key: 'a', text: 'html.theme-dark', fromComponent: true, inComponentMarkup: true },
+    { ...CHIP_BASE, key: 'a', text: '.layout', fromComponent: true, inComponentMarkup: true },
     // CSS in a component, class not written in its markup: not the component's.
-    { key: 'b', text: '.theme-dark', fromComponent: true },
+    { ...CHIP_BASE, key: 'b', text: '.theme-dark', fromComponent: true },
   ];
   const reactRoot = createRoot(document.getElementById('root'));
   const show = async (props) =>
@@ -142,7 +144,7 @@ const contrastRatio = (first, second) => {
       reactRoot.render(
         React.createElement(SelectorPicker, {
           selectors: [],
-          suggestions: [],
+          suggestions: (props.selectors ?? []).filter(({ text }) => /^\.[\w-]+$/.test(text)).map(({ text }) => ({ selector: text, kind: 'class' })),
           activeSelector: '',
           activePicked: false,
           busy: false,
@@ -179,41 +181,21 @@ const contrastRatio = (first, second) => {
   );
   check(
     'component provenance is included in the accessible name',
-    renderedChips[0]?.getAttribute('aria-label') === 'html.theme-dark, component selector',
+    renderedChips[0]?.getAttribute('aria-label') === 'layout, component selector',
     renderedChips[0]?.getAttribute('aria-label'),
   );
-  check('an inactive selector exposes its unpressed state', renderedChips[0]?.getAttribute('aria-pressed') === 'false');
-  await show({ loading: false, selectors: CHIPS, activeSelector: 'html.theme-dark' });
-  check('the selected selector exposes its pressed state', document.querySelector('.embed-editor_selector-chip')?.getAttribute('aria-pressed') === 'true');
-  let defaultDeselections = 0;
-  let defaultSelections = 0;
-  await show({
-    loading: false,
-    selectors: CHIPS,
-    activeSelector: 'html.theme-dark',
-    onDeselect: () => {
-      defaultDeselections += 1;
-    },
-    onSelect: () => {
-      defaultSelections += 1;
-    },
-  });
-  await act(async () => document.querySelector('.embed-editor_selector-chip')?.click());
-  check(
-    'the initially active selector deselects on its first click',
-    defaultDeselections === 1 && defaultSelections === 0,
-    `${defaultDeselections} deselections, ${defaultSelections} selections`,
-  );
-
+  check('a class not being styled is not the current one', renderedChips[0]?.hasAttribute('aria-current') === false);
+  await show({ loading: false, selectors: CHIPS, activeSelector: '.layout' });
+  check('a class being styled is', document.querySelector('.embed-editor_selector-chip')?.getAttribute('aria-current') === 'true');
   check('an ancestor selector is classified as inherited', selectorDependsOnAncestor('.layout > .heading') === true);
   check('a sibling condition inside :has does not become inherited', selectorDependsOnAncestor('.heading:has(+ .text)') === false);
   check('a sibling selector is not described as a parent relationship', selectorDependsOnAncestor('.eyebrow + .heading') === false);
 
   const CATEGORY_CHIPS = [
-    { key: 'direct', text: '.heading:has(+ .text)', fromComponent: true, inComponentMarkup: true },
-    { key: 'tag', text: 'h1', fromComponent: false },
-    { key: 'state', text: ':focus-visible', fromComponent: false },
-    { key: 'parent', text: '.hero .heading', fromComponent: true, inComponentMarkup: true },
+    { ...CHIP_BASE, key: 'direct', text: '.heading:has(+ .text)', fromComponent: true, inComponentMarkup: true },
+    { ...CHIP_BASE, specificity: [0, 0, 1], key: 'tag', text: 'h1', fromComponent: false },
+    { ...CHIP_BASE, key: 'state', text: ':focus-visible', fromComponent: false },
+    { ...CHIP_BASE, specificity: [0, 2, 0], key: 'parent', text: '.hero .heading', fromComponent: true, inComponentMarkup: true },
   ];
   let visibleSelectors = [];
   await show({
@@ -223,7 +205,9 @@ const contrastRatio = (first, second) => {
       visibleSelectors = [...selectors];
     },
   });
-  check('global selectors are hidden initially', chips() === 1, `${chips()} chips`);
+  // The list's rows, by the selector each picks.
+  const rows = () => withInheritance(document.body, act, (found) => new Map(found.map((row) => [row.dataset.selector, row.className])));
+  check('global selectors are hidden initially', [...(await rows()).keys()].join('|') === '.heading:has(+ .text)', [...(await rows()).keys()].join('|'));
   check(
     'the picker reports only selectors visible with both filters closed',
     visibleSelectors.join('|') === '.heading:has(+ .text)',
@@ -238,35 +222,22 @@ const contrastRatio = (first, second) => {
   );
 
   await act(async () => filterLabel('global')?.querySelector('input')?.click());
-  const globalChips = [...document.querySelectorAll('.embed-editor_selector-chip')];
-  check('revealing globals adds both grey chips', globalChips.length === 3);
+  const globalRows = await rows();
+  check('revealing globals adds both', globalRows.size === 3, [...globalRows.keys()].join('|'));
   check(
     'the visible-selector report follows the global checkbox',
     visibleSelectors.includes('h1') && visibleSelectors.includes(':focus-visible'),
     visibleSelectors.join('|'),
   );
-  check('a tag selector receives the global grey class', globalChips.find((chip) => chip.textContent === 'h1')?.classList.contains('is-global') === true);
-  check('a tag selector is a plain chip', globalChips.find((chip) => chip.textContent === 'h1')?.classList.contains('is-plain') === true);
-  check('a bare pseudo is a plain chip', globalChips.find((chip) => chip.textContent === ':focus-visible')?.classList.contains('is-plain') === true);
-  check(
-    'a global selector is named for assistive technology',
-    globalChips.find((chip) => chip.textContent === 'h1')?.getAttribute('aria-label') === 'h1, global selector',
-  );
+  check('a tag row says it is global, and plain', /is-plain.*is-global/.test(globalRows.get('h1') ?? ''), globalRows.get('h1'));
+  check('so does a bare pseudo', /is-plain.*is-global/.test(globalRows.get(':focus-visible') ?? ''), globalRows.get(':focus-visible'));
 
   await act(async () => filterLabel('global')?.querySelector('input')?.click());
   await act(async () => filterLabel('inherited')?.querySelector('input')?.click());
-  const inheritedChip = [...document.querySelectorAll('.embed-editor_selector-chip')].find((chip) => chip.textContent === '.hero .heading');
-  check('an ancestor-qualified selector receives the inherited class', inheritedChip?.classList.contains('is-inherited') === true, inheritedChip?.className);
-  check(
-    'an inherited selector with a class is a class chip, not a plain one',
-    inheritedChip?.classList.contains('is-class') === true,
-    inheritedChip?.className,
-  );
-  check(
-    'grey category naming preserves component provenance',
-    inheritedChip?.getAttribute('aria-label') === '.hero .heading, inherited and component selector',
-    inheritedChip?.getAttribute('aria-label'),
-  );
+  const inheritedRow = (await rows()).get('.hero .heading') ?? '';
+  check('an ancestor-qualified selector is marked inherited', inheritedRow.includes('is-inherited'), inheritedRow);
+  check('one with a class is a class row, not a plain one', inheritedRow.includes('is-class'), inheritedRow);
+  check('and keeps its component provenance', inheritedRow.includes('is-component'), inheritedRow);
 
   // The same selector may be authored globally and inside a component. The chip is
   // deduplicated, but it keeps its component source if any matching source is one
@@ -293,7 +264,7 @@ const contrastRatio = (first, second) => {
 
   // A global selector (`:target`, `*`) is folded away unless asked for — the well
   // then has nothing in it, and the scan is over, so it must not spin forever.
-  await show({ loading: false, selectors: [{ key: 'g', text: ':focus-visible' }] });
+  await show({ loading: false, selectors: [{ ...CHIP_BASE, key: 'g', text: ':focus-visible' }] });
   check('a folded-away global leaves the well quiet', spinner() === null && chips() === 0, `${chips()} chips`);
 
   // --- the whole panel, from a cold open ------------------------------------
@@ -390,10 +361,18 @@ const contrastRatio = (first, second) => {
     (await pollUntil({ what, read, until, ...(pollCountMax === undefined ? {} : { pollCountMax }) })).value;
   // The next task, a boundary rather than a guess: React has handled the event dispatched before it.
   const nextTask = () => new Promise((resolve) => dom.window.setTimeout(resolve, 0));
-  const chipPressed = (text) =>
-    panelChips()
-      .find((chip) => chip.textContent === text)
-      ?.getAttribute('aria-pressed');
+  const styled = () => activeSelector(panel);
+  // Picks what to style in the Inheriting list, as a person does.
+  const pick = async (selector) => {
+    inheritingButton(panel).click();
+    await settle(
+      `the list with ${selector}`,
+      () => document.querySelector(`.embed-editor_inheritance [data-selector="${selector}"]`),
+      (row) => row !== null,
+    );
+    inheritanceRow(panel, selector).click();
+    await settle(`${selector} styled`, styled, (active) => active === selector);
+  };
 
   await settle(
     'the panel mounted and settled',
@@ -425,21 +404,10 @@ const contrastRatio = (first, second) => {
   check('and the spinner goes with the completed scan', panelSpinner() === null);
 
   panel.querySelector('.embed-editor_selector-filter input')?.click();
+  await pick('section');
+  check('the box shows the tag being styled', panel.querySelector('.embed-editor_selector-well .embed-editor_pieces')?.textContent === 'All section');
   await settle(
-    'the revealed global chip',
-    () => panelChips()[0]?.textContent,
-    (text) => text === 'section',
-  );
-  check('revealing globals shows the stylesheet selector', panelChips()[0]?.textContent === 'section', panelChips()[0]?.textContent);
-  panelChips()[0]?.click();
-  await settle(
-    'the section chip deselected',
-    () => chipPressed('section'),
-    (pressed) => pressed === 'false',
-  );
-  panelChips()[0]?.click();
-  await settle(
-    'the section chip picked again',
+    'the section rule named by its file',
     () => panel.querySelector('.embed-editor_css-code-source')?.textContent,
     (source) => source !== undefined,
   );
@@ -485,12 +453,10 @@ const contrastRatio = (first, second) => {
     field.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     await nextTask();
     field.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    const typedChips = await settle(
-      'the typed chip',
-      () => panelChips().map((chip) => chip.textContent),
-      (texts) => texts.includes('section.send {.list}'),
-    );
-    check('a typed nested selector stays as typed on its chip', typedChips.includes('section.send {.list}'), typedChips.join(' | '));
+    const typed = await settle('the typed selector', styled, (selector) => selector === 'section.send .list');
+    check('a typed nested selector is what is styled', typed === 'section.send .list', typed);
+    const shown = panel.querySelector('.embed-editor_selector-well .embed-editor_pieces')?.textContent;
+    check('and the box shows its names, outermost first', shown === 'sectionsendlist', shown);
     field.blur();
     await nextTask();
   }
@@ -507,8 +473,8 @@ const contrastRatio = (first, second) => {
   setHost({ selectedId: 'n2' }); // same nodes — only the selection moves, as in the app
   await settle(
     'the next element shown, its well a placeholder',
-    () => ({ identity: panel.textContent.includes('div.card'), placeholder: panel.querySelector('.embed-editor_selector-chips.is-placeholder') !== null }),
-    (state) => state.identity && state.placeholder,
+    () => ({ placeholder: panel.querySelector('.embed-editor_selector-chips.is-placeholder') !== null }),
+    (state) => state.placeholder,
   );
   check('the CSS Code disclosure stays open when the element changes', cssCodeToggle()?.getAttribute('aria-expanded') === 'true');
   check(
@@ -516,18 +482,17 @@ const contrastRatio = (first, second) => {
     panelChips().length === 0 && panel.querySelector('.embed-editor_selector-chips.is-placeholder') !== null,
     `${panelChips().length} chips`,
   );
-  check('the selected identity shows its class', panel.textContent.includes('div.card'));
 
   const codeText = () =>
     panel.querySelector('.embed-editor_css-code-editor .cm-content')?.textContent || panel.querySelector('.embed-editor_css-code-preview')?.textContent || '';
   await settle(
     'the well filled after the canvas gave up',
     () => ({ chips: panelChips().length, spinner: panelSpinner() !== null, editor: panel.querySelector('.embed-editor_css-code-editor .cm-editor') !== null }),
-    (state) => state.chips === 2 && !state.spinner && state.editor,
+    (state) => state.chips === 1 && !state.spinner && state.editor,
   );
   check(
     'the well fills once the answer (or its absence) lands',
-    panelChips().length === 2,
+    panelChips().length === 1,
     panelChips()
       .map((chip) => chip.textContent)
       .join(','),
@@ -536,24 +501,13 @@ const contrastRatio = (first, second) => {
   check('the initially selected core class filters the CSS view', codeText().includes('.card {') && !codeText().includes('div {'), codeText());
   check('the initially selected core class opens an editable CSS box', panel.querySelector('.embed-editor_css-code-editor .cm-editor') !== null);
   panelChips()
-    .find((chip) => chip.textContent === '.card')
+    .find((chip) => chip.textContent === 'card')
     ?.click();
   await settle('the .card chip menu', leaveClassFromMenu, (left) => left);
-  await settle(
-    'the .card chip deselected',
-    () => chipPressed('.card'),
-    (pressed) => pressed === 'false',
-  );
+  await settle('nothing styled', styled, (selector) => selector === '');
   await settle('the code for every selector', codeText, (text) => text.includes('div {'));
   check('its menu deselects the initially active core class', codeText().includes('.card {') && codeText().includes('div {'), codeText());
-  panelChips()
-    .find((chip) => chip.textContent === '.card')
-    ?.click();
-  await settle(
-    'the .card chip picked',
-    () => chipPressed('.card'),
-    (pressed) => pressed === 'true',
-  );
+  await pick('.card');
   const editorElement = await settle(
     'the editable CSS box for .card',
     () => panel.querySelector('.embed-editor_css-code-editor .cm-editor'),
@@ -595,7 +549,7 @@ const contrastRatio = (first, second) => {
   }
 
   panelChips()
-    .find((chip) => chip.textContent === '.card')
+    .find((chip) => chip.textContent === 'card')
     ?.click();
   await settle('the .card chip menu again', leaveClassFromMenu, (left) => left);
   await settle('the code for every visible selector', codeText, (text) => text.includes('.card {') && text.includes('div {'));
@@ -610,19 +564,13 @@ const contrastRatio = (first, second) => {
   const clone = { ...NODES[1], id: `g${'a'.repeat(32)}` };
   setHost({ nodes: [...NODES, clone], selectedId: clone.id });
   await settle(
-    'the duplicate selected',
-    () => panel.textContent.includes('div.card'),
-    (shown) => shown,
-  );
-  check('a fresh duplicate has its class in the identity immediately', panel.textContent.includes('div.card'));
-  await settle(
     'the duplicate styled',
     () => panelChips().map((chip) => chip.textContent),
-    (texts) => texts.includes('.card'),
+    (texts) => texts.includes('card'),
   );
   check(
     'a fresh duplicate has its styled class once the canvas answers or gives up',
-    panelChips().some((chip) => chip.textContent === '.card'),
+    panelChips().some((chip) => chip.textContent === 'card'),
     panelChips()
       .map((chip) => chip.textContent)
       .join(','),
@@ -677,13 +625,8 @@ const contrastRatio = (first, second) => {
       /min-height: var\(--embed-editor_chip-h\)/.test(loading.slice(0, loading.indexOf('}'))),
       loading.slice(0, loading.indexOf('}')),
     );
-    const saveSlot = css.slice(css.indexOf('.embed-editor_selector-save {'));
-    const saveSlotRule = saveSlot.slice(0, saveSlot.indexOf('}'));
-    check(
-      'the save slot holds its final size before the check arrives',
-      /width:\s*18px/.test(saveSlotRule) && /height:\s*18px/.test(saveSlotRule),
-      saveSlotRule,
-    );
+    const saveSlotRule = /\.titlebar-save \{[^}]*\}/.exec(fs.readFileSync(repoPath('src/app/styles.css'), 'utf8'))?.[0] ?? '';
+    check('the save slot holds its width before the check arrives', /width:\s*22px/.test(saveSlotRule), saveSlotRule);
     // The style editor and the modules it was split into (src/features/style/embed).
     const source = readSourceFolder('src/features/style/EmbedEditor.tsx', 'src/features/style/embed');
     const check_ = source.slice(source.indexOf('embed-editor_selector-filter'));

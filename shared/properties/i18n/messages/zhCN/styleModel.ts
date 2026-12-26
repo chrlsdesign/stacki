@@ -203,6 +203,8 @@ export const messages = {
   'styleModel.embed.layout.selectorLabel': '{label}，{categories}选择器',
   'styleModel.embed.picker.addLabel': '添加选择器',
   'styleModel.embed.picker.addPlaceholder': '添加选择器（例如 {example}）',
+  'styleModel.embed.picker.allTag': '所有 {tag}', // review
+  'styleModel.embed.picker.back': '返回', // review
   'styleModel.embed.picker.chipDeselect': '点击取消选择',
   'styleModel.embed.picker.chipInstance': '来自此实例',
   'styleModel.embed.picker.chipInstancePending': '来自此实例，尚无样式',
@@ -219,6 +221,8 @@ export const messages = {
   'styleModel.embed.picker.hideInherited': '隐藏继承的样式（{count}）',
   'styleModel.embed.picker.hideInheritedPending': '隐藏继承的样式',
   'styleModel.embed.picker.hideInheritedTip': '因此元素位于匹配的父元素或祖先元素内而生效的选择器',
+  'styleModel.embed.picker.inheritance': '继承', // review
+  'styleModel.embed.picker.inheriting': { other: '继承 {count} 个选择器' }, // review
   'styleModel.embed.picker.kind.attribute': '属性',
   'styleModel.embed.picker.kind.class': '类',
   'styleModel.embed.picker.kind.combo': '组合类', // review
@@ -243,6 +247,7 @@ export const messages = {
   'styleModel.embed.picker.state.none': '无', // review
   'styleModel.embed.picker.state.title': '状态', // review
   'styleModel.embed.picker.suggestions': '选择器建议',
+  'styleModel.embed.picker.title': '样式选择器', // review
   'styleModel.embed.picker.typeToCreate': '输入以创建新类', // review
   'styleModel.embed.picker.typeToCreateCombo': '输入以创建新的组合类', // review
   'styleModel.embed.query.add': '添加',

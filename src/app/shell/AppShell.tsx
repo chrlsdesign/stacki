@@ -597,6 +597,8 @@ export function TitleActions({ app }: { readonly app: ShellView }) {
   const canCode = can(useCurrentRole(), 'code:edit');
   return (
     <div className="titlebar-actions">
+      {/* The Style panel's saved mark (SaveIndicator, EditorBasics.tsx) is drawn in here. */}
+      <span id="embed-editor_save-slot" className="titlebar-save" />
       {canCode && (
         <button
           className={`titlebar-btn ${app.termOpen ? 'on' : ''}`}

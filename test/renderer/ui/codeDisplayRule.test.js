@@ -50,7 +50,6 @@ const CODE_LABELS_ALLOWED = {
   'src/features/selectors/SelectorsPanel.tsx': 'A selector chip, with the names its verdict is about marked.',
   'src/features/structure/StructurePanel.tsx': 'The integration a route comes from, in a sentence.',
   'src/features/style/DirectionControl.tsx': 'A hover hint naming one declaration per line.',
-  'src/features/style/ProvenanceList.tsx': 'A selector chip.',
   'src/features/style/components/InheritedPropertyLabel.tsx': 'A selector chip.',
   'src/features/style/embed/ResolvedRows.tsx': 'A property name heading a popup.',
   'src/ui/richPreview/RichPreview.tsx': 'Rich text: the inline code mark of the content being previewed, drawn as that content, as .html-content pre is.',

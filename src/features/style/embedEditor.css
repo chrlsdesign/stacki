@@ -57,7 +57,7 @@
 
 /* Header save indicator (portaled into the tool header accessory slot):
    spinner while saving, green check when saved, red mark on failure, amber
-   warning when editing inside a component. Hover/focus reveals a tooltip. */
+   warning when editing inside a component. */
 .embed-editor_save {
   position: relative;
   display: inline-flex;
@@ -88,42 +88,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.embed-editor_save-mark {
-  font-size: var(--font-size-sm);
-}
-
-/* Custom tooltip: anchored under the icon, pinned to the header's right edge so
-   it never overflows the panel. Hidden until the icon is hovered/focused. */
-.embed-editor_tip {
-  position: absolute;
-  top: calc(100% + 6px);
-  inset-inline-end: 0;
-  z-index: var(--z-tooltip);
-  width: max-content;
-  max-width: 220px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-surface-overlay);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-normal);
-  text-align: start;
-  white-space: normal;
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  transform: translateY(-2px);
-  pointer-events: none;
-  transition:
-    opacity var(--transition-fast),
-    transform var(--transition-fast);
-}
-.embed-editor_save:hover .embed-editor_tip,
-.embed-editor_save:focus-visible .embed-editor_tip {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* ── Sections ── */
@@ -3569,94 +3533,11 @@
   stroke-linecap: round;
   stroke-dasharray: 26; /* ~3/4 of the r=6 circumference → an arc that spins */
 }
-/* No chrome around the identity — just holds the plain text line. More space above
-   it (breathing room from the query dropdown), none below (it hugs the tags box). */
-.embed-editor_selector-box {
-  /* No extra top padding — the header cluster's own --space-4 gap already sits above
-     the `div.test` label, so it stays as tight to the dropdown as every other row. */
-  padding: 0;
-  /* The `div.test` label on the left, the save indicator pinned to the right. */
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-/* Take the row's free space (and shrink/scroll when the selector is long) so the save
-   slot is pushed to the right edge. */
-.embed-editor_selector-box .embed-editor_element-id {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.embed-editor_selector-save {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* The save indicator portals in after the first paint. Reserve its final box
-     immediately so the selector text and every row below stay put when the
-     spinner/check arrives. */
-  width: 18px;
-  height: 18px;
-}
-
-/* The element's identity as a plain CSS selector string (e.g.
-   `h2.hero_title.u-text-style-h2[data-x="1"]`) — monospace text, no background, on
-   a single line that scrolls horizontally when long. The larger clickable selector
-   chips below are unaffected. */
-.embed-editor_element-id {
-  font-family: var(--font-family-mono);
+/* With nothing selected the class box has nothing to say, so this line says why. */
+.embed-editor_selector-empty {
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-gutter: stable;
-  /* The bar comes only with a long selector, so its room under the text is always there: the line never changes
-     height. The negative margin gives that room back to the layout, so the bar hangs in the space above the selector
-     well, and only the clear edge of its track reaches the well. */
-  height: calc(var(--font-size-sm) * var(--line-height-tight) + var(--scrollbar-size));
-  margin-block-end: calc(-1 * var(--scrollbar-size));
-}
-.embed-editor_element-id.is-empty {
   color: var(--color-text-tertiary);
-}
-/* Resting on the element line shows its parts as chips (ElementTokenPicker),
-   wrapped to the panel's width, each in the color the panel gives its kind:
-   the tag and id grey, classes the class blue, attributes the purple of a
-   connected value. The tip is a raised grey, well clear of the black field and
-   the panel it opens over, with room around the chips. */
-.embed-editor_element-tip {
-  position: fixed;
-  z-index: var(--z-tooltip);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-surface-raised);
-  box-shadow: var(--shadow-lg);
-  pointer-events: none;
-}
-.embed-editor_element-tip-chip {
-  max-width: 100%;
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-xs);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-tight);
-  overflow-wrap: anywhere;
-}
-.embed-editor_element-tip-chip:is(.is-tag, .is-id) {
-  background: var(--color-bg-surface-high);
-  color: var(--color-text-primary);
-}
-.embed-editor_element-tip-chip.is-class {
-  background: var(--color-class-tag-bg);
-  color: #fff;
-}
-.embed-editor_element-tip-chip.is-attribute {
-  background: var(--color-attribute-chip-bg);
-  color: var(--color-attribute-chip-text);
 }
 
 /* The source trigger reads as a little tag — green for a component embed, blue
@@ -3895,8 +3776,113 @@
   flex-wrap: nowrap;
 }
 
-/* ── Selector picker (chips of every selector that styles the element + add input) ── */
+/* ── Selector picker (the line that says what is styled, the element's classes + add input) ── */
+/* The line over the box: its title or Back at the start, the Inheriting list's button at the
+   end. One height whichever is drawn, so picking a parent moves nothing. */
+.embed-editor_class-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 20px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.embed-editor_class-head-title,
+.embed-editor_class-back,
+.embed-editor_inheriting {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.embed-editor_class-back,
+.embed-editor_inheriting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-prop-orange);
+  font: inherit;
+  cursor: pointer;
+}
+.embed-editor_class-back:hover:not(:disabled),
+.embed-editor_inheriting:hover:not(:disabled),
+.embed-editor_inheriting[aria-expanded='true'] {
+  background: var(--color-selector-context-bg-hover);
+  color: var(--color-prop-orange);
+}
+/* A selector drawn as its pieces (SelectorPieces.tsx): a chip per class, wrapping between
+   chips, so a long combo grows down the list and is never one unreadable line. */
+.embed-editor_pieces {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+}
+.embed-editor_piece {
+  /* A name is code: it reads left to right in every interface language. */
+  direction: ltr;
+  unicode-bidi: isolate;
+  max-width: 100%;
+  padding: 3px 7px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--color-class-tag-bg) 65%, #000);
+  color: #fff;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.embed-editor_pieces.is-active .embed-editor_piece.is-class {
+  background: var(--color-class-tag-bg);
+}
+.embed-editor_pieces.is-component .embed-editor_piece.is-class {
+  background: var(--color-component-tag-bg);
+}
+/* A tag's rule styles every one of them: Webflow's pink. */
+.embed-editor_piece.is-tag {
+  background: var(--color-selector-tag-bg);
+}
+.embed-editor_piece.is-state {
+  background: var(--color-component-tag-bg-active);
+}
+.embed-editor_piece.is-attribute {
+  background: var(--color-attribute-chip-bg);
+  color: var(--color-attribute-chip-text);
+}
+.embed-editor_piece.is-code {
+  background: var(--color-selector-context-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* A step of the combo with no styles yet is an outline, as a class without a rule is. */
+.embed-editor_pieces.is-pending .embed-editor_piece.is-class {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-class-tag-bg);
+  color: var(--color-text-secondary);
+}
+.embed-editor_pieces.is-pending .embed-editor_piece.is-tag {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-selector-tag-bg);
+  color: var(--color-text-secondary);
+}
+.embed-editor_pieces.is-dimmed {
+  opacity: 0.6;
+}
 .embed-editor_selectors {
+  /* One chip row, whatever is in it: the spinner, the States button and the add field stand
+     exactly as tall as the chips, so the box keeps its height. */
+  --embed-editor_chip-h: calc((var(--font-size-xs) * var(--line-height-tight)) + 8px + (2 * var(--border-width-thin)));
   display: flex;
   align-items: flex-start;
   background: var(--color-bg-inset);
@@ -3915,10 +3901,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  /* One chip row, whatever is in it: the spinner shown while the scan runs stands
-     exactly as tall as the chips it is standing in for, so the well doesn't change
-     height — and everything under it doesn't jump — when they arrive. */
-  --embed-editor_chip-h: calc((var(--font-size-xs) * var(--line-height-tight)) + 4px + (2 * var(--border-width-thin)));
   min-height: calc(var(--embed-editor_chip-h) + (2 * var(--space-3)));
   padding: var(--space-3);
   cursor: text;
@@ -3935,7 +3917,7 @@
   gap: var(--space-1);
   max-width: 50%;
   margin: var(--space-3) var(--space-2) 0 0;
-  min-height: calc((var(--font-size-xs) * var(--line-height-tight)) + 4px + (2 * var(--border-width-thin)));
+  min-height: var(--embed-editor_chip-h);
   padding: 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-xs);
@@ -4006,7 +3988,7 @@
    Its place is kept on every class chip and it lies out of the chip's flow, so picking,
    dropping or pointing at a chip never changes the size of the box. */
 .embed-editor_selector-chip:has(> .embed-editor_selector-chip-menu) {
-  padding-inline-end: 14px;
+  padding-inline-end: 18px;
 }
 .embed-editor_selector-chip-menu {
   position: absolute;
@@ -4041,12 +4023,12 @@
   position: relative; /* its menu button lies over its end */
   max-width: 100%;
   min-height: var(--embed-editor_chip-h);
-  padding: 2px var(--space-2);
+  padding: 4px var(--space-4);
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-xs);
   background: var(--color-class-tag-bg);
   color: #fff;
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-sans);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-tight);
   white-space: nowrap;

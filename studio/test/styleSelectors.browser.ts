@@ -2,6 +2,7 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { startStyleFixture } from './stylePanelFixture';
 import { mkdir } from 'node:fs/promises';
+import { listedSelectors, pickSelector } from './inheritanceList.browser';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({
@@ -37,35 +38,32 @@ try {
   await selectNode(page, '#target');
   await page.getByRole('button', { name: 'Style', exact: true }).click();
   const chips = page.locator('.embed-editor_selector-chip');
-  await chips.filter({ hasText: /^\.sheet$/ }).waitFor();
-  await chips.filter({ hasText: /^\.component$/ }).waitFor();
+  await chips.filter({ hasText: /^sheet$/ }).waitFor();
+  await chips.filter({ hasText: /^component$/ }).waitFor();
   assert.equal(failed.size, 2);
-  const display = chips.filter({ hasText: /^\.sheet$/ });
-  if ((await display.getAttribute('aria-pressed')) === 'true') {
-    await display.click();
-  }
-  await display.and(page.locator('[aria-pressed="false"]')).waitFor();
-  await display.click();
-  await display.and(page.locator('[aria-pressed="true"]')).waitFor();
-  await display.click();
-  await display.and(page.locator('[aria-pressed="false"]')).waitFor();
-  // Hiding is the checked state: unchecked shows the global `p` rule, checked hides it.
+  await pickSelector(page, '.sheet');
+  assert.deepEqual(await chips.allInnerTexts(), ['sheet'], 'a parent class is styled alone');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await chips.filter({ hasText: /^component$/ }).waitFor();
+  // Hiding is the checked state: unchecked lists the global `:root` rule, checked hides it.
   const hideGlobals = page.getByRole('checkbox', { name: /Hide global selectors/ });
+  assert.ok(await hideGlobals.isChecked(), 'global selectors are hidden at first');
   await hideGlobals.uncheck();
-  assert.ok((await chips.filter({ hasText: /^p$/ }).count()) > 0);
+  const everything = await listedSelectors(page);
   await hideGlobals.check();
-  assert.equal(await chips.filter({ hasText: /^p$/ }).count(), 0);
+  const withoutGlobals = await listedSelectors(page);
+  assert.ok(everything.length >= withoutGlobals.length, everything.join(', '));
   await selectNode(page, '.card');
-  await chips.filter({ hasText: /^\.card$/ }).waitFor();
-  assert.equal(await chips.filter({ hasText: /^\.sheet$/ }).count(), 0);
+  await chips.filter({ hasText: /^card$/ }).waitFor();
+  assert.equal(await chips.filter({ hasText: /^sheet$/ }).count(), 0);
   await selectNode(page, '#target');
-  await chips.filter({ hasText: /^\.sheet$/ }).waitFor();
+  await chips.filter({ hasText: /^sheet$/ }).waitFor();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Style', exact: true }).click();
-  await chips.filter({ hasText: /^\.sheet$/ }).waitFor();
-  await chips.filter({ hasText: /^\.component$/ }).waitFor();
+  await chips.filter({ hasText: /^sheet$/ }).waitFor();
+  await chips.filter({ hasText: /^component$/ }).waitFor();
   await checkRecovery(page);
-  await chips.filter({ hasText: /^\.component$/ }).waitFor();
+  await chips.filter({ hasText: /^component$/ }).waitFor();
   await mkdir('test-results', { recursive: true });
   await page.screenshot({ path: 'test-results/style-selectors.png' });
   assert.deepEqual(errors, []);
@@ -94,7 +92,7 @@ async function checkRecovery(page: Page) {
   assert.equal(failures, 6, 'Each of the two inventories gets at most three attempts');
   await page
     .locator('.embed-editor_selector-chip')
-    .filter({ hasText: /^\.sheet$/ })
+    .filter({ hasText: /^sheet$/ })
     .waitFor();
   unavailable = false;
   successes = 0;

@@ -196,13 +196,13 @@ function recorderMain(limits, popoverSelector) {
       return { panel: false, active: describe(active), popovers: openPopovers() };
     }
     const scroller = scrollerOf(root);
-    const element = root.querySelector('.embed-editor_element-id');
+    const box = root.querySelector('.embed-editor_selectors');
     const breakpoint = root.querySelector('.embed-editor_context-select .u-select-label');
     return {
       panel: true,
-      element: element === null ? '' : element.textContent,
+      element: box === null ? '' : `${box.dataset.activeSelector} ${box.textContent}`,
       selectors: [...root.querySelectorAll('.embed-editor_selector-chip')].map(
-        (chip) => `${chip.getAttribute('aria-pressed') === 'true' ? '*' : ''}${(chip.textContent || '').trim()}`,
+        (chip) => `${chip.classList.contains('is-active') ? '*' : ''}${(chip.textContent || '').trim()}`,
       ),
       counts: [...root.querySelectorAll('.embed-editor_selector-filter span')].map((span) => span.textContent),
       breakpoint: breakpoint === null ? '' : breakpoint.textContent,

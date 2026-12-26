@@ -124,7 +124,7 @@ test('open: a plain element of the open file is blue, named as the Navigator nam
   assert.equal(count(html, /node-outline hover element/g), 1);
   assert.equal(count(html, /node-outline-tag/g), 1);
   assert.equal(elementLabel({ name: 'p' }), 'p');
-  assert.equal(elementLabel({ name: 'p', props: { class: { type: 'string', value: 'card-body lead' } } }), '.card-body');
+  assert.equal(elementLabel({ name: 'p', props: { class: { type: 'string', value: 'card-body lead' } } }), 'card-body');
   const nested = renderToStaticMarkup(
     createElement(PreviewOverlays, { ...baseProps, hoverPath: '0', overlayInfo: () => ({ ...component, label: 'Heading' }) }),
   );

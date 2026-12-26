@@ -1,6 +1,6 @@
 // What a class chip offers, as Webflow's does: rename the class everywhere it is used,
 // duplicate it onto this element, or take it off. The chip itself draws the menu's
-// button (SelectorPicker.tsx); renaming happens in the chip's own place.
+// button (ClassBoxChips.tsx); renaming happens in the chip's own place.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
@@ -9,27 +9,11 @@ import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { ErrorToast } from '../../../ui/ErrorToast';
 import { CopyIcon, PencilIcon, PreviewIcon, TrashIcon } from '../../../ui/Icons';
 import type { MenuEntry } from '../../../ui/Menu';
-import { comboClassNames } from '../model/comboClasses';
 import { getHost } from '../model/host';
-import { loadComboClasses } from '../model/toolPreferences';
-import { loneTypedClass } from './editorModel';
 
-/**
- * The classes a chip's menu is about, the last being the one it changes: `.card`, or with
- * combo classes on a combo, `.card.is-dark`. Undefined for a tag, a state, an attribute or
- * a selector that reaches past this element: those are written in CSS, not on it.
- */
-export function chipClassNames(selector: string): readonly string[] | undefined {
-  const lone = loneTypedClass(selector);
-  if (lone !== undefined) {
-    return [lone];
-  }
-  return loadComboClasses() ? comboClassNames(selector) : undefined;
-}
-
-/** The chip's selector once its last class is called `to`. */
-export function renamedSelector(classes: readonly string[], to: string): string {
-  return [...classes.slice(0, -1), to].map((name) => `.${name}`).join('');
+/** The selector once its class `from` is called `to`; its states and other classes stay. */
+export function withClassRenamed(selector: string, from: string, to: string): string {
+  return selector.replace(/\.((?:[\w\u0080-\uFFFF-]|\\.)+)/g, (written, name: string) => (name === from ? `.${to}` : written));
 }
 
 export interface ClassMenuActions {

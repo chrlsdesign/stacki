@@ -1,13 +1,13 @@
-// A selector chip too long for the well shows the end of its selector, not the start.
+// A class chip too long for the well shows the end of its name, not the start.
 //
 //   node test/renderer/style/selectorChipEnd.test.js
 //
-// Goal: the chips of one nested rule share their whole beginning, so cutting from the
-// end left three identical chips. They are cut from the start instead, and the
-// selector's order survives that: a plain `direction: rtl` draws `:open > a::after` as
-// `open > a::after:`, because the bidi algorithm moves punctuation at the ends of a run.
+// Goal: long class names of one block share their whole beginning, so cutting from the
+// end left identical chips. They are cut from the start instead, and the name's order
+// survives that: a plain `direction: rtl` draws `-card__title-` with its ends swapped,
+// because the bidi algorithm moves punctuation at the ends of a run.
 //
-// Method: the real SelectorChips with the app's stylesheets, laid out in Electron, since
+// Method: the real ClassBoxChips with the app's stylesheets, laid out in Electron, since
 // jsdom has neither bidi nor layout. Each character's drawn box comes from a Range: their
 // left edges must rise through the text, which fails on any reordering, and the ones
 // inside the chip must be a suffix of the selector. Then the same chips are hovered,
@@ -21,13 +21,13 @@ const { ROOT, repoPath } = require('../../helpers/sources.js');
 
 const PANEL_WIDTH_PX = 220;
 const WIDE_PANEL_WIDTH_PX = 700;
-// The selectors of the user's FAQ, and shapes whose ends are all punctuation.
-const SELECTORS = [
-  'section.faq {details {summary {&::after}}}',
-  'section.faq {details {summary {&:hover::after}}}',
-  'section.faq {details {summary {:open > &::after}}}',
-  ':open > section.faq details summary::after',
-  'section.faq a[href="/x"]:not(.b, .c) > .d:is(.e, .f)',
+// Names of one block that differ only at the end, and names whose ends are punctuation.
+const CLASSES = [
+  'section-faq-details-summary-after',
+  'section-faq-details-summary-hover-after',
+  'section-faq-details-summary-open-after',
+  '-section_faq_details_summary_marker-',
+  'section_faq:details/summary[&>svg]:w-1/2',
 ];
 
 const failures = [];
@@ -45,29 +45,25 @@ assert.match(css, /\.embed-editor_selector-chip-text \{[^}]*direction: rtl;[^}]*
   const buildDirectory = repoPath('node_modules/.stacki-test/selector-chip-end');
   fs.mkdirSync(buildDirectory, { recursive: true });
   const entry = `
-    import React, { useState } from 'react'
+    import React, { useRef } from 'react'
     import { createRoot } from 'react-dom/client'
     import './src/app/styles.css'
     import './src/features/style/tokens.css'
     import './src/features/style/utilities.css'
     import './src/features/style/embedEditor.css'
-    import { SelectorChips } from './src/features/style/embed/SelectorPicker'
+    import { ClassBoxChips } from './src/features/style/embed/ClassBoxChips'
     import { classifySelector } from './src/features/style/embed/LayoutRows'
 
-    const entries = ${JSON.stringify(SELECTORS)}.map((text) =>
-      classifySelector({ text, specificity: [0, 1, 0], state: '', simple: false, fromComponent: false, key: text }),
-    )
-    window.picks = []
+    const chips = ${JSON.stringify(CLASSES)}.map((name) => ({
+      chip: { name, lit: false, chain: [name] },
+      entry: classifySelector({ text: '.class', specificity: [0, 1, 0], state: '', simple: false, fromComponent: false, key: name }),
+    }))
     const Panel = () => {
-      const [active, setActive] = useState('')
-      const select = (text) => {
-        window.picks.push(text)
-        setActive(text)
-      }
+      const chipsRef = useRef(null)
       return (
         <div id="panel" className="embed-editor_root" style={{ width: ${PANEL_WIDTH_PX} }}>
           <div className="embed-editor_selector-well">
-            <SelectorChips entries={entries} activeSelector={active} busy={false} onSelect={select} onDeselect={() => setActive('')} />
+            <ClassBoxChips chipsRef={chipsRef} chips={chips} activeSelector="" busy={false} onSelect={() => {}} onRemove={() => {}} />
           </div>
         </div>
       )
@@ -149,13 +145,12 @@ assert.match(css, /\.embed-editor_selector-chip-text \{[^}]*direction: rtl;[^}]*
       inside: tipBox !== undefined && tipBox.left >= 0 && tipBox.right <= window.innerWidth,
       title: chip.getAttribute('data-tooltip'),
     };
-    const picksBefore = window.picks.length;
     chip.click();
     await waitIn(
-      () => ({ picks: window.picks.length, tip: document.querySelector('[role="tooltip"]') }),
-      (seen) => seen.picks > picksBefore && seen.tip === null,
+      () => ({ open: chip.getAttribute('aria-expanded'), tip: document.querySelector('[role="tooltip"]') }),
+      (seen) => seen.open === 'true' && seen.tip === null,
     );
-    const clicked = { picks: [...window.picks], pressed: chip.getAttribute('aria-pressed'), tipGone: document.querySelector('[role="tooltip"]') === null };
+    const clicked = { open: chip.getAttribute('aria-expanded'), tipGone: document.querySelector('[role="tooltip"]') === null };
 
     document.getElementById('panel').style.width = `${wideWidth}px`;
     // The chips re-cut after the widening is observed: wait until two reads agree.
@@ -212,7 +207,7 @@ assert.match(css, /\.embed-editor_selector-chip-text \{[^}]*direction: rtl;[^}]*
 });
 
 function assertLayout(out) {
-  SELECTORS.forEach((selector, index) => {
+  CLASSES.forEach((selector, index) => {
     const chip = out.narrow[index];
     check(`${selector}: the whole selector stays in the DOM`, chip.text === selector, chip.text);
     check(`${selector}: and in the accessible name`, chip.label.includes(selector), chip.label);
@@ -228,16 +223,15 @@ function assertLayout(out) {
   const ends = out.narrow.slice(0, 3).map((chip) => chip.shown);
   check('chips sharing a beginning read apart', new Set(ends).size === 3, ends.join(' | '));
 
-  check('the tooltip shows the whole selector', out.tooltip.text === SELECTORS[1], out.tooltip.text);
+  check('the tooltip shows the whole selector', out.tooltip.text === CLASSES[1], out.tooltip.text);
   check('reading left to right', out.tooltip.direction === 'ltr', out.tooltip.direction);
   check('inside the window', out.tooltip.inside);
   check('with no native title beside it', out.tooltip.title === null, out.tooltip.title);
 
-  check('a click picks the real selector', out.clicked.picks.length === 1 && out.clicked.picks[0] === SELECTORS[1], out.clicked.picks.join(' | '));
-  check('and the chip reads as picked', out.clicked.pressed === 'true', out.clicked.pressed);
+  check('a click opens the class menu', out.clicked.open === 'true', out.clicked.open);
   check('and the tooltip goes', out.clicked.tipGone);
 
-  SELECTORS.forEach((selector, index) => {
+  CLASSES.forEach((selector, index) => {
     const chip = out.wide[index];
     check(`${selector}: given room, it refits whole`, chip.shown === selector && chip.scrollWidth <= chip.clientWidth, chip.shown);
   });

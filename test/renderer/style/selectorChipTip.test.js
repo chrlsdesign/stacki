@@ -17,7 +17,8 @@ const bundle = path.join(directory, 'selector-chip-tip.bundle.js');
 esbuild.buildSync({
   stdin: {
     contents: [
-      "export { chipHint, chipTruncated, SelectorChips } from './src/features/style/embed/SelectorPicker';",
+      "export { chipTruncated, ClassBoxChips } from './src/features/style/embed/ClassBoxChips';",
+      "export { chipHint } from './src/features/style/embed/chipState';",
       "export { classifySelector } from './src/features/style/embed/LayoutRows';",
       "export { setHost, getHost } from './src/features/style/model/host';",
     ].join('\n'),
@@ -54,32 +55,32 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 const panel = require(bundle);
 
-const LONG = 'section.faq {details {summary {&::after}}}';
+const LONG = 'section-faq-details-summary-after';
 const SHORT = 'summary';
 const REST_MS = 500;
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const chipOf = (text, fields = {}) =>
-  panel.classifySelector({ text, specificity: [0, 0, 1], state: '', simple: false, fromComponent: false, key: `c:${text}`, ...fields });
+  panel.classifySelector({ text, specificity: [0, 1, 0], state: '', simple: false, fromComponent: false, key: `c:${text}`, ...fields });
 
-async function mount(activeSelector = '', handlers = {}) {
+async function mount() {
   const container = document.createElement('div');
   document.body.append(container);
   const root = createRoot(container);
-  const entries = [chipOf(LONG), chipOf(SHORT)];
+  const chips = [LONG, SHORT].map((name) => ({ chip: { name, lit: false, chain: [name] }, entry: chipOf(`.${name}`) }));
   await act(async () => {
     root.render(
-      React.createElement(panel.SelectorChips, {
-        entries,
-        activeSelector,
+      React.createElement(panel.ClassBoxChips, {
+        chipsRef: React.createRef(),
+        chips,
+        activeSelector: '',
         busy: false,
-        onSelect: handlers.onSelect ?? (() => undefined),
-        onDeselect: handlers.onDeselect ?? (() => undefined),
+        onSelect: () => undefined,
+        onRemove: () => undefined,
       }),
     );
   });
-  const chips = [...container.querySelectorAll('button')];
-  const [long, short] = chips;
+  const [long, short] = container.querySelectorAll('button');
   Object.defineProperty(long.firstElementChild, 'scrollWidth', { value: 400 });
   Object.defineProperty(long.firstElementChild, 'clientWidth', { value: 200 });
   Object.defineProperty(short.firstElementChild, 'scrollWidth', { value: 60 });
@@ -98,7 +99,7 @@ const tip = () => document.querySelector('[role="tooltip"]') ?? undefined;
 const hover = (chip) => act(async () => chip.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })));
 const rest = () => act(() => pause(REST_MS + 50));
 
-test('a cut-off chip shows its whole selector as code after the usual rest', async () => {
+test('a cut-off chip shows its whole name as code after the usual rest', async () => {
   const { long, unmount } = await mount();
   await hover(long);
   assert.equal(tip(), undefined, 'nothing shows before the rest is over');
@@ -111,28 +112,23 @@ test('a cut-off chip shows its whole selector as code after the usual rest', asy
   await unmount();
 });
 
-test('a chip showing all its text keeps its native title', async () => {
+test('a chip showing all its text says only what a click does', async () => {
   const { short, unmount } = await mount();
   await hover(short);
   await rest();
   assert.equal(tip(), undefined);
-  assert.equal(short.getAttribute('data-tooltip'), SHORT);
+  assert.equal(short.getAttribute('data-tooltip'), 'click for options');
   await unmount();
 });
 
-test('the hint sits on a line of its own, and only when there is one', async () => {
-  const active = await mount(LONG);
-  await hover(active.long);
+test('the hint sits on a line of its own', async () => {
+  const { long, unmount } = await mount();
+  await hover(long);
   await rest();
   const note = tip().querySelector('.u-prop-tip-note');
-  assert.equal(note.textContent, 'click to deselect');
-  assert.equal(note.previousElementSibling.tagName, 'CODE', 'under the selector, not after it');
-  await active.unmount();
-  const idle = await mount();
-  await hover(idle.long);
-  await rest();
-  assert.equal(tip().querySelector('.u-prop-tip-note') ?? undefined, undefined);
-  await idle.unmount();
+  assert.equal(note.textContent, 'click for options');
+  assert.equal(note.previousElementSibling.tagName, 'CODE', 'under the name, not after it');
+  await unmount();
 });
 
 test('a press, a key, a scroll and the pointer moving off each close it', async () => {
@@ -153,12 +149,11 @@ test('a press, a key, a scroll and the pointer moving off each close it', async 
   }
 });
 
-test('a click goes through, and a rest still running never opens over the new pick', async () => {
-  const picks = [];
-  const { long, unmount } = await mount('', { onSelect: (text) => picks.push(text) });
+test('a click goes through, and a rest still running never opens over the menu', async () => {
+  const { long, unmount } = await mount();
   await hover(long);
   await act(async () => long.click());
-  assert.deepEqual(picks, [LONG]);
+  assert.equal(long.getAttribute('aria-expanded'), 'true');
   await rest();
   assert.equal(tip(), undefined);
   await unmount();
@@ -210,6 +205,7 @@ test('truncation is measured, and a hint follows the chip’s state', () => {
   assert.equal(panel.chipHint(entry, { active: false, dimmed: true }), 'styled in another query');
   assert.equal(panel.chipHint(chipOf(LONG, { pending: true }), { active: false, dimmed: false }), 'no styles yet');
   assert.equal(panel.chipHint(entry, { active: false, dimmed: false }), undefined);
+  assert.equal(panel.chipHint(entry, { active: true, dimmed: false, menu: true }), 'click for options');
 });
 
 test.after(() => window.close());

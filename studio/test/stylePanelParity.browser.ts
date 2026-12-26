@@ -5,6 +5,7 @@ import { startStyleFixture } from './stylePanelFixture';
 import { checkStyleControls } from './stylePanelControls.browser';
 import { checkStyleQueries } from './stylePreviewQueries.browser';
 import { record, string } from '../src/shared/validation';
+import { pickSelector } from './inheritanceList.browser';
 
 const fixture = await startStyleFixture();
 const browser = await chromium.launch({
@@ -34,7 +35,7 @@ try {
     return image instanceof HTMLImageElement && image.complete && image.naturalWidth === 32;
   });
   await checkStyleControls(page);
-  await selectChip(page.locator('.embed-editor_selector-chip').filter({ hasText: /^\.component$/ }));
+  await pickSelector(page, '.component');
   await checkWriteUndo(page);
   await checkClassAdd(page);
   await mkdir('test-results', { recursive: true });
@@ -52,31 +53,21 @@ try {
 }
 async function checkColors(page: Page) {
   const chip = page.locator('.embed-editor_selector-chip');
-  const green = chip.filter({ hasText: /^\.component$/ });
-  await green.waitFor();
-  assert.match((await green.getAttribute('class')) ?? '', /is-component/);
-  await selectChip(green);
-  await chipColor(green, 'rgb(22, 120, 60)');
-  await green.hover();
-  await chipColor(green, 'rgb(22, 120, 60)');
-  const blue = chip.filter({ hasText: /^\.sheet$/ });
-  await selectChip(blue);
-  await chipColor(blue, 'rgb(1, 107, 205)');
-  const dimmed = chip.filter({ hasText: /^\.query-only$/ });
-  assert.match((await dimmed.getAttribute('class')) ?? '', /is-dimmed/);
-  // Hiding is the checked state, so unchecking it shows the inherited `.parent .component` rule.
+  const component = chip.filter({ hasText: /^component$/ });
+  await pickSelector(page, '.component');
+  // A parent class of the combo is styled alone, so the box shows only that class.
+  assert.deepEqual(await chip.allInnerTexts(), ['component']);
+  // The page's own element, so its class is blue even though a component's stylesheet styles it.
+  await chipColor(component, 'rgb(1, 107, 205)');
+  await component.hover();
+  await chipColor(component, 'rgb(1, 107, 205)');
+  await pickSelector(page, '.sheet');
+  await chipColor(chip.filter({ hasText: /^sheet$/ }), 'rgb(1, 107, 205)');
+  // Hiding is the checked state, so unchecking it lists the inherited `.parent .component` rule.
   await page.getByRole('checkbox', { name: /Hide inherited styles/ }).uncheck();
-  const inherited = chip.filter({ hasText: /^\.parent \.component$/ });
-  await selectChip(inherited);
-  await chipColor(inherited, 'rgb(74, 74, 74)');
-  await selectChip(green);
-}
-async function selectChip(chip: Locator) {
-  await chip.and(chip.page().locator(':enabled')).waitFor();
-  if ((await chip.getAttribute('aria-pressed')) !== 'true') {
-    await chip.click();
-  }
-  await chip.and(chip.page().locator('[aria-pressed="true"]')).waitFor();
+  await pickSelector(page, '.parent .component');
+  await page.locator('.embed-editor_selector-well [data-selector=".parent .component"]').waitFor();
+  await pickSelector(page, '.component');
 }
 async function checkSections(page: Page) {
   for (const name of ['Flex/Grid Child', 'Layout', 'Spacing', 'Size', 'Position', 'Typography', 'Backgrounds', 'Borders', 'Effects', 'Other properties']) {

@@ -96,7 +96,7 @@ function valueRows({ chip, excerpt }: ChipSubject, translate: Translator): Value
     case 'css':
       return {
         kind: translate(chip.target === 'variable' ? 'ai.chip.kind.variable' : 'ai.chip.kind.class'),
-        name: chip.target === 'variable' ? chip.name : `.${chip.name}`,
+        name: chip.name,
         details: chip.path === undefined ? [] : [chip.path],
       };
     case 'asset':
