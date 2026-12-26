@@ -26,6 +26,7 @@ const MATCH_EXACT = 2;
 interface Candidate {
   readonly embedKey: string;
   readonly order: number;
+  readonly context: string;
   readonly match: number;
   readonly specificity: number;
 }
@@ -41,8 +42,9 @@ interface Candidate {
  * Several files may define it. Rules in the current query win over rules elsewhere. Among
  * those, the exact selector beats a part, then the more specific part, then the LAST in
  * cascade order, because that rule wins the tie and is the one a new declaration should
- * sit beside. When the selector has no rule in the current query, the first in cascade
- * order of those in other queries is the home (Base is written before its queries).
+ * sit beside. When the selector has no rule in the current query, its home is the one it
+ * has in Base, so a breakpoint's first style joins the file the Desktop styles are edited
+ * in. With no Base rule either, the first in cascade order of those in other queries.
  * Undefined when no file defines it: the caller keeps its default.
  */
 export function selectorHomeKey(rules: readonly HomeRule[], context: string, activeSelector: string): string | undefined {
@@ -57,7 +59,7 @@ export function selectorHomeKey(rules: readonly HomeRule[], context: string, act
     if (best === undefined) {
       continue;
     }
-    (rule.context === context ? here : elsewhere).push({ embedKey: rule.embedKey, order: rule.order, ...best });
+    (rule.context === context ? here : elsewhere).push({ embedKey: rule.embedKey, order: rule.order, context: rule.context, ...best });
   }
   if (here.length > 0) {
     return here.reduce((left, right) => (outranks(right, left) ? right : left)).embedKey;
@@ -67,6 +69,10 @@ export function selectorHomeKey(rules: readonly HomeRule[], context: string, act
   }
   const exactFirst = elsewhere.filter((candidate) => candidate.match === MATCH_EXACT);
   const pool = exactFirst.length > 0 ? exactFirst : elsewhere;
+  const base = pool.filter((candidate) => candidate.context === '');
+  if (base.length > 0) {
+    return base.reduce((left, right) => (outranks(right, left) ? right : left)).embedKey;
+  }
   return pool.reduce((left, right) => (right.order < left.order ? right : left)).embedKey;
 }
 

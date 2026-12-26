@@ -477,13 +477,15 @@ export function useSourceCard(
   clearPropHook: ReturnType<typeof useClearProp>,
   liveSetPropHook: ReturnType<typeof useLiveSetProp>,
   sourceOptionsHook: ReturnType<typeof useSourceOptions>,
+  resolvedHook: ReturnType<typeof useResolved>,
 ) {
   const { busy } = busyState;
+  const { writeFileKey } = resolvedHook;
   const { phase, scanningMore } = scanState;
-  const { manualSourcePickRef, pendingKeys, selectionKeyRef, setSourceSelection } = nativeState;
+  const { pendingKeys, selectionKeyRef, setManualSourcePick, setSourceSelection } = nativeState;
   const { resolving } = refreshHook;
   const { onRemoveRule, onSaveCssRule } = ruleActions;
-  const { effectiveSourceSelection, pinnedSource } = nativeTarget;
+  const { pinnedSource } = nativeTarget;
   const { selectedRule } = writeNewRuleHook;
   const { setProp } = setPropHook;
   const { clearProp } = clearPropHook;
@@ -491,7 +493,8 @@ export function useSourceCard(
   const { nativeStyleName, sourceNote, sourceOptions } = sourceOptionsHook;
 
   const cardSource = {
-    sourceValue: effectiveSourceSelection,
+    // The file the next edit is saved in, never only where a new rule would go.
+    sourceValue: writeFileKey,
     sourceOptions,
     onSourceChange: (value: string) => {
       // Choosing another location is a choice made now: it replaces the pin rather than being
@@ -499,7 +502,7 @@ export function useSourceCard(
       if (pinnedSource.pin !== undefined && !pinnedSource.isPinned(value)) {
         pinnedSource.unpin();
       }
-      manualSourcePickRef.current = { selectionKey: selectionKeyRef.current, sourceKey: value };
+      setManualSourcePick({ selectionKey: selectionKeyRef.current, sourceKey: value });
       setSourceSelection(value);
       saveEmbedSource(value);
     },

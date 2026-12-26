@@ -1668,9 +1668,18 @@ first that is not `define:vars`, preferring one whose scope matches the setting,
 it with a plus icon. Selecting, hovering and choosing it write nothing: the tag is created, with the template
 and `is:global` per the setting, by the first style written, as one page edit (one undo step; undo removes
 the tag, and the class it needed). It is appended at the end of the file, never inside the frontmatter.
-Picking another source holds until the element or selector changes; inside a component opened from an
-instance the source stays pinned as before. Studio uses the same panel code; its `styleBlockEdit.ts`
-writes `<style>` or `<style is:global>` from the request's `scope`.
+Picking another source holds until the element or selector changes, at every breakpoint; inside a component
+opened from an instance the source stays pinned as before.
+
+**The file shown is the file written** (`embed/useEditorContexts.ts` `fileForContext`). "Add custom styles in"
+names the file the next edit is saved in. Left to the panel, that is the file the selector is already styled
+in at the current breakpoint, else the file its Base styles are in, else the default above. A picked or pinned
+file takes every edit of the selection, over rules the selector has in other files: those then read as
+inherited, and are never moved or changed. A pick writes nothing on its own. The breakpoint's row follows the
+file (`contextKeyInFile`), so a breakpoint another file already holds does not take the edit there, and picking
+a row written in a file picks that file. A query nested inside a rule stays in its own block unless another
+file is picked. Studio uses the same panel code; its `styleBlockEdit.ts` writes `<style>` or
+`<style is:global>` from the request's `scope`.
 
 The unused-selector check (`electron/properties/selector*.ts`) reports through
 `style:selectorUsage` as a `SelectorReport` (`shared/properties/selectorUsage.ts`). A verdict

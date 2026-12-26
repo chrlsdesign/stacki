@@ -594,7 +594,7 @@ export function placedQueryTarget(
     });
   const named = query.source === undefined ? undefined : documents.get(query.source);
   if (named !== undefined) {
-    const region = named.regions.find(holds) ?? named.regions[0];
+    const region = named.regions.find(holds) ?? writableRegion(named.regions);
     return region === undefined ? chosen : { embedDocument: named, region };
   }
   if (query.wrapper === undefined) {

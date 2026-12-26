@@ -316,7 +316,13 @@ export function useNativeState(selectionState: ReturnType<typeof useSelectionSta
   const previousInComponentRef = useRef(false);
   // The person's own pick of "Add custom styles in", with the selection it was made for, and
   // the current selection: a pick holds until the element or selector changes (model/selectorHome.ts).
+  // Held as state too, because the pick changes which rules are edited even when the file shown stays.
   const manualSourcePickRef = useRef<ManualSourcePick | undefined>(undefined);
+  const [manualSourcePick, setManualSourcePickState] = useState<ManualSourcePick | undefined>(undefined);
+  const setManualSourcePick = useCallback((pick: ManualSourcePick | undefined) => {
+    manualSourcePickRef.current = pick;
+    setManualSourcePickState(pick);
+  }, []);
   const selectionKeyRef = useRef('');
   // The page pick, stashed while in a component.
   const pageSourceRef = useRef<string | undefined>(undefined);
@@ -338,6 +344,7 @@ export function useNativeState(selectionState: ReturnType<typeof useSelectionSta
   const activeSelectorRef = useRef('');
   return {
     activeSelectorRef,
+    manualSourcePick,
     manualSourcePickRef,
     nativeIdentityRef,
     nativeModel,
@@ -346,6 +353,7 @@ export function useNativeState(selectionState: ReturnType<typeof useSelectionSta
     pendingKeys,
     previousInComponentRef,
     selectionKeyRef,
+    setManualSourcePick,
     setNativeModel,
     setPendingKeys,
     setSourceSelection,

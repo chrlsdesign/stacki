@@ -287,7 +287,17 @@ function useEditorResolution(
     pendingWrites,
     selectorPick,
   );
-  const contextChange = useContextChange(selectionState, nativeState, elementTokens, activeSelectorHook, selectorPick, styleContextsHook, inlineState);
+  const contextChange = useContextChange(
+    selectionState,
+    nativeState,
+    elementTokens,
+    activeSelectorHook,
+    selectorPick,
+    styleContextsHook,
+    inlineState,
+    resolvedHook,
+    nativeTarget,
+  );
   useDefaultUpgrade(selectionState, nativeState, elementTokens, tokenDefault, selectorPick, styleContextsHook);
   return { contextChange, resolvedHook, selectorChipsHook };
 }
@@ -468,6 +478,7 @@ function useEditorCardView(
     clearPropHook,
     liveSetPropHook,
     sourceOptionsHook,
+    resolvedHook,
   );
   const editorView = useEditorView(editorRefs, busyState, scanState, nativeState, elementTokens, embedNavHook, selectionCard, contextCard, sourceCard);
   const card = useInlineCard(editorView.view.card, editorFoundation.inlineState, {
