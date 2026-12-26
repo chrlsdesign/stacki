@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: 이 너비에서 {px}px.\n길이(32px, 2rem) 또는 프로젝트 변수(--name)입니다.',
   'preview.guide.size.variableFallback': '변수',
   'preview.guide.switch': '가이드',
-  'preview.guide.tip': '열 가이드 — ⇧G',
+  'preview.guide.tip': '열 가이드 — {shortcut}',
   'preview.guide.tipUnavailable': '열 가이드 — 캔버스에서는 표시되지 않음',
   'preview.guide.undeclared': '{name}이(가) 이 페이지에 선언되지 않아 기본값이 사용됩니다.',
   'preview.guide.undeclaredCount': '{name}이(가) 이 페이지에 선언되지 않았거나 정수가 아니어서 기본값이 사용됩니다.',

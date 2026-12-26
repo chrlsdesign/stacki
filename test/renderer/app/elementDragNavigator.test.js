@@ -37,7 +37,7 @@ test('Add elements opens on ⌥E, first in the rail, and a session reopens it', 
   assert.equal(press('e', { altKey: true })?.action, 'elements');
   assert.equal(press('a')?.action, undefined, 'the plain letter it had opens nothing');
   assert.equal(press('e', { metaKey: true }), undefined, '⌘E is the insert palette');
-  assert.equal(shortcuts.shortcutOf('elements'), '⌥E');
+  assert.equal(shortcuts.shortcutOf('elements'), 'Alt+E');
   assert.equal(DEFAULT_RAIL_ORDER.top[0], 'elements', 'at the top of the rail, as in Webflow');
   // A person who arranged the rail before the panel existed gets it at its default place, without losing their order.
   const stored = { top: ['navigator', 'pages'], bottom: ['ai'], settings: [] };

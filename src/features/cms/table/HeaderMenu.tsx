@@ -1,6 +1,8 @@
 // A column's menu, as Airtable's field header menu: sort this way or that, filter or group by the field, pin or
 // unpin it, move it left or right, fit its width to its values, hide it. Every row changes the same view the view bar
 // changes. The title column offers only what applies to it: it is always first, shown and pinned.
+import { currentDesktopPlatform } from '../../../lib/shortcutLabel';
+import { platformKeyText } from '../../../lib/shortcuts/platformKeyText';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import Menu, { type MenuEntry } from '../../../ui/Menu';
 import {
@@ -79,7 +81,7 @@ export function HeaderMenu(props: {
         id: 'move-left',
         icon: <ChevronLeftIcon size={12} />,
         label: translate('cmsGrid.header.moveLeft'),
-        shortcut: '⌥←',
+        shortcut: platformKeyText('⌥←', currentDesktopPlatform()),
         disabled: props.index <= 1,
         onSelect: () => actions.move(key, 'left'),
       },
@@ -88,7 +90,7 @@ export function HeaderMenu(props: {
         id: 'move-right',
         icon: <ChevronRightIcon size={12} />,
         label: translate('cmsGrid.header.moveRight'),
-        shortcut: '⌥→',
+        shortcut: platformKeyText('⌥→', currentDesktopPlatform()),
         disabled: props.index >= props.count - 1,
         onSelect: () => actions.move(key, 'right'),
       },

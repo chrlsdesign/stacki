@@ -1,12 +1,13 @@
 // Provides `t` to the tree without blocking the first render: English is on screen at once, and
 // when the person's language is another one its catalog is imported in the background and the
 // text swaps when it arrives. A failed import leaves English and says why in the console.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { localeDirection, type Locale, type LocalePreference } from '../../../shared/core/i18n/locales';
 import { resolveLocale } from '../../../shared/core/i18n/parseLocale';
 import { buildLocaleValue, ENGLISH, LocaleContext, warnOnce, type LocaleValue } from './localeContext';
 import { loadCatalog, type CatalogLoader } from './loadCatalog';
+import { useCustomShortcuts } from '../shortcuts/shortcutStore';
 import { readLocalePreference, subscribeLocalePreference, systemLanguageTags } from './localeStore';
 
 interface Props {
@@ -54,5 +55,12 @@ export function LocaleProvider({ children, loader = loadCatalog, languageTags, o
     document.documentElement.lang = value.locale;
     document.documentElement.dir = localeDirection(value.locale);
   }, [value.locale]);
-  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+  // Tooltips name the keys in force (shortcutLabel.ts), read as they are drawn. Everything that says one asks this context
+  // for its words, so a new value at a change of the person's keys redraws exactly those.
+  const shortcuts = useCustomShortcuts();
+  const shown = useMemo<LocaleValue>(
+    () => (Object.keys(shortcuts).length === 0 ? value : { ...value, translate: (key, params) => value.translate(key, params) }),
+    [value, shortcuts],
+  );
+  return <LocaleContext.Provider value={shown}>{children}</LocaleContext.Provider>;
 }

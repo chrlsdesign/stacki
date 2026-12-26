@@ -1,4 +1,5 @@
 import { isCanvasTextEditing } from './frameTextEditing';
+import { listenForShortcutKeys, takeCustomShortcut } from './frameShortcutKeys';
 import { canvasCursorCSS, canvasInert, canvasSelects, guardCanvasNavigation, trackCanvasGesture } from './frameInteraction';
 // Which frame this is, and what that changes. A class on <html> says canvas
 // (`stacki-designer`) or interactive preview (`stacki-preview`); a design-mode
@@ -37,6 +38,7 @@ export function listenForDesign(): void {
   showDesignCursor();
   makeNavigationInert();
   forwardModifiers();
+  listenForShortcutKeys();
   window.addEventListener('keydown', forwardShortcut, true);
 }
 
@@ -176,6 +178,10 @@ function forwardModifiers(): void {
 // Forward app shortcuts when the canvas has keyboard focus — otherwise
 // ⌘F/⌘E/⌘K die inside the iframe and the insert palette never opens.
 function forwardShortcut(event: KeyboardEvent): void {
+  // The person's own keys first: one of them may be another shortcut's old default.
+  if (takeCustomShortcut(event, { inField: eventInField(event), selects: canvasSelects() })) {
+    return;
+  }
   // ⌥⇧P toggles the preview, so it is forwarded from the live preview too, where
   // the canvas does not select. Matched on the physical key: Option turns P
   // into "π". A field in the page keeps it.

@@ -4,6 +4,8 @@
 // and several letters are macOS dead keys; a field keeps them, so they still type there. Properties alone is a plain
 // letter. Taken elsewhere: ⌥⇧P is the interactive preview, Alt+arrows reorder rail buttons, ⌘⌥⇧ digits are app
 // commands, and ⌥⇧G pulls from GitHub. The canvas frames write the letters out (electron/preload/frameDesign.ts), held to this table by test.
+import { currentDesktopPlatform } from '../lib/shortcutLabel';
+import { currentChordLabel } from '../lib/shortcuts/shortcutStore';
 import type { SettingsViewId } from '../lib/settingsSections';
 
 /** What a chord does: toggles a panel, opens Settings at a view, or toggles the AI chat. */
@@ -86,12 +88,13 @@ export function isPullChord(event: Pick<KeyboardEvent, 'altKey' | 'shiftKey' | '
   return event.code === `Key${PULL_SHORTCUT.letter.toUpperCase()}`;
 }
 
-/** The chord as the rail writes it: `K`, `⌥P`, `⌥⇧P`. */
-export function railShortcutLabel(shortcut: Omit<RailShortcut, 'action'>): string {
-  return `${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}${shortcut.letter.toUpperCase()}`;
+/** The chord as the platform writes it: `⌥P` on a Mac, `Alt+P` on Windows and Linux, or the person's own key (Settings > Shortcuts). */
+export function railShortcutLabel(shortcut: Omit<RailShortcut, 'action'>, platform: NodeJS.Platform = currentDesktopPlatform()): string {
+  const chord = `${shortcut.alt ? 'Alt+' : ''}${shortcut.shift ? 'Shift+' : ''}${shortcut.letter.toUpperCase()}`;
+  return currentChordLabel(chord, platform);
 }
 
-/** The label of an action's chord; every action in the table has one. */
+/** The label of an action's chord now; every action in the table has one. Read it as you draw: the person can change the key. */
 export function shortcutOf(action: RailAction): string {
   const found = RAIL_SHORTCUTS.find((shortcut) => shortcut.action === action);
   if (found === undefined) {

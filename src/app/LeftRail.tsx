@@ -30,7 +30,7 @@ import { animateRailReflow, readRailRows } from './railReflow';
 // The project's Settings panel (features/projectSettings) sits at the rail's foot, directly above the AI button,
 // and like it never moves into More (railOverflow.ts measures the anchored pair). Not the app's Settings screen.
 // It holds the Instructions too (their own rail button became ⌥I, which opens Settings at them).
-const SETTINGS_TAB = { id: 'projectSettings', shortcut: shortcutOf('projectSettings'), Icon: FEATURE_ICONS['panel:projectSettings'] } as const;
+const SETTINGS_TAB = { id: 'projectSettings', Icon: FEATURE_ICONS['panel:projectSettings'] } as const;
 export type RailTab = RailPanelId | typeof SETTINGS_TAB.id;
 
 // The order each person arranges by dragging (railOrder.ts): the top list holds most panels, the bottom list
@@ -133,7 +133,8 @@ export default function LeftRail({
 
   // Every button this role has, by id; the order only arranges them.
   const entries = new Map<string, RailEntry>();
-  for (const { id, titleKey, shortcut, Icon } of tabs) {
+  for (const { id, titleKey, Icon } of tabs) {
+    const shortcut = shortcutOf(id);
     entries.set(id, {
       id,
       label: translate(titleKey),
@@ -176,9 +177,9 @@ export default function LeftRail({
     entries.set(SETTINGS_TAB.id, {
       id: SETTINGS_TAB.id,
       label: translate('rail.settings'),
-      shortcut: SETTINGS_TAB.shortcut,
+      shortcut: shortcutOf(SETTINGS_TAB.id),
       Icon: SETTINGS_TAB.Icon,
-      tooltip: translate('rail.withShortcut', { label: translate('rail.settings'), shortcut: SETTINGS_TAB.shortcut }),
+      tooltip: translate('rail.withShortcut', { label: translate('rail.settings'), shortcut: shortcutOf(SETTINGS_TAB.id) }),
       // A panel opened from a Settings row lights Settings, the button it was reached from.
       pressed: active === SETTINGS_TAB.id || activeInSettings,
       select: () => onSelect(SETTINGS_TAB.id),

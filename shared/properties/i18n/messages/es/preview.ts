@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px con este ancho.\nUna longitud (32px, 2rem) o una variable del proyecto (--nombre).',
   'preview.guide.size.variableFallback': 'Variable', // same
   'preview.guide.switch': 'Guía',
-  'preview.guide.tip': 'Guía de columnas — ⇧G',
+  'preview.guide.tip': 'Guía de columnas — {shortcut}',
   'preview.guide.tipUnavailable': 'Guía de columnas: no se muestra en el lienzo',
   'preview.guide.undeclared': '{name} no está declarado en esta página, así que se usa su valor predeterminado.',
   'preview.guide.undeclaredCount': '{name} no está declarado en esta página o no es un número entero, así que se usa su valor predeterminado.',

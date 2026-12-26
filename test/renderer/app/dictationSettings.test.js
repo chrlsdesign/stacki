@@ -212,7 +212,7 @@ test('Dictation is a tab right after Editor where the engine runs, and not at al
   await mount({ tab: 'editor' });
   const labels = tabs().map((item) => item.textContent.trim());
   assert.equal(labels[0], 'Editor settings');
-  assert.equal(labels[1], 'Dictation', 'next to Editor');
+  assert.equal(labels[2], 'Dictation', 'with the other personal settings, after Editor and Keyboard shortcuts');
   assert.ok(tabs()[1].querySelector('svg'), 'with the microphone icon');
   const editor = document.getElementById('app-settings-panel-editor');
   assert.ok(!editor.querySelector('.dictation-page'), 'Editor holds none of it');

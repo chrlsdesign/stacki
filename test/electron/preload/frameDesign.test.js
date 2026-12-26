@@ -149,3 +149,51 @@ test('the wrap keys the frame writes out are the wrap table', () => {
   const table = Object.keys(WRAP_SHORTCUTS).map((shortcut) => `Key${shortcut.slice('Mod+Alt+'.length)}`);
   assert.deepEqual([...written].sort(), [...table].sort());
 });
+
+test('design canvas hands the person’s own key to the app and drops the default it replaced', () => {
+  const dom = new JSDOM('<!doctype html><input />', { url: 'http://localhost/#avb-design' });
+  const messages = [];
+  dom.window.postMessage = (message) => messages.push(message);
+  const context = { window: dom.window, document: dom.window.document, location: dom.window.location, Element: dom.window.Element };
+  const bundle = buildSync({
+    entryPoints: [repoPath('electron/preload/frameDesign.ts')],
+    bundle: true,
+    platform: 'browser',
+    format: 'iife',
+    globalName: 'DesignFrame',
+    write: false,
+    logLevel: 'silent',
+  });
+  vm.runInNewContext(bundle.outputFiles[0].text, context);
+  context.DesignFrame.listenForDesign();
+  const press = (target, options) => {
+    messages.length = 0;
+    const event = new dom.window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...options });
+    target.dispatchEvent(event);
+    const sent = messages.filter((message) => message.type === 'avb:shortcut');
+    return { names: sent.map((message) => message.name), press: sent[0]?.press, prevented: event.defaultPrevented };
+  };
+  const { body } = dom.window.document;
+  const tell = (source) => {
+    const keys = { forward: [{ chord: 'Alt+W', scope: 'outsideFields' }], retired: ['Alt+P'] };
+    dom.window.dispatchEvent(new dom.window.MessageEvent('message', { data: { type: 'avb:shortcut-keys', keys }, source }));
+  };
+  try {
+    assert.ok(
+      messages.some((message) => message.type === 'avb:shortcut-keys-wanted'),
+      'the frame asks as it starts',
+    );
+    tell(undefined);
+    assert.deepEqual(press(body, { key: 'p', code: 'KeyP', altKey: true }).names, ['panel'], 'only the app’s window may say');
+    tell(dom.window);
+    assert.deepEqual(press(body, { key: 'p', code: 'KeyP', altKey: true }).names, []);
+    const own = press(body, { key: 'w', code: 'KeyW', altKey: true });
+    assert.deepEqual(own.names, ['press']);
+    assert.equal(own.press.code, 'KeyW');
+    assert.equal(own.prevented, true);
+    const typed = press(dom.window.document.querySelector('input'), { key: 'w', code: 'KeyW', altKey: true });
+    assert.deepEqual([typed.names, typed.prevented], [[], false]);
+  } finally {
+    dom.window.close();
+  }
+});

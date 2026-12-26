@@ -9,6 +9,8 @@ import { createRichTranslator } from '../../../shared/core/i18n/richText';
 import { messages as english } from '../../../shared/properties/i18n/messages/en/index';
 import type { MessageKey } from '../../../shared/properties/i18n/messages/en/index';
 import type { TypedMessageRef } from '../../../shared/properties/i18n/messageRef';
+import { currentDesktopPlatform } from '../shortcutLabel';
+import { platformCatalog } from '../shortcuts/platformKeyText';
 import { createReactRichTranslator, type RichTranslator } from './translateRich';
 
 export type { MessageKey };
@@ -53,7 +55,8 @@ export function isKnownMessageKey(key: string): key is MessageKey {
 
 /** Everything a component can ask of a locale, built from one catalog. English is its own fallback. */
 export function buildLocaleValue(locale: Locale, catalog: Catalog, onIssue: (issue: CatalogIssue) => void): LocaleValue {
-  const options = { locale, catalog, fallback: english, onIssue };
+  const platform = currentDesktopPlatform();
+  const options = { locale, catalog: platformCatalog(catalog, platform), fallback: platformCatalog(english, platform), onIssue };
   const translate = createTranslator(options);
   const translateRef: RefTranslator = (ref) => translate(ref.key, ref.params);
   const translateDescribed: DescribedTranslator = (value) => {

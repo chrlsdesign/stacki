@@ -8,7 +8,19 @@
 import { assert } from '../../../shared/core/assert';
 
 /** The tabs, in sidebar order. */
-export const SETTINGS_TABS = ['editor', 'dictation', 'folders', 'cms', 'studio', 'instructions', 'audits', 'breakpoints', 'styles', 'roles'] as const;
+export const SETTINGS_TABS = [
+  'editor',
+  'shortcuts',
+  'dictation',
+  'folders',
+  'cms',
+  'studio',
+  'instructions',
+  'audits',
+  'breakpoints',
+  'styles',
+  'roles',
+] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export const SETTINGS_TAB_DEFAULT: SettingsTab = 'editor';

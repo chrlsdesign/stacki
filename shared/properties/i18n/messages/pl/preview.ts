@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px przy tej szerokości.\nDługość (32px, 2rem) lub zmienna projektu (--name).',
   'preview.guide.size.variableFallback': 'Zmienna',
   'preview.guide.switch': 'Prowadnica',
-  'preview.guide.tip': 'Prowadnica kolumn — ⇧G',
+  'preview.guide.tip': 'Prowadnica kolumn — {shortcut}',
   'preview.guide.tipUnavailable': 'Prowadnica kolumn — niewidoczna na kanwie',
   'preview.guide.undeclared': '{name} nie jest zadeklarowane na tej stronie, więc użyto wartości domyślnej.',
   'preview.guide.undeclaredCount': '{name} nie jest zadeklarowane na tej stronie lub nie jest liczbą całkowitą, więc użyto wartości domyślnej.',

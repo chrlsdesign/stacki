@@ -634,6 +634,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'project:createAstroCopy': { sourcePath: '/sites/shop', parentPath: '/sites', name: 'shop-astro' },
   // The interface language mirrored to main: a shipped locale or "system".
   'locale:set': { preference: 'de' },
+  'shortcuts:set': { custom: { 'edit.undo': 'Mod+U' } },
   // The update popup's two buttons.
   'update:act': { action: 'install' },
   // Breakpoint sync: the scan and usage name a breakpoint's old and new value; apply and restore carry the scan's own digests and journal.

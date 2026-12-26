@@ -54,7 +54,7 @@ export const messages = {
   'preview.guide.size.variable': '{name}: {px}px bei dieser Breite.\nEine Länge (32px, 2rem) oder eine Projektvariable (--name).',
   'preview.guide.size.variableFallback': 'Variable', // same
   'preview.guide.switch': 'Hilfslinien',
-  'preview.guide.tip': 'Spaltenraster — ⇧G',
+  'preview.guide.tip': 'Spaltenraster — {shortcut}',
   'preview.guide.tipUnavailable': 'Spaltenraster — im Canvas nicht sichtbar',
   'preview.guide.undeclared': '{name} ist auf dieser Seite nicht deklariert, daher gilt der Standardwert.',
   'preview.guide.undeclaredCount': '{name} ist auf dieser Seite nicht deklariert oder keine ganze Zahl, daher gilt der Standardwert.',

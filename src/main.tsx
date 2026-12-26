@@ -4,6 +4,9 @@ import { assert } from '../shared/core/assert';
 import App from './app/App';
 import { AppBoundary } from './app/recovery/AppBoundary';
 import { mirrorLocalePreference } from './ipc/localeBridge';
+import { mirrorCustomShortcuts } from './ipc/shortcutsBridge';
+import { installShortcutKeys } from './lib/shortcuts/shortcutKeys';
+import { customShortcuts, subscribeShortcuts } from './lib/shortcuts/shortcutStore';
 import { LocaleProvider } from './lib/i18n/LocaleProvider';
 import { runAfterFirstPaint } from './app/startupMarks';
 import { bootSeed } from './lib/bootSeed';
@@ -17,6 +20,10 @@ const rootElement = document.getElementById('root');
 assert(rootElement !== null, 'Renderer root element exists.');
 document.documentElement.dataset['platform'] = window.avb.platform;
 trackWindowZoom();
+// Before anything is rendered: the listener that reads a person's own keys must be the document's first.
+installShortcutKeys();
+mirrorCustomShortcuts(customShortcuts());
+subscribeShortcuts(() => mirrorCustomShortcuts(customShortcuts()));
 
 // A window that opens a project renders the project's real shell in its first frame, so its chunk is awaited
 // first (nothing is drawn meanwhile: the window is still hidden, main shows it on the first real frame). A start
