@@ -5,10 +5,19 @@
 // out onto the rail, and any movable rail panel dragged in.
 // The Git panel ('history') is not here: its button is in the title bar (shell/DesktopGitButton.tsx). An order a person
 // stored while it was a rail button still reads; resolveRailOrder drops the id.
+//
+// The top list is three groups with a line between them: what builds the page, what the page is made of, and the
+// tools around it. Properties shows only while a component is open, beside Components.
 import type { RailOrder } from './railOrder';
 
 export const DEFAULT_RAIL_ORDER: RailOrder = {
-  top: ['elements', 'pages', 'navigator', 'assets', 'cms', 'variables', 'properties', 'components', 'apps', 'code', 'scripts', 'files'],
+  top: [
+    ...['elements', 'pages', 'navigator'],
+    'line:content',
+    ...['assets', 'cms', 'variables', 'properties', 'components'],
+    'line:tools',
+    ...['apps', 'code', 'scripts', 'files'],
+  ],
   bottom: ['selectors', 'audits', 'projectSettings', 'ai'],
   settings: ['secrets', 'mcp', 'instructions', 'agents', 'robots', 'sitemap', 'fonts', 'redirects', 'packages', 'config'],
 };
