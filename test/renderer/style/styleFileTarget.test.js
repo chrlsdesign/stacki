@@ -11,6 +11,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
 const load = require('../../helpers/rendererModule');
+const { waitFor } = require('../../helpers/waitFor.js');
 const wrapper = load('src/features/style/model/queryWrapper.ts');
 const { selectorHomeKey } = load('src/features/style/model/selectorHome.ts');
 
@@ -23,17 +24,33 @@ const CARD_PHONE = `${PHONE} { .card { gap: 2rem; } }`;
 const TEXT_PHONE = `.u-text { color: red; }\n${PHONE} { .u-text { color: blue; } }`;
 const GLOBAL = 'src/styles/global.css';
 const LOCAL = '<style>';
+// An open component's own styles go by the component's name.
+const COMPONENT = 'Card';
+const shownFor = (file, openFile) => (openFile === 'component' && file === LOCAL ? COMPONENT : file);
 
 let projects = 0;
 
 async function mount(testContext, { local, global, widthPx, openFile = 'page' }) {
-  const element = (id) => ({ id, kind: 'element', name: 'div', props: { class: { type: 'string', value: 'card u-text' } }, children: [] });
+  const element = (id, classes = 'card u-text') => ({ id, kind: 'element', name: 'div', props: { class: { type: 'string', value: classes } }, children: [] });
+  // n3's classes together have no rule; n4 renders only the class its component's instance passed in.
+  const passed = { id: 'n4', kind: 'element', name: 'div', props: { 'class:list': { type: 'expr', value: '[className]' } }, children: [] };
   const style = { id: 'n9', kind: 'raw', name: 'style', inner: local, props: {}, children: [] };
   const panel = await mountStylePanel({
     sheets: [{ rel: GLOBAL, css: global }],
-    nodes: [element('n1'), element('n2'), style],
-    markup: '<div class="card u-text" data-avb-p="n1">a</div><div class="card u-text" data-avb-p="n2">b</div>',
+    nodes: [element('n1'), element('n2'), element('n3', 'card plain'), passed, style],
+    markup:
+      '<div class="card u-text" data-avb-p="n1">a</div><div class="card u-text" data-avb-p="n2">b</div>' +
+      '<div class="card plain" data-avb-p="n3">c</div><div class="hero_copy" data-avb-p="n4">d</div>',
     selectedId: 'n1',
+    ...(openFile === 'component'
+      ? {
+          openFile: {
+            openFileKind: 'component',
+            openFilePath: `/fixture/src/components/${COMPONENT}.astro`,
+            contextPagePath: '/fixture/src/pages/index.astro',
+          },
+        }
+      : {}),
   });
   testContext.after(() => panel.unmount());
   const saved = [];
@@ -45,7 +62,6 @@ async function mount(testContext, { local, global, widthPx, openFile = 'page' })
   // A project of its own: the follow mode and a pin are kept per project.
   panel.rerender({
     project: { path: `/file-target-${projects}` },
-    openFileKind: openFile,
     canvasWidthPx: DESKTOP_PX,
     onCanvasWidth() {},
     onDesktopCanvas() {},
@@ -57,9 +73,15 @@ async function mount(testContext, { local, global, widthPx, openFile = 'page' })
   await panel.settle();
   panel.rerender({ canvasWidthPx: widthPx });
   await panel.settle();
+  if (openFile === 'component') {
+    await showsFile(panel, COMPONENT);
+  }
   return { panel, saved };
 }
 
+/** Waits until "Add custom styles in" names this file: the panel reads a newly opened component a moment after it opens. */
+const showsFile = (panel, name) =>
+  waitFor({ what: `"Add custom styles in" to show ${name}`, read: () => linkOf(panel)?.textContent.trim(), until: (shown) => shown === name });
 const linkOf = (panel) => panel.container.querySelector('.embed-editor_source-link');
 const optionsOf = (panel) => [...panel.window.document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')];
 
@@ -108,7 +130,7 @@ for (const { name, file, ...fixture } of AUTOMATIC) {
   test(`left to the panel, ${name}: the style is saved in the file shown`, async (testContext) => {
     const result = await editGap(await mount(testContext, fixture));
     assert.deepEqual(result.files, [file]);
-    assert.equal(result.shown, file);
+    assert.equal(result.shown, shownFor(file, fixture.openFile));
   });
 }
 
@@ -160,6 +182,30 @@ test('a pick holds from Phone to Desktop and back', async (testContext) => {
   mounted.panel.rerender({ canvasWidthPx: PHONE_PX });
   await mounted.panel.settle();
   assert.deepEqual((await editGap(mounted)).files, [GLOBAL]);
+});
+
+test('inside a component a pick ends with the selection, and the next element starts in the component', async (testContext) => {
+  const mounted = await mount(testContext, { local: CARD, global: TEXT_PHONE, widthPx: PHONE_PX, openFile: 'component' });
+  await pickFile(mounted.panel, GLOBAL);
+  assert.equal(linkOf(mounted.panel).textContent.trim(), GLOBAL);
+  // Its class has no Phone rule yet, so only where the selection starts decides the file.
+  mounted.panel.select('n3');
+  await mounted.panel.settle();
+  await showsFile(mounted.panel, COMPONENT);
+  const result = await editGap(mounted);
+  assert.equal(result.shown, COMPONENT);
+  assert.deepEqual(result.files, [LOCAL]);
+});
+
+test('a class the instance passed in starts at the page side after a pick, and the component element after it does not', async (testContext) => {
+  const { panel } = await mount(testContext, { local: CARD, global: '.hero_copy { color: red; }', widthPx: DESKTOP_PX, openFile: 'component' });
+  await pickFile(panel, GLOBAL);
+  await pickFile(panel, LOCAL);
+  assert.equal(linkOf(panel).textContent.trim(), COMPONENT);
+  panel.select('n4');
+  await showsFile(panel, GLOBAL);
+  panel.select('n3');
+  await showsFile(panel, COMPONENT);
 });
 
 test('picking a breakpoint row written in one file picks that file', async (testContext) => {

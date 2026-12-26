@@ -164,7 +164,9 @@ const frame = () => new Promise((resolve) => window.requestAnimationFrame(() => 
 /**
  * Mounts the panel. `fixture` is `{ sheets: [{ rel, css }], nodes, markup, selectedId }`:
  * `nodes` is the page model (ids are the canvas paths), `markup` is the HTML the fake canvas
- * renders, each element carrying `data-avb-p="<id>"`.
+ * renders, each element carrying `data-avb-p="<id>"`. An optional `openFile` holds the panel's
+ * open-file props (`openFilePath`, `openFileKind`, `contextPagePath`), for a component open from
+ * the first render; without it a page is open.
  */
 async function mountStylePanel(fixture) {
   const env = await panelEnvironment();
@@ -216,6 +218,7 @@ async function mountStylePanel(fixture) {
     openFileKind: 'page',
     renderedClasses: classesOf(page, fixture.selectedId),
     renderedClassesKnown: true,
+    ...fixture.openFile,
   };
   let current = props;
   // The props of the last render React committed to the DOM. `current` changes the moment a test
