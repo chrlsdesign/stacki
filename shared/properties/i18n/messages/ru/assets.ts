@@ -267,6 +267,8 @@ export const messages = {
   'assets.tile.options': 'Параметры для {name}',
   'assets.tile.replace': 'Заменить…',
   'assets.tile.showInFolder': 'Показать в папке',
+  'assets.tile.tooBigForCloudflare':
+    'Размер этого видео — {size}. Cloudflare не принимает файлы больше 25 МБ, поэтому публикация с ним завершится ошибкой. Уменьшите файл или разместите его в другом месте и добавьте ссылку.',
   'assets.tile.use': 'Использовать {path}',
   'assets.title': 'Ресурсы',
   'assets.toast.alreadyGone': 'Этого ресурса уже нет.',

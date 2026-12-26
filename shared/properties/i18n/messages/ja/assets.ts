@@ -248,6 +248,8 @@ export const messages = {
   'assets.tile.options': '{name}のオプション',
   'assets.tile.replace': '置き換え…',
   'assets.tile.showInFolder': 'フォルダーで表示',
+  'assets.tile.tooBigForCloudflare':
+    'この動画は{size}です。Cloudflareは25 MBを超えるファイルを受け付けないため、このまま公開すると失敗します。ファイルを小さくするか、別の場所でホストしてリンクしてください。',
   'assets.tile.use': '{path}を使用',
   'assets.title': 'アセット',
   'assets.toast.alreadyGone': 'そのアセットはすでに存在しません。',

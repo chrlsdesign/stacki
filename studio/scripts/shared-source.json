@@ -1947,6 +1947,7 @@
     "src/features/assets/AssetItemParts.tsx",
     "src/features/assets/AssetItems.tsx",
     "src/features/assets/AssetSelection.tsx",
+    "src/features/assets/AssetSizeWarning.tsx",
     "src/features/assets/AssetSources.tsx",
     "src/features/assets/AssetsPanel.tsx",
     "src/features/assets/HostedMediaBrowser.tsx",

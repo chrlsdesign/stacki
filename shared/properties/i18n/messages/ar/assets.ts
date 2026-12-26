@@ -277,6 +277,8 @@ export const messages = {
   'assets.tile.options': 'خيارات {name}',
   'assets.tile.replace': 'استبدال…',
   'assets.tile.showInFolder': 'إظهار في المجلد',
+  'assets.tile.tooBigForCloudflare':
+    'حجم هذا الفيديو {size}. لا يقبل Cloudflare الملفات التي تتجاوز 25 ميغابايت، لذا سيفشل النشر معه. صغّر حجم الملف، أو استضفه في مكان آخر واربط به.',
   'assets.tile.use': 'استخدام {path}',
   'assets.title': 'الأصول',
   'assets.toast.alreadyGone': 'كان هذا الأصل محذوفًا بالفعل.',

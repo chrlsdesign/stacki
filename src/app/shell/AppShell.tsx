@@ -54,8 +54,7 @@ import LeftRail from '../LeftRail';
 import PageSwitcher from '../../features/pages/PageSwitcher';
 import DynamicPicker from '../DynamicPicker';
 import { DesktopInsertSearch } from './DesktopInsertSearch';
-import AssetsPanel from '../../features/assets/AssetsPanel';
-import { AssetsCover, AssetsTab, useAssetsRail, useFillingPanel } from './DesktopAssets';
+import { AssetsCover, AssetsTab, DesktopAssetsPanel, useAssetsRail, useFillingPanel } from './DesktopAssets';
 import TerminalDock from '../../features/terminal/TerminalDock';
 import { cleanError, cleanErrorKeepingReference } from '../../lib/cleanError';
 import { translateErrorText } from '../../lib/i18n/translateErrorText';
@@ -229,7 +228,7 @@ export function AppShell({ app }: { readonly app: ShellView }) {
               </div>
               {app.assetPick?.presentation === 'overlay' && (
                 <AssetPickOverlay mediaKind={app.assetPick.mediaKind} onClose={() => app.endAssetPick(false)}>
-                  <AssetsPanel
+                  <DesktopAssetsPanel
                     project={app.project}
                     showToast={app.showToast}
                     pick={app.assetPick}

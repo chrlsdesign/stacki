@@ -244,6 +244,8 @@ export const messages = {
   'assets.tile.options': '{name} 的选项',
   'assets.tile.replace': '替换…',
   'assets.tile.showInFolder': '在文件夹中显示',
+  'assets.tile.tooBigForCloudflare':
+    '此视频大小为 {size}。Cloudflare 不接受超过 25 MB 的文件，因此包含它时发布会失败。请缩小文件，或将其托管在其他位置并使用链接。',
   'assets.tile.use': '使用 {path}',
   'assets.title': '资源',
   'assets.toast.alreadyGone': '该资源已不存在。',

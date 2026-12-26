@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { canConvertAssets } from '../../ipc/editorEnvironment';
@@ -105,6 +105,7 @@ export function SelectableAssetTile({
   slot,
   dimensions,
   showPath,
+  mark,
 }: {
   readonly file: AssetFile;
   readonly batch: AssetBatch;
@@ -113,6 +114,8 @@ export function SelectableAssetTile({
   readonly dimensions: DimensionCache;
   /** A file from across folders (All assets, a search) names its folder under its name. */
   readonly showPath: boolean;
+  /** The tile's warning sign, when it has one. */
+  readonly mark: React.ReactNode;
 }) {
   const translate = useTranslate();
   const checked = batch.selected.has(file.rel);
@@ -133,7 +136,7 @@ export function SelectableAssetTile({
         disabled={busy}
         onChange={() => batch.toggle(file.rel)}
       />
-      <AssetThumb file={file} onImageLoad={videoSizeRecorder(file, dimensions)} downscale={{ key: thumbnailKey(file) }} />
+      <AssetThumb file={file} onImageLoad={videoSizeRecorder(file, dimensions)} downscale={{ key: thumbnailKey(file) }} mark={mark} />
       <div className="asset-tile-text">
         <AssetName name={file.name} tailChars={VIEW_METRICS[view].nameTailChars} />
         {showPath && <AssetPath file={file} />}

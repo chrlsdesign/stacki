@@ -38,6 +38,7 @@ import { AssetItems, type ItemSlot } from './AssetItems';
 import { AssetDetail, AssetName, AssetPath, dimensionCacheFor, thumbnailKey, videoSizeRecorder } from './AssetItemParts';
 import { PanelSearch } from '../../ui/PanelSearch';
 import { isSearching } from './assetSearch';
+import { AssetSizeWarning, tooBigForCloudflare } from './AssetSizeWarning';
 import type { DimensionCache } from './assetDimensionCache';
 import { PanelHeader } from '../../ui/PanelHeader';
 import type { PanelExpansion } from '../../lib/panelExpansion';
@@ -64,6 +65,8 @@ interface AssetsPanelProps {
   readonly onRecordUndo?: (command: AssetUndo) => void;
   /** The host's toggle for filling the editor (src/lib/panelExpansion.ts); absent where it has none (Studio, a pick). */
   readonly expansion?: PanelExpansion | undefined;
+  /** The site goes to Cloudflare, so a video over its file limit is marked; absent where the host does not say (Studio). */
+  readonly publishesToCloudflare?: boolean;
 }
 
 interface AssetPanelState {
@@ -970,8 +973,9 @@ function AssetTile({
   readonly onShowInFolder: ((file: AssetFile) => void) | undefined;
 }) {
   const translate = useTranslate();
+  const mark = props.publishesToCloudflare === true && tooBigForCloudflare(file) ? <AssetSizeWarning file={file} /> : undefined;
   if (!props.pick && state.batch.selecting) {
-    return <SelectableAssetTile file={file} batch={state.batch} view={view} slot={slot} dimensions={dimensions} showPath={showPath} />;
+    return <SelectableAssetTile file={file} batch={state.batch} view={view} slot={slot} dimensions={dimensions} showPath={showPath} mark={mark} />;
   }
   const editable = TEXT_EXT.test(file.name);
   return (
@@ -988,6 +992,7 @@ function AssetTile({
         className={editable && !props.pick ? 'editable' : ''}
         onImageLoad={videoSizeRecorder(file, dimensions)}
         downscale={{ key: thumbnailKey(file) }}
+        mark={mark}
         onClick={() => {
           if (!props.pick && editable) {
             props.onOpenFile?.({ rel: file.rel, name: file.name });

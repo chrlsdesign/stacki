@@ -112,8 +112,10 @@ interface AssetThumbProps {
    * reads it elsewhere (the Assets panel reads headers).
    */
   readonly downscale?: { readonly key: string } | undefined;
+  /** A mark drawn over the thumbnail, inside its box. */
+  readonly mark?: React.ReactNode;
 }
-export default function AssetThumb({ file, className = '', onImageLoad, onClick, downscale }: AssetThumbProps) {
+export default function AssetThumb({ file, className = '', onImageLoad, onClick, downscale, mark }: AssetThumbProps) {
   const { videoRef, source, failed, nextSource, isVideo, isImage, isFont, fontFamily, sourceIndex } = useAssetPreview(file);
   // Only the first source is fetched for a copy; a fallback source is drawn as it is.
   const thumbnail = useThumbnail(downscale?.key ?? file.abs, source, {
@@ -170,6 +172,7 @@ export default function AssetThumb({ file, className = '', onImageLoad, onClick,
         </span>
       )}
       {isVideo && !failed && <span className="asset-badge">▶</span>}
+      {mark}
     </div>
   );
 }

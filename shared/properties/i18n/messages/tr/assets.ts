@@ -256,6 +256,8 @@ export const messages = {
   'assets.tile.options': '{name} için seçenekler',
   'assets.tile.replace': 'Değiştir…',
   'assets.tile.showInFolder': 'Klasörde göster',
+  'assets.tile.tooBigForCloudflare':
+    'Bu videonun boyutu {size}. Cloudflare 25 MB’tan büyük dosyaları kabul etmez, bu yüzden bu videoyla yayımlama başarısız olur. Dosyayı küçültün veya başka bir yerde barındırıp bağlantısını kullanın.',
   'assets.tile.use': '{path} kullan',
   'assets.title': 'Varlıklar',
   'assets.toast.alreadyGone': 'Bu varlık zaten yok.',

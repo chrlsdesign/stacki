@@ -10,7 +10,9 @@
 // opening Assets again finds it expanded. Whether Assets fills the editor is remembered per project
 // (src/lib/panelExpansion.ts), so a project reopened on Assets shows it the way it was left. One place at a time:
 // while it covers the editor the left panel never also draws it, so two panels never answer the same keys.
+import type { ComponentProps } from 'react';
 import AssetsPanel from '../../features/assets/AssetsPanel';
+import { usePublishesToCloudflare } from '../../features/publishing/publishesToCloudflare';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { setPanelExpanded, usePanelExpanded, type ExpandablePanel } from '../../lib/panelExpansion';
@@ -36,6 +38,11 @@ export function useFillingPanel(app: ShellView, activeTab: string | undefined): 
   return undefined;
 }
 
+/** The panel as Desktop draws it everywhere: it knows where the site is published, so it can mark what that host refuses. */
+export function DesktopAssetsPanel(props: Omit<ComponentProps<typeof AssetsPanel>, 'publishesToCloudflare'>) {
+  return <AssetsPanel {...props} publishesToCloudflare={usePublishesToCloudflare(props.project.path)} />;
+}
+
 /** The docked panel, inside the left panel; nothing while it fills the editor. */
 export function AssetsTab({ app }: { readonly app: ShellView }) {
   const projectPath = app.project.path;
@@ -45,7 +52,7 @@ export function AssetsTab({ app }: { readonly app: ShellView }) {
     return undefined;
   }
   return (
-    <AssetsPanel
+    <DesktopAssetsPanel
       project={app.project}
       showToast={app.showToast}
       onOpenFile={app.onOpenAssetFile}
@@ -76,7 +83,7 @@ export function AssetsCover({ app, filling }: { readonly app: ShellView; readonl
   };
   return (
     <ExpandedPanelCover label={translate('assets.title')} onCollapse={collapse}>
-      <AssetsPanel
+      <DesktopAssetsPanel
         project={app.project}
         showToast={app.showToast}
         onOpenFile={app.onOpenAssetFile}

@@ -239,6 +239,8 @@ export const messages = {
   'assets.tile.options': 'אפשרויות עבור {name}',
   'assets.tile.replace': 'החלפה…',
   'assets.tile.showInFolder': 'הצגה בתיקייה',
+  'assets.tile.tooBigForCloudflare':
+    'גודל הסרטון הזה הוא {size}. Cloudflare לא מקבל קבצים מעל 25 MB, ולכן הפרסום איתו ייכשל. אפשר להקטין את הקובץ, או לאחסן אותו במקום אחר ולקשר אליו.',
   'assets.tile.use': 'שימוש ב-{path}',
   'assets.title': 'נכסים',
   'assets.toast.alreadyGone': 'הנכס הזה כבר לא קיים.',

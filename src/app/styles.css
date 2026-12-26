@@ -2251,6 +2251,18 @@ html[data-platform='win32'] .titlebar {
 .asset-tile:hover .asset-badge {
   opacity: 0;
 }
+/* A video the site's host would refuse: in the thumbnail's free corner (the ▶, the checkbox and the "⋯" menu have the others). */
+.asset-size-warning {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  z-index: 1;
+  display: flex;
+  padding: 3px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffc53d;
+}
 /* A folded-in HTML comment beside a node's name in the navigator. */
 /* White, thinned — not a grey. A folded comment sits on whatever row it belongs
    to, and a component's row is green: #666 against the panel is 3.1:1 and
