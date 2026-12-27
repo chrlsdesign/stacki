@@ -181,6 +181,40 @@ export function contextPlacement(context: Pick<StyleContext, 'key' | 'embedAtCon
 }
 
 /**
+ * The row an edit in `key`'s query goes to when styles are written in `file`: the same
+ * query in that file, whether or not the file holds it yet (the first style written
+ * there builds the block). Base, a breakpoint row (`bp:`) and a typed query name no
+ * file, so they stay. A query nested inside a rule is one block of one file: it stays
+ * too, unless the person picked another file, where the query is then written at the
+ * top level.
+ */
+export function contextKeyInFile(key: ContextKey, file: { readonly key: string | undefined; readonly picked: boolean }): ContextKey {
+  const { source } = splitSourcedKey(key);
+  if (source === undefined || file.key === undefined || file.key === '' || source === file.key) {
+    return key;
+  }
+  const nested = nestedQueryOfKey(key);
+  if (nested !== undefined && !file.picked) {
+    return key;
+  }
+  const moved = sourcedContextKey(nested?.atContext ?? splitSourcedKey(key).placed, file.key);
+  assert(splitSourcedKey(moved).source === file.key, 'contextKeyInFile: the row names the file');
+  return moved;
+}
+
+/**
+ * A context as every file has it: a query at the top level in any stylesheet. The panel
+ * reads values through this, so a value another file sets at the same breakpoint shows
+ * as the inherited value it is. A nested query stays the one block it names.
+ */
+export function contextInEveryFile<Context extends Pick<StyleContext, 'key' | 'embedAtContext'>>(context: Context): Context {
+  if (nestedQueryOfKey(context.key) !== undefined) {
+    return context;
+  }
+  return { ...context, key: splitSourcedKey(context.key).placed };
+}
+
+/**
  * The element's matched rules as one context sees them: a rule in the same query
  * written at another place is dropped, so a nested context neither shows nor
  * edits the top-level block's rules, and the other way round. Rules in other

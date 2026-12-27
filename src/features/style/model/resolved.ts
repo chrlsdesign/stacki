@@ -110,9 +110,10 @@ export type NativeResolveInput = {
   contribs: NativeContribution[];
   /** The native style index that is the editable target (source==='native'), else undefined. */
   selectedIndex: number | undefined;
-  /** In embed mode, the embed whose rule is the editable (blue) target — scopes
-   *  `isSelected`/`selectedRule` to that one embed so each embed is edited on its
-   *  own. Undefined → don't scope (any matching embed rule counts). */
+  /** The one embed whose rules are the editable (blue) target — the file the person
+   *  picked, or the one the current query is written in. The picked selector's rules in
+   *  other embeds then read as inherited values. Undefined → don't scope (any matching
+   *  embed rule counts). */
   selectedEmbedKey?: string | undefined;
   /** The current breakpoint's cascade tier (top of the chain). A native value is
    *  "set here" (blue) only at this tier; a lower tier means it's inherited from a
@@ -570,6 +571,7 @@ export function resolveStyle(
     activeSelector,
     state: stateOfMember(activeSelector, activePseudo),
     activePseudo,
+    editEmbedKey: native?.selectedEmbedKey,
   };
 
   const byProp = new Map<string, Contributor[]>();
@@ -623,6 +625,24 @@ export function resolveStyle(
   assert(props.size === byProp.size, 'resolveStyle: one resolved entry per property');
   assert(selectedRule === undefined || selectedRules.has(selectedRule.ruleId), 'resolveStyle: the selected rule is one of the picked selector’s rules');
   return { props, selectedRule, selectedRules, contexts: contextsOf(all), states: STATES };
+}
+
+/** The active selector's last rule in `context`, whichever embed it is written in: the
+ *  file its styles there already live in. Undefined when it has none there. */
+export function lastRuleOf(model: RuleModel, context: ContextKey, activeSelector: string, pseudoLayer: string | undefined): ParsedRule | undefined {
+  const activePseudo = activePseudoOf(activeSelector, pseudoLayer);
+  const view: ResolveView = { context, activeSelector, state: stateOfMember(activeSelector, activePseudo), activePseudo, editEmbedKey: undefined };
+  let last: ParsedRule | undefined;
+  for (const matched of [...model.base, ...model.conditional]) {
+    if (contextKeyOf(matched.rule) !== context || strongestInView(matched, view) === undefined || !isSelectedRule(matched, view)) {
+      continue;
+    }
+    if (last === undefined || matched.rule.order > last.order) {
+      last = matched.rule;
+    }
+  }
+  assert(last === undefined || contextKeyOf(last) === context, 'lastRuleOf: the rule sits in the asked context');
+  return last;
 }
 
 /** Every rule of the picked selector that sets `prop` here — what clearing it
@@ -684,6 +704,8 @@ type ResolveView = {
   readonly activeSelector: string;
   readonly state: StateKey;
   readonly activePseudo: string;
+  /** The only embed whose rules are edited, or undefined for any (NativeResolveInput.selectedEmbedKey). */
+  readonly editEmbedKey: string | undefined;
 };
 
 // Distinct contexts (Base first, others in first-appearance order).
@@ -811,16 +833,20 @@ type Declared = { readonly value: string; readonly important: boolean };
 
 // A rule is "selected" (blue, editable) when it carries a matched selector — in
 // the active state — equal to the active selector (by selector identity: `.a.b`
-// == `.b.a`, complex by text). This is NOT scoped to the source dropdown: the
-// dropdown only picks where NEW styles go, while an existing rule is edited in
-// whichever embed it already lives in (selectedRule carries that embed). So the
-// active selector shows blue regardless of which embed defines it.
+// == `.b.a`, complex by text). While the panel chooses the file itself, an existing
+// rule is edited in whichever embed it already lives in (selectedRule carries that
+// embed), so the active selector shows blue regardless of which embed defines it.
+// Once the person picks a file, only that file's rules are edited (view.editEmbedKey):
+// the others show as inherited, and an edit writes the picked file's own rule.
 // Also selected when the active selector IS this rule's full grouped selector —
 // that's the single chip we show for a rule of complex (non-splittable) selectors.
 // Only a rule IN the current context is editable-here (blue) / the selectedRule.
 // An inherited (base/ancestor) rule shows as orange; editing it creates an override
 // in the current context rather than mutating the inherited rule.
 function isSelectedRule(matched: MatchedRule, view: ResolveView): boolean {
+  if (view.editEmbedKey !== undefined && matched.rule.embedKey !== view.editEmbedKey) {
+    return false;
+  }
   return (
     selectorsMatch(matched.rule.selectorText, view.activeSelector) ||
     matched.matchedSelectors.some(

@@ -211,7 +211,7 @@ export function useWriteNewRule(
   const { refreshDerived } = refreshDerivedHook;
   const { selectActiveSelector, typedPathsRef } = selectorPick;
   const { primedRef } = editorRefs;
-  const { manualSourcePickRef } = nativeState;
+  const { setManualSourcePick } = nativeState;
   const { resolved } = resolvedHook;
 
   // Writes target the picked selector's rule in the current context/state, and
@@ -294,7 +294,7 @@ export function useWriteNewRule(
         primedRef.current = undefined;
         // The tag now exists, so a pick of the virtual "Create <style>" entry has nothing to point
         // at: the selector has a home again and "Add custom styles in" follows it (selectorHome.ts).
-        manualSourcePickRef.current = undefined;
+        setManualSourcePick(undefined);
         selectActiveSelector(fullSelector);
       }
       await refreshDerived();
@@ -488,9 +488,10 @@ export function useCreateRule(
       createStyleTag: isCreateStyleTagKey(selectedEmbedKey) ? 'chosen' : 'not-chosen',
     });
   };
-  // The stylesheet a new rule in the current context lands in. A query row names
-  // its block's stylesheet, so that wins over the source dropdown's pick, which
-  // still decides for Base and breakpoints (editorModel.ts placedQueryTarget).
+  // The stylesheet a new rule in the current context lands in. A query row names its
+  // stylesheet, which is the one "Add custom styles in" shows: the row follows that
+  // choice (useContextChange) and picking a row makes it. Only a query nested inside a
+  // rule stays in its own block (editorModel.ts placedQueryTarget).
   const newRuleTarget = () => {
     const embedContext = currentContext.embedAtContext;
     const chosen = embedWriteTarget({ model, selectedEmbedKey, documentByKey }, (rule) => contextKeyOf(rule) === (embedContext ?? ''));

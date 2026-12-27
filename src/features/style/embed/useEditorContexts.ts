@@ -7,6 +7,7 @@ import { chipStyleOf, inlineActiveOf, inlineResolveInput, inlineTargetOf, type I
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   contextKeyOf,
+  lastRuleOf,
   resolveStyle,
   selectorKey,
   selectorsMatch,
@@ -19,6 +20,8 @@ import {
 import { breakpointForAtContext, breakpointTier, buildStyleContexts, nativeContribsFor, nativeHasValues, selectedNativeIndexFor } from '../model/nativeStyles';
 import { listAtRuleBlocks } from '../model/css';
 import {
+  contextInEveryFile,
+  contextKeyInFile,
   contextKeysWithStyles,
   indexPlacedContexts,
   indexQuerySelectors,
@@ -53,7 +56,7 @@ import { useComponentSourceTick } from './useComponentSourceTick';
 import { nativeStylingAvailable, rebuildRules } from '../model/webflow';
 import { indexQueriesByClass, orderContexts, relativeContexts, relativesOf } from '../model/contextOrder';
 import { getHost, onHostChange } from '../model/host';
-import { instanceSourceKey, type InstanceStyleDocument } from '../model/instanceClasses';
+import { instanceSourceKey } from '../model/instanceClasses';
 import { followSource, selectorHomeKey } from '../model/selectorHome';
 import { CREATE_STYLE_TAG_KEY, chosenFileSourceKey, defaultStyleTarget, defaultTargetKey, type StyleTagFact } from '../model/newStyleTarget';
 import { getNewStyleLocations, newStyleFileOf, onNewStyleLocations, openStyleScope } from '../model/newStyleTagSettings';
@@ -395,7 +398,8 @@ export function useNativeTarget(
     picked && (picked === CREATE_STYLE_TAG_KEY || sourceKeys.includes(picked)) ? picked : (sourceKeys[0] ?? (createOffered ? CREATE_STYLE_TAG_KEY : ''));
   // A pinned location takes the automatic choice's place while it can hold this selection's styles;
   // where it cannot, the automatic choice stands and the location button says why (usePinnedSource.ts).
-  const pinnedSource = usePinnedSource(embedList, currentContext.source);
+  // A query at the top level can be written in any file, so only a nested one keeps the pin out.
+  const pinnedSource = usePinnedSource(embedList, currentContext.wrapper === undefined ? undefined : currentContext.source);
   const effectiveSourceSelection = pinnedWriteSource(pinnedSource.resolution, automaticSourceSelection);
   return {
     canNative,
@@ -403,7 +407,6 @@ export function useNativeTarget(
     creatableClass,
     createOffered,
     defaultKey,
-    automaticSourceSelection,
     effectiveSourceSelection,
     embedList,
     nativeIndex,
@@ -432,9 +435,9 @@ export function useComponentSource(
   // defaults to its own <style> rather than whichever source sorts first.
   const ownKey = embedList.find((embedDocument) => embedDocument.source.fromComponent && embedDocument.source.origin.kind === 'node')?.source.key;
   const inComponentContext = (scan?.inComponentContext ?? false) || ownKey !== undefined;
+  // A component that chose a stylesheet keeps new styles there instead of in its own `<style>` tag.
+  const componentSourceKey = chosenFileKey ?? ownKey ?? embedList.find((embedDocument) => embedDocument.source.fromComponent)?.source.key;
   useEffect(() => {
-    // A component that chose a stylesheet keeps new styles there instead of in its own `<style>` tag.
-    const componentSourceKey = chosenFileKey ?? ownKey ?? embedList.find((embedDocument) => embedDocument.source.fromComponent)?.source.key;
     if (inComponentContext !== previousInComponentRef.current) {
       previousInComponentRef.current = inComponentContext;
       if (inComponentContext) {
@@ -451,8 +454,8 @@ export function useComponentSource(
       wantCompSourceRef.current = false;
       setSourceSelection(componentSourceKey);
     }
-  }, [inComponentContext, chosenFileKey, embedList, ownKey, pageSourceRef, previousInComponentRef, setSourceSelection, sourceSelectionRef, wantCompSourceRef]);
-  return { inComponentContext };
+  }, [inComponentContext, componentSourceKey, pageSourceRef, previousInComponentRef, setSourceSelection, sourceSelectionRef, wantCompSourceRef]);
+  return { componentSourceKey, inComponentContext };
 }
 
 // The layer edits go to, and the resolved style for the pick.
@@ -468,13 +471,13 @@ export function useResolved(
   inlineState: InlineState,
 ) {
   const { stateKey } = selectionState;
-  const { nativeModel, setSourceSelection, sourceSelectionRef } = nativeState;
+  const { manualSourcePick, nativeModel, setSourceSelection } = nativeState;
   const { instanceClasses, model } = elementTokens;
   const { elementIdentity } = tokenDefault;
   const { activeSelector } = activeSelectorHook;
   const { currentContext } = styleContextsHook;
-  const { canNative, defaultKey, effectiveSourceSelection, embedList, nativeIndex } = nativeTarget;
-  const { inComponentContext } = componentSource;
+  const { canNative, defaultKey, effectiveSourceSelection, embedList, nativeIndex, pinnedSource } = nativeTarget;
+  const { componentSourceKey, inComponentContext } = componentSource;
 
   // Webflow's native style system only supports its own breakpoints (Base/Tablet/…)
   // and interaction states — NOT a custom `@media`/`@container` the user added (those
@@ -488,10 +491,50 @@ export function useResolved(
   const pseudoLayer = usePseudoTarget();
   const nativeTargetOk = canNative && nativeContextOk && pseudoLayer === undefined;
   const effectiveSource: SourceKey = nativeTargetOk ? 'native' : 'embed';
-  // The chosen embed: always the fallback target, and the editable layer for props
-  // the native class doesn't set.
-  const selectedEmbedKey = effectiveSourceSelection || undefined;
   const selectedNativeIndex = nativeTargetOk ? nativeIndex : undefined;
+
+  // The one file edits go to, which "Add custom styles in" shows. The person's choice (a pick made for
+  // this selection, or a pin) holds at every breakpoint, over rules the selector has in other files.
+  // Without one it is the file the selector is already styled in at that breakpoint, else the file its
+  // Base styles are in, else where new styles go (homeKeyIn).
+  const { manualSourcePickRef, selectionKeyRef, setManualSourcePick } = nativeState;
+  const selectionKey = `${elementIdentity}\u0000${activeSelector}`;
+  const picked =
+    pinnedSource.resolution.kind === 'applies' || (manualSourcePick?.selectionKey === selectionKey && manualSourcePick.sourceKey === effectiveSourceSelection);
+  const homeKeyIn = useCallback(
+    (atContext: ContextKey): string | undefined =>
+      lastRuleOf(model ?? EMPTY_RULE_MODEL, atContext, activeSelector, pseudoLayer)?.embedKey ??
+      selectorHomeKey(
+        [...(model?.base ?? []), ...(model?.conditional ?? [])].map((matched) => ({
+          embedKey: matched.rule.embedKey,
+          order: matched.rule.order,
+          context: contextKeyOf(matched.rule),
+          selectorTexts: [matched.rule.selectorText, ...matched.matchedSelectors.map((selector) => selector.text)],
+        })),
+        atContext,
+        activeSelector,
+      ),
+    [model, activeSelector, pseudoLayer],
+  );
+  const fileForContext = useCallback(
+    (atContext: ContextKey): { readonly key: string | undefined; readonly picked: boolean } => {
+      if (picked) {
+        return { key: effectiveSourceSelection, picked };
+      }
+      // Inside a component a rule not written yet goes to the component's own styles (useComponentSource).
+      const home = inComponentContext
+        ? lastRuleOf(model ?? EMPTY_RULE_MODEL, atContext, activeSelector, pseudoLayer)?.embedKey
+        : (homeKeyIn(atContext) ?? defaultKey);
+      return { key: home ?? (effectiveSourceSelection || undefined), picked };
+    },
+    [picked, effectiveSourceSelection, inComponentContext, model, activeSelector, pseudoLayer, homeKeyIn, defaultKey],
+  );
+  const currentAtContext = currentContext.embedAtContext ?? '';
+  // A query's row names its file; the row follows fileForContext (useContextChange).
+  const selectedEmbedKey = currentContext.source ?? fileForContext(currentAtContext).key;
+  // Edits stay in that file once it is chosen, by the person or by the query's row. Base, left to the
+  // panel, edits each property in the rule that sets it.
+  const editEmbedKey = picked || currentContext.source !== undefined ? selectedEmbedKey : undefined;
 
   // Native contributions for the current context + state, folded into the model.
   const nativeContribs = useMemo(() => nativeContribsFor(nativeModel, currentContext, stateKey), [nativeModel, currentContext, stateKey]);
@@ -512,20 +555,20 @@ export function useResolved(
   const ranked = useMemo(
     () =>
       resolveStyle(
-        modelForContext(model ?? EMPTY_RULE_MODEL, currentContext),
+        modelForContext(model ?? EMPTY_RULE_MODEL, contextInEveryFile(currentContext)),
         currentContext.embedAtContext ?? ' native-only',
         activeSelector,
         {
           source: effectiveSource,
           contribs: nativeContribs,
           selectedIndex: selectedNativeIndex,
-          selectedEmbedKey,
+          selectedEmbedKey: editEmbedKey,
           ...(currentContext.breakpoint ? { currentTier: breakpointTier(currentContext.breakpoint) } : {}),
           pseudoLayer,
         },
         inline,
       ),
-    [model, currentContext, activeSelector, effectiveSource, nativeContribs, selectedNativeIndex, selectedEmbedKey, pseudoLayer, inline],
+    [model, currentContext, activeSelector, effectiveSource, nativeContribs, selectedNativeIndex, editEmbedKey, pseudoLayer, inline],
   );
 
   // The page is asked which declaration it really applies, and the ranking is checked against it
@@ -537,115 +580,38 @@ export function useResolved(
   const cascadeTruth = useCascadeTruth(checkedProps);
   const resolved = useMemo(() => (checkable ? applyCascadeTruth(ranked, cascadeTruth) : ranked), [ranked, checkable, cascadeTruth]);
 
-  // The stylesheet the active selector's rules already live in: its selected rule's file
-  // (resolveStyle picks that by selector identity and does NOT scope it to the source
-  // dropdown, so reading it here can't feed back into itself), else the file of a rule
-  // for part of it, such as `.home-hero_height` for `div.home-hero_height[data-x]`.
-  const homeEmbedKey = useMemo(
-    () =>
-      resolved.selectedRule?.embedKey ??
-      selectorHomeKey(
-        [...(model?.base ?? []), ...(model?.conditional ?? [])].map((matched) => ({
-          embedKey: matched.rule.embedKey,
-          order: matched.rule.order,
-          context: contextKeyOf(matched.rule),
-          selectorTexts: [matched.rule.selectorText, ...matched.matchedSelectors.map((selector) => selector.text)],
-        })),
-        currentContext.embedAtContext ?? '',
-        activeSelector,
-      ),
-    [resolved.selectedRule, model, currentContext, activeSelector],
-  );
+  // The stylesheet the active selector's rules already live in: its last rule's file here,
+  // else the file of a rule for part of it, such as `.home-hero_height` for
+  // `div.home-hero_height[data-x]`. Read from the rules, never from the source dropdown,
+  // so it can't feed back into itself.
+  const homeEmbedKey = useMemo(() => homeKeyIn(currentAtContext), [homeKeyIn, currentAtContext]);
 
   // Selecting an element or a selector points "Add custom styles in" at the file that
   // already defines it, so a new declaration joins the rule that's there instead of
   // landing in whichever stylesheet happens to be first in page order (followSource,
   // model/selectorHome.ts). The person's own pick wins until the element or selector
-  // changes. Selecting only reads; nothing is written. Left alone inside a component,
-  // where the source is pinned to that component's own embed.
-  const { manualSourcePickRef, selectionKeyRef } = nativeState;
-  const selectionKey = `${elementIdentity}\u0000${activeSelector}`;
+  // changes. Selecting only reads; nothing is written.
   selectionKeyRef.current = selectionKey;
-  useEffect(() => {
-    if (inComponentContext) {
-      return;
-    }
-    // A selector with no rules anywhere has no home: it goes to the page's own tag, or to the
-    // virtual "Create <style>" entry (newStyleTarget.ts). Selecting only moves the dropdown.
-    const follow = followSource({ selectionKey, homeKey: homeEmbedKey ?? defaultKey, manualPick: manualSourcePickRef.current });
-    manualSourcePickRef.current = follow.manualPick;
-    if (follow.kind === 'move') {
-      setSourceSelection((previous) => (previous === follow.sourceKey ? previous : follow.sourceKey));
-    }
-  }, [selectionKey, homeEmbedKey, defaultKey, inComponentContext, manualSourcePickRef, setSourceSelection]);
-
-  useInstanceSource({
-    activeSelector,
-    contextPagePath: getHost().contextPagePath,
-    elementIdentity,
-    embedList,
-    homeEmbedKey,
-    inComponentContext,
-    instanceClasses,
-    setSourceSelection,
-    sourceSelectionRef,
-  });
-  return { effectiveSource, nativeContextOk, resolved, selectedEmbedKey, selectedNativeIndex };
-}
-
-// Inside a component opened from an instance, a selector naming a class that
-// instance passed (`.hero_copy` from `column1Class="hero_copy"`) is the page's:
-// "Add custom styles in" moves to where the page's class rules live
-// (model/instanceClasses.ts), not the component file every instance shares.
-// Picking a component selector again moves it back, unless the person chose
-// another source since. Runs only when the element, the selector or that
-// target changes, so an explicit pick wins until then.
-function useInstanceSource(input: {
-  readonly activeSelector: string;
-  readonly contextPagePath: string | undefined;
-  readonly elementIdentity: string;
-  readonly embedList: readonly InstanceStyleDocument[];
-  readonly homeEmbedKey: string | undefined;
-  readonly inComponentContext: boolean;
-  readonly instanceClasses: readonly string[];
-  readonly setSourceSelection: (key: string | undefined) => void;
-  readonly sourceSelectionRef: { readonly current: string | undefined };
-}): void {
-  const {
-    activeSelector,
-    contextPagePath,
-    elementIdentity,
-    embedList,
-    homeEmbedKey,
-    inComponentContext,
-    instanceClasses,
-    setSourceSelection,
-    sourceSelectionRef,
-  } = input;
-  const target = useMemo(
+  // Inside a component the start is that component's own styles, whatever file was picked for the
+  // element before. The exception is a selector naming a class its instance passed (`.hero_copy` from
+  // `column1Class="hero_copy"`): that one is the page's, so it starts where the page's class rules
+  // live (model/instanceClasses.ts), not in the file every instance shares.
+  const { contextPagePath } = getHost();
+  const instanceKey = useMemo(
     () => (inComponentContext ? instanceSourceKey({ activeSelector, instanceClasses, documents: embedList, contextPagePath, homeEmbedKey }) : undefined),
     [inComponentContext, activeSelector, instanceClasses, embedList, contextPagePath, homeEmbedKey],
   );
-  // The source this hook moved to, and the one to go back to.
-  const movedRef = useRef<{ readonly key: string; readonly restore: string | undefined } | undefined>(undefined);
+  // A selector with no rules anywhere has no home: on a page it goes to the page's own tag, or to the
+  // virtual "Create <style>" entry (newStyleTarget.ts). Selecting only moves the dropdown.
+  const startKey = inComponentContext ? (instanceKey ?? componentSourceKey) : (homeEmbedKey ?? defaultKey);
   useEffect(() => {
-    const moved = movedRef.current;
-    if (target !== undefined) {
-      if (sourceSelectionRef.current !== target) {
-        movedRef.current = { key: target, restore: moved === undefined ? sourceSelectionRef.current : moved.restore };
-        setSourceSelection(target);
-      }
-      return;
+    const follow = followSource({ selectionKey, homeKey: startKey, manualPick: manualSourcePickRef.current });
+    setManualSourcePick(follow.manualPick);
+    if (follow.kind === 'move') {
+      setSourceSelection((previous) => (previous === follow.sourceKey ? previous : follow.sourceKey));
     }
-    if (moved === undefined) {
-      return;
-    }
-    movedRef.current = undefined;
-    // Leaving the component restores the page's pick on its own (useComponentSource).
-    if (inComponentContext && sourceSelectionRef.current === moved.key) {
-      setSourceSelection(moved.restore);
-    }
-  }, [elementIdentity, target, inComponentContext, setSourceSelection, sourceSelectionRef]);
+  }, [selectionKey, startKey, manualSourcePickRef, setManualSourcePick, setSourceSelection]);
+  return { effectiveSource, fileForContext, nativeContextOk, resolved, selectedEmbedKey, selectedNativeIndex, writeFileKey: selectedEmbedKey ?? '' };
 }
 
 // The chip picker's selectors and the context dropdown's info.
@@ -696,7 +662,7 @@ export function useSelectorChips(
   const selectorChips = useMemo<MatchedSelector[]>(
     () =>
       chipsFor({
-        model: model === undefined ? undefined : modelForContext(model, currentContext),
+        model: model === undefined ? undefined : modelForContext(model, contextInEveryFile(currentContext)),
         nativeModel,
         currentContext,
         activeSelector,
@@ -792,6 +758,11 @@ export function useSelectorChips(
 // query's edge, still on the side the arithmetic put it.
 const ROOT_FONT_SIZE_PX = 16;
 
+// The query a context key names, whatever file or rule it is written in ('' for Base).
+function atContextOfKey(key: ContextKey): string {
+  return nestedQueryOfKey(key)?.atContext ?? splitSourcedKey(key).placed;
+}
+
 // Puts the canvas where Base holds, through the host's one width or device action.
 function showBaseOnCanvas(atContexts: readonly string[]): void {
   const target = baseCanvasTarget(atContexts, ROOT_FONT_SIZE_PX);
@@ -841,9 +812,13 @@ export function useContextChange(
   selectorPick: ReturnType<typeof useSelectorPick>,
   styleContextsHook: ReturnType<typeof useStyleContexts>,
   inlineState: InlineState,
+  resolvedHook: ReturnType<typeof useResolved>,
+  nativeTarget: ReturnType<typeof useNativeTarget>,
 ) {
+  const { fileForContext } = resolvedHook;
+  const { pinnedSource } = nativeTarget;
   const { context, contextStale, pendingDefaultRef, setContext, setContextStale } = selectionState;
-  const { nativeModel } = nativeState;
+  const { nativeModel, selectionKeyRef, setManualSourcePick, setSourceSelection } = nativeState;
   const { model, scan } = elementTokens;
   const { activeSelector } = activeSelectorHook;
   const { selectActiveSelector, setTypedContexts } = selectorPick;
@@ -855,10 +830,6 @@ export function useContextChange(
   // any rule is written for it (embed/followBreakpoint.ts); its row is added to the ones that hold.
   const { resolved: projectBreakpoints, desktopFramePx } = useProjectBreakpoints(getHost().projectPath);
   const smallerEdits = useSmallerBreakpointEdits();
-  const breakpointTarget = useMemo(
-    () => (canvasWidthPx === undefined ? undefined : followBreakpoint(styleContexts, canvasWidthPx, projectBreakpoints, smallerEdits)),
-    [canvasWidthPx, styleContexts, projectBreakpoints, smallerEdits],
-  );
   // The row following picks at a width: the canvas's now, or the one a pick would move it to (followTransition.ts).
   const followKeyAt = useCallback(
     (widthPx: number): string => {
@@ -872,7 +843,10 @@ export function useContextChange(
     [styleContexts, projectBreakpoints, smallerEdits],
   );
   // The row that holds at the canvas's width, whether or not the panel is following it.
-  const matchedKey = useMemo(() => (canvasWidthPx === undefined ? undefined : followKeyAt(canvasWidthPx)), [canvasWidthPx, followKeyAt]);
+  // It is that query in the file edits go to: a breakpoint another file already has must not take the edit there.
+  const rowInFile = useCallback((key: ContextKey): ContextKey => contextKeyInFile(key, fileForContext(atContextOfKey(key))), [fileForContext]);
+  const widthKey = useMemo(() => (canvasWidthPx === undefined ? undefined : followKeyAt(canvasWidthPx)), [canvasWidthPx, followKeyAt]);
+  const matchedKey = useMemo(() => (widthKey === undefined ? undefined : rowInFile(widthKey)), [widthKey, rowInFile]);
 
   // Switching context auto-selects a selector that has styles in the new query:
   // keep the current pick if it's styled there, otherwise jump to the strongest.
@@ -947,18 +921,20 @@ export function useContextChange(
         changeContext(next, { canvas: 'move', selector: target === 'rule' ? 'repick' : 'keep' });
         return;
       }
-      const row = styleContexts.find((entry) => entry.key === next) ?? { key: next, embedAtContext: next };
+      const row = styleContexts.find((entry) => entry.key === next) ?? { key: next, embedAtContext: atContextOfKey(next) };
+      // The same query in another file holds at the same widths, so a row is matched in its own file.
+      const inRowFile = (key: ContextKey) => contextKeyInFile(key, { key: splitSourcedKey(next).source, picked: false });
       const placement = rowPlacement(
         row,
         styleContexts,
         projectBreakpoints,
         ROOT_FONT_SIZE_PX,
         smallerEdits === 'only-down' ? desktopFramePx : undefined,
-        followKeyAt,
+        (widthPx) => inRowFile(followKeyAt(widthPx)),
       );
       const outcome = followTransition(
         { following: followMode === 'follow', targetIsBase: context === '' },
-        { kind: 'pick', holdsAtCanvas: next === matchedKey, placement },
+        { kind: 'pick', holdsAtCanvas: widthKey !== undefined && next === inRowFile(widthKey), placement },
       );
       assert(outcome.target === 'row', 'onContextChange: a pick always targets the picked row');
       assert(outcome.canvas === 'keep' || placement.kind !== 'none', 'onContextChange: the canvas moves only to a placement');
@@ -969,25 +945,21 @@ export function useContextChange(
         showRowOnCanvas(placement);
       }
     },
-    [
-      followMode,
-      context,
-      matchedKey,
-      canvasWidthPx,
-      styleContexts,
-      projectBreakpoints,
-      desktopFramePx,
-      smallerEdits,
-      followKeyAt,
-      changeContext,
-      setFollowMode,
-    ],
+    [followMode, context, widthKey, canvasWidthPx, styleContexts, projectBreakpoints, desktopFramePx, smallerEdits, followKeyAt, changeContext, setFollowMode],
   );
 
   // The dropdown's pick. A query picked while the style attribute is the target leaves the attribute, in the
   // same update, so what is typed next goes into a rule in that query and never into the attribute. Base keeps it.
+  // A query's row names its file, so picking one picks that file too, exactly as "Add custom styles in" does;
+  // while a file is pinned the pin decides, and the row is that query in the pinned file.
   const onContextChange = useCallback(
-    (next: ContextKey) => {
+    (row: ContextKey) => {
+      const next = pinnedSource.pin === undefined ? row : rowInFile(row);
+      const { source } = splitSourcedKey(next);
+      if (source !== undefined && pinnedSource.pin === undefined) {
+        setManualSourcePick({ selectionKey: selectionKeyRef.current, sourceKey: source });
+        setSourceSelection(source);
+      }
       if (inlineActive && next !== '') {
         assert(inlineNodeId !== undefined, 'onContextChange: the attribute is the target only of a selected node');
         setPick({ nodeId: inlineNodeId, target: 'rule' });
@@ -996,7 +968,7 @@ export function useContextChange(
       }
       pickContext(next, inlineActive ? 'attribute' : 'rule');
     },
-    [inlineActive, inlineNodeId, setPick, pickContext],
+    [inlineActive, inlineNodeId, setPick, pickContext, pinnedSource.pin, rowInFile, selectionKeyRef, setManualSourcePick, setSourceSelection],
   );
 
   // The person picking the "Inline styles" chip: the dropdown goes to Base exactly as if Base were picked in it,
@@ -1009,6 +981,17 @@ export function useContextChange(
     pickContext('', 'attribute');
   }, [context, matchedKey, pickContext]);
 
+  // A query not written yet (a breakpoint nobody has styled, or one this file does not hold) is registered like
+  // a typed query: it is listed and checked, and the first style written under it creates the block.
+  const registerUnwritten = useCallback(
+    (key: ContextKey) => {
+      if (key !== '' && !styleContexts.some((entry) => entry.key === key)) {
+        setTypedContexts((previous) => (previous.includes(key) ? previous : [...previous, key]));
+      }
+    },
+    [styleContexts, setTypedContexts],
+  );
+
   // The element's rules and the reach of its nested queries have both been answered.
   const settled = (scan === undefined || scan.settled) && !reachPending;
 
@@ -1019,30 +1002,29 @@ export function useContextChange(
   // element settles the list is partial and nothing is judged. A rename or a typed query is no selection
   // change, so it never passes through here.
   if (contextStale && settled) {
-    const available = styleContexts.flatMap((entry) => (entry.key === '' ? [] : [entry.key, splitSourcedKey(entry.key).placed]));
+    // Each query counts in the file this element's edits go to as well, where it may not be written yet.
+    const available = styleContexts.flatMap((entry) => (entry.key === '' ? [] : [entry.key, splitSourcedKey(entry.key).placed, rowInFile(entry.key)]));
     const resolved = resolveActiveQuery({
-      previous: context,
+      previous: rowInFile(context),
       available,
       followedKey: followMode === 'follow' ? matchedKey : undefined,
     });
     setContextStale(false);
     // The style attribute holds the target on Base (useStyleContexts).
     if (!inlineActive && resolved !== context) {
+      registerUnwritten(resolved);
       setContext(resolved);
     }
   }
 
-  // Moves the target to the row following picks, in the same update as whatever else the caller changes. A
-  // breakpoint nobody has written yet is registered like a typed query: it is listed and checked, and the first
-  // style written under it creates the block. Nothing is written here, the canvas stays, the selector stays.
+  // Moves the target to the row following picks, in the same update as whatever else the caller changes.
+  // Nothing is written here, the canvas stays, the selector stays.
   const retargetTo = useCallback(
     (target: ContextKey) => {
-      if (breakpointTarget !== undefined && breakpointTarget.existingKey === undefined && target === breakpointTarget.query) {
-        setTypedContexts((previous) => (previous.includes(target) ? previous : [...previous, target]));
-      }
+      registerUnwritten(target);
       changeContextRef.current(target, { canvas: 'keep', selector: 'keep' });
     },
-    [breakpointTarget, setTypedContexts],
+    [registerUnwritten],
   );
 
   // The link on the trigger and the "0" key: turning following off while on a query edits Base with the
@@ -1093,8 +1075,17 @@ export function useContextChange(
     const target = followRetargetKey({ following: following && !inlineActive, settled, matchedKey, context, pickPending });
     if (target !== undefined) {
       retargetTo(target);
+      return;
     }
-  }, [following, inlineActive, settled, matchedKey, context, canvasWidthPx, retargetTo]);
+    // Following or held, the query stays and its file is the one edits go to: it moves with
+    // "Add custom styles in", so the two never name different files.
+    if (settled && !inlineActive) {
+      const inFile = rowInFile(context);
+      if (inFile !== context) {
+        retargetTo(inFile);
+      }
+    }
+  }, [following, inlineActive, settled, matchedKey, context, canvasWidthPx, retargetTo, rowInFile]);
 
   // The follow control exists only where there is a canvas width to follow. Checking the
   // matching row or the link on the trigger lets go of a hold; resizing the canvas never does.

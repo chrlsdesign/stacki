@@ -56,7 +56,7 @@ export type PinResolution =
 export type PinMissReason =
   /** The pinned place does not reach this selection: a scoped tag of another file, or a place this page does not list. */
   | 'unreachable'
-  /** The style context is a query written in another stylesheet: a rule in it goes into that block. */
+  /** The style context is a query nested in another stylesheet's rule: a rule in it goes into that block. */
   | 'query-elsewhere';
 
 /**
@@ -91,9 +91,9 @@ export function pinnedLocationOf(key: string, label: string, sources: readonly P
 }
 
 /**
- * Where a pin sends the current selection's writes. `contextSource` is the stylesheet the
- * current query context is listed from, when it is one (StyleContext.source); Base and the
- * breakpoints have none.
+ * Where a pin sends the current selection's writes. `contextSource` is the stylesheet that
+ * holds the current query when it is nested inside a rule, which is one block of one file.
+ * Base and a query at the top level have none: any file can hold them.
  */
 export function resolvePinnedLocation(
   pin: PinnedLocation | undefined,
@@ -106,7 +106,7 @@ export function resolvePinnedLocation(
   if (key === undefined) {
     return { kind: 'not-here', reason: 'unreachable' };
   }
-  // A query listed from a stylesheet is that stylesheet's block (editorModel.ts placedQueryTarget):
+  // A query nested in a stylesheet's rule is that stylesheet's block (editorModel.ts placedQueryTarget):
   // a rule for it goes there, so the pin cannot take it unless it is that stylesheet.
   if (input.contextSource !== undefined) {
     if (input.contextSource !== key) {
