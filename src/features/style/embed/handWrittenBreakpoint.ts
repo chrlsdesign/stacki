@@ -19,6 +19,7 @@ import type { ResolvedBreakpoint } from '../../../../shared/properties/projectBr
 import { canvasWidthForQuery, queryWidthSpan } from '../model/queryWidth';
 import { followedContextKey } from '../model/followWidth';
 import type { SmallerBreakpointEdits } from '../../../lib/smallerBreakpointEdits';
+import { existingQueryKey } from './addQueryModel';
 import { followBreakpoint, rowsWithin, smallerBreakpointAt, type FollowBreakpointContext } from './followBreakpoint';
 
 const NARROWER_PX_MAX = 20;
@@ -96,21 +97,30 @@ export function followedRowAt(input: {
   /** The device the canvas is on, where the panel may move the canvas; undefined for a width alone. */
   readonly device: string | undefined;
   readonly styledKeys: ReadonlySet<string>;
+  /** Rows an edit would do nothing in (embed/nestedRows.ts). The size is still the file's own, so no other stands in for it. */
+  readonly skippedKeys: ReadonlySet<string>;
+  /** The key of the breakpoint's own query while it is not written: at the top level, or nested among the class's other sizes. */
+  readonly unwrittenKey: (query: string) => string;
   readonly rootFontSizePx: number;
 }): FollowedRow {
-  const { contexts, widthPx, breakpoints, edits, device, styledKeys, rootFontSizePx } = input;
+  const { widthPx, breakpoints, edits, device, styledKeys, skippedKeys, unwrittenKey, rootFontSizePx } = input;
+  const contexts = input.contexts.filter((context) => !skippedKeys.has(context.key));
   const breakpoint = smallerBreakpointAt(widthPx, breakpoints);
   if (breakpoint === undefined) {
     return { key: followedContextKey(contexts, widthPx, rootFontSizePx), moveToPx: undefined };
   }
   const canvas = device === breakpoint.id && widthPx === breakpoint.widthPx ? 'device' : 'width';
-  const written = handWrittenRow({ contexts, breakpoint, breakpoints, canvas, styledKeys, rootFontSizePx });
+  const skipped = input.contexts.filter((context) => skippedKeys.has(context.key));
+  const written =
+    existingQueryKey(skipped, breakpoint.setting, 'down') === undefined
+      ? handWrittenRow({ contexts, breakpoint, breakpoints, canvas, styledKeys, rootFontSizePx })
+      : undefined;
   if (written !== undefined && written.widthPx < widthPx) {
     return { key: written.key, moveToPx: written.widthPx };
   }
   const target = followBreakpoint(contexts, widthPx, breakpoints, edits);
   const needsRow = target !== undefined && target.existingKey === undefined && written === undefined;
-  const rows = needsRow ? [...contexts, { key: target.query, embedAtContext: target.query }] : contexts;
+  const rows = needsRow ? [...contexts, { key: unwrittenKey(target.query), embedAtContext: target.query }] : contexts;
   // The person's choice to keep edits on smaller sizes: a row that also holds above this size is passed over.
   const boundary = Math.max(target?.boundaryPx ?? 0, written?.upperPx ?? 0);
   const eligible = edits === 'only-down' ? rowsWithin(rows, boundary, widthPx, rootFontSizePx) : rows;

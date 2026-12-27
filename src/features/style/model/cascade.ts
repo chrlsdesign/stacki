@@ -43,6 +43,8 @@ export type MatchedRule = {
   label: string;
   /** Per-declaration cascade status, keyed by declId. */
   declStatus: Record<string, DeclStatus>;
+  /** Written in the viewed query at another place (nested in a rule): it applies, and is not the one edited. */
+  elsewhere?: true;
 };
 
 export type RuleModel = {

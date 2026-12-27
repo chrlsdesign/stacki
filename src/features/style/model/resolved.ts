@@ -780,7 +780,7 @@ function foldEmbedRule(matched: MatchedRule, view: ResolveView): FoldedRule | un
   if (!winner) {
     return undefined;
   }
-  const isSelected = atContext && isSelectedRule(matched, view);
+  const isSelected = atContext && matched.elsewhere !== true && isSelectedRule(matched, view);
 
   const contributors = [...declaredByProp(matched.rule)].map(([prop, decl]) => ({
     prop,

@@ -58,7 +58,17 @@ test('the closest query wins, unless the element is styled in another', () => {
 test('at a dragged width a query that does not hold there is never the target', () => {
   const contexts = [{ key: '' }, row('@media (max-width: 469px)')];
   const at = (widthPx, device) =>
-    followedRowAt({ contexts, widthPx, breakpoints: BREAKPOINT_DEFAULTS, edits: 'only-down', device, styledKeys: new Set(), rootFontSizePx: 16 });
+    followedRowAt({
+      contexts,
+      widthPx,
+      breakpoints: BREAKPOINT_DEFAULTS,
+      edits: 'only-down',
+      device,
+      styledKeys: new Set(),
+      rootFontSizePx: 16,
+      skippedKeys: new Set(),
+      unwrittenKey: (query) => query,
+    });
   assert.deepEqual(at(479, 'phone'), { key: '@media (max-width: 469px)', moveToPx: 469 });
   assert.deepEqual(at(479, 'custom'), { key: '@media (width < 30rem)', moveToPx: undefined });
   assert.deepEqual(at(469, 'custom'), { key: '@media (max-width: 469px)', moveToPx: undefined });

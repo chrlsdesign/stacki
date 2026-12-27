@@ -38,6 +38,7 @@ import { canvasWidthForQuery, canvasWidthOnScreen } from '../model/queryWidth';
 import { baseCanvasTarget } from '../model/baseWidth';
 import { resolveActiveQuery } from '../model/activeQuery';
 import { followedRowAt } from './handWrittenBreakpoint';
+import { skippedNestedRows, unwrittenQueryKey } from './nestedRows';
 import { useSmallerBreakpointEdits } from '../../../lib/smallerBreakpointEdits';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
 import { usePinnedSource } from './usePinnedSource';
@@ -554,7 +555,7 @@ export function useResolved(
   const ranked = useMemo(
     () =>
       resolveStyle(
-        modelForContext(model ?? EMPTY_RULE_MODEL, contextInEveryFile(currentContext)),
+        modelForContext(model ?? EMPTY_RULE_MODEL, contextInEveryFile(currentContext), 'inherited'),
         currentContext.embedAtContext ?? ' native-only',
         activeSelector,
         {
@@ -820,7 +821,7 @@ export function useContextChange(
   nativeTarget: ReturnType<typeof useNativeTarget>,
 ) {
   const { fileForContext } = resolvedHook;
-  const { pinnedSource } = nativeTarget;
+  const { embedList, pinnedSource } = nativeTarget;
   const { context, contextStale, pendingDefaultRef, setContext, setContextStale } = selectionState;
   const { nativeModel, selectionKeyRef, setManualSourcePick, setSourceSelection } = nativeState;
   const { model, scan } = elementTokens;
@@ -837,6 +838,8 @@ export function useContextChange(
   const canvasDevice = useCanvasDevice();
   const layer = usePanelLayer();
   const styledKeys = useMemo(() => contextKeysWithStyles(model ?? EMPTY_RULE_MODEL, layer), [model, layer]);
+  // `model` is rebuilt after every write, which changes the documents in place.
+  const skippedKeys = useMemo(() => skippedNestedRows(embedList, model, activeSelector), [embedList, model, activeSelector]);
   // The row following picks at a width: the canvas's now, or the one a pick would move it to (followTransition.ts).
   const followRowAt = useCallback(
     (widthPx: number, device: string | undefined) =>
@@ -847,9 +850,11 @@ export function useContextChange(
         edits: smallerEdits,
         device,
         styledKeys,
+        skippedKeys,
+        unwrittenKey: (query) => unwrittenQueryKey(query, styleContexts, skippedKeys, activeSelector, ROOT_FONT_SIZE_PX),
         rootFontSizePx: ROOT_FONT_SIZE_PX,
       }),
-    [styleContexts, projectBreakpoints, smallerEdits, styledKeys],
+    [styleContexts, projectBreakpoints, smallerEdits, styledKeys, skippedKeys, activeSelector],
   );
   const followKeyAt = useCallback((widthPx: number): string => followRowAt(widthPx, undefined).key, [followRowAt]);
   // The row that holds at the canvas's width, whether or not the panel is following it.
@@ -963,13 +968,28 @@ export function useContextChange(
     [followMode, context, widthKey, canvasWidthPx, styleContexts, projectBreakpoints, desktopFramePx, smallerEdits, followKeyAt, changeContext, setFollowMode],
   );
 
+  // A query not written yet (a breakpoint nobody has styled, or one this file does not hold) is registered like
+  // a typed query: it is listed and checked, and the first style written under it creates the block.
+  const registerUnwritten = useCallback(
+    (key: ContextKey) => {
+      if (key !== '' && !styleContexts.some((entry) => entry.key === key)) {
+        setTypedContexts((previous) => (previous.includes(key) ? previous : [...previous, key]));
+      }
+    },
+    [styleContexts, setTypedContexts],
+  );
+
   // The dropdown's pick. A query picked while the style attribute is the target leaves the attribute, in the
   // same update, so what is typed next goes into a rule in that query and never into the attribute. Base keeps it.
   // A query's row names its file, so picking one picks that file too, exactly as "Add custom styles in" does;
   // while a file is pinned the pin decides, and the row is that query in the pinned file.
+  // A nested row that is taken over by a wider size written later gives way to the same size at the top level.
   const onContextChange = useCallback(
-    (row: ContextKey) => {
+    (picked: ContextKey) => {
+      const { source: pickedSource } = splitSourcedKey(picked);
+      const row = skippedKeys.has(picked) && pickedSource !== undefined ? sourcedContextKey(atContextOfKey(picked), pickedSource) : picked;
       const next = pinnedSource.pin === undefined ? row : rowInFile(row);
+      registerUnwritten(next);
       const { source } = splitSourcedKey(next);
       if (source !== undefined && pinnedSource.pin === undefined) {
         setManualSourcePick({ selectionKey: selectionKeyRef.current, sourceKey: source });
@@ -983,7 +1003,19 @@ export function useContextChange(
       }
       pickContext(next, inlineActive ? 'attribute' : 'rule');
     },
-    [inlineActive, inlineNodeId, setPick, pickContext, pinnedSource.pin, rowInFile, selectionKeyRef, setManualSourcePick, setSourceSelection],
+    [
+      inlineActive,
+      inlineNodeId,
+      setPick,
+      pickContext,
+      pinnedSource.pin,
+      rowInFile,
+      registerUnwritten,
+      skippedKeys,
+      selectionKeyRef,
+      setManualSourcePick,
+      setSourceSelection,
+    ],
   );
 
   // The person picking the "Inline styles" chip: the dropdown goes to Base exactly as if Base were picked in it,
@@ -995,17 +1027,6 @@ export function useContextChange(
     }
     pickContext('', 'attribute');
   }, [context, matchedKey, pickContext]);
-
-  // A query not written yet (a breakpoint nobody has styled, or one this file does not hold) is registered like
-  // a typed query: it is listed and checked, and the first style written under it creates the block.
-  const registerUnwritten = useCallback(
-    (key: ContextKey) => {
-      if (key !== '' && !styleContexts.some((entry) => entry.key === key)) {
-        setTypedContexts((previous) => (previous.includes(key) ? previous : [...previous, key]));
-      }
-    },
-    [styleContexts, setTypedContexts],
-  );
 
   // The element's rules and the reach of its nested queries have both been answered.
   const settled = (scan === undefined || scan.settled) && !reachPending;

@@ -69,6 +69,16 @@ Picking such a row in the dropdown moves the canvas to its width too. Where the 
 outside the query (469 px measures 469.6 at 125%), the canvas goes to the nearest whole width inside it, 468
 (`canvasWidthOnScreen` in `src/features/style/model/queryWidth.ts`).
 
+## A breakpoint nested in the class
+
+The Add query form nests a size in the class's rule (`.card { @media (width < 30rem) { … } }`). `@media` adds no
+specificity, so the class's wider sizes written below that rule win on the phone too. Following therefore skips a nested
+row that is taken over (`src/features/style/embed/nestedRows.ts`), and one nested in another class of the element: the
+edit goes to a `@media (width < 30rem)` of its own below the wider ones, and picking the skipped row picks that one.
+A wider size first styled while the class nests a narrower one is nested above it, so the narrower keeps its values,
+and Add query nests only where the size would show. A top-level block written out of order gets a second block the same
+way. No rule that exists is moved (`src/features/style/model/queryOrder.ts`).
+
 ## Keeping edits on smaller screens
 
 In a mobile-first file Phone is Base, so an edit there would reach every size. "Keep edits on smaller screens"

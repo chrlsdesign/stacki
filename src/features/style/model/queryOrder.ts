@@ -13,8 +13,12 @@
 //
 // Only rules with the same selector are compared (`selectorKey`): what another selector does is the
 // author's own order, which is never touched. Existing rules are never moved.
+//
+// A block nested in the selector's rule (`.card { @media (width < 30rem) { … } }`) sits where that rule does,
+// so every block for the selector below the rule comes later. `isOverridden` says whether such a value, or one
+// in a block the author wrote out of order, is taken over at its own size; `nestedSlot` keeps the blocks in one rule in order.
 
-import type { AtRule, ChildNode, Root } from 'postcss';
+import { Rule, type AtRule, type ChildNode, type Root } from 'postcss';
 import { queryWidthSpan, type QueryWidthSpan } from './queryWidth';
 import { selectorKey } from './resolved';
 import { selectorListMembers } from './selectorParse';
@@ -71,7 +75,13 @@ function orderAgainst(child: ChildNode, span: QueryWidthSpan | undefined, keys: 
   if (span === undefined || !isQueryBlock(child) || !stylesSelector(child, keys)) {
     return 'unrelated';
   }
-  const other = queryWidthSpan(`@${child.name} ${child.params}`, ROOT_FONT_SIZE_PX);
+  return spanOrder(spanOf(child), span);
+}
+
+const spanOf = (block: AtRule): QueryWidthSpan | undefined => queryWidthSpan(`@${block.name} ${block.params}`, ROOT_FONT_SIZE_PX);
+
+// Whether a block for `other` belongs above or below one for `span`.
+function spanOrder(other: QueryWidthSpan | undefined, span: QueryWidthSpan): 'precedes' | 'follows' | 'unrelated' {
   if (other === undefined || other.px === span.px) {
     return 'unrelated';
   }
@@ -85,6 +95,71 @@ function orderAgainst(child: ChildNode, span: QueryWidthSpan | undefined, keys: 
   // Desktop first, the smaller width is the stronger breakpoint; mobile first, the larger.
   const stronger = span.side === 'upper' ? other.px < span.px : other.px > span.px;
   return stronger ? 'follows' : 'precedes';
+}
+
+/** The nested block of `rule` a new one for `query` goes above: the first for a stronger breakpoint. */
+export function nestedSlot(rule: Rule, query: string): AtRule | undefined {
+  const span = queryWidthSpan(query, ROOT_FONT_SIZE_PX);
+  if (span === undefined) {
+    return undefined;
+  }
+  return (rule.nodes ?? []).find((child): child is AtRule => isQueryBlock(child) && spanOrder(spanOf(child), span) === 'follows');
+}
+
+/**
+ * Whether what `block` sets for `selector` is taken over at the block's own size by something written later for the
+ * same selector: a weaker breakpoint, or its base rule. With `prop` only what sets that property counts.
+ */
+export function isOverridden(block: AtRule, selector: string, prop: string | undefined): boolean {
+  const span = spanOf(block);
+  if (span === undefined) {
+    return false;
+  }
+  const wins = (child: ChildNode): boolean => isQueryBlock(child) && spanOrder(spanOf(child), span) === 'precedes';
+  if (!(block.parent instanceof Rule)) {
+    return siblingsBelow(block).some((child) => overrides(child, selector, prop, wins));
+  }
+  const inside = siblingsBelow(block).some((child) => (child.type === 'decl' ? setsProp(child.prop, prop) : wins(child) && declares(child, prop)));
+  return inside || siblingsBelow(block.parent).some((child) => overrides(child, selector, prop, wins));
+}
+
+/** Whether a block for `query` nested in `rule` would be taken over by what is written for `selector` below the rule. */
+export function isNestingOverridden(rule: Rule, query: string, selector: string): boolean {
+  const span = queryWidthSpan(query, ROOT_FONT_SIZE_PX);
+  if (span === undefined) {
+    return false;
+  }
+  const wins = (child: ChildNode): boolean => isQueryBlock(child) && spanOrder(spanOf(child), span) === 'precedes';
+  return siblingsBelow(rule).some((child) => overrides(child, selector, undefined, wins));
+}
+
+function siblingsBelow(node: ChildNode): readonly ChildNode[] {
+  const siblings: ChildNode[] = [];
+  for (let next = node.next(); next !== undefined; next = next.next()) {
+    siblings.push(next);
+  }
+  return siblings;
+}
+
+// A later child of the stylesheet that takes over: the selector's base rule, or a block that wins and styles it.
+function overrides(child: ChildNode, selector: string, prop: string | undefined, wins: (child: ChildNode) => boolean): boolean {
+  const keys = selectorKeys(selector);
+  if (child.type === 'rule') {
+    return sharesKey(child.selector, keys) && declares(child, prop);
+  }
+  return (
+    child.type === 'atrule' &&
+    wins(child) &&
+    (child.nodes ?? []).some((inner) => inner.type === 'rule' && sharesKey(inner.selector, keys) && declares(inner, prop))
+  );
+}
+
+const declares = (block: ChildNode, prop: string | undefined): boolean =>
+  (block.type === 'rule' || block.type === 'atrule') && (block.nodes ?? []).some((child) => child.type === 'decl' && setsProp(child.prop, prop));
+
+// A shorthand sets its longhands (`background` over `background-color`), and a longhand takes back its part.
+function setsProp(written: string, prop: string | undefined): boolean {
+  return prop === undefined || written === prop || written.startsWith(`${prop}-`) || prop.startsWith(`${written}-`);
 }
 
 function isQueryBlock(child: ChildNode): child is AtRule {

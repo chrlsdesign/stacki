@@ -6,7 +6,7 @@
 // preserves the original formatting (`raws`) of untouched nodes, so an edit to
 // one value never reflows the rest of the author's code.
 
-import postcss, { type Root, type Rule, type AtRule, type ChildNode } from 'postcss';
+import postcss, { Rule, type Root, type AtRule, type ChildNode } from 'postcss';
 import type { ParsedDeclaration, ParsedRule, StyleRegion } from './styleTypes';
 import { LayerRegistry, layerNamesOf, type LayerPosition } from './cascadeLayers';
 import { parseSelectorList, selectorListMembers } from './selectors';
@@ -30,7 +30,7 @@ export { type DeclarationValue, extractStyleRegions, parseRegion, splitEmbed, re
 
 export { atRuleQueryText, queryKey, splitQuery, countAtRuleQuery, renameAtRuleQuery } from './cssQueries';
 import { splitQuery } from './cssQueries';
-import { firstQueryStyling, isInSlot, querySlot } from './queryOrder';
+import { firstQueryStyling, isInSlot, isNestingOverridden, nestedSlot, querySlot } from './queryOrder';
 
 type WalkContext = {
   embedKey: string;
@@ -508,7 +508,7 @@ export function createRuleInMedia(region: StyleRegion, params: string, selector:
  * at-rule blocks and creating any missing ones. Generalizes createRuleInMedia to
  * arbitrary @media/@container/@supports the user typed in the add-selector field.
  *
- * A block is reused only where the rule would take effect there; otherwise a second block
+ * A block is reused only where the rule would take effect there, even one that already styles the selector; otherwise a second block
  * for the query is written where it does (model/queryOrder.ts). The same query twice in one
  * stylesheet is one row in the dropdown.
  */
@@ -539,15 +539,13 @@ function blockTakingEffect(region: StyleRegion, query: string, selector: string)
     return undefined;
   }
   const blocks = topLevelBlocks(region, [query]);
-  const styling = blocks.find((block) => findChildRuleBySelector(block, selector) !== undefined);
-  if (styling !== undefined) {
-    return styling;
-  }
-  for (const block of blocks) {
+  const inSlot = blocks.filter((block) => {
     const parent = blockContainer(block);
-    if (parent !== undefined && isInSlot(parent, block, querySlot(parent, query, selector))) {
-      return block;
-    }
+    return parent !== undefined && isInSlot(parent, block, querySlot(parent, query, selector));
+  });
+  const reused = inSlot.find((block) => findChildRuleBySelector(block, selector) !== undefined) ?? inSlot[0];
+  if (reused !== undefined) {
+    return reused;
   }
   // A block added from the dropdown and still empty is moved instead of left behind: it styles nothing yet.
   const empty = blocks.find((block) => (block.nodes ?? []).length === 0);
@@ -575,7 +573,7 @@ function blockContainer(block: AtRule): Root | AtRule | undefined {
 const isBlockContainer = (node: NonNullable<AtRule['parent']> | Root | AtRule): node is Root | AtRule => node.type === 'root' || node.type === 'atrule';
 
 // Put a new block on lines of its own above `next`, or at the end without one.
-function insertBlock(container: Root | AtRule, block: Rule | AtRule, next: ChildNode | undefined): void {
+function insertBlock(container: Root | AtRule | Rule, block: Rule | AtRule, next: ChildNode | undefined): void {
   if (next === undefined) {
     if (container.type === 'root') {
       appendTopLevel(container, block);
@@ -637,6 +635,18 @@ export function createRuleInPlacedQuery(
       return true;
     }
     return createRuleInAtRule(block.node, inner, prop, declared);
+  }
+  // The rule that already nests this selector's other sizes takes this one too, in its place among them.
+  const sibling = listAtRuleBlocks(region).find((entry) => entry.placement.kind === 'nested' && entry.placement.wrapper === wrapper)?.node.parent;
+  const only = splitQuery(where.atContextKey);
+  if (sibling instanceof Rule && querySegments(where.atContextKey).length === 1 && only !== undefined) {
+    const added = postcss.atRule({ name: only.name.toLowerCase(), params: only.params });
+    insertBlock(sibling, added, nestedSlot(sibling, where.atContextKey));
+    if (inner === undefined) {
+      setDeclDirect(added, prop.trim(), { value: declared.value.trim(), important: declared.important });
+      return true;
+    }
+    return createRuleInAtRule(added, inner, prop, declared);
   }
   const steps: NestStep[] = [{ kind: 'selector', selector: wrapper }];
   for (const segment of querySegments(where.atContextKey)) {
@@ -820,13 +830,19 @@ export function ensureNestPath(region: StyleRegion, path: NestStep[]): boolean {
       if (container === root) {
         appendTopLevel(root, level.node);
       } else if (container.type !== 'root') {
-        container.append(level.node);
-        placeChild(container, level.node);
+        const next = container.type === 'rule' && step.kind === 'atrule' ? nestedSlot(container, `@${step.name} ${step.params}`) : undefined;
+        insertBlock(container, level.node, next);
       }
     }
     container = level.node;
   }
   return true;
+}
+
+/** Whether a query nested in `selector`'s rule would show: not where the selector's wider sizes are written below it. */
+export function nestingTakesEffect(region: StyleRegion, selector: string, query: string): boolean {
+  const rule = region.root === undefined ? undefined : findChildRuleBySelector(region.root, selector);
+  return rule === undefined || !isNestingOverridden(rule, query, selector);
 }
 
 // A rule with its layer position, written only when the rule is layered.

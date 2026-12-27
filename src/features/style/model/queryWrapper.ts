@@ -17,7 +17,7 @@
 import { AtRule, Rule, type ChildNode, type Container, type Document } from 'postcss';
 import { assert } from '../../../../shared/core/assert';
 import { LIMITS } from '../../../../shared/core/limits';
-import type { RuleModel } from './cascade';
+import type { MatchedRule, RuleModel } from './cascade';
 import { listAtRuleBlocks, resolveSelectorChain, type BlockPlacement, type NestStep } from './css';
 import { contextKeyOf, indexContexts, ruleOnLayer, type ContextInfo, type ContextKey, type PanelLayer, type StyleContext } from './resolved';
 import { selectorListMembers } from './selectorParse';
@@ -218,9 +218,14 @@ export function contextInEveryFile<Context extends Pick<StyleContext, 'key' | 'e
  * The element's matched rules as one context sees them: a rule in the same query
  * written at another place is dropped, so a nested context neither shows nor
  * edits the top-level block's rules, and the other way round. Rules in other
- * queries, and Base, are kept as they were.
+ * queries, and Base, are kept as they were. With `nested` 'inherited' a top-level context
+ * keeps the rules nested in the same query, marked `elsewhere`: they apply on the page too.
  */
-export function modelForContext(model: RuleModel, context: Pick<StyleContext, 'key' | 'embedAtContext'>): RuleModel {
+export function modelForContext(
+  model: RuleModel,
+  context: Pick<StyleContext, 'key' | 'embedAtContext'>,
+  nested: 'dropped' | 'inherited' = 'dropped',
+): RuleModel {
   const placement = contextPlacement(context);
   const atContext = context.embedAtContext;
   if (placement === undefined || atContext === undefined) {
@@ -235,8 +240,16 @@ export function modelForContext(model: RuleModel, context: Pick<StyleContext, 'k
     }
     return placement.source === undefined || rule.embedKey === placement.source;
   };
-  const base = model.base.filter((entry) => keep(entry.rule));
-  const conditional = model.conditional.filter((entry) => keep(entry.rule));
+  const topLevel = placement.placed === atContext;
+  const kept = (entries: readonly MatchedRule[]) =>
+    entries.flatMap((entry): MatchedRule[] => {
+      if (keep(entry.rule)) {
+        return [entry];
+      }
+      return nested === 'inherited' && topLevel && nestedQueryOfKey(ruleContextKey(entry.rule)) !== undefined ? [{ ...entry, elsewhere: true }] : [];
+    });
+  const base = kept(model.base);
+  const conditional = kept(model.conditional);
   assert(base.length <= model.base.length, 'modelForContext: only drops rules');
   assert(conditional.length <= model.conditional.length, 'modelForContext: only drops rules');
   return { base, conditional, matchedRuleCount: base.length + conditional.length };

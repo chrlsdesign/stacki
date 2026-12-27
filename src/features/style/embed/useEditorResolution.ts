@@ -1,14 +1,16 @@
 // Settling the panel after a change: upgrading the default selector, and
 // re-syncing focus when the context moves (EmbedEditor.tsx).
 
+import { AtRule } from 'postcss';
 import { described } from '../../../../shared/properties/i18n/messageRef';
 import { useTranslate, useTranslateDescribed } from '../../../lib/i18n/useTranslate';
 import { PLACEMENT_END } from '../../../editor/classAttr';
 import { useEffect, useState } from 'react';
 import { hslaToRgba } from '../model/colorWrite';
 import { contextKeyOf, editableRuleFor, selectedRulesSetting, type SourceKey } from '../model/resolved';
+import { isOverridden } from '../model/queryOrder';
 import { mediaParamsForBreakpoint, optionsFor } from '../model/nativeStyles';
-import { createRuleInPlacedQuery, ensureNestPath, ensureQueryBlock, parseNestedInput, type NestStep } from '../model/css';
+import { createRuleInPlacedQuery, ensureNestPath, ensureQueryBlock, nestingTakesEffect, parseNestedInput, type NestStep } from '../model/css';
 import {
   applyNativePropertyAt,
   applyNativeToNewBaseClass,
@@ -202,9 +204,11 @@ export function useWriteNewRule(
   resolvedHook: ReturnType<typeof useResolved>,
   editorRefs: ReturnType<typeof useEditorRefs>,
   nativeState: ReturnType<typeof useNativeState>,
+  activeSelectorHook: ReturnType<typeof useActiveSelector>,
 ) {
   const translate = useTranslate();
   const translateDescribed = useTranslateDescribed();
+  const { activeSelector } = activeSelectorHook;
   const { setBusyBoth, setSaveError } = busyState;
   const { setStatus } = scanState;
   const { settleEmbedWrite } = pendingWrites;
@@ -218,7 +222,14 @@ export function useWriteNewRule(
   // create that rule on the first edit when it doesn't exist yet.
   const selectedRule = resolved?.selectedRule ?? undefined;
   // Where one property's edit goes: the rule its shown value comes from.
-  const ruleFor = (prop: string) => (resolved ? editableRuleFor(resolved, prop) : undefined);
+  // A rule in a breakpoint whose value a wider size written later takes over is not edited: the value would be saved
+  // and never show. A block that wins is written for it instead (css.ts blockTakingEffect).
+  const ruleFor = (prop: string) => {
+    const rule = resolved ? editableRuleFor(resolved, prop) : undefined;
+    const block = rule?.node.parent;
+    const hidden = block instanceof AtRule && isOverridden(block, activeSelector, prop);
+    return hidden ? undefined : rule;
+  };
   // Every rule of the pick that sets a property — what clearing it empties.
   const rulesSetting = (prop: string) => (resolved ? selectedRulesSetting(resolved, prop) : []);
   // Create the picked selector's rule in the target embed, write the embed, and
@@ -576,7 +587,12 @@ export function useEmptyContext(
       }
     })();
   };
-  return { writeEmptyContext };
+  // Whether a query nested in the selector's rule would show there (css.ts nestingTakesEffect).
+  const canNestQuery = (selector: string, query: string): boolean => {
+    const where = embedWriteTarget({ model, selectedEmbedKey, documentByKey }, undefined);
+    return where === undefined || nestingTakesEffect(where.region, selector, query);
+  };
+  return { canNestQuery, writeEmptyContext };
 }
 
 // Add a query, and route a property write to its layer.
@@ -603,7 +619,7 @@ export function useAddQuery(
   const { nativeContextOk, resolved, selectedNativeIndex } = resolvedHook;
   const { ruleFor } = writeNewRuleHook;
   const { createSelectedRule, supersedeFirstTagWrite } = createRule;
-  const { writeEmptyContext } = emptyContext;
+  const { canNestQuery, writeEmptyContext } = emptyContext;
 
   // Add a custom query (@media/@container/@supports) to the current selector from the
   // query dropdown's "Add query" form. `wrap` registers the query as a context and
@@ -616,7 +632,8 @@ export function useAddQuery(
       return;
     }
     const query = asQuery(trimmed);
-    if (mode === 'nest' && activeSelector) {
+    // Nested above the selector's wider sizes it would never show, so it is written below them instead.
+    if (mode === 'nest' && activeSelector && canNestQuery(activeSelector, query)) {
       const nestedInput = `${activeSelector} { ${query} }`;
       addTypedSelector(nestedInput, PLACEMENT_END);
       // Scaffold the empty nested query block (`selector { @query {} }`) into the embed
