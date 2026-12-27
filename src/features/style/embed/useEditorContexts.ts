@@ -36,14 +36,13 @@ import {
 import { reachOfWrapper, wrapperOnLayer, type WrapperReach } from '../model/queryReach';
 import { canvasWidthForQuery } from '../model/queryWidth';
 import { baseCanvasTarget } from '../model/baseWidth';
-import { followedContextKey } from '../model/followWidth';
 import { resolveActiveQuery } from '../model/activeQuery';
-import { followBreakpoint, rowsWithin } from './followBreakpoint';
+import { followedRowAt } from './handWrittenBreakpoint';
 import { useSmallerBreakpointEdits } from '../../../lib/smallerBreakpointEdits';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
 import { usePinnedSource } from './usePinnedSource';
 import { pinnedWriteSource } from '../model/pinnedLocation';
-import { followRetargetKey, useCanvasWidthPx, useFollowMode, useFollowToggleHandler, type FollowMode } from './contextFollow';
+import { followRetargetKey, useCanvasDevice, useCanvasWidthPx, useFollowMode, useFollowToggleHandler, type FollowMode } from './contextFollow';
 import { followTransition, rowPlacement, type RowPlacement } from './followTransition';
 import { assert } from '../../../../shared/core/assert';
 import { isGlobalSelector, type MatchTarget } from '../model/selectors';
@@ -830,22 +829,33 @@ export function useContextChange(
   // any rule is written for it (embed/followBreakpoint.ts); its row is added to the ones that hold.
   const { resolved: projectBreakpoints, desktopFramePx } = useProjectBreakpoints(getHost().projectPath);
   const smallerEdits = useSmallerBreakpointEdits();
+  const canvasDevice = useCanvasDevice();
+  const layer = usePanelLayer();
+  const styledKeys = useMemo(() => contextKeysWithStyles(model ?? EMPTY_RULE_MODEL, layer), [model, layer]);
   // The row following picks at a width: the canvas's now, or the one a pick would move it to (followTransition.ts).
-  const followKeyAt = useCallback(
-    (widthPx: number): string => {
-      const target = followBreakpoint(styleContexts, widthPx, projectBreakpoints, smallerEdits);
-      const rows =
-        target === undefined || target.existingKey !== undefined ? styleContexts : [...styleContexts, { key: target.query, embedAtContext: target.query }];
-      // The person's choice to keep edits on smaller sizes: a row that holds above this breakpoint too is passed over.
-      const eligible = smallerEdits === 'only-down' && target !== undefined ? rowsWithin(rows, target.boundaryPx, widthPx, ROOT_FONT_SIZE_PX) : rows;
-      return followedContextKey(eligible, widthPx, ROOT_FONT_SIZE_PX);
-    },
-    [styleContexts, projectBreakpoints, smallerEdits],
+  const followRowAt = useCallback(
+    (widthPx: number, device: string | undefined) =>
+      followedRowAt({
+        contexts: styleContexts,
+        widthPx,
+        breakpoints: projectBreakpoints,
+        edits: smallerEdits,
+        device,
+        styledKeys,
+        rootFontSizePx: ROOT_FONT_SIZE_PX,
+      }),
+    [styleContexts, projectBreakpoints, smallerEdits, styledKeys],
   );
+  const followKeyAt = useCallback((widthPx: number): string => followRowAt(widthPx, undefined).key, [followRowAt]);
   // The row that holds at the canvas's width, whether or not the panel is following it.
   // It is that query in the file edits go to: a breakpoint another file already has must not take the edit there.
   const rowInFile = useCallback((key: ContextKey): ContextKey => contextKeyInFile(key, fileForContext(atContextOfKey(key))), [fileForContext]);
-  const widthKey = useMemo(() => (canvasWidthPx === undefined ? undefined : followKeyAt(canvasWidthPx)), [canvasWidthPx, followKeyAt]);
+  const canMoveCanvas = getHost().setCanvasWidth !== undefined;
+  const widthRow = useMemo(
+    () => (canvasWidthPx === undefined ? undefined : followRowAt(canvasWidthPx, canMoveCanvas ? canvasDevice : undefined)),
+    [canvasWidthPx, canvasDevice, canMoveCanvas, followRowAt],
+  );
+  const widthKey = widthRow?.key;
   const matchedKey = useMemo(() => (widthKey === undefined ? undefined : rowInFile(widthKey)), [widthKey, rowInFile]);
 
   // Switching context auto-selects a selector that has styles in the new query:
@@ -1086,6 +1096,15 @@ export function useContextChange(
       }
     }
   }, [following, inlineActive, settled, matchedKey, context, canvasWidthPx, retargetTo, rowInFile]);
+
+  // A device whose query was written by hand for a slightly narrower size (`max-width: 469px` for Phone's 479):
+  // the canvas goes inside it, or the styles edited there would not show. Asked once per arrival on the device.
+  const moveToPx = following && settled && !inlineActive ? widthRow?.moveToPx : undefined;
+  useEffect(() => {
+    if (moveToPx !== undefined && pickPendingRef.current === undefined) {
+      getHost().setCanvasWidth?.(moveToPx);
+    }
+  }, [moveToPx]);
 
   // The follow control exists only where there is a canvas width to follow. Checking the
   // matching row or the link on the trigger lets go of a hold; resizing the canvas never does.

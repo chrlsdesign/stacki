@@ -19,7 +19,7 @@ import { assert } from '../../../../shared/core/assert';
 import type { ResolvedBreakpoint } from '../../../../shared/properties/projectBreakpoints';
 import { baseCanvasTarget } from '../model/baseWidth';
 import type { FollowContext } from '../model/followWidth';
-import { canvasWidthForQuery } from '../model/queryWidth';
+import { canvasWidthForQuery, queryWidthSpan } from '../model/queryWidth';
 import { describeCondition } from './contextRows';
 
 /** The follow toggle and the edit target, as the transition reads them. */
@@ -92,7 +92,8 @@ function pickOutcome(state: FollowState, action: Extract<FollowAction, { readonl
  * or to the Desktop device when following would not land on Base there (a desktop-first component whose
  * project breakpoints are wider than its own queries). A query row named for a project breakpoint goes to
  * that breakpoint's device width (the toolbar button's), or, when following there lands elsewhere (a
- * `>= 30rem` row named for a `< 30rem` Phone), to the query's own boundary width. Anything else is `none`.
+ * `>= 30rem` row named for a `< 30rem` Phone), to the query's own boundary width. A row with only an upper
+ * bound goes there too, breakpoint or not. Anything else is `none`.
  */
 export function rowPlacement(
   row: FollowContext,
@@ -131,11 +132,12 @@ export function rowPlacement(
   if (condition.kind !== 'width') {
     return { kind: 'none' };
   }
-  if (condition.breakpoint === undefined) {
+  const own = canvasWidthForQuery(atContext, rootFontSizePx);
+  // A query that only has an upper bound is a smaller size whatever its number (`max-width: 469px`).
+  if (condition.breakpoint === undefined && queryWidthSpan(atContext, rootFontSizePx)?.side !== 'upper') {
     return { kind: 'none' };
   }
-  const own = canvasWidthForQuery(atContext, rootFontSizePx);
-  const candidates = own.kind === 'width' ? [condition.breakpoint.widthPx, own.widthPx] : [condition.breakpoint.widthPx];
+  const candidates = [...(condition.breakpoint === undefined ? [] : [condition.breakpoint.widthPx]), ...(own.kind === 'width' ? [own.widthPx] : [])];
   for (const widthPx of candidates) {
     if (followKeyAt(widthPx) === row.key) {
       assert(Number.isSafeInteger(widthPx), 'rowPlacement: a canvas width is whole pixels');

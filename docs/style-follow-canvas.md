@@ -12,7 +12,7 @@ The rules live in one pure function, `followTransition` in
 
 "Toggle" is a click on the link and the `0` key: one action. "Row at the canvas" is the row that holds
 at the canvas width now. "Device row" is Base or a query named for a project breakpoint (Laptop,
-Tablet, Phone). "No width" is any other row: `prefers-reduced-motion`, a hand-typed width.
+Tablet, Phone) or with only an upper bound. "No width" is any other row: `prefers-reduced-motion`, a hand-typed `width >= 37rem`.
 
 | Follow | Target | Action | Follow after | Target after | Canvas |
 |---|---|---|---|---|---|
@@ -57,6 +57,16 @@ Desktop again looks again. Another device, another page and a reload end it too.
 typed width is not a pick: it stays, and is scaled to fit as the pane changes. The preview mode reads the pick and draws
 it in its own stage; only the canvas, which listens for the device keys, changes it. In the range, where the scrollbar's
 gutters would push the page below it, they give way first.
+
+## A breakpoint written by hand
+
+A stylesheet may hold a size under its own number: `max-width: 469px` or `width < 40rem` for Phone. A query with only an
+upper bound stands for the breakpoint it is closest to (`src/features/style/embed/handWrittenBreakpoint.ts` has the
+distances), one the selected element is styled in first, and following picks it instead of Base or a second query.
+`max-width: 469px` does not hold on the 479 px Phone canvas, so choosing the Phone device moves the canvas to 469 px, where
+its styles show. That happens on the device only: at a width somebody dragged to, only queries that hold there count.
+Picking such a row in the dropdown moves the canvas to its width too.
+
 ## Keeping edits on smaller screens
 
 In a mobile-first file Phone is Base, so an edit there reaches every size. A person can turn on

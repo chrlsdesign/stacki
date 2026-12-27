@@ -2700,6 +2700,7 @@
     "src/features/style/embed/editorSignatures.ts",
     "src/features/style/embed/followBreakpoint.ts",
     "src/features/style/embed/followTransition.ts",
+    "src/features/style/embed/handWrittenBreakpoint.ts",
     "src/features/style/embed/memoryContent.ts",
     "src/features/style/embed/scanSnapshotCache.ts",
     "src/features/style/embed/useComponentSourceTick.ts",

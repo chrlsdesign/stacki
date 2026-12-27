@@ -56,6 +56,24 @@ export function desktopFirst(contexts: readonly FollowBreakpointContext[], break
   return breakpoints.some((breakpoint) => breakpoint.direction === 'down');
 }
 
+/** The narrowest breakpoint smaller than Desktop that a width is inside, or undefined on Desktop. */
+export function smallerBreakpointAt(widthPx: number, breakpoints: readonly ResolvedBreakpoint[]): ResolvedBreakpoint | undefined {
+  let narrowest: ResolvedBreakpoint | undefined;
+  for (const breakpoint of breakpoints) {
+    if (breakpoint.direction !== 'down') {
+      continue;
+    }
+    // The canvas width of a `down` breakpoint is its last whole pixel inside the query.
+    if (widthPx > breakpoint.widthPx) {
+      continue;
+    }
+    if (narrowest === undefined || breakpoint.widthPx < narrowest.widthPx) {
+      narrowest = breakpoint;
+    }
+  }
+  return narrowest;
+}
+
 /**
  * The breakpoint to follow at `widthPx`, or undefined: the component is mobile-first, or the width is
  * inside none of the narrower breakpoints (Desktop, which is Base). The narrowest breakpoint that still
@@ -71,19 +89,7 @@ export function followBreakpoint(
   if (edits === 'file' && !desktopFirst(contexts, breakpoints)) {
     return undefined;
   }
-  let narrowest: ResolvedBreakpoint | undefined;
-  for (const breakpoint of breakpoints) {
-    if (breakpoint.direction !== 'down') {
-      continue;
-    }
-    // The canvas width of a `down` breakpoint is its last whole pixel inside the query.
-    if (widthPx > breakpoint.widthPx) {
-      continue;
-    }
-    if (narrowest === undefined || breakpoint.widthPx < narrowest.widthPx) {
-      narrowest = breakpoint;
-    }
-  }
+  const narrowest = smallerBreakpointAt(widthPx, breakpoints);
   if (narrowest === undefined) {
     return undefined;
   }
