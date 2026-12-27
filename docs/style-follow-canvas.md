@@ -79,6 +79,9 @@ A wider size first styled while the class nests a narrower one is nested above i
 and Add query nests only where the size would show. A top-level block written out of order gets a second block the same
 way. No rule that exists is moved (`src/features/style/model/queryOrder.ts`).
 
+A size added with Add query is the one edited next: it becomes the target and the canvas goes to its width, as for a
+picked row, also when following was off. A `width >= X` size whose width following would not land on is held instead.
+
 ## Keeping edits on smaller screens
 
 In a mobile-first file Phone is Base, so an edit there would reach every size. "Keep edits on smaller screens"

@@ -50,7 +50,8 @@ import { useEditorRefs, useBusyState, useScanState, useSelectionState, useNative
 import { useRefresh, useRefreshDerived } from './useEditorScanning';
 import { usePropEdits, useElementTokens } from './useEditorRuleEdits';
 import { useTokenDefault, useActiveSelector, useSelectorPick, useTypedSelector } from './useEditorElement';
-import { useStyleContexts, useNativeTarget, useResolved } from './useEditorContexts';
+import { placedContextKey, placementOfPath } from '../model/queryWrapper';
+import { useContextChange, useStyleContexts, useNativeTarget, useResolved } from './useEditorContexts';
 import { useNativeRefresh, useNativeOps } from './useEditorNative';
 export { useNativeRefresh, useNativeOps } from './useEditorNative';
 
@@ -597,23 +598,21 @@ export function useEmptyContext(
 
 // Add a query, and route a property write to its layer.
 export function useAddQuery(
-  selectionState: ReturnType<typeof useSelectionState>,
   nativeState: ReturnType<typeof useNativeState>,
   propEdits: ReturnType<typeof usePropEdits>,
   activeSelectorHook: ReturnType<typeof useActiveSelector>,
-  selectorPick: ReturnType<typeof useSelectorPick>,
   typedSelector: ReturnType<typeof useTypedSelector>,
   nativeTarget: ReturnType<typeof useNativeTarget>,
   resolvedHook: ReturnType<typeof useResolved>,
   writeNewRuleHook: ReturnType<typeof useWriteNewRule>,
   createRule: ReturnType<typeof useCreateRule>,
   emptyContext: ReturnType<typeof useEmptyContext>,
+  contextChange: ReturnType<typeof useContextChange>,
 ) {
-  const { setContext } = selectionState;
+  const { showAddedQuery } = contextChange;
   const { nativeModel } = nativeState;
   const { onSetProp } = propEdits;
   const { activeSelector } = activeSelectorHook;
-  const { setTypedContexts } = selectorPick;
   const { addTypedSelector } = typedSelector;
   const { canNative } = nativeTarget;
   const { nativeContextOk, resolved, selectedNativeIndex } = resolvedHook;
@@ -640,12 +639,12 @@ export function useAddQuery(
       // now, so the query persists without waiting for the first property.
       const parsed = parseNestedInput(nestedInput);
       if (parsed && parsed.path.length) {
+        showAddedQuery(placedContextKey(parsed.atContext.join(' › '), placementOfPath(parsed.path)));
         writeEmptyContext({ path: parsed.path });
       }
       return;
     }
-    setTypedContexts((previous) => (previous.includes(query) ? previous : [...previous, query]));
-    setContext(query);
+    showAddedQuery(query);
     // Scaffold the empty top-level query block (`@query {}`) into the embed now.
     writeEmptyContext({ contextKey: query });
   };

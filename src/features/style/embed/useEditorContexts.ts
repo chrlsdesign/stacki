@@ -38,6 +38,7 @@ import { canvasWidthForQuery, canvasWidthOnScreen } from '../model/queryWidth';
 import { baseCanvasTarget } from '../model/baseWidth';
 import { resolveActiveQuery } from '../model/activeQuery';
 import { followedRowAt } from './handWrittenBreakpoint';
+import type { FollowBreakpointContext } from './followBreakpoint';
 import { skippedNestedRows, unwrittenQueryKey } from './nestedRows';
 import { useSmallerBreakpointEdits } from '../../../lib/smallerBreakpointEdits';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
@@ -112,6 +113,12 @@ export function useEmbedContexts(
     }
     if (context) {
       set.add(context);
+      // A query just added is listed under its stylesheet once it is written, still empty: that row is the current one.
+      for (const key of allContextKeys) {
+        if (splitSourcedKey(key).placed === context) {
+          set.add(key);
+        }
+      }
     }
     // …plus the queries the file being written into already uses. Those are
     // offered for any element in it: the dropdown is how you get INTO a query
@@ -842,21 +849,20 @@ export function useContextChange(
   const skippedKeys = useMemo(() => skippedNestedRows(embedList, model, activeSelector), [embedList, model, activeSelector]);
   // The row following picks at a width: the canvas's now, or the one a pick would move it to (followTransition.ts).
   const followRowAt = useCallback(
-    (widthPx: number, device: string | undefined) =>
+    (widthPx: number, device: string | undefined, contexts: readonly FollowBreakpointContext[] = styleContexts) =>
       followedRowAt({
-        contexts: styleContexts,
+        contexts,
         widthPx,
         breakpoints: projectBreakpoints,
         edits: smallerEdits,
         device,
         styledKeys,
         skippedKeys,
-        unwrittenKey: (query) => unwrittenQueryKey(query, styleContexts, skippedKeys, activeSelector, ROOT_FONT_SIZE_PX),
+        unwrittenKey: (query) => unwrittenQueryKey(query, contexts, skippedKeys, activeSelector, ROOT_FONT_SIZE_PX),
         rootFontSizePx: ROOT_FONT_SIZE_PX,
       }),
     [styleContexts, projectBreakpoints, smallerEdits, styledKeys, skippedKeys, activeSelector],
   );
-  const followKeyAt = useCallback((widthPx: number): string => followRowAt(widthPx, undefined).key, [followRowAt]);
   // The row that holds at the canvas's width, whether or not the panel is following it.
   // It is that query in the file edits go to: a breakpoint another file already has must not take the edit there.
   const rowInFile = useCallback((key: ContextKey): ContextKey => contextKeyInFile(key, fileForContext(atContextOfKey(key))), [fileForContext]);
@@ -935,27 +941,24 @@ export function useContextChange(
   // is nothing to follow, and a pick is the style target alone, moving the canvas as it always did.
   const pickContext = useCallback(
     // `target` is what the pick is for: a rule, or the style attribute, which has Base only and picks no selector.
-    (next: ContextKey, target: 'rule' | 'attribute') => {
+    (next: ContextKey, target: 'rule' | 'attribute', mode: FollowMode = followMode) => {
       assert(target === 'rule' || next === '', 'pickContext: the style attribute has Base only');
       if (canvasWidthPx === undefined) {
         changeContext(next, { canvas: 'move', selector: target === 'rule' ? 'repick' : 'keep' });
         return;
       }
-      const row = styleContexts.find((entry) => entry.key === next) ?? { key: next, embedAtContext: atContextOfKey(next) };
+      const listed = styleContexts.find((entry) => entry.key === next);
+      // A query just added is not listed until it is written: it takes part as the row it is about to be.
+      const row = listed ?? { key: next, embedAtContext: atContextOfKey(next) };
+      const rows = listed === undefined ? [...styleContexts, row] : styleContexts;
       // The same query in another file holds at the same widths, so a row is matched in its own file.
       const inRowFile = (key: ContextKey) => contextKeyInFile(key, { key: splitSourcedKey(next).source, picked: false });
-      const placement = rowPlacement(
-        row,
-        styleContexts,
-        projectBreakpoints,
-        ROOT_FONT_SIZE_PX,
-        smallerEdits === 'only-down' ? desktopFramePx : undefined,
-        (widthPx) => inRowFile(followKeyAt(widthPx)),
+      const placement = rowPlacement(row, rows, projectBreakpoints, ROOT_FONT_SIZE_PX, smallerEdits === 'only-down' ? desktopFramePx : undefined, (widthPx) =>
+        inRowFile(followRowAt(widthPx, undefined, rows).key),
       );
-      const outcome = followTransition(
-        { following: followMode === 'follow', targetIsBase: context === '' },
-        { kind: 'pick', holdsAtCanvas: widthKey !== undefined && next === inRowFile(widthKey), placement },
-      );
+      const isThere = placement.kind === 'width' && placement.widthPx === canvasWidthPx;
+      const holdsAtCanvas = isThere || (widthKey !== undefined && next === inRowFile(widthKey));
+      const outcome = followTransition({ following: mode === 'follow', targetIsBase: context === '' }, { kind: 'pick', holdsAtCanvas, placement });
       assert(outcome.target === 'row', 'onContextChange: a pick always targets the picked row');
       assert(outcome.canvas === 'keep' || placement.kind !== 'none', 'onContextChange: the canvas moves only to a placement');
       pickPendingRef.current = outcome.canvas === 'move' ? { fromWidthPx: canvasWidthPx } : undefined;
@@ -965,7 +968,7 @@ export function useContextChange(
         showRowOnCanvas(placement, row.embedAtContext ?? '');
       }
     },
-    [followMode, context, widthKey, canvasWidthPx, styleContexts, projectBreakpoints, desktopFramePx, smallerEdits, followKeyAt, changeContext, setFollowMode],
+    [followMode, context, widthKey, canvasWidthPx, styleContexts, projectBreakpoints, desktopFramePx, smallerEdits, followRowAt, changeContext, setFollowMode],
   );
 
   // A query not written yet (a breakpoint nobody has styled, or one this file does not hold) is registered like
@@ -1017,6 +1020,24 @@ export function useContextChange(
       setSourceSelection,
     ],
   );
+
+  // A query the Add query form just wrote: it is the size edited next, so the canvas goes to it as for a picked row.
+  // Left where it was, following took the target back to the old size, and the next value was saved there.
+  const showAddedQuery = useCallback(
+    (key: ContextKey) => {
+      assert(key !== '', 'showAddedQuery: a query was added');
+      registerUnwritten(key);
+      // From a held target too: adding a size asks to edit it.
+      setFollowMode('follow');
+      pickContext(key, 'rule', 'follow');
+    },
+    [registerUnwritten, setFollowMode, pickContext],
+  );
+  // A row whose size is listed at the top level too, and which is only picked as that one.
+  const hiddenKeys = useMemo(() => {
+    const topLevel = (key: ContextKey) => sourcedContextKey(atContextOfKey(key), splitSourcedKey(key).source ?? 'none');
+    return new Set([...skippedKeys].filter((key) => styleContexts.some((entry) => entry.key === topLevel(key))));
+  }, [skippedKeys, styleContexts]);
 
   // The person picking the "Inline styles" chip: the dropdown goes to Base exactly as if Base were picked in it,
   // following and canvas width included. With the target and the canvas already on Base there is nothing to pick.
@@ -1165,5 +1186,5 @@ export function useContextChange(
           onFollow: () => toggleFollow('pinned'),
           onHold: () => toggleFollow('follow'),
         };
-  return { onContextChange, showBaseForAttribute, contextFollow, contextsSettled: settled };
+  return { hiddenKeys, onContextChange, showAddedQuery, showBaseForAttribute, contextFollow, contextsSettled: settled };
 }

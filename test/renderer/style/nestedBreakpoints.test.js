@@ -14,6 +14,7 @@ const postcss = require('postcss');
 const loadRenderer = require('../../helpers/rendererModule.js');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
 const { skippedNestedRows } = loadRenderer('src/features/style/embed/nestedRows.ts');
+const { ensureQueryBlock } = loadRenderer('src/features/style/model/css.ts');
 const { parseRegion } = loadRenderer('src/features/style/model/cssRegions.ts');
 const { queryWidthMatch } = loadRenderer('src/features/style/model/queryWidth.ts');
 
@@ -145,11 +146,17 @@ test('a nested row is skipped for another class of the same element, and kept fo
   assert.deepEqual(skippedFor('.title', matching('.title')), [], 'an element inside .copy is styled there');
 });
 
-async function addPhoneQuery(panel) {
+async function addPhoneQuery(panel, direction) {
   await panel.user('open the list', () => press(panel, trigger(panel)));
   const footer = [...document.querySelectorAll('.u-select-footer [role="option"]')].find((row) => text(row).includes('Add query'));
   await panel.user('press Add query', () => press(panel, footer));
   const form = panel.container.querySelector('.embed-editor_add-query.is-suggested');
+  if (direction !== undefined) {
+    const button = [...form.querySelectorAll('.embed-editor_add-query-direction [role="radio"], .embed-editor_add-query-direction button')].find((entry) =>
+      text(entry).includes(direction),
+    );
+    await panel.user(direction, () => press(panel, button));
+  }
   const phone = [...form.querySelectorAll('.embed-editor_aq-row')].find((row) => text(row).includes('30rem'));
   await panel.user('add Phone', () => press(panel, phone));
   await panel.settle();
@@ -163,5 +170,43 @@ test('Add query nests a size in the class where it shows, and writes it below th
   await addPhoneQuery(below.panel);
   const css = below.panel.writes.at(-1).css;
   assert.ok(css.startsWith((PLAIN + WIDER).trimEnd()), css);
-  assert.match(css.slice((PLAIN + WIDER).trimEnd().length), /^\s*@media \(width < 30rem\)\s*$/);
+  assert.match(css.slice((PLAIN + WIDER).trimEnd().length), /^\s*@media \(width < 30rem\) \{\s*\}\s*$/);
+});
+
+const phoneRows = () => [...document.querySelectorAll('.embed-editor_context-select [role="option"]')].filter((row) => /30rem/.test(text(row)));
+
+for (const [name, css, from] of [
+  ['nested, from Desktop', PLAIN, 'desktop'],
+  ['nested, from Tablet with its own colour', NESTED.replace('30rem', '48rem'), 'tablet'],
+  ['below the wider sizes, from Desktop', PLAIN + WIDER, 'desktop'],
+]) {
+  test(`Add query makes the added size the one edited next: ${name}`, async (context) => {
+    const { panel, click } = await mount(context, css);
+    await click(from);
+    await addPhoneQuery(panel, 'Desktop first');
+    await panel.settle();
+    const added = panel.writes.at(-1).css;
+    assert.doesNotMatch(added, /@media[^{]*;/, 'a query is a block, never a statement');
+    assert.deepEqual(shownOn(added), shownOn(css), 'adding a size changes nothing that shows');
+    assert.match(text(trigger(panel)), /< 30rem/, 'the added size is the target');
+    const written = await setBackground(panel, NEW);
+    assert.deepEqual(shownOn(written), { ...shownOn(css), phone: NEW }, written);
+    await click('desktop');
+    assert.equal(text(trigger(panel)), 'Base', 'following goes on from there');
+  });
+}
+
+test('a phone size with a second block below the wider ones is listed once', async (context) => {
+  const { panel, click } = await mount(context, NESTED + WIDER);
+  await click('phone');
+  await setBackground(panel, NEW);
+  await panel.user('open the list', () => press(panel, trigger(panel)));
+  assert.equal(phoneRows().length, 1);
+});
+
+test('a new block lines up with the blocks above a trailing comment', () => {
+  const css = '\n\t.copy {\n\t\tcolor: red;\n\t}\n\n\t/* later */\n';
+  const region = parseRegion({ start: 0, end: css.length, css, root: undefined });
+  ensureQueryBlock(region, '@media (width < 30rem)');
+  assert.match(region.root.toString(), /\n\t@media \(width < 30rem\) \{\n\t\}/);
 });

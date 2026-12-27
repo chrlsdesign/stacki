@@ -435,14 +435,15 @@ export function useContextCard(
   const { querySuggestions } = querySuggestionsHook;
   const { resolved } = resolvedHook;
   const { contextInfos, orderedContexts } = selectorChipsHook;
-  const { onContextChange, contextFollow, contextsSettled } = contextChange;
+  const { hiddenKeys, onContextChange, contextFollow, contextsSettled } = contextChange;
   const { onAddQuery } = addQuery;
   const { embedLabelByKey } = embedNavHook;
 
+  const listed = useMemo(() => orderedContexts.filter((entry) => entry.key === context || !hiddenKeys.has(entry.key)), [orderedContexts, hiddenKeys, context]);
   // The dropdown's rows, their dots and the checked row are one picture. While the next element's rules
   // are still arriving they are rebuilt from partial answers, so the open list reshuffles and the trigger
   // changes label and back; the last settled picture stays until the settled one replaces it.
-  const held = useHeldWhileUnsettled({ contexts: orderedContexts, contextInfos, context }, { settled: contextsSettled });
+  const held = useHeldWhileUnsettled({ contexts: listed, contextInfos, context }, { settled: contextsSettled });
   const cardContexts = {
     cssCodeOpen,
     onToggleCssCode: () => setCssCodeOpen((open) => !open),

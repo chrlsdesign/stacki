@@ -346,23 +346,22 @@ function useEditorNativeCalls(
 ) {
   const { busyState, editorRefs, nativeState, scanState, selectionState } = editorFoundation;
   const { propEdits } = editorRuleEdits;
-  const { activeSelectorHook, selectorPick, typedSelector } = editorElement;
+  const { activeSelectorHook, typedSelector } = editorElement;
   const { nativeTarget, styleContextsHook } = editorContexts;
-  const { resolvedHook } = editorResolution;
+  const { contextChange, resolvedHook } = editorResolution;
   const { createRule, emptyContext, nativeOps, nativeRefresh, writeNewRuleHook } = editorRuleWrites;
 
   const addQuery = useAddQuery(
-    selectionState,
     nativeState,
     propEdits,
     activeSelectorHook,
-    selectorPick,
     typedSelector,
     nativeTarget,
     resolvedHook,
     writeNewRuleHook,
     createRule,
     emptyContext,
+    contextChange,
   );
   const nativeAttempt = useNativeAttempt(editorRefs, busyState, scanState, selectionState, styleContextsHook, nativeOps);
   const nativeSet = useNativeSet(editorRefs, scanState, selectionState, styleContextsHook, nativeRefresh, nativeOps, addQuery, nativeAttempt);

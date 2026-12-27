@@ -320,6 +320,10 @@ export function createNestedRule(region: StyleRegion, path: NestStep[], prop: st
   return true;
 }
 
+// A query with nothing in it yet. Without its own (empty) children PostCSS writes a statement, `@media (…);`, and the
+// browser drops the declarations around one inside a rule.
+const emptyBlock = (name: string, params: string): AtRule => postcss.atRule({ name, params, nodes: [] });
+
 // The child of `container` for one nesting step, reused when present; otherwise a new,
 // detached node — the caller decides where it is attached.
 function findOrMakeStep(container: Root | Rule | AtRule, step: NestStep): { readonly node: Rule | AtRule; readonly created: boolean } {
@@ -328,7 +332,7 @@ function findOrMakeStep(container: Root | Rule | AtRule, step: NestStep): { read
     return found ? { node: found, created: false } : { node: postcss.rule({ selector: step.selector }), created: true };
   }
   const found = childAtRule(container, step.name, step.params);
-  return found ? { node: found, created: false } : { node: postcss.atRule({ name: step.name, params: step.params }), created: true };
+  return found ? { node: found, created: false } : { node: emptyBlock(step.name, step.params), created: true };
 }
 
 /**
@@ -409,7 +413,8 @@ export function listAtRuleBlocks(region: StyleRegion): AtRuleBlock[] {
 // newline in that case. Non-empty roots already infer a `\n` before from siblings.
 function appendTopLevel(root: Root, node: ChildNode): void {
   const wasEmpty = !root.nodes || root.nodes.length === 0;
-  const previous = blockRaws(root.last);
+  // The last block, past a comment below it: a comment has no closing brace to line up with.
+  const previous = blockRaws([...(root.nodes ?? [])].reverse().find((child) => blockRaws(child) !== undefined));
   root.append(node);
   if (wasEmpty) {
     node.assign({ raws: { ...node.raws, before: '\n' } });
@@ -551,7 +556,7 @@ function blockTakingEffect(region: StyleRegion, query: string, selector: string)
   const empty = blocks.find((block) => (block.nodes ?? []).length === 0);
   const container = (blocks[0] === undefined ? undefined : blockContainer(blocks[0])) ?? region.root;
   empty?.remove();
-  const block = empty ?? postcss.atRule({ name: parts.name.toLowerCase(), params: parts.params });
+  const block = empty ?? emptyBlock(parts.name.toLowerCase(), parts.params);
   insertBlock(container, block, querySlot(container, query, selector).before);
   return block;
 }
@@ -640,7 +645,7 @@ export function createRuleInPlacedQuery(
   const sibling = listAtRuleBlocks(region).find((entry) => entry.placement.kind === 'nested' && entry.placement.wrapper === wrapper)?.node.parent;
   const only = splitQuery(where.atContextKey);
   if (sibling instanceof Rule && querySegments(where.atContextKey).length === 1 && only !== undefined) {
-    const added = postcss.atRule({ name: only.name.toLowerCase(), params: only.params });
+    const added = emptyBlock(only.name.toLowerCase(), only.params);
     insertBlock(sibling, added, nestedSlot(sibling, where.atContextKey));
     if (inner === undefined) {
       setDeclDirect(added, prop.trim(), { value: declared.value.trim(), important: declared.important });
@@ -689,7 +694,7 @@ function ensureQueryChain(root: Root, segments: readonly string[]): Root | AtRul
     const params = (match[2] ?? '').trim();
     let found = childAtRule(container, name, params);
     if (!found) {
-      found = postcss.atRule({ name, params });
+      found = emptyBlock(name, params);
       if (container.type === 'root') {
         appendTopLevel(container, found);
       } else {
