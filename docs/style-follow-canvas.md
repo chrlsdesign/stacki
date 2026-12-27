@@ -65,7 +65,9 @@ upper bound stands for the breakpoint it is closest to (`src/features/style/embe
 distances), one the selected element is styled in first, and following picks it instead of Base or a second query.
 `max-width: 469px` does not hold on the 479 px Phone canvas, so choosing the Phone device moves the canvas to 469 px, where
 its styles show. That happens on the device only: at a width somebody dragged to, only queries that hold there count.
-Picking such a row in the dropdown moves the canvas to its width too.
+Picking such a row in the dropdown moves the canvas to its width too. Where the screen's scaling would draw that width
+outside the query (469 px measures 469.6 at 125%), the canvas goes to the nearest whole width inside it, 468
+(`canvasWidthOnScreen` in `src/features/style/model/queryWidth.ts`).
 
 ## Keeping edits on smaller screens
 

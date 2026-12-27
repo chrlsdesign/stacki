@@ -28,6 +28,8 @@ export const QUERY_WIDTH_LIMITS = {
   /** The canvas width range a pick may set, as the width field accepts. */
   widthPxMin: 280,
   widthPxMax: 7_680,
+  /** How far canvasWidthOnScreen looks for a width that stays inside: fractional scalings repeat well within it. */
+  screenStepsPxMax: 10,
   /** Distinct query levels whose containment reading is kept (a cache: full, it starts over). */
   levelReadingsMax: 256,
 } as const satisfies Record<string, number>;
@@ -487,4 +489,28 @@ function widthInside(bounds: readonly Bound[]): number | undefined {
   }
   // A range: its upper bound, when the range holds any whole pixel at all.
   return lower <= upper ? upper : undefined;
+}
+
+/**
+ * The whole canvas width nearest `widthPx` at which the page is really inside a context's query on this screen.
+ *
+ * A page is drawn on whole device pixels. At 125% scaling a 469px canvas covers 586.25 of them, is drawn on 587
+ * and measures 469.6px, so `max-width: 469px` does not hold and its styles never show; 468px is exactly 585.
+ * Which way the edge is rounded depends on where the canvas sits, so both ways must be inside. `widthPx` is the
+ * answer when it already is, when the query says nothing about width, or when no width nearby will do.
+ */
+export function canvasWidthOnScreen(atContext: string, widthPx: number, rootFontSizePx: number, devicePixelRatio: number): number {
+  assert(Number.isSafeInteger(widthPx), 'canvasWidthOnScreen: a canvas width is whole pixels');
+  assert(devicePixelRatio > 0, 'canvasWidthOnScreen: a device pixel ratio is positive');
+  const isInside = (candidatePx: number): boolean =>
+    [Math.floor(candidatePx * devicePixelRatio), Math.ceil(candidatePx * devicePixelRatio)].every(
+      (devicePixels) => queryWidthMatch(atContext, devicePixels / devicePixelRatio, rootFontSizePx).kind === 'match',
+    );
+  for (let stepPx = 0; stepPx <= QUERY_WIDTH_LIMITS.screenStepsPxMax; stepPx += 1) {
+    const found = [widthPx - stepPx, widthPx + stepPx].find(isInside);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return widthPx;
 }

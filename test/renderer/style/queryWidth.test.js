@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 
-const { canvasWidthForQuery } = load('src/features/style/model/queryWidth.ts');
+const { canvasWidthForQuery, canvasWidthOnScreen } = load('src/features/style/model/queryWidth.ts');
 const width = (query, root = 16) => canvasWidthForQuery(query, root);
 const px = (widthPx) => ({ kind: 'width', widthPx });
 const none = (reason) => ({ kind: 'none', reason });
@@ -36,6 +36,20 @@ assert.deepEqual(width('@media only screen and (width < 50rem)'), px(799), 'and 
 assert.deepEqual(width('@media (width < 800.5px)'), px(800), 'a fractional `<` bound: the largest whole pixel below it');
 assert.deepEqual(width('@media (width > 800.5px)'), px(801), 'a fractional `>` bound: the smallest whole pixel above it');
 assert.deepEqual(width('@container card (width > 1px) › @media (width < 50rem)'), px(799), 'a chain is read by its last link');
+
+// On a scaled screen the page is drawn on whole device pixels: at 125% a 469px canvas measures 469.6px.
+const onScreen = (query, widthPx, ratio) => canvasWidthOnScreen(query, widthPx, 16, ratio);
+for (const ratio of [1, 2, 3]) {
+  assert.equal(onScreen('@media (max-width: 469px)', 469, ratio), 469, `${ratio}: whole pixels stay whole`);
+}
+assert.equal(onScreen('@media (max-width: 469px)', 469, 1.25), 468, '125%: 469 would measure 469.6');
+assert.equal(onScreen('@media (max-width: 469px)', 469, 1.5), 468, '150%: 469 would measure 469.33');
+assert.equal(onScreen('@media (min-width: 481px)', 481, 1.25), 482, 'a lower bound moves the other way');
+assert.equal(onScreen('@media (width < 30rem)', 479, 1.25), 479, 'an exclusive bound has the room already');
+assert.equal(onScreen('@media (width >= 48rem)', 768, 1.25), 768, 'a width on a whole device pixel stays');
+assert.equal(onScreen('@media (469.1px <= width <= 469.2px)', 469, 1.25), 469, 'no width nearby is inside: as asked');
+assert.equal(onScreen('@media (orientation: landscape)', 469, 1.25), 469, 'not a width query: as asked');
+assert.throws(() => onScreen('@media (max-width: 469px)', 469, 0), /device pixel ratio is positive/);
 
 // The rem conversion:
 assert.deepEqual(width('@media (width < 50rem)', 16), px(799), '50rem at 16px is 800px; just inside is 799');

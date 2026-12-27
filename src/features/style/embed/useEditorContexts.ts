@@ -34,7 +34,7 @@ import {
   splitSourcedKey,
 } from '../model/queryWrapper';
 import { reachOfWrapper, wrapperOnLayer, type WrapperReach } from '../model/queryReach';
-import { canvasWidthForQuery } from '../model/queryWidth';
+import { canvasWidthForQuery, canvasWidthOnScreen } from '../model/queryWidth';
 import { baseCanvasTarget } from '../model/baseWidth';
 import { resolveActiveQuery } from '../model/activeQuery';
 import { followedRowAt } from './handWrittenBreakpoint';
@@ -782,13 +782,18 @@ function showBaseOnCanvas(atContexts: readonly string[]): void {
   }
 }
 
+// Puts the canvas at a query's width, or beside it where this screen's scaling would draw it outside the query.
+function showQueryOnCanvas(atContext: string, widthPx: number): void {
+  getHost().setCanvasWidth?.(canvasWidthOnScreen(atContext, widthPx, ROOT_FONT_SIZE_PX, window.devicePixelRatio));
+}
+
 // Puts the canvas on a picked row's placement (embed/followTransition.ts rowPlacement), through the host's
 // own width and Desktop actions, the ones the toolbar uses.
-function showRowOnCanvas(placement: RowPlacement): void {
+function showRowOnCanvas(placement: RowPlacement, atContext: string): void {
   const host = getHost();
   switch (placement.kind) {
     case 'width':
-      host.setCanvasWidth?.(placement.widthPx);
+      showQueryOnCanvas(atContext, placement.widthPx);
       return;
     case 'desktop':
       host.showDesktopCanvas?.();
@@ -878,7 +883,7 @@ export function useContextChange(
         if (nextContext?.embedAtContext) {
           const width = canvasWidthForQuery(nextContext.embedAtContext, ROOT_FONT_SIZE_PX);
           if (width.kind === 'width') {
-            getHost().setCanvasWidth?.(width.widthPx);
+            showQueryOnCanvas(nextContext.embedAtContext, width.widthPx);
           }
         } else if (next === '') {
           // Base moves the canvas to where Base is the layer in effect, judged by the
@@ -952,7 +957,7 @@ export function useContextChange(
       setFollowMode(outcome.following ? 'follow' : 'pinned');
       changeContext(next, { canvas: 'keep', selector: next === context || target === 'attribute' ? 'keep' : 'repick' });
       if (outcome.canvas === 'move') {
-        showRowOnCanvas(placement);
+        showRowOnCanvas(placement, row.embedAtContext ?? '');
       }
     },
     [followMode, context, widthKey, canvasWidthPx, styleContexts, projectBreakpoints, desktopFramePx, smallerEdits, followKeyAt, changeContext, setFollowMode],
@@ -1115,11 +1120,12 @@ export function useContextChange(
   // A device whose query was written by hand for a slightly narrower size (`max-width: 469px` for Phone's 479):
   // the canvas goes inside it, or the styles edited there would not show. Asked once per arrival on the device.
   const moveToPx = following && settled && !inlineActive ? widthRow?.moveToPx : undefined;
+  const moveToQuery = widthKey === undefined ? '' : atContextOfKey(widthKey);
   useEffect(() => {
     if (moveToPx !== undefined && pickPendingRef.current === undefined) {
-      getHost().setCanvasWidth?.(moveToPx);
+      showQueryOnCanvas(moveToQuery, moveToPx);
     }
-  }, [moveToPx]);
+  }, [moveToPx, moveToQuery]);
 
   // The follow control exists only where there is a canvas width to follow. Checking the
   // matching row or the link on the trigger lets go of a hold; resizing the canvas never does.
