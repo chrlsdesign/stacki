@@ -221,6 +221,9 @@ async function mountStylePanel(fixture) {
     renderedClassesKnown: true,
     ...fixture.openFile,
   };
+  // Most fixtures are about what a file's own queries decide, so a panel starts with that choice, not the app's
+  // default ('only-down'); a test about the setting makes its own (smallerBreakpointEdits below).
+  env.setSmallerBreakpointEdits('file');
   let current = props;
   // The props of the last render React committed to the DOM. `current` changes the moment a test
   // calls render, but a concurrent root commits a little later (much later on a slow runner), so a

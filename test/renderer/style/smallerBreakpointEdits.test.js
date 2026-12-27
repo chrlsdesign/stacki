@@ -1,5 +1,5 @@
 // Goal: with "Keep edits on smaller screens" on, an edit on Phone in a mobile-first file is written to
-// `@media (width < 30rem)` and leaves Base alone; off (the default), it goes to Base as before; the switch
+// `@media (width < 30rem)` and leaves Base alone, and that is the default; off, it goes to Base; the switch
 // applies to a panel that is open; and Base can still be picked, without following moving it off again.
 // Method: the real StylePanel through the shared harness over a mobile-first stylesheet, the canvas width
 // given as a prop, the setting changed through its own store as the Settings switch does. The written
@@ -7,6 +7,20 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { mountStylePanel, press } = require('../../helpers/stylePanelHarness.js');
+
+const loadRenderer = require('../../helpers/rendererModule.js');
+
+test('with no choice stored edits stay on smaller sizes, and a stored choice is kept', (context) => {
+  const before = Object.getOwnPropertyDescriptor(global, 'window');
+  context.after(() => (before === undefined ? delete global.window : Object.defineProperty(global, 'window', before)));
+  const startedWith = (stored) => {
+    Object.defineProperty(global, 'window', { value: { localStorage: { getItem: () => stored } }, configurable: true, writable: true });
+    return loadRenderer('src/lib/smallerBreakpointEdits.ts').smallerBreakpointEdits();
+  };
+  assert.equal(startedWith(undefined), 'only-down');
+  assert.equal(startedWith('file'), 'file');
+  assert.equal(startedWith('only-down'), 'only-down');
+});
 
 const CSS = '.grid { display: grid; gap: 1rem; }\n@media (width >= 48rem) { .grid { gap: 2rem; } }\n@media (width >= 64rem) { .grid { gap: 3rem; } }';
 const node = { id: 'n1', kind: 'element', name: 'div', props: { class: { type: 'string', value: 'grid' } }, children: [] };

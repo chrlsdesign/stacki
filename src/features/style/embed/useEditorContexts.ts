@@ -1070,6 +1070,21 @@ export function useContextChange(
   );
   useFollowToggleHandler(toggleFollow);
 
+  // "Keep edits on smaller screens": the size chosen in the toolbar is the size edited, as in Webflow, so choosing
+  // a device ends a hold. Without this a target held on Base stayed there on Phone, and the edit reached Desktop.
+  // A dragged width (`custom`) is no such choice, and the hold stays.
+  const deviceLastRef = useRef(canvasDevice);
+  useEffect(() => {
+    if (deviceLastRef.current === canvasDevice) {
+      return;
+    }
+    deviceLastRef.current = canvasDevice;
+    const isSize = canvasDevice === 'desktop' || projectBreakpoints.some((breakpoint) => breakpoint.id === canvasDevice);
+    if (smallerEdits === 'only-down' && followMode === 'pinned' && isSize) {
+      setFollowMode('follow');
+    }
+  }, [canvasDevice, projectBreakpoints, smallerEdits, followMode, setFollowMode]);
+
   // While following, the target is the row that holds at the canvas's width. It moves the
   // target only: no write, no canvas move, and the active selector stays where it is. The
   // dropdown, if open, just checks the new row in place. It waits while the style attribute

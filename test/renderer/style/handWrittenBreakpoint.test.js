@@ -171,3 +171,20 @@ test('picking the hand-written size in the list moves the canvas to it, and the 
   await click('desktop');
   assert.equal(text(trigger(panel)), 'Base');
 });
+
+for (const [edits, expected] of [
+  ['only-down', /469px/],
+  ['file', /^Base$/],
+]) {
+  test(`choosing Phone while Base is held (${edits})`, async (context) => {
+    const { panel, click } = await mount(context, [BASE, HAND], edits);
+    await click('tablet');
+    await panel.user('hold Base with the 0 key', () => panel.followToggleKey());
+    assert.equal(text(trigger(panel)), 'Base');
+    panel.rerender({ device: 'custom', canvasWidthPx: 700 });
+    await panel.settle();
+    assert.equal(text(trigger(panel)), 'Base', 'a dragged width keeps the hold');
+    await click('phone');
+    assert.match(text(trigger(panel)), expected);
+  });
+}

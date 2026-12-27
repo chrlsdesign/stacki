@@ -69,11 +69,13 @@ Picking such a row in the dropdown moves the canvas to its width too.
 
 ## Keeping edits on smaller screens
 
-In a mobile-first file Phone is Base, so an edit there reaches every size. A person can turn on
-"Keep edits on smaller screens" in Settings, Breakpoints (`src/lib/smallerBreakpointEdits.ts`; off by default,
-kept in local storage, for every project). Then, on any breakpoint narrower than Desktop, following
+In a mobile-first file Phone is Base, so an edit there would reach every size. "Keep edits on smaller screens"
+in Settings, Breakpoints (`src/lib/smallerBreakpointEdits.ts`; on by default, kept in local storage, for every
+project) prevents that: on any breakpoint narrower than Desktop, following
 targets that breakpoint's `width < X` query whatever the file's direction, and never a row that also
 holds above it (`rowsWithin`). Where Desktop has a query of its own, picking Base holds it and leaves the canvas.
+A hold lasts until a device is chosen in the toolbar, which follows again: the size chosen is the size edited.
+Dragging the canvas keeps the hold. With the setting off, a hold outlasts device changes too.
 
 ## Where a picked row puts the canvas
 
