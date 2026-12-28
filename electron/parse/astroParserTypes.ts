@@ -34,7 +34,9 @@ type NodeFields =
       chunkFile?: string;
       chunkAggregate?: boolean;
     }
-  | { kind: 'text' | 'expr' | 'raw-line'; value: string }
+  /** `lineBreak`: the space a line break stands for between two inline nodes (shared TextNode.lineBreak). */
+  | { kind: 'text'; value: string; lineBreak?: boolean }
+  | { kind: 'expr' | 'raw-line'; value: string }
   /** `script`: a JavaScript comment beside a branch's markup, written bare (shared CommentNode.script). */
   | { kind: 'comment'; value: string; jsx?: boolean; script?: 'block' | 'line' }
   | { kind: 'raw'; name: string; inner: string }

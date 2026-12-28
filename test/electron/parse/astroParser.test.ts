@@ -54,6 +54,8 @@ test('serializer rejects malformed node kinds and their required payloads', () =
     { kind: 'unknown' },
     { kind: 'text' },
     { kind: 'text', value: 3 },
+    { kind: 'text', value: ' ', lineBreak: 'yes' },
+    { kind: 'expr', value: '{a}', lineBreak: true },
     { kind: 'text', value: 'x', children: [] },
     { kind: 'raw', name: 'style' },
     { kind: 'element', name: 'div' },

@@ -12,12 +12,14 @@ import type { ContextPosition } from './StructureContextMenu';
 import { ElementContextMenu } from './ElementContextMenu';
 import type { WrapperTag } from '../../editor/wrapRules';
 import { CollapseVerticalIcon, CodeIcon, ExpandVerticalIcon } from '../../ui/Icons';
-import { hidesChildRows } from '../../editor/treeSelection';
+import { hidesChildRows, isLineBreakGap } from '../../editor/treeSelection';
 import { navigatorArrowTarget } from './navigatorArrows';
 import {
   collapseMap,
   defaultCollapsed,
   findNavigatorNode,
+  amongRows,
+  dropsAcrossGapOnly,
   findVisibleNode,
   initialCollapseMap,
   navigatorAncestors,
@@ -341,7 +343,7 @@ function useArrowNavigation(
       }
       event.preventDefault();
       // ::before and ::after are rows too (navigatorArrows.ts): ↓ enters them, ← → step past them.
-      const next = navigatorArrowTarget(key, found, props.selectedPseudo, {
+      const next = navigatorArrowTarget(key, amongRows(found), props.selectedPseudo, {
         childrenOf: shownChildren,
         pseudosOf: (id) => pseudoKindsFor(id, props.pseudoNodeIds),
       });
@@ -362,10 +364,10 @@ function useArrowNavigation(
   }, [props, searching, setToggled, toggled]);
 }
 
-// The children a node lists as rows: none where the tree folds them into it.
+// The children a node lists as rows: none where the tree folds them into it, and never a line break between two.
 function shownChildren(node: NavigatorNode): readonly NavigatorNode[] {
   const children = navigatorChildren(node);
-  return hidesChildRows(node, children) ? [] : children;
+  return hidesChildRows(node, children) ? [] : children.filter((child) => !isLineBreakGap(child));
 }
 
 function pseudoKindsFor(id: string, pseudoNodeIds: PseudoNodeIds | undefined): readonly PseudoKind[] {
@@ -595,6 +597,9 @@ function dropOnTree(event: React.DragEvent<HTMLElement>, target: DropLocation, p
       return;
     case 'node':
       if (drop.id === props.editRootId || !canEditNode(props, drop.id)) {
+        return;
+      }
+      if (dropsAcrossGapOnly(props.pageState.model.nodes, drop.id, landing)) {
         return;
       }
       props.onMoveNode(drop.id, landing);

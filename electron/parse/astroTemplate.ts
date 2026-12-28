@@ -687,7 +687,7 @@ class TemplateFrame {
   // between `</a>` and `<span>` is the space the page shows between them. The
   // run's shape isn't known until every sibling is in, so the positions are
   // noted here and the spaces put back at the end.
-  private readonly gaps: { readonly index: number; readonly from: number; readonly to: number }[] = [];
+  private readonly gaps: TemplateGap[] = [];
   // Blank lines between nodes are the author's paragraphing. They are not
   // nodes themselves — the whitespace they live in is dropped — so they are
   // counted here and carried on whatever comes next, to be written back out
@@ -734,7 +734,7 @@ class TemplateFrame {
           this.pendingBlank = Math.max(this.pendingBlank, breaks - 1);
         }
         if (this.nodes.length) {
-          this.gaps.push({ index: this.nodes.length, from: position, to: textEnd });
+          this.gaps.push({ index: this.nodes.length, from: position, to: textEnd, lineBreak: isLineBreakAndIndent(text) });
         }
       }
       if (text.trim()) {
@@ -1015,20 +1015,32 @@ function parseTemplateMarkup(template: string, lt: number, base: number | undefi
   return parseTemplateTag(template, lt, base);
 }
 
+/** Whitespace-only text between two nodes: the node it stands before, and where the file holds it. */
+interface TemplateGap {
+  readonly index: number;
+  readonly from: number;
+  readonly to: number;
+  readonly lineBreak: boolean;
+}
+
+// Only the characters a file is laid out with. A no-break space is one the
+// author chose, so a gap holding one is not layout.
+function isLineBreakAndIndent(text: string): boolean {
+  return text.includes('\n') && /^[ \t\r\n]+$/.test(text);
+}
+
 // Each gap keeps the whitespace it stands for as its source range, so a
-// located parse places it like any other node.
-function parseTemplateGaps(
-  nodes: ParserNode[],
-  gaps: readonly { readonly index: number; readonly from: number; readonly to: number }[],
-  base: number | undefined,
-): void {
+// located parse places it like any other node. A gap that is only a line break
+// and indent says so: its space counts on the page, but nobody wrote it as
+// words, so the Navigator draws no row for it (src/editor/treeSelection.ts).
+function parseTemplateGaps(nodes: ParserNode[], gaps: readonly TemplateGap[], base: number | undefined): void {
   if (gaps.length && isInlineRun(nodes, 0)) {
     for (let i = gaps.length - 1; i >= 0; i--) {
       const gap = required(gaps[i], 'Inline gap index is in bounds');
       if (gap.index >= nodes.length) {
         continue;
       }
-      const space: ParserNode = { id: makeId(), kind: 'text', value: ' ' };
+      const space: ParserNode = { id: makeId(), kind: 'text', value: ' ', ...(gap.lineBreak ? { lineBreak: true } : {}) };
       nodes.splice(gap.index, 0, parseTemplateAt(space, base, gap.from, gap.to));
     }
   }

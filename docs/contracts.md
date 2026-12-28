@@ -20,6 +20,9 @@ enforce these invariants:
   span mapping (`src/editor/nodeHandles.ts`): `s<16 hex>.<path>` for a node first
   seen in that snapshot, `g<32 hex>` for a node a gesture created.
 - `text`, `expr`, `raw-line`, `comment`, and `raw` nodes are leaves.
+  A `text` node with `lineBreak: true` is the space a line break and indent
+  stand for between two inline nodes: it is kept and written back, and the
+  Navigator draws no row for it.
   Components and elements carry `children: undefined` only when self-closing.
   Branches, loops, conditions, and chunk groups always carry child arrays.
   JSON cannot say `undefined`, so the wire parser also reads a missing

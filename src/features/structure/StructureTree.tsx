@@ -5,7 +5,7 @@ import { createNavigatorSelectionStore, NavigatorSelectionContext } from './navi
 import { assert } from '../../../shared/core/assert';
 import type { NavigatorNode, DropLocation, DropTarget } from './structureModel';
 import { allowDragEffect, clearDrag, setDrag } from '../../editor/dragState';
-import { hidesChildRows, noteText } from '../../editor/treeSelection';
+import { hidesChildRows, isLineBreakGap, noteText } from '../../editor/treeSelection';
 import { PseudoElementIcon, LayoutIcon, VariableTextSizeIcon } from '../../ui/Icons';
 import { pureBindingPath } from '../../editor/bindingPath';
 import NodeStatus from './NodeStatus';
@@ -116,7 +116,8 @@ function Rows({ nodes, parentId, depth, ...context }: NodeListProps) {
         folded.has(index) ? undefined : (
           <React.Fragment key={node.id}>
             <Gap parentId={parentId} index={noteFor.has(index) ? index - 1 : index} depth={depth} {...context} />
-            <MemoTreeNode node={node} note={noteFor.get(index)} depth={depth} {...context} />
+            {/* A line break between two nodes has no row, but its place keeps a drop line: a canvas drag can land there. */}
+            {!isLineBreakGap(node) && <MemoTreeNode node={node} note={noteFor.get(index)} depth={depth} {...context} />}
           </React.Fragment>
         ),
       )}

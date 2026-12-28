@@ -317,7 +317,18 @@ function parseByKind(record: Record<string, unknown>, where: string, depth: numb
       return parsePaired(record, where, depth, context);
     case 'raw':
       return parseRaw(record, where);
-    case 'text':
+    case 'text': {
+      const lineBreak = record['lineBreak'];
+      if (lineBreak !== undefined && typeof lineBreak !== 'boolean') {
+        fail(where, 'lineBreak: expected boolean');
+      }
+      return {
+        kind,
+        id: asNodeId(record['id'], `${where}.id`),
+        value: asString(record['value'], `${where}.value`, LIMITS.nodeValueCharsMax),
+        ...(lineBreak === undefined ? {} : { lineBreak }),
+      };
+    }
     case 'expr':
     case 'raw-line':
       return {

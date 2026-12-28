@@ -13,6 +13,15 @@ export function isContentOnlyChild(child: TreeView): boolean {
 }
 
 /**
+ * Whether a node is only the line break and indent between two inline nodes. The page shows it as a space, so it
+ * stays in the tree and is written back, but it is layout and not words: a row for it reads as an empty text layer.
+ * A space typed on one line (`<b>a</b> <i>b</i>`) keeps its row, and so does a gap once words are typed into it.
+ */
+export function isLineBreakGap(node: TreeView): boolean {
+  return node.kind === 'text' && node.lineBreak === true && (node.value ?? '').trim() === '';
+}
+
+/**
  * Whether the tree leaves a node's children to the Content field instead of
  * drawing rows for them.
  *

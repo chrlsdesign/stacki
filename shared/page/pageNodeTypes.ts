@@ -46,11 +46,16 @@ export interface RawNode {
   readonly attrSource?: string;
 }
 
-export interface ValueNode {
-  readonly kind: 'text' | 'expr' | 'raw-line';
+export interface TextNode {
+  readonly kind: 'text';
   readonly id: NodeId;
   readonly value: string;
+  /** The space between two inline nodes that the file writes as only a line break and indent. The page shows the
+   * space, so the node stays in the tree; the Navigator draws no row for it. */
+  readonly lineBreak?: boolean;
 }
+
+export type ValueNode = TextNode | { readonly kind: 'expr' | 'raw-line'; readonly id: NodeId; readonly value: string };
 
 export interface CommentNode {
   readonly kind: 'comment';

@@ -83,6 +83,8 @@ test('negative space: every wrong shape fails with a pinned message', () => {
   assert.throws(() => parsePageNode(jsonNull), /PageNode\.node: expected object/);
   assert.throws(() => parsePageNode([]), /expected object/);
   assert.throws(() => parsePageNode({ kind: 'text', id: 'n1' }), /value: expected string/);
+  assert.deepEqual(parsePageNode({ kind: 'text', id: 'n1', value: ' ', lineBreak: true }), { kind: 'text', id: 'n1', value: ' ', lineBreak: true });
+  assert.throws(() => parsePageNode({ kind: 'text', id: 'n1', value: ' ', lineBreak: 'yes' }), /lineBreak: expected boolean/);
   assert.throws(() => parsePageNode({ kind: 'wat', id: 'n1' }), /unknown kind "wat"/);
   assert.throws(() => parsePageNode({ kind: 'text', id: 'free-form', value: 'x' }), /NodeId: expected/);
   assert.throws(() => parsePageNode({ kind: 'text', id: 7, value: 'x' }), /id: expected id string/);

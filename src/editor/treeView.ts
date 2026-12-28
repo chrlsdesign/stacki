@@ -8,6 +8,8 @@ export interface TreeView {
   readonly kind: string;
   readonly name?: string;
   readonly value?: string;
+  /** The space a line break stands for between two inline nodes (TextNode.lineBreak). */
+  readonly lineBreak?: boolean;
   readonly head?: string;
   readonly test?: string;
   readonly body?: readonly string[];

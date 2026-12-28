@@ -11,7 +11,7 @@ import type { ParserNode, ParserPageModel } from './astroParserTypes';
 const NODE_VARIANT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   component: ['name', 'children', 'shorthand', 'tightClose', 'openVoid', 'closeSource', 'dynamicTag', 'astroAsset', 'chunkFile', 'chunkAggregate'],
   element: ['name', 'children', 'shorthand', 'tightClose', 'openVoid', 'closeSource', 'dynamicTag', 'astroAsset', 'chunkFile', 'chunkAggregate'],
-  text: ['value'],
+  text: ['value', 'lineBreak'],
   expr: ['value'],
   'raw-line': ['value'],
   comment: ['value', 'jsx', 'script'],
@@ -210,6 +210,7 @@ function parseSerializeVariant(record: Record<string, unknown>): void {
     'chunkFile',
     'chunkAggregate',
     'value',
+    'lineBreak',
     'jsx',
     'script',
     'inner',
@@ -267,7 +268,7 @@ function parseSerializeMetadata(record: Record<string, unknown>): void {
       parseCount(record[field], `node.${field}`);
     }
   }
-  for (const field of ['jsx', 'shorthand', 'tightClose', 'openVoid', 'dynamicTag', 'astroAsset', 'chunkAggregate', 'bare'] as const) {
+  for (const field of ['jsx', 'shorthand', 'tightClose', 'openVoid', 'dynamicTag', 'astroAsset', 'chunkAggregate', 'bare', 'lineBreak'] as const) {
     if (record[field] !== undefined) {
       parseBoolean(record[field]);
     }

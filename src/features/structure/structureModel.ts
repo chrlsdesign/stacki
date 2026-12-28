@@ -4,7 +4,7 @@ import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import { treeBudget } from '../../editor/treeView';
 import { rowChildren, rowHost } from '../../editor/branches';
-import { hidesChildRows } from '../../editor/treeSelection';
+import { hidesChildRows, isLineBreakGap } from '../../editor/treeSelection';
 import { isDataBound } from '../../editor/bindings';
 
 export type NavigatorNode = PageNode;
@@ -92,6 +92,30 @@ export function findNavigatorNode(nodes: readonly NavigatorNode[], id: string): 
 
 export function findVisibleNode(nodes: readonly NavigatorNode[], id: string): FoundNavigatorNode | undefined {
   return findVisibleWalk(nodes, id, undefined, 0, treeBudget());
+}
+
+/** `found` among the siblings that have rows. The node itself always stays, so its place is never lost. */
+export function amongRows(found: FoundNavigatorNode): FoundNavigatorNode {
+  const siblings = found.siblings.filter((node) => node === found.node || !isLineBreakGap(node));
+  const index = siblings.indexOf(found.node);
+  assert(index >= 0, 'amongRows: the node is one of its own siblings');
+  return { ...found, siblings, index };
+}
+
+/**
+ * Whether a drop at `location` leaves the node where it is because only gaps without a row lie between the two. The
+ * line drawn right under a row is then past the gap that follows it, and a move there would join the words the gap
+ * keeps apart.
+ */
+export function dropsAcrossGapOnly(nodes: readonly NavigatorNode[], id: string, location: DropLocation): boolean {
+  const parent = location.parentId === undefined ? undefined : findNavigatorNode(nodes, location.parentId);
+  const siblings = location.parentId === undefined ? nodes : parent !== undefined && 'children' in parent ? (parent.children ?? []) : [];
+  const index = siblings.findIndex((node) => node.id === id);
+  if (index === -1) {
+    return false;
+  }
+  const between = location.index > index ? siblings.slice(index + 1, location.index) : siblings.slice(location.index, index);
+  return between.length > 0 && between.every(isLineBreakGap);
 }
 
 export function navigatorAncestors(nodes: readonly NavigatorNode[], id: string): readonly NavigatorNode[] {
