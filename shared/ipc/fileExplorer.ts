@@ -659,6 +659,7 @@ export const FILE_EXPLORER_PAYLOADS = {
   'files:import': object({ ...project, sources: absoluteSources, target: parseExplorerPath, collision: oneOf(COLLISION_CHOICES, 'Collision choice') }),
   'files:reveal': object({ ...project, path: parseExplorerPath }),
   'files:find': object({ ...project, query: findQuery }),
+  'files:pageScripts': object({ ...project, path: parseExplorerPath }),
   'files:watch': object({ ...project, directories: watchedDirectories }),
   'files:gitStatus': object({ ...project }),
   'files:committedText': object({ ...project, path: parseExplorerPath }),
@@ -687,6 +688,11 @@ export interface FindAnswer {
   readonly matches: readonly FindMatch[];
 }
 
+/** The scripts a page uses, itself or through its layout and components: the page's main script first. */
+export interface PageScripts {
+  readonly paths: readonly ExplorerPath[];
+}
+
 export interface FileExplorerResults {
   readonly 'files:list': ExplorerResult<ExplorerListing>;
   readonly 'files:read': ExplorerResult<ExplorerContent>;
@@ -698,6 +704,7 @@ export interface FileExplorerResults {
   readonly 'files:import': ExplorerResult<{ readonly placed: readonly TransferPlacement[] }>;
   readonly 'files:reveal': ExplorerResult<{ readonly shown: true }>;
   readonly 'files:find': ExplorerResult<FindAnswer>;
+  readonly 'files:pageScripts': ExplorerResult<PageScripts>;
   readonly 'files:watch': { readonly watching: number };
   readonly 'files:gitStatus': FileGitStatus;
   readonly 'files:committedText': FileCommittedText;
@@ -728,6 +735,10 @@ export function parseFindAnswer(input: unknown): FindAnswer {
     return { path: parseExplorerPath(match['path']), folder: boolean(match['folder']) };
   })(value['matches']);
   return { matches };
+}
+
+export function parsePageScripts(input: unknown): PageScripts {
+  return { paths: list(parseExplorerPath)(record(input)['paths']) };
 }
 
 /** The `files:changed` event: the folders whose entries changed, project-relative. */

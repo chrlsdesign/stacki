@@ -430,6 +430,7 @@ interface InvokeChannels {
   readonly importFileEntries: 'files:import';
   readonly revealFileEntry: 'files:reveal';
   readonly findFiles: 'files:find';
+  readonly pageScripts: 'files:pageScripts';
   readonly watchFiles: 'files:watch';
   readonly fileGitStatus: 'files:gitStatus';
   readonly fileCommittedText: 'files:committedText';

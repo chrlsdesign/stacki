@@ -51,6 +51,11 @@ export function scriptPathsOf(matches: readonly FindMatch[]): readonly ExplorerP
   return [...new Set(matches.filter((match) => !match.folder && isScriptPath(match.path)).map((match) => match.path))];
 }
 
+/** A script's short name on its own, "scripts/motion.js", as the folders in `paths` tell it. */
+export function scriptLabels(paths: readonly ExplorerPath[]): ReadonlyMap<ExplorerPath, string> {
+  return new Map(groupScripts(paths).flatMap((folder) => folder.scripts.map((script) => [script.path, script.label] as const)));
+}
+
 /**
  * The scripts under their folders. Folders in `src` come first, as that is where a site's own code lives, then the
  * others by name, and the root last: its scripts are mostly tools' configuration.

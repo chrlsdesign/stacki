@@ -23,6 +23,37 @@
 .scripts-menu .dd-group-label:not(:first-child) {
   margin-top: 10px;
 }
+/* The script on show: an eye and "Editing" where another menu has its check, which would say the same again. */
+.scripts-menu .dd-row-view {
+  flex: 1;
+  min-width: 0;
+}
+.scripts-menu .dd-check {
+  display: none;
+}
+.scripts-open-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scripts-open-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scripts-open-note {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline: auto 4px;
+  padding-inline-start: 10px;
+  color: var(--accent);
+  font-size: 11px;
+}
+.scripts-menu .dd-option.highlight .scripts-open-note {
+  color: white;
+}
 /* The Files editor covers whatever it is placed in (styles.css, .cms-view), so its place is the box it is held to. */
 .scripts-editor {
   position: relative;

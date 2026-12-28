@@ -9,6 +9,7 @@ import {
   parseExplorerResult,
   parseFilesChanged,
   parseFindAnswer,
+  parsePageScripts,
   parsePathValue,
   parsePlacements,
   type CollisionChoice,
@@ -18,6 +19,7 @@ import {
   type ExplorerPath,
   type ExplorerResult,
   type FindAnswer,
+  type PageScripts,
   type TransferMode,
   type TransferPlacement,
   parseFileGitStatus,
@@ -90,6 +92,11 @@ export async function revealEntry(projectPath: string, path: ExplorerPath): Prom
 export async function findFiles(projectPath: string, query: string): Promise<ExplorerResult<FindAnswer>> {
   const payload = parseIpcPayload('files:find', { projectPath, query });
   return parseExplorerResult(await window.avb.findFiles(payload), parseFindAnswer);
+}
+
+export async function readPageScripts(projectPath: string, path: ExplorerPath): Promise<ExplorerResult<PageScripts>> {
+  const payload = parseIpcPayload('files:pageScripts', { projectPath, path });
+  return parseExplorerResult(await window.avb.pageScripts(payload), parsePageScripts);
 }
 
 export async function watchFolders(projectPath: string, directories: readonly ExplorerPath[]): Promise<number> {

@@ -605,6 +605,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'design:session': { op: 'state' }, // Design mode (experimental): docs/design-mode/REMOVE.md
   'files:reveal': { projectPath: '/site', path: '' },
   'files:find': { projectPath: '/site', query: 'ci' },
+  'files:pageScripts': { projectPath: '/site', path: 'src/pages/index.astro' },
   'files:watch': { projectPath: '/site', directories: ['', 'src'] },
   'files:guardClose': { unsaved: true },
   'files:allowClose': { proceed: false },

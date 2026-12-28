@@ -723,6 +723,7 @@ function eventBridge() {
     importFileEntries: invoke('files:import'),
     revealFileEntry: invoke('files:reveal'),
     findFiles: invoke('files:find'),
+    pageScripts: invoke('files:pageScripts'),
     watchFiles: invoke('files:watch'),
     fileGitStatus: invoke('files:gitStatus'),
     fileCommittedText: invoke('files:committedText'),

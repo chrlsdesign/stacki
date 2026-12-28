@@ -4,6 +4,8 @@
 // closing over unsaved editor text.
 import * as path from 'node:path';
 import { ok } from '../../shared/core/result';
+import { parseExplorerPath } from '../../shared/ipc/fileExplorer';
+import { pageScripts } from '../properties/pageScripts';
 import { explorerRoot, lexicalPath, resolveForRead } from '../project/explorerPaths';
 import {
   createEntry,
@@ -120,6 +122,18 @@ export function registerFileExplorerHandlers(
   ipcMain.handle('files:find', (_event, { projectPath, query }) => {
     const root = explorerRoot(projectPath, openProject());
     return root.ok ? findEntries(root.value, query) : root;
+  });
+  ipcMain.handle('files:pageScripts', async (_event, { projectPath, path: page }) => {
+    const root = explorerRoot(projectPath, openProject());
+    if (!root.ok) {
+      return root;
+    }
+    const { lexical } = root.value;
+    const read = (file: string): string | undefined => {
+      const content = readExplorerFile(root.value, parseExplorerPath(file));
+      return content.ok && content.value.kind === 'text' ? content.value.text : undefined;
+    };
+    return ok({ paths: (await pageScripts(lexical, page, read)).map(parseExplorerPath) });
   });
   ipcMain.handle('files:watch', (_event, { projectPath, directories }) => {
     const root = explorerRoot(projectPath, openProject());

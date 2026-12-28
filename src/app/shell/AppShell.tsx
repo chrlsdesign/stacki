@@ -670,7 +670,7 @@ export function togglePreview(app: ShellView): void {
 
 // The open file decides which `<style>` variables the panel lists: the page, or
 // the component drilled into. The selection does not, so the list holds still.
-function variablePlace(app: ShellView): VariablePlace {
+export function variablePlace(app: ShellView): VariablePlace {
   const projectPath = app.project.path;
   return {
     openFile: projectRelative(projectPath, app.openEditableFile?.path),
@@ -1205,7 +1205,7 @@ export function CodeTab({ app }: { readonly app: ShellView }) {
 
 // The open file as a path of the project's Files, or undefined for one outside it, whose relative path comes back
 // absolute (lib/projectPath.ts) and which git's markers cannot speak for.
-function projectFileOf(relative: string | undefined): ExplorerPath | undefined {
+export function projectFileOf(relative: string | undefined): ExplorerPath | undefined {
   if (relative === undefined || relative === '') {
     return undefined;
   }

@@ -4286,11 +4286,18 @@ collision, and for `filesystem` the system's error code; never a path or file co
 ### Scripts panel
 
 The Scripts panel (`src/features/scripts/`, Desktop's host `src/app/shell/DesktopScripts.tsx`) is a dropdown of the
-project's JavaScript and TypeScript files, grouped by folder, over the code of the one picked. It adds no channel: the
+project's JavaScript and TypeScript files, grouped by folder, over the code of the one picked. The
 list is two `files:find` questions (`js`, `ts`) narrowed by `scriptsModel.ts`, which leaves out declarations, dot-folders,
 `node_modules` and a root `dist`, `build` or `coverage`. It is read when the panel opens, when its menu opens, when the
 open file changes and on window return; a held list stays on screen meanwhile.
 
+- **The page's own scripts.** `files:pageScripts` (`electron/properties/pageScripts.ts`) answers the scripts a page uses:
+  what its `<script>` tags load, what its frontmatter imports, and the same through every layout and component it is
+  built from. Scripts that run in the browser come first and the page's own before its components', so the first is its
+  main script. The files are read, never run: a path put together at run time and `import.meta.glob` are not seen. The
+  menu lists them on top as "Currently used by page", and again under their folders. With no script open, or when the
+  page changes under one the panel opened itself, the panel opens the main one; a script the person picked stays, and
+  unsaved text is never put away for it.
 - **One editor.** The code is the Files panel's own editor, moved into this panel while it is open
   (`features/files/FileEditorPlace.tsx`), so a file has one writer, one draft and one undo history whichever panel shows
   it, and unsaved text is settled as above before another script opens. Saves are explicit here too: half-typed code never

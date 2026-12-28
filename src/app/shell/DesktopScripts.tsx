@@ -6,30 +6,47 @@
 // settled first: unsaved text is never dropped without asking.
 import { useCallback, type RefCallback } from 'react';
 import type { ExplorerPath } from '../../../shared/ipc/fileExplorer';
-import { findFiles } from '../../features/files/filesBridge';
+import { findFiles, readPageScripts } from '../../features/files/filesBridge';
 import { openInEditor } from '../../features/files/fileEditorControl';
 import { setFileEditorSlot } from '../../features/files/FileEditorPlace';
 import { useFilesView } from '../../features/files/filesState';
 import ScriptsPanel from '../../features/scripts/ScriptsPanel';
 import { SCRIPT_QUERIES, scriptPathsOf } from '../../features/scripts/scriptsModel';
 import type { ShellView } from '../App';
+import { projectFileOf, variablePlace } from './AppShell';
 
 // Outside the component, so React calls it only when the place itself comes or goes.
 const placeEditor: RefCallback<HTMLElement> = (element) => setFileEditorSlot(element ?? undefined);
 
 export function ScriptsTab({ app }: { readonly app: ShellView }) {
   const projectPath = app.project.path;
-  const openPath = useFilesView(projectPath).editor?.path;
+  const editor = useFilesView(projectPath).editor;
+  // A component drilled into is seen on its page, so the scripts are still that page's.
+  const place = variablePlace(app);
+  const page = projectFileOf(place.contextPage ?? place.openFile);
   const readScripts = useCallback(() => findScripts(projectPath), [projectPath]);
+  const readUsed = useCallback(() => usedBy(projectPath, page), [projectPath, page]);
+  const open = useCallback((path: ExplorerPath) => void openInEditor(projectPath, path), [projectPath]);
   return (
     <ScriptsPanel
       projectPath={projectPath}
       readScripts={readScripts}
-      openPath={openPath}
-      onPick={(path) => void openInEditor(projectPath, path)}
+      page={page}
+      readPageScripts={readUsed}
+      openPath={editor?.path}
+      unsaved={editor?.dirty === true}
+      onPick={open}
       editorRef={placeEditor}
     />
   );
+}
+
+async function usedBy(projectPath: string, page: ExplorerPath | undefined): Promise<readonly ExplorerPath[] | undefined> {
+  if (page === undefined) {
+    return [];
+  }
+  const answer = await readPageScripts(projectPath, page);
+  return answer.ok ? answer.value.paths : undefined;
 }
 
 async function findScripts(projectPath: string): Promise<readonly ExplorerPath[] | undefined> {

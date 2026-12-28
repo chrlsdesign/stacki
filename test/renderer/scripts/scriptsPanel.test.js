@@ -62,11 +62,15 @@ test.before(async () => {
 const placeEditor = (element) => modules.setFileEditorSlot(element ?? undefined);
 
 // The app around the panel: the canvas's editor always, the panel only while its tab is open.
-async function mount(context, { project, readScripts }) {
+async function mount(context, { project, readScripts, uses = {} }) {
   const host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
   const picked = [];
-  const render = ({ open, openPath }) =>
+  const readers = new Map();
+  // One reader a page, as the app keeps one, so a render on its own reads nothing again.
+  const readerOf = (page) => readers.get(page) ?? readers.set(page, async () => uses[page] ?? []).get(page);
+  const onPick = (picking) => picked.push(picking);
+  const render = ({ open, openPath, page = 'src/pages/index.astro', unsaved = false }) =>
     act(async () => {
       root.render(
         create(
@@ -79,7 +83,10 @@ async function mount(context, { project, readScripts }) {
                 projectPath: project,
                 readScripts,
                 openPath,
-                onPick: (picking) => picked.push(picking),
+                page,
+                readPageScripts: readerOf(page),
+                unsaved,
+                onPick,
                 editorRef: placeEditor,
               })
             : undefined,
@@ -143,5 +150,61 @@ test('a project without scripts says so, and one that cannot be read offers to t
   assert.equal(failing.host.querySelector('.ui-empty-state-title').textContent, 'Couldn’t read the project’s scripts');
   answer = ['src/a.js'];
   await press(failing.host.querySelector('.ui-empty-state button'));
-  assert.equal(failing.host.querySelector('.ui-empty-state-title').textContent, 'Choose a script above to edit it here');
+  assert.equal(failing.host.querySelector('.ui-empty-state-title').textContent, 'This page doesn’t load any script files');
+});
+
+const HOME = 'src/pages/index.astro';
+const ABOUT = 'src/pages/about.astro';
+const MOTION = 'src/scripts/motion.js';
+const SLOTS = 'src/utils/slots.ts';
+const ABOUT_SCRIPT = 'src/scripts/about.js';
+const site = (project) => ({
+  project,
+  readScripts: async () => [MOTION, ABOUT_SCRIPT, SLOTS],
+  uses: { [HOME]: [MOTION, SLOTS], [ABOUT]: [ABOUT_SCRIPT, SLOTS] },
+});
+
+test('the panel opens the page’s main script by itself, and lists the page’s scripts first, the open one marked', async (context) => {
+  const { host, picked, render } = await mount(context, site('/used'));
+  await render({ open: true, page: HOME });
+  assert.deepEqual(picked, [MOTION]);
+  await render({ open: true, page: HOME, openPath: MOTION });
+  await press(host.querySelector('.dd-trigger'));
+  const lines = [...document.querySelectorAll('.scripts-menu .dd-group-label, .scripts-menu .dd-option')].map((line) => line.textContent);
+  assert.deepEqual(lines, [
+    'Currently used by page',
+    'scripts/motion.jsEditing',
+    'utils/slots.ts',
+    'scripts',
+    'about.js',
+    'motion.jsEditing',
+    'utils',
+    'slots.ts',
+  ]);
+});
+
+test('a script the panel opened follows the page; one the person picked, or the new page uses too, stays', async (context) => {
+  const { host, picked, render } = await mount(context, site('/follow'));
+  await render({ open: true, page: HOME });
+  await render({ open: true, page: HOME, openPath: MOTION });
+  await render({ open: true, page: ABOUT, openPath: MOTION });
+  assert.deepEqual(picked, [MOTION, ABOUT_SCRIPT], 'the main script of the new page');
+  await render({ open: true, page: ABOUT, openPath: ABOUT_SCRIPT });
+  await press(host.querySelector('.dd-trigger'));
+  await press([...document.querySelectorAll('.scripts-menu .dd-option')].find((option) => option.textContent === 'utils/slots.ts'));
+  await render({ open: true, page: ABOUT, openPath: SLOTS });
+  await render({ open: true, page: HOME, openPath: SLOTS });
+  await press(host.querySelector('.dd-trigger'));
+  await press([...document.querySelectorAll('.scripts-menu .dd-option')].find((option) => option.textContent === 'about.js'));
+  await render({ open: true, page: HOME, openPath: ABOUT_SCRIPT });
+  assert.deepEqual(picked, [MOTION, ABOUT_SCRIPT, SLOTS, ABOUT_SCRIPT], 'nothing opens over the person’s own pick');
+});
+
+test('unsaved text is never put away for the page’s script', async (context) => {
+  const { host, picked, render } = await mount(context, site('/unsaved'));
+  await render({ open: true, page: HOME, openPath: 'README.md', unsaved: true });
+  assert.deepEqual(picked, []);
+  assert.equal(host.querySelector('.ui-empty-state-title').textContent, 'Choose a script above to edit it here');
+  await render({ open: true, page: HOME, openPath: 'README.md', unsaved: false });
+  assert.deepEqual(picked, [MOTION], 'a file with nothing to lose gives way');
 });
