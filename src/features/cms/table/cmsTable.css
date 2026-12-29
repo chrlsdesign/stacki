@@ -869,6 +869,8 @@
     width: 100%;
   }
   .cms-table-search input {
+    /* The list view's height, stated there too (remoteCms.css). */
+    height: 34px;
     padding: 8px 0;
     /* 16px keeps iOS from zooming the page when the search is focused. */
     font-size: 16px;
