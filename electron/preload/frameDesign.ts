@@ -1,5 +1,5 @@
 import { isCanvasTextEditing } from './frameTextEditing';
-import { MOTION_EDITOR_PREVIEW_CSS, motionEditorHasKeys } from './frameMotionEditor';
+import { motionEditorHasKeys } from './frameMotionEditor';
 import { canvasCursorCSS, canvasInert, canvasSelects, guardCanvasNavigation, trackCanvasGesture } from './frameInteraction';
 // Which frame this is, and what that changes. A class on <html> says canvas
 // (`stacki-designer`) or interactive preview (`stacki-preview`); a design-mode
@@ -64,7 +64,7 @@ function hideSiteEditorOverlays(): void {
   }
   const style = document.createElement('style');
   style.id = 'avb-site-overlays';
-  style.textContent = `${SITE_EDITOR_OVERLAY_CSS}\n${MOTION_EDITOR_PREVIEW_CSS}`;
+  style.textContent = SITE_EDITOR_OVERLAY_CSS;
   (document.head || document.documentElement)?.appendChild(style);
 }
 

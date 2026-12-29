@@ -13,10 +13,9 @@
 // what its license allows; nothing of it is copied into Stacki.
 import { readFileSync } from 'node:fs';
 import { assert } from '../../shared/core/assert';
-import { MOTION_EDITOR_HIDDEN_CSS } from '../../shared/properties/motionEditor';
+import { MOTION_EDITOR_CANVAS_MODULE, MOTION_EDITOR_MODULE } from '../../shared/properties/motionEditor';
 
-export const ANIME_EDITOR_MODULE = 'virtual:stacki-anime-editor';
-const RESOLVED_MODULE = `\0${ANIME_EDITOR_MODULE}`;
+export const ANIME_EDITOR_MODULE = MOTION_EDITOR_MODULE;
 
 // An import of the package or one of its parts, static or dynamic, as a quoted specifier.
 const ANIME_IMPORT = /(?:\bfrom|\bimport|\bimport\s*\()\s*(['"])animejs(?:\/[^'"\n]*)?\1/;
@@ -33,16 +32,16 @@ const SAVE_ECHO_MS = 1_500;
 // A script changed by an agent or in the Scripts panel runs again, by loading the page again: the canvas otherwise
 // patches the page's HTML and keeps the animations it has (electron/previewClient/morphClient.ts), so a new one never
 // appeared. What the editor saved is already playing, so its own save reloads nothing.
-//
-// A phone on the local network sees the site as visitors do: the editor could not save from there anyway.
-const EDITOR_MODULE_SOURCE = `import '@animatorkit/editor';
-if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  const style = document.createElement('style');
-  style.textContent = ${JSON.stringify(MOTION_EDITOR_HIDDEN_CSS)};
-  document.head.append(style);
-}
-import.meta.hot?.on(${JSON.stringify(RELOAD_EVENT)}, () => location.reload());
-`;
+const RELOAD_SOURCE = `import.meta.hot?.on(${JSON.stringify(RELOAD_EVENT)}, () => location.reload());\n`;
+
+// Two modules, because the editor takes over playback as soon as it loads, seen or not: an animation it has selected
+// follows its playhead and its loop button, so a looping one stood still in Preview. Every page is served the first,
+// which has no editor; Stacki asks for the second in its place in the canvas frame alone (electron/app/motionEditorFrame.ts).
+// Not a condition in one module: waiting for an import there would run the site's scripts after DOMContentLoaded.
+const MODULE_SOURCES: Readonly<Record<string, string>> = {
+  [`\0${MOTION_EDITOR_MODULE}`]: RELOAD_SOURCE,
+  [`\0${MOTION_EDITOR_CANVAS_MODULE}`]: `import '@animatorkit/editor';\n${RELOAD_SOURCE}`,
+};
 
 interface HotUpdate {
   readonly file: string;
@@ -69,8 +68,8 @@ export function animeEditorPlugin(now: () => number = Date.now): AnimeEditorPlug
     name: 'avb-anime-editor',
     enforce: 'pre',
     apply: 'serve',
-    resolveId: (id) => (id === ANIME_EDITOR_MODULE ? RESOLVED_MODULE : undefined),
-    load: (id) => (id === RESOLVED_MODULE ? EDITOR_MODULE_SOURCE : undefined),
+    resolveId: (id) => (id === ANIME_EDITOR_MODULE ? `\0${id}` : undefined),
+    load: (id) => MODULE_SOURCES[id],
     configureServer(server) {
       server.middlewares.use((request, _response, next) => {
         if (request.url?.split('?')[0] === SAVE_ROUTE) {

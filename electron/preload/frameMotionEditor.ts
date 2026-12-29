@@ -4,13 +4,10 @@
 // follow it, until the next press on the page.
 //
 // Shown in the canvas's interact mode only. Select mode keeps every press from the page (frameInteraction.ts), so the
-// panels could not be used there and would only cover the page; the live preview shows the page as visitors see it.
+// panels could not be used there and would only cover the page.
 import { MOTION_EDITOR_SELECTOR } from '../../shared/properties/motionEditor';
 
 let keysOwner: 'canvas' | 'editor' = 'canvas';
-
-/** Every frame but the canvas: `stacki-preview` is the class markFrameMode gives those. */
-export const MOTION_EDITOR_PREVIEW_CSS = `html.stacki-preview :is(${MOTION_EDITOR_SELECTOR}, ${MOTION_EDITOR_SELECTOR} *) { visibility: hidden !important; }`;
 
 /** Whether a pointer event landed on the editor's panels. */
 export function onMotionEditor(event: Event): boolean {

@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { MOTION_EDITOR_CANVAS_MODULE, MOTION_EDITOR_MODULE } from '#dist/shared/properties/motionEditor.js';
+import { motionEditorAddress } from '#dist/electron/app/motionEditorFrame.js';
 import { ANIME_EDITOR_MODULE, animeEditorPlugin, withAnimeEditor } from '#dist/electron/previewServer/animeEditor.js';
 
 const SCRIPT = "import { animate } from 'animejs';\nanimate('.a', { id: 'A', x: 1 });\n";
@@ -49,7 +51,8 @@ test('the plugin serves the editor module to the page and nothing to the server'
   const plugin = animeEditorPlugin();
   const resolved = plugin.resolveId(ANIME_EDITOR_MODULE);
   assert.ok(resolved !== undefined);
-  assert.match(plugin.load(resolved) ?? '', /^import '@animatorkit\/editor';/);
+  assert.doesNotMatch(plugin.load(resolved) ?? '', /@animatorkit/, 'Preview, a browser tab and a phone play the page without the editor');
+  assert.match(plugin.load(`\0${MOTION_EDITOR_CANVAS_MODULE}`) ?? '', /^import '@animatorkit\/editor';/);
   assert.equal(plugin.resolveId('animejs'), undefined);
   assert.equal(plugin.load('/site/src/a.js'), undefined);
   assert.equal(plugin.transform(SCRIPT, '/site/src/a.js', { ssr: true }), undefined);
@@ -87,4 +90,14 @@ test("a script changed by anything but the editor plays again; the editor's own 
   nowMs += 5_000;
   plugin.handleHotUpdate({ file: motion, server });
   assert.equal(sent.length, 2);
+});
+
+test('only the canvas frame is sent the editor', () => {
+  const asked = `http://127.0.0.1:4321/@id/__x00__${MOTION_EDITOR_MODULE}`;
+  const canvas = `http://127.0.0.1:4321/@id/__x00__${MOTION_EDITOR_CANVAS_MODULE}`;
+  assert.equal(motionEditorAddress(asked, 'http://127.0.0.1:4321/about#avb-design'), canvas);
+  assert.equal(motionEditorAddress(asked, 'http://127.0.0.1:4321/about'), undefined);
+  assert.equal(motionEditorAddress(asked, undefined), undefined);
+  assert.equal(motionEditorAddress(canvas, 'http://127.0.0.1:4321/#avb-design'), undefined, 'the redirect is not redirected again');
+  assert.equal(motionEditorAddress(asked.replace('127.0.0.1', 'example.com'), 'http://127.0.0.1:4321/#avb-design'), undefined);
 });

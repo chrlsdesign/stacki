@@ -124,6 +124,7 @@ import { registerGitHandlers } from './handlers/gitHandlers';
 import { registerPageHandlers } from './handlers/pageHandlers';
 import { registerDesignModeHandlers } from './handlers/designMode/designModeHandlers'; // Design mode (experimental): docs/design-mode/REMOVE.md
 import { designFenceState } from './lib/designMode/designFence'; // Design mode (experimental): docs/design-mode/REMOVE.md
+import { serveMotionEditor } from './app/motionEditorFrame';
 import { allowLoopbackFraming } from './app/previewFraming';
 import { registerPageTemplateHandlers } from './handlers/pageTemplateHandlers';
 import { registerPreviewHandlers } from './handlers/previewHandlers';
@@ -873,6 +874,7 @@ app.whenReady().then(
     guardPermissions();
     // The canvas frames the project's own dev server; a site's own no-framing rule must not blank it (previewFraming.ts).
     allowLoopbackFraming(session.defaultSession);
+    serveMotionEditor(session.defaultSession);
     // The boot path before the window: the snapshot the first render is seeded with, and, for a project the window
     // will open, its dev server, started now so the canvas is not waiting for the renderer to ask (docs/startup.md).
     bootStore = createBootStore(app.getPath('userData'), { now: Date.now, setTimer: setTimeout, clearTimer: (timer) => clearTimeout(timer) }, (projectPath) =>
