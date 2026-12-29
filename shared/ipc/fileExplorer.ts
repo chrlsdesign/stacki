@@ -688,9 +688,11 @@ export interface FindAnswer {
   readonly matches: readonly FindMatch[];
 }
 
-/** The scripts a page uses, itself or through its layout and components: the page's main script first. */
+/** The scripts a page uses, itself or through its layout and components: the ones that run in the browser first. */
 export interface PageScripts {
   readonly paths: readonly ExplorerPath[];
+  /** The first of them that runs in the browser; absent when the page loads no script file there. */
+  readonly main?: ExplorerPath;
 }
 
 export interface FileExplorerResults {
@@ -738,7 +740,8 @@ export function parseFindAnswer(input: unknown): FindAnswer {
 }
 
 export function parsePageScripts(input: unknown): PageScripts {
-  return { paths: list(parseExplorerPath)(record(input)['paths']) };
+  const { paths, main } = record(input);
+  return { paths: list(parseExplorerPath)(paths), ...(main === undefined ? {} : { main: parseExplorerPath(main) }) };
 }
 
 /** The `files:changed` event: the folders whose entries changed, project-relative. */

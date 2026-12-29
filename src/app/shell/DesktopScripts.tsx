@@ -5,9 +5,9 @@
 // the canvas (FileEditorPlace.tsx), so the page stays in view beside the code. Whatever the editor held before is
 // settled first: unsaved text is never dropped without asking.
 import { useCallback, type RefCallback } from 'react';
-import type { ExplorerPath } from '../../../shared/ipc/fileExplorer';
+import type { ExplorerPath, PageScripts } from '../../../shared/ipc/fileExplorer';
 import { findFiles, readPageScripts } from '../../features/files/filesBridge';
-import { openInEditor } from '../../features/files/fileEditorControl';
+import { closeEditor, openInEditor } from '../../features/files/fileEditorControl';
 import { setFileEditorSlot } from '../../features/files/FileEditorPlace';
 import { useFilesView } from '../../features/files/filesState';
 import ScriptsPanel from '../../features/scripts/ScriptsPanel';
@@ -27,6 +27,7 @@ export function ScriptsTab({ app }: { readonly app: ShellView }) {
   const readScripts = useCallback(() => findScripts(projectPath), [projectPath]);
   const readUsed = useCallback(() => usedBy(projectPath, page), [projectPath, page]);
   const open = useCallback((path: ExplorerPath) => void openInEditor(projectPath, path), [projectPath]);
+  const close = useCallback(() => void closeEditor(projectPath), [projectPath]);
   return (
     <ScriptsPanel
       projectPath={projectPath}
@@ -36,21 +37,22 @@ export function ScriptsTab({ app }: { readonly app: ShellView }) {
       openPath={editor?.path}
       unsaved={editor?.dirty === true}
       onPick={open}
+      onClose={close}
       editorRef={placeEditor}
     />
   );
 }
 
-async function usedBy(projectPath: string, page: ExplorerPath | undefined): Promise<readonly ExplorerPath[] | undefined> {
+async function usedBy(projectPath: string, page: ExplorerPath | undefined): Promise<PageScripts | undefined> {
   if (page === undefined) {
-    return [];
+    return { paths: [] };
   }
   const answer = await readPageScripts(projectPath, page);
-  return answer.ok ? answer.value.paths : undefined;
+  return answer.ok ? answer.value : undefined;
 }
 
-async function findScripts(projectPath: string): Promise<readonly ExplorerPath[] | undefined> {
+async function findScripts(projectPath: string): Promise<PageScripts | undefined> {
   const answers = await Promise.all(SCRIPT_QUERIES.map((query) => findFiles(projectPath, query)));
   const matches = answers.flatMap((answer) => (answer.ok ? answer.value.matches : []));
-  return answers.every((answer) => answer.ok) ? scriptPathsOf(matches) : undefined;
+  return answers.every((answer) => answer.ok) ? { paths: scriptPathsOf(matches) } : undefined;
 }

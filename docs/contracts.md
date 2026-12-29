@@ -4352,10 +4352,11 @@ open file changes and on window return; a held list stays on screen meanwhile.
 
 - **The page's own scripts.** `files:pageScripts` (`electron/properties/pageScripts.ts`) answers the scripts a page uses:
   what its `<script>` tags load, what its frontmatter imports, and the same through every layout and component it is
-  built from. Scripts that run in the browser come first and the page's own before its components', so the first is its
-  main script. The files are read, never run: a path put together at run time and `import.meta.glob` are not seen. The
+  built from. Scripts that run in the browser come first and the page's own before its components'. `main` is the first that
+  runs in the browser, and is absent for a page that only imports files to build itself. The files are read, never run: a path put together at run time and `import.meta.glob` are not seen. The
   menu lists them on top as "Currently used by page", and again under their folders. With no script open, or when the
-  page changes under one the panel opened itself, the panel opens the main one; a script the person picked stays, and
+  page changes under one the panel opened itself, the panel opens the main one, or shows none when the page
+  has none; a script the person picked stays, and
   unsaved text is never put away for it.
 - **One editor.** The code is the Files panel's own editor, moved into this panel while it is open
   (`features/files/FileEditorPlace.tsx`), so a file has one writer, one draft and one undo history whichever panel shows

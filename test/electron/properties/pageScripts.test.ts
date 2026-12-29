@@ -42,6 +42,7 @@ const FILES: Readonly<Record<string, string>> = {
   'src/client/unused.js': '',
   'public/js/menu.js': '',
   'src/pages/note.md': '---\ntitle: Note\nlayout: ../layouts/Base.astro\n---\nText',
+  'src/pages/helpers.astro': "---\nimport { slots } from '../utils/slots';\n---\n<script>import type { Slot } from '../utils/slots';\nconsole.log(1)</script>",
   'src/pages/plain.astro': '<h1>Hello</h1><script>console.log(1)</script>',
 };
 for (const [file, text] of Object.entries(FILES)) {
@@ -53,8 +54,11 @@ const read = (file: string): string | undefined => {
   return fs.existsSync(absolute) && fs.statSync(absolute).isFile() ? fs.readFileSync(absolute, 'utf8') : undefined;
 };
 
+const usedBy = async (page: string): Promise<readonly string[]> => (await pageScripts(root, page, read)).paths;
+const mainOf = async (page: string): Promise<string | undefined> => (await pageScripts(root, page, read)).main;
+
 test('the page’s own script comes first with what it loads, then its layout’s and components’, then what only the build uses', async () => {
-  assert.deepEqual(await pageScripts(root, 'src/pages/index.astro', read), [
+  assert.deepEqual(await usedBy('src/pages/index.astro'), [
     'src/client/motion.js',
     'src/client/later.ts',
     'src/utils/helper.ts',
@@ -65,10 +69,18 @@ test('the page’s own script comes first with what it loads, then its layout’
 });
 
 test('a Markdown page uses its layout’s scripts', async () => {
-  assert.deepEqual(await pageScripts(root, 'src/pages/note.md', read), ['public/js/menu.js', 'src/client/site.ts']);
+  assert.deepEqual(await usedBy('src/pages/note.md'), ['public/js/menu.js', 'src/client/site.ts']);
 });
 
 test('a page whose script is written inside it, and a page that is gone, use no script files', async () => {
-  assert.deepEqual(await pageScripts(root, 'src/pages/plain.astro', read), []);
-  assert.deepEqual(await pageScripts(root, 'src/pages/gone.astro', read), []);
+  assert.deepEqual(await usedBy('src/pages/plain.astro'), []);
+  assert.deepEqual(await usedBy('src/pages/gone.astro'), []);
+});
+
+test('the main script is the first that runs in the browser; types and what only the build uses never are', async () => {
+  assert.equal(await mainOf('src/pages/index.astro'), 'src/client/motion.js');
+  assert.equal(await mainOf('src/pages/note.md'), 'public/js/menu.js', 'the layout’s, when the page has none itself');
+  assert.equal(await mainOf('src/pages/plain.astro'), undefined);
+  assert.equal(await mainOf('src/pages/helpers.astro'), undefined);
+  assert.deepEqual(await usedBy('src/pages/helpers.astro'), ['src/utils/slots.ts', 'src/utils/helper.ts'], 'still listed as used');
 });

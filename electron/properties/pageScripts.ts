@@ -25,10 +25,15 @@ interface Use {
 
 /**
  * The scripts `page` uses, project-relative, each once. The ones that run in the browser come first, and in each part the
- * page's own come before its components', so the first is the page's main script. `readText` answers a project file's
- * text, or undefined for one that is not there or not to be read.
+ * page's own come before its components'. The page's main script is the first that runs in the browser; a page that only
+ * imports files to build itself (types, data, helpers) has none. `readText` answers a project file's text, or undefined
+ * for one that is not there or not to be read.
  */
-export async function pageScripts(projectPath: string, page: string, readText: (file: string) => string | undefined): Promise<readonly string[]> {
+export async function pageScripts(
+  projectPath: string,
+  page: string,
+  readText: (file: string) => string | undefined,
+): Promise<{ readonly paths: readonly string[]; readonly main: string | undefined }> {
   // Walked in insertion order while it grows; each file enters at most once per side, so the walk ends with the project.
   const queue = new Map<string, { readonly file: string; readonly side: Side }>([[`build:${page}`, { file: page, side: 'build' }]]);
   const found: Record<Side, string[]> = { browser: [], build: [] };
@@ -53,7 +58,7 @@ export async function pageScripts(projectPath: string, page: string, readText: (
       }
     }
   }
-  return [...new Set([...found.browser, ...found.build])];
+  return { paths: [...new Set([...found.browser, ...found.build])], main: found.browser[0] };
 }
 
 function usesOf(file: string, text: string, side: Side): readonly Use[] {
@@ -70,9 +75,18 @@ function usesOf(file: string, text: string, side: Side): readonly Use[] {
   return MARKDOWN_FILE.test(file) ? markdownUses(text) : [];
 }
 
-// TypeScript's own reader of a file's imports, which skips comments and strings.
+const TYPES_ONLY = /\b(?:import|export)\s+type\s+(?!from\b)[^'"`;]*$/;
+
+// TypeScript's own reader of a file's imports, which skips comments and strings. An `import type` is gone before the
+// browser runs anything, so its file is only ever part of the build.
 function imports(text: string, side: Side): readonly Use[] {
-  return ts.preProcessFile(text, true, true).importedFiles.map((each) => ({ specifier: each.fileName, side }));
+  let start = 0;
+  return ts.preProcessFile(text, true, true).importedFiles.map((each) => {
+    // Only the text since the import before, so a long file is read once.
+    const statement = text.slice(start, each.pos);
+    start = each.end;
+    return { specifier: each.fileName, side: TYPES_ONLY.test(statement) ? 'build' : side };
+  });
 }
 
 function scriptTags(markup: string, side: Side): readonly Use[] {

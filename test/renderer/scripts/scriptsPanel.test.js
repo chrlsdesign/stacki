@@ -68,7 +68,12 @@ async function mount(context, { project, readScripts, uses = {} }) {
   const picked = [];
   const readers = new Map();
   // One reader a page, as the app keeps one, so a render on its own reads nothing again.
-  const readerOf = (page) => readers.get(page) ?? readers.set(page, async () => uses[page] ?? []).get(page);
+  const readerOf = (page) => readers.get(page) ?? readers.set(page, async () => uses[page] ?? { paths: [] }).get(page);
+  const readProject = async () => {
+    const paths = await readScripts();
+    return paths === undefined ? undefined : { paths };
+  };
+  const onClose = () => picked.push('closed');
   const onPick = (picking) => picked.push(picking);
   const render = ({ open, openPath, page = 'src/pages/index.astro', unsaved = false }) =>
     act(async () => {
@@ -81,12 +86,13 @@ async function mount(context, { project, readScripts, uses = {} }) {
             ? create(modules.ScriptsPanel, {
                 key: 'panel',
                 projectPath: project,
-                readScripts,
+                readScripts: readProject,
                 openPath,
                 page,
                 readPageScripts: readerOf(page),
                 unsaved,
                 onPick,
+                onClose,
                 editorRef: placeEditor,
               })
             : undefined,
@@ -155,13 +161,19 @@ test('a project without scripts says so, and one that cannot be read offers to t
 
 const HOME = 'src/pages/index.astro';
 const ABOUT = 'src/pages/about.astro';
+// Imports a helper to build itself, and loads no script file in the browser.
+const HELPERS = 'src/pages/helpers.astro';
 const MOTION = 'src/scripts/motion.js';
 const SLOTS = 'src/utils/slots.ts';
 const ABOUT_SCRIPT = 'src/scripts/about.js';
 const site = (project) => ({
   project,
   readScripts: async () => [MOTION, ABOUT_SCRIPT, SLOTS],
-  uses: { [HOME]: [MOTION, SLOTS], [ABOUT]: [ABOUT_SCRIPT, SLOTS] },
+  uses: {
+    [HOME]: { paths: [MOTION, SLOTS], main: MOTION },
+    [ABOUT]: { paths: [ABOUT_SCRIPT, SLOTS], main: ABOUT_SCRIPT },
+    [HELPERS]: { paths: [SLOTS] },
+  },
 });
 
 test('the panel opens the page’s main script by itself, and lists the page’s scripts first, the open one marked', async (context) => {
@@ -207,4 +219,27 @@ test('unsaved text is never put away for the page’s script', async (context) =
   assert.equal(host.querySelector('.ui-empty-state-title').textContent, 'Choose a script above to edit it here');
   await render({ open: true, page: HOME, openPath: 'README.md', unsaved: false });
   assert.deepEqual(picked, [MOTION], 'a file with nothing to lose gives way');
+});
+
+test('a page that loads no script file in the browser starts empty, its helpers still listed', async (context) => {
+  const { host, picked, render } = await mount(context, site('/helpers'));
+  await render({ open: true, page: HELPERS });
+  assert.deepEqual(picked, []);
+  assert.equal(host.querySelector('.ui-empty-state-title').textContent, 'Choose a script above to edit it here');
+  await press(host.querySelector('.dd-trigger'));
+  assert.equal(document.querySelector('.scripts-menu .dd-option').textContent, 'utils/slots.ts', 'under "Currently used by page"');
+});
+
+test('going to a page without a script closes the one the panel opened, never one the person picked', async (context) => {
+  const { host, picked, render } = await mount(context, site('/leave'));
+  await render({ open: true, page: HOME });
+  await render({ open: true, page: HOME, openPath: MOTION });
+  await render({ open: true, page: HELPERS, openPath: MOTION });
+  assert.deepEqual(picked, [MOTION, 'closed']);
+  await render({ open: true, page: HELPERS });
+  await press(host.querySelector('.dd-trigger'));
+  await press([...document.querySelectorAll('.scripts-menu .dd-option')].find((option) => option.textContent === 'motion.js'));
+  await render({ open: true, page: HELPERS, openPath: MOTION });
+  await render({ open: true, page: 'src/pages/none.astro', openPath: MOTION });
+  assert.deepEqual(picked, [MOTION, 'closed', MOTION], 'their own pick stays');
 });
