@@ -26,12 +26,14 @@ export interface ScriptsPanelProps {
   /** Whether that file has unsaved text. */
   readonly unsaved: boolean;
   readonly onPick: (path: ExplorerPath) => void;
+  /** Closes the script on show, which has nothing unsaved. */
+  readonly onClose: () => void;
   /** The place the editor is drawn in while a script is open. */
   readonly editorRef: RefCallback<HTMLElement>;
 }
 
 export default function ScriptsPanel(props: ScriptsPanelProps) {
-  const { projectPath, readScripts, page, readPageScripts, openPath, unsaved, onPick, editorRef } = props;
+  const { projectPath, readScripts, page, readPageScripts, openPath, unsaved, onPick, onClose, editorRef } = props;
   const translate = useTranslate();
   const list = useScriptsList(projectPath);
   const pageKey = pageListKey(projectPath, page);
@@ -50,12 +52,15 @@ export default function ScriptsPanel(props: ScriptsPanelProps) {
   const shown = openPath !== undefined && isScriptPath(openPath) ? openPath : undefined;
   const used = useMemo(() => (pageList.kind === 'ready' ? pageList.paths.filter(isScriptPath) : []), [pageList]);
   useEffect(() => {
-    const main = scriptToFollow({ projectPath, used, shown, unsaved });
-    if (main !== undefined) {
-      noteFollowed(projectPath, main);
-      onPick(main);
+    const follow = scriptToFollow({ projectPath, page: pageList, shown, unsaved });
+    if (follow.kind === 'open') {
+      noteFollowed(projectPath, follow.path);
+      onPick(follow.path);
+    } else if (follow.kind === 'close') {
+      noteFollowed(projectPath, undefined);
+      onClose();
     }
-  }, [projectPath, used, shown, unsaved, onPick]);
+  }, [projectPath, pageList, shown, unsaved, onPick, onClose]);
   const root = translate('workspace.scripts.root');
   const usedByPage = translate('workspace.scripts.usedByPage');
   const editing = translate('workspace.scripts.editing');
@@ -122,8 +127,9 @@ export default function ScriptsPanel(props: ScriptsPanelProps) {
         <EmptyState icon={<BracesIcon size={20} />} title={translate('workspace.scripts.empty')} description={translate('workspace.scripts.emptyHint')} />
       ) : pageList.kind === 'ready' && used.length === 0 ? (
         <EmptyState icon={<BracesIcon size={20} />} title={translate('workspace.scripts.pageNone')} description={translate('workspace.scripts.hint')} />
-      ) : pageList.kind === 'failed' || props.unsaved ? (
-        // Nothing opens by itself here: the page's scripts are not known, or a file with unsaved text is open elsewhere.
+      ) : pageList.kind === 'failed' || unsaved || (pageList.kind === 'ready' && pageList.main === undefined) ? (
+        // Nothing opens by itself here: the page's scripts are not known, none of them runs in the browser, or a file with
+        // unsaved text is open elsewhere.
         <EmptyState icon={<BracesIcon size={20} />} title={translate('workspace.scripts.hint')} />
       ) : // The page's main script is about to open, so nothing is said for the moment it takes.
       undefined}

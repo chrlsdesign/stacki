@@ -2,12 +2,13 @@
 // (AppShell.tsx, LeftPanel): the panel opens on the lists it showed last and reads them again behind it.
 import { useSyncExternalStore } from 'react';
 import { assert } from '../../../shared/core/assert';
-import type { ExplorerPath } from '../../../shared/ipc/fileExplorer';
+import type { ExplorerPath, PageScripts } from '../../../shared/ipc/fileExplorer';
 
-export type ScriptsList = { readonly kind: 'loading' } | { readonly kind: 'failed' } | { readonly kind: 'ready'; readonly paths: readonly ExplorerPath[] };
+/** A project's own list has no main script: only a page has one. */
+export type ScriptsList = { readonly kind: 'loading' } | { readonly kind: 'failed' } | ({ readonly kind: 'ready' } & PageScripts);
 
 /** Finds the scripts of a project or a page, or undefined when they could not be read. */
-export type ScriptsReader = () => Promise<readonly ExplorerPath[] | undefined>;
+export type ScriptsReader = () => Promise<PageScripts | undefined>;
 
 // Lists held, a project's and its pages' alike; the one that changed longest ago goes first, and is only read again.
 const LISTS_MAX = 64;
@@ -40,21 +41,21 @@ export async function refreshScripts(key: string, read: ScriptsReader): Promise<
   assert(key.length > 0, 'refreshScripts: a list is named');
   const serial = (reads.get(key) ?? 0) + 1;
   reads.set(key, serial);
-  const paths = await read().catch(() => undefined);
+  const found = await read().catch(() => undefined);
   if (reads.get(key) !== serial) {
     return;
   }
   const held = lists.get(key);
-  if (paths === undefined) {
+  if (found === undefined) {
     if (held?.kind !== 'ready') {
       store(key, { kind: 'failed' });
     }
     return;
   }
-  if (held?.kind === 'ready' && samePaths(held.paths, paths)) {
+  if (held?.kind === 'ready' && held.main === found.main && samePaths(held.paths, found.paths)) {
     return; // Nothing new, so nothing is drawn again.
   }
-  store(key, { kind: 'ready', paths });
+  store(key, { kind: 'ready', ...found });
 }
 
 function store(key: string, list: ScriptsList): void {
@@ -73,29 +74,38 @@ function samePaths(left: readonly ExplorerPath[], right: readonly ExplorerPath[]
   return left.length === right.length && left.every((path, index) => path === right[index]);
 }
 
+/** What the panel does by itself with the script on show. */
+export type ScriptsFollow = { readonly kind: 'keep' } | { readonly kind: 'open'; readonly path: ExplorerPath } | { readonly kind: 'close' };
+
+const KEEP: ScriptsFollow = { kind: 'keep' };
+
 /**
- * The script to open without being asked, so the panel is not empty: the page's main one. It gives way to anything the
- * person did. A script they picked stays when the page changes, one the new page uses too stays, and a file with
- * unsaved text is never put away for it.
+ * What to show without being asked: the page's main script, or nothing for a page that has none. It gives way to
+ * anything the person did. A script they picked stays when the page changes, one the new page uses too stays, and a file
+ * with unsaved text is never put away for it.
  */
 export function scriptToFollow(input: {
   readonly projectPath: string;
-  /** The page's scripts, the main one first. */
-  readonly used: readonly ExplorerPath[];
+  /** The page's scripts, as last read. */
+  readonly page: ScriptsList;
   /** The script on show, if any. */
   readonly shown: ExplorerPath | undefined;
   /** Whether the open file, a script or not, has unsaved text. */
   readonly unsaved: boolean;
-}): ExplorerPath | undefined {
-  const { projectPath, used, shown, unsaved } = input;
-  const [main] = used;
-  if (main === undefined || unsaved) {
-    return undefined;
+}): ScriptsFollow {
+  const { projectPath, page, shown, unsaved } = input;
+  if (page.kind !== 'ready' || unsaved) {
+    return KEEP;
   }
-  if (shown === undefined) {
-    return main;
+  if (shown !== undefined) {
+    if (shown !== followed.get(projectPath) || page.paths.includes(shown)) {
+      return KEEP;
+    }
   }
-  return shown === followed.get(projectPath) && !used.includes(shown) ? main : undefined;
+  if (page.main !== undefined) {
+    return { kind: 'open', path: page.main };
+  }
+  return shown === undefined ? KEEP : { kind: 'close' };
 }
 
 /** Records who chose the script on show: `script` was opened by the panel itself, or, undefined, the person picked one. */

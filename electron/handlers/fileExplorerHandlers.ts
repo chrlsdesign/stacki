@@ -133,7 +133,8 @@ export function registerFileExplorerHandlers(
       const content = readExplorerFile(root.value, parseExplorerPath(file));
       return content.ok && content.value.kind === 'text' ? content.value.text : undefined;
     };
-    return ok({ paths: (await pageScripts(lexical, page, read)).map(parseExplorerPath) });
+    const { paths, main } = await pageScripts(lexical, page, read);
+    return ok({ paths: paths.map(parseExplorerPath), ...(main === undefined ? {} : { main: parseExplorerPath(main) }) });
   });
   ipcMain.handle('files:watch', (_event, { projectPath, directories }) => {
     const root = explorerRoot(projectPath, openProject());
