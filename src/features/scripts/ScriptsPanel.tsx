@@ -78,7 +78,7 @@ export default function ScriptsPanel(props: ScriptsPanelProps) {
         group,
         keywords: path,
         icon,
-        ...(path === shown ? { rowView: <OpenScriptRow icon={icon} label={label} note={editing} /> } : {}),
+        ...(path === shown ? { rowView: <OpenScriptRow icon={icon} label={label} mark={editing} /> } : {}),
       };
     };
     return [
@@ -138,14 +138,14 @@ export default function ScriptsPanel(props: ScriptsPanelProps) {
 }
 
 // The script on show, told apart in the menu by an eye and a word at the end of its row.
-function OpenScriptRow(props: { readonly icon: ReactNode; readonly label: string; readonly note: string }) {
+function OpenScriptRow(props: { readonly icon: ReactNode; readonly label: string; readonly mark: string }) {
   return (
     <span className="scripts-open-row">
       <span className="dd-icon">{props.icon}</span>
       <span className="scripts-open-name">{props.label}</span>
-      <span className="scripts-open-note">
+      <span className="scripts-open-mark">
         <PreviewIcon size={12} />
-        {props.note}
+        {props.mark}
       </span>
     </span>
   );

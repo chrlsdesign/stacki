@@ -41,7 +41,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.scripts-open-note {
+.scripts-open-mark {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -51,7 +51,7 @@
   color: var(--accent);
   font-size: 11px;
 }
-.scripts-menu .dd-option.highlight .scripts-open-note {
+.scripts-menu .dd-option.highlight .scripts-open-mark {
   color: white;
 }
 /* The Files editor covers whatever it is placed in (styles.css, .cms-view), so its place is the box it is held to. */

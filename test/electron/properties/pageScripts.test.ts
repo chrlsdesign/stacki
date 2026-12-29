@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pageScripts } from '#dist/electron/properties/pageScripts.js';
 
-const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-scripts-')));
+const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-scripts-')));
 after(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const FILES: Readonly<Record<string, string>> = {
