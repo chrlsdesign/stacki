@@ -4347,3 +4347,21 @@ in the config's own form, or return the lines to add to a config written as code
 renderer. The per-project choice is the metadata kind `formatting` (`.stacki/formatting.json`).
 `project:createAstro` and `project:createStarter` take an optional `formatter` (`CreateFormatter`, default
 `prettier`).
+
+## Element animations (`shared/properties/animations/animationsContract.ts`)
+
+The Settings panel's Animations section (`src/features/animations`) adds an Anime.js animation to the selected element.
+
+- **In the page:** a `data-animate="<name>"` attribute on the element, and one `<script>` that imports the file's animation
+  script. Both are one page edit, so one undo takes them back. A component whose props take HTML attributes
+  (`ScanComponent.extendsTag`) carries the attribute itself, so one use of it is animated; any other is opened first.
+- **In the script:** `src/scripts/animations/<path of the page or component>.js`, one top-level statement for each animation.
+  It is a script file because the Anime.js editor cannot save code inside an `.astro` file. Ids are unique across
+  `src/scripts`, because the editor refuses to save an id it finds twice.
+- **Channels:** `animations:list`, `animations:add`, `animations:remove`, `animations:restore`. Each takes a script path that
+  `parseAnimationScriptPath` holds inside the animations folder, and answers with a value or one of `ANIMATION_PROBLEMS`.
+  `animations:remove` answers with the code it took out, and `animations:restore` puts that code back for undo.
+- An undone addition leaves its code in the script, where it finds no element. Its name is not given out again.
+- An element named inside a component after its `{...rest}` keeps that name, so a use of the component that was animated on
+  a page plays the component's own animation instead.
+- **Studio** has neither the section nor the channels; the contract file reaches it because the shared IPC types name it.

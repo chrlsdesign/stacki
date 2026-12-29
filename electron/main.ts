@@ -90,6 +90,7 @@ import { registerSecretsHandlers } from './handlers/secretsHandlers';
 import { registerRestSourceHandlers } from './handlers/restSourceHandlers';
 import { registerMcpHandlers } from './handlers/mcpHandlers';
 import { registerSeoHandlers } from './handlers/seoHandlers';
+import { registerAnimationHandlers } from './handlers/animationHandlers';
 import { registerFontHandlers } from './handlers/fontHandlers';
 import { desktopFontServices } from './project/fonts/fontDesktop';
 import { registerRedirectsHandlers } from './handlers/redirectsHandlers';
@@ -1572,6 +1573,7 @@ registerRestSourceHandlers(host, (projectPath) => {
 });
 registerMcpHandlers(host);
 registerSeoHandlers(host, { devServer: () => devServers.current() });
+registerAnimationHandlers(host);
 registerFontHandlers(host, desktopFontServices(utilityProcess, app.getPath('userData')));
 registerRedirectsHandlers(host);
 registerConfigOptionsHandlers(host);

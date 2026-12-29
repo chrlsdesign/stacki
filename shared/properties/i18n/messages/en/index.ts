@@ -3,6 +3,7 @@
 // (docs/i18n.md). The parity test fails if a namespace file is missing from an index.
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 import { messages as ai } from './ai';
+import { messages as animations } from './animations';
 import { messages as apps } from './apps';
 import { messages as assets } from './assets';
 import { messages as audits } from './audits';
@@ -74,6 +75,7 @@ import { messages as workspace } from './workspace';
 
 export const messages = {
   ...ai,
+  ...animations,
   ...apps,
   ...assets,
   ...audits,

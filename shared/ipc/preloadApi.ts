@@ -157,6 +157,10 @@ interface InvokeChannels {
   readonly previewPropertyRemoval: 'component:previewPropertyRemoval';
   readonly componentUsage: 'component:usage';
   readonly componentClassUsage: 'component:classUsage';
+  readonly listAnimations: 'animations:list';
+  readonly addAnimation: 'animations:add';
+  readonly removeAnimation: 'animations:remove';
+  readonly restoreAnimation: 'animations:restore';
   readonly recordStyleMove: 'styleMove:record';
   readonly clearStyleMove: 'styleMove:clear';
   readonly pendingStyleMove: 'styleMove:pending';

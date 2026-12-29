@@ -679,6 +679,14 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'page:planAdapter': { projectPath: '/site', page: 'about.astro', adapter: undefined },
   'page:addAdapter': { projectPath: '/site', page: 'blog/[slug].astro', adapter: 'netlify' },
   'component:previewPropertyRemoval': { projectPath: '/site', file: '/site/src/components/Button.astro', name: 'direction' },
+  'animations:list': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js' },
+  'animations:add': {
+    projectPath: '/site',
+    script: 'src/scripts/animations/pages/index.js',
+    draft: { target: 'home-h1', trigger: 'load', effect: 'slide-up' },
+  },
+  'animations:remove': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up' },
+  'animations:restore': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', code: 'animate();' },
   'component:classUsage': { projectPath: '/site', pagePath: '/site/src/pages/index.astro', classes: ['card', 'card_title'] },
   'styleMove:record': {
     projectPath: '/site',

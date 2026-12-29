@@ -1,0 +1,19 @@
+/* The Animations section of the Settings panel: rows and label are the Attributes section's own. */
+.animations-section {
+  margin-top: 12px;
+}
+.animations-section .attrs-label-row > button {
+  margin-inline-start: auto;
+}
+.animation-row {
+  cursor: default;
+}
+.animation-row .row-action:focus-visible {
+  opacity: 1;
+}
+.animations-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}

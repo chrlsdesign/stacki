@@ -1,0 +1,45 @@
+// Goal: the Animations section offers an animation only where one can work, and finds the names and the script a page
+// already has. Method: small page trees through the module's own functions.
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const loadRenderer = require('../../helpers/rendererModule.js');
+
+const { animationNoun, animationPlace, animationSubject, animationTargets } = loadRenderer('src/features/animations/animationPage.ts');
+// The folder above, spelled apart: a site's own relative import is not a path into this repository.
+const UP = '..';
+const PAGE = 'src/pages/index.astro';
+const SCRIPT = 'src/scripts/animations/pages/index.js';
+const element = (id, name, props = {}, children = []) => ({ id, kind: 'element', name, props, children });
+const named = (value) => ({ 'data-animate': { type: 'string', value } });
+const script = (inner) => ({ id: 's', kind: 'raw', name: 'script', props: {}, inner });
+
+test('an element can be animated; the page itself, code and other files cannot', () => {
+  const heading = element('h', 'h1');
+  assert.deepEqual(animationSubject(heading, [heading], PAGE), { kind: 'element', nodeId: 'h', target: undefined, script: SCRIPT });
+  assert.equal(animationSubject(element('h', 'h1', named('home-heading')), [], PAGE).target, 'home-heading');
+  assert.equal(animationSubject(element('b', 'body'), [], PAGE).kind, 'none');
+  assert.equal(animationSubject(element('h', 'h1', { 'data-animate': { type: 'expression', value: 'name' } }), [], PAGE).kind, 'none');
+  assert.equal(animationSubject(element('h', 'h1', named('not "plain"')), [], PAGE).kind, 'none');
+  assert.equal(animationSubject(heading, [heading], 'src/content/post.md').kind, 'none');
+  assert.equal(animationSubject(undefined, [], PAGE).kind, 'none');
+});
+
+test('a component is animated where it is used when it takes HTML attributes, and opened when it does not', () => {
+  const hero = { id: 'c', kind: 'component', name: 'Hero', props: {} };
+  assert.equal(animationSubject(hero, [], PAGE, {}).kind, 'component');
+  assert.equal(animationSubject(hero, [], PAGE).kind, 'component');
+  assert.equal(animationSubject(hero, [], PAGE, { extendsTag: 'div' }).kind, 'element');
+  assert.equal(animationSubject({ ...hero, name: 'Fragment' }, [], PAGE, { extendsTag: 'div' }).kind, 'none');
+});
+
+test('the script the page already loads is used, wherever its tag is', () => {
+  const moved = [element('m', 'main', {}, [script(`\n  import '${UP}/scripts/animations/old.js';\n`)])];
+  assert.deepEqual(animationPlace(moved, PAGE), { script: 'src/scripts/animations/old.js', tag: 'present' });
+  assert.deepEqual(animationPlace([script('run();')], PAGE), { script: SCRIPT, tag: 'missing' });
+});
+
+test('names are collected from the whole tree', () => {
+  const tree = [element('m', 'main', named('a'), [element('d', 'div', {}, [element('p', 'p', named('b'))])])];
+  assert.deepEqual([...animationTargets(tree)].sort(), ['a', 'b']);
+  assert.deepEqual(['h3', 'p', 'a', 'section', 'Img'].map(animationNoun), ['heading', 'text', 'link', 'section', 'image']);
+});

@@ -95,6 +95,8 @@ import {
   isComponentCanvasPage,
   useComponentCanvas,
 } from '../../features/preview/componentCanvas/componentCanvasSession';
+import { ElementPanelEndContext } from '../../features/props/elementPanelEnd';
+import { animationsSection } from './desktopAnimations';
 import { PropFieldExtrasContext } from '../../features/props/propFieldExtras';
 import { useCanvasInstanceSettings, type CanvasInstanceSettings } from './canvasFrameSettings';
 import { desktopGuideSubject } from '../../features/preview/guideSettings';
@@ -679,7 +681,9 @@ export function RightPanel({ app }: { readonly app: ShellView }) {
           <PropFieldExtrasContext.Provider value={canvasInstance === undefined ? dynamic?.extras : canvasInstance.extras}>
             <RenderProbe name="SettingsPanel">
               <PanelBoundary name="The Settings panel" label={translate('shell.rightTabs.settingsPanel')} resetKey={app.selectedId}>
-                <MemoPropsPanel {...settingsOf(settingsApp, translate, canvasInstance, dynamic)} />
+                <ElementPanelEndContext.Provider value={canvasInstance === undefined && dynamic === undefined ? animationsSection(settingsApp) : undefined}>
+                  <MemoPropsPanel {...settingsOf(settingsApp, translate, canvasInstance, dynamic)} />
+                </ElementPanelEndContext.Provider>
               </PanelBoundary>
             </RenderProbe>
           </PropFieldExtrasContext.Provider>

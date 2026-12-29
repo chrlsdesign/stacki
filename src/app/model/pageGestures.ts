@@ -433,7 +433,7 @@ export function astroAssetGesture(
   }
 }
 
-function scriptNode(id: NodeId): EditorNode {
+export function scriptNode(id: NodeId): EditorNode {
   return { id, kind: 'raw', name: 'script', props: {}, inner: '' };
 }
 

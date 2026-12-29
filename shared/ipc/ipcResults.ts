@@ -15,6 +15,7 @@ import type { MessageRef } from '../core/i18n/messageReference';
 import type { BreakpointSyncApplied, BreakpointSyncScan, BreakpointUsage } from '../properties/breakpointSyncPlan';
 import type { MicrophoneReport } from '../properties/microphone';
 import type { DictationStatus, DownloadOutcome } from '../properties/voice/dictationModel';
+import type { AnimationEntry, AnimationResult } from '../properties/animations/animationsContract';
 import type { ClassUsageReply } from '../properties/classUsage';
 import type { PendingStyleMove, StyleMoveResolution } from '../properties/styleMoveJournal';
 import type { AiResults } from './aiChat';
@@ -334,6 +335,10 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
     readonly outcome: 'deleted' | 'edited' | 'missing';
   };
   readonly 'component:classUsage': ClassUsageReply;
+  readonly 'animations:list': AnimationResult<readonly AnimationEntry[]>;
+  readonly 'animations:add': AnimationResult<{ readonly id: string }>;
+  readonly 'animations:remove': AnimationResult<{ readonly code: string }>;
+  readonly 'animations:restore': AnimationResult<undefined>;
   readonly 'styleMove:record': { readonly ok: true };
   readonly 'styleMove:clear': { readonly ok: true };
   readonly 'styleMove:pending': { readonly pending: PendingStyleMove | undefined };
