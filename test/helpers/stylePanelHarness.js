@@ -184,6 +184,7 @@ async function mountStylePanel(fixture) {
   const writes = [];
   dom.window.avb = {
     onCssChanged: () => () => {},
+    onFsChanged: () => () => {},
     listStyleFiles: async () => ({ files: sheets.map(({ rel, name, path: sheetPath, size }) => ({ rel, name, path: sheetPath, size })) }),
     listAstroStyleFiles: async () => ({ files: [] }),
     listAssets: async () => ({ entries: [] }),
