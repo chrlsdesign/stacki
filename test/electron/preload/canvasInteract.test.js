@@ -279,8 +279,9 @@ test('select mode: a link click selects and never navigates; a button keeps its 
     assert.equal(page.window.document.getElementById('avb-design-style')?.disabled, false, 'the editor cursor shows');
     assert.equal(
       page.window.document.getElementById('avb-design-style')?.textContent,
-      // Embedded documents take no pointer in select mode, so the canvas hears hovers and clicks over them.
-      '*, *::before, *::after { cursor: default !important; }\niframe, embed, object { pointer-events: none !important; }',
+      // Embedded documents take no pointer in select mode, so the canvas hears hovers and clicks over them. The
+      // animation editor's panels show in interact mode only (frameMotionEditor.ts).
+      '*, *::before, *::after { cursor: default !important; }\niframe, embed, object { pointer-events: none !important; }\n.tweaks_scope, .tweaks_scope * { visibility: hidden !important; }',
     );
   } finally {
     page.window.close();

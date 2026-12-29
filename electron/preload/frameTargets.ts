@@ -6,6 +6,7 @@ import { assert } from '../../shared/core/assert';
 import { canvasDragged, canvasInert, canvasSelects, holdLinkClick, replayingLinkClick, trackCanvas } from './frameInteraction';
 import { inlineTextPathAt } from './inlineText';
 import { isCanvasTextEditing } from './frameTextEditing';
+import { onMotionEditor } from './frameMotionEditor';
 import { PRELOAD_LIMITS, isElement, type Rect } from './frameBasics';
 import {
   PATH_ATTR,
@@ -495,6 +496,10 @@ const listenForPointer = () => {
       if (!outlinesStarted) {
         return;
       }
+      if (onMotionEditor(event)) {
+        startOutlinesClearHover();
+        return;
+      }
       lastPointer = event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : undefined;
       reportHover(nodeAtEvent(event), targetElementOf(event));
     },
@@ -506,6 +511,9 @@ const listenForPointer = () => {
     'dblclick',
     (event) => {
       if (!outlinesStarted || !canvasSelects()) {
+        return;
+      }
+      if (onMotionEditor(event)) {
         return;
       }
       event.preventDefault();
@@ -533,6 +541,9 @@ const listenForPointer = () => {
     'click',
     (event) => {
       if (!outlinesStarted || !canvasSelects()) {
+        return;
+      }
+      if (onMotionEditor(event)) {
         return;
       }
       if (replayingLinkClick()) {
@@ -591,6 +602,9 @@ function listenForContextMenu(): void {
     'contextmenu',
     (event) => {
       if (!outlinesStarted || !canvasSelects()) {
+        return;
+      }
+      if (onMotionEditor(event)) {
         return;
       }
       // In the text being edited a right click is the editor's: it selects nothing else and ends nothing.

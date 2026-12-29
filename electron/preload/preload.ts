@@ -15,6 +15,7 @@ import { answerAliveChecks } from './frameAlive';
 import { answerCanvasContext } from './frameCanvasContext';
 import { installCanvasText } from './frameText';
 import { installCanvasImage } from './frameImage';
+import { trackMotionEditor } from './frameMotionEditor';
 import { canvasSelects } from './frameInteraction';
 import { exposeBridge } from './preloadBridge';
 import { listenForDesign, markFrameMode } from './frameDesign';
@@ -38,6 +39,8 @@ if (location.protocol === 'stacki-app:') {
   // First, so a frame can say it is there whatever happens to the rest (frameAlive.ts).
   answerAliveChecks();
   answerCanvasContext();
+  // Before every other listener, so each knows whose press it is answering (frameMotionEditor.ts).
+  trackMotionEditor();
   // Registered first, so a double click on an image is heard before text editing (which takes the nearest words of a
   // stretched link) and before the one that opens a component.
   installCanvasImage(post, canvasSelects);

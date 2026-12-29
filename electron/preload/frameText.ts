@@ -7,6 +7,7 @@ import { createCanvasTextSession } from './frameTextSession';
 import { awaitingRichRender, settleRichRender } from './frameRichText';
 import { installTextMarks, refusedUnder } from './frameTextMarks';
 import { inlineTextRuns } from './inlineText';
+import { onMotionEditor } from './frameMotionEditor';
 import { isTouchDoubleTap, type TapPoint } from './frameDoubleTap';
 
 // A double click on words still shown as just typed waits for their rendering: a bounded number of short looks.
@@ -39,6 +40,9 @@ export function installCanvasText(
   let touchTap: TapPoint | undefined;
   let touchPointer = false;
   const click = (event: MouseEvent) => {
+    if (onMotionEditor(event)) {
+      return;
+    }
     const doubled = event.type === 'dblclick' || touchDoubled(event);
     if (session.contains(event)) {
       // The native mousedown has already placed/extended the caret. Keep editing

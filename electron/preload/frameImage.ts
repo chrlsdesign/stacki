@@ -8,6 +8,7 @@
 // for an image: every other double click, text included, goes on as it did.
 import { LIMITS } from '../../shared/core/limits';
 import { canvasDragged } from './frameInteraction';
+import { onMotionEditor } from './frameMotionEditor';
 import { pathsOf, renderToken } from './frameRegions';
 
 const OWN_NODES_MAX = 200;
@@ -121,6 +122,9 @@ export function installCanvasImage(post: (message: unknown) => void, selects: ()
     'dblclick',
     (event: MouseEvent) => {
       if (!selects() || canvasDragged()) {
+        return;
+      }
+      if (onMotionEditor(event)) {
         return;
       }
       const image = imageAtPoint(event);

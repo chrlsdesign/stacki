@@ -1,5 +1,6 @@
 import { assert } from '../../shared/core/assert';
 import { canvasPressStaysClick, pressedCanvasBox } from './frameCanvasPress';
+import { MOTION_EDITOR_HIDDEN_CSS } from '../../shared/properties/motionEditor';
 import { isCanvasSitePage, type CanvasInteraction, type CanvasSitePages } from '../../shared/properties/canvasInteraction';
 
 // The canvas pointer in two modes. Both select: hover outlines, click to select,
@@ -72,7 +73,11 @@ export function setCanvasInteraction(next: CanvasInteraction): void {
 // document, so the canvas never heard the hover or the click and nothing could
 // be selected there. The frame's element is found again under the pointer by
 // the hit test (frameTargets.ts embedAt), so the click selects it.
-const DESIGN_CURSOR_CSS = ['*, *::before, *::after { cursor: default !important; }', 'iframe, embed, object { pointer-events: none !important; }'].join('\n');
+const DESIGN_CURSOR_CSS = [
+  '*, *::before, *::after { cursor: default !important; }',
+  'iframe, embed, object { pointer-events: none !important; }',
+  MOTION_EDITOR_HIDDEN_CSS, // Interact mode shows the animation editor (frameMotionEditor.ts).
+].join('\n');
 const INTERACT_CURSOR_CSS = [
   ':where(html) { cursor: default; }',
   ':where(a[href], area[href], button, summary, label, select, [role="button"], [role="link"], [onclick]) { cursor: pointer; }',

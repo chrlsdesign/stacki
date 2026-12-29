@@ -58,6 +58,8 @@ interface RunOptions {
   readonly timeoutMs?: number;
   /** Variables added for this run only (a package manager's own switches, such as Yarn's scripts setting). */
   readonly env?: Readonly<Record<string, string>>;
+  /** What the command reads when it asks something: written to it at the start, then closed. */
+  readonly input?: string;
 }
 
 const run = (cmd: string, args: readonly string[], cwd: string, onLog?: OnLog, options: RunOptions = {}): Promise<string> =>
@@ -84,6 +86,11 @@ const run = (cmd: string, args: readonly string[], cwd: string, onLog?: OnLog, o
       return;
     }
     const child = proc;
+    if (options.input !== undefined) {
+      // A command that ends without reading closes the pipe: its exit is the answer, not that.
+      child.stdin.on('error', () => undefined);
+      child.stdin.end(options.input);
+    }
     const timeoutMs = options.timeoutMs ?? RUN_TIMEOUT_MS;
     // A stopped run settles only once its tree has let go of the folder, or after STOPPED_WAIT_MS at most. Why: the
     // caller puts the folder back next (a package change restores node_modules), and on Windows a process that

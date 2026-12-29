@@ -30,6 +30,8 @@ import { installSectionGuard } from './sectionGuard';
 export { sectionGuardPlugin } from './sectionGuard';
 // The generated config counts a file's extracted <style> blocks with it (avbStyleBlockCount); it requires only this module.
 export { scanStyleBlocks } from './styleBlockScan';
+// The generated config adds this for a project that has the Anime.js editor (animeEditor.ts).
+export { animeEditorPlugin } from './animeEditor';
 // The generated config registers this first, so Stacki's own routes answer this computer only (loopbackGuard.ts).
 export { loopbackGuardMiddleware, loopbackGuardUpgrade } from './loopbackGuard';
 import { isLoopbackAddress } from './loopbackGuard';

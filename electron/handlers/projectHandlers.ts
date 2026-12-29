@@ -8,6 +8,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { writeNewProjectDefaults } from '../project/newProjectDefaults';
+import { ANIME_SETUP_LABEL, connectEditorKit, writeAnimeSetup } from '../project/animeSetup';
 import { writeFormatterScaffold } from '../project/formatting/formatterScaffoldWrite';
 import { CREATE_FORMATTER_DEFAULT, type CreateFormatter } from '../../shared/properties/formatting/formatterRegistry';
 import { createStarter, newSiteDirectory, runCreateCommand, startSiteHistory, STARTERS } from '../project/starter';
@@ -241,6 +242,19 @@ export async function finishNewSite(
   } catch (error: unknown) {
     onLog(`\n(could not add the formatter: ${error instanceof Error ? error.message : String(error)})\n`);
   }
+  // Anime.js and its editor, for every new site; before the install, as the formatter is.
+  let anime: 'added' | 'left' = 'left';
+  try {
+    const setup = writeAnimeSetup(directory);
+    if (setup.kind === 'added') {
+      anime = 'added';
+      onLog(`\n> adding ${ANIME_SETUP_LABEL}\n`);
+    } else {
+      onLog(`\n(${setup.reason})\n`);
+    }
+  } catch (error: unknown) {
+    onLog(`\n(could not add ${ANIME_SETUP_LABEL}: ${error instanceof Error ? error.message : String(error)})\n`);
+  }
   // Before the first commit, so the site starts with its setting in its history.
   try {
     const defaults = writeNewProjectDefaults(directory);
@@ -258,6 +272,9 @@ export async function finishNewSite(
       }
       onLog(`\n> installing dependencies with ${packageManagerLabel(options.manager)}\n`);
       await installDependencies({ send }, directory, options.manager);
+      if (anime === 'added') {
+        onLog(`\n> ${await connectEditorKit(directory)}\n`);
+      }
     }
   } finally {
     if (options.history) {

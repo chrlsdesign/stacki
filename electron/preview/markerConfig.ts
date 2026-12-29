@@ -342,7 +342,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 // Marking happens in electron/previewServer/previewMarkers.ts, in memory: it reads project
 // files and returns strings, and nothing it returns is ever written back.
-const { loopbackGuardMiddleware, loopbackGuardUpgrade, markCanvasSourceFile, markChunkFile, scanStyleBlocks, sectionGuardPlugin, variantScopeMiddleware } = require(`,
+const { animeEditorPlugin, loopbackGuardMiddleware, loopbackGuardUpgrade, markCanvasSourceFile, markChunkFile, scanStyleBlocks, sectionGuardPlugin, variantScopeMiddleware } = require(`,
   `);
 const componentPreviewModule = `,
   `;
@@ -869,6 +869,20 @@ try {
   /* different Astro, different processor — skip the markers */
 }
 
+// The Anime.js editor, for a project that has it installed (previewServer/animeEditor.ts): its own plugin saves to the
+// project's files, ours loads it on the pages that use Anime.js. A project whose config already has the editor's
+// plugin keeps that one. Never docked: docking puts the page in a frame of the editor's, inside the canvas's own.
+let avbAnimeEditor = [];
+try {
+  const { default: editor } = await import('@animatorkit/editor/vite');
+  const flat = (plugins) => [plugins].flat(Infinity).filter(Boolean);
+  const own = flat(userConfig && userConfig.vite && userConfig.vite.plugins).map((plugin) => plugin.name);
+  const saving = flat(editor({ docked: false }));
+  avbAnimeEditor = [animeEditorPlugin(), ...(saving.some((plugin) => own.includes(plugin.name)) ? [] : saving)];
+} catch {
+  /* not installed: the preview is as it was */
+}
+
 // Isolated component previews for the palette hover cards.
 const avbPreviewRoute = {
   name: 'avb-preview-route',
@@ -1018,6 +1032,7 @@ export default {
       avbMarkers, avbMorph, avbVanishedStyles, avbStyleCheck,
       // One component that throws renders as a placeholder; the rest of the page renders (previewServer/sectionGuard.ts).
       sectionGuardPlugin(),
+      ...avbAnimeEditor,
       ...((base.vite && base.vite.plugins) || [])],
   },
 };
