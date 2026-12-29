@@ -11,8 +11,8 @@
 // projection, the Navigator's structure model and the canvas move parser. The
 // same stages run again in a child process with half of a thread's stack, so
 // a walk that recurses once per level would show here before it shows in the
-// app. Speed is the machine against itself: the stages after the parse take
-// about eight times as long for a page eight times as deep, not sixty-four.
+// app. Speed is the machine against itself: a page eight times as deep takes
+// little longer than eight pages of the smaller depth, not eight times as long.
 // One level deeper fails at each boundary with the platform's number.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -113,10 +113,20 @@ test('the stages after the parse grow with the depth, not its square', () => {
       structure.collapseMap(parsed.model.nodes, { collapsed: true });
     };
   };
-  const levelsSmall = Math.floor(LIMITS.treeDepthMax / 8);
-  const growth = timeGrowth({ small: afterParse(levelsSmall), large: afterParse(LIMITS.treeDepthMax) });
-  // Linear work reads about 8 for eight times the depth, quadratic about 64.
-  assert.ok(growth < 24, `eight times as deep took ${growth.toFixed(1)} times as long`);
+  // The small page is run eight times for each run of the deep one, so both timings are about as long. One small run
+  // takes under a millisecond, and a busy runner let it finish undisturbed while it interrupted every deep run: the same
+  // code then read 24 times as long (macOS, run 52430575436) and up to 55 here with every processor taken.
+  const DEPTH_RATIO = 8;
+  const smallOnce = afterParse(Math.floor(LIMITS.treeDepthMax / DEPTH_RATIO));
+  const small = () => {
+    for (let run = 0; run < DEPTH_RATIO; run += 1) {
+      smallOnce();
+    }
+  };
+  const growth = timeGrowth({ small, large: afterParse(LIMITS.treeDepthMax), runs: 20 });
+  // Work that grows with the depth reads about 1 and with its square about 8. This reads about 1.6: the writers indent
+  // each level, so their text itself grows faster than the depth.
+  assert.ok(growth < 4, `one page eight times as deep took ${growth.toFixed(1)} times as long as eight pages`);
 });
 
 test('a deep page needs no more than half of a thread stack', () => {

@@ -1,7 +1,10 @@
 // Goal: linting the repository in groups checks exactly the files one whole run would, and a
 // finding in any group fails the run.
 // Method: ESLint itself says which of the repository's files each group ignores, and every file a
-// whole run lints must belong to exactly one group. The runner is driven with a stand-in for
+// whole run lints must belong to exactly one group. ESLint is asked under the root config, the one a
+// run from the root uses: that config ignores studio/, so a run never enters it. Asked about one file
+// of studio/ with no config named, ESLint loads studio/eslint.config.ts instead, whose rules are files
+// assembled by Studio's own checks and absent from a fresh checkout. The runner is driven with a stand-in for
 // ESLint: all groups clean, then (negative space) each group failing in turn.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -11,13 +14,14 @@ import { repositoryFiles } from '../../../scripts/policy/scan.mts';
 
 // The runner starts every suite at the repository root.
 const REPOSITORY = process.cwd();
+const ROOT_CONFIG = 'eslint.config.mjs';
 const LINTED = /\.(?:cjs|js|jsx|mjs|mts|ts|tsx)$/;
 
 test('every file a whole run lints is linted by exactly one group', async () => {
-  const whole = new ESLint({ cwd: REPOSITORY });
+  const whole = new ESLint({ cwd: REPOSITORY, overrideConfigFile: ROOT_CONFIG });
   const groups = LINT_GROUPS.map((group) => ({
     prefix: group.target === '.' ? '' : `${group.target}/`,
-    eslint: new ESLint({ cwd: REPOSITORY, ignorePatterns: [...group.ignorePatterns] }),
+    eslint: new ESLint({ cwd: REPOSITORY, overrideConfigFile: ROOT_CONFIG, ignorePatterns: [...group.ignorePatterns] }),
   }));
   const files = repositoryFiles(REPOSITORY).filter((file) => LINTED.test(file));
   let lintedCount = 0;

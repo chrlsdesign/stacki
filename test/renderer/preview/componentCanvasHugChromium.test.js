@@ -243,7 +243,9 @@ app.on('window-all-closed', () => {});
 app.whenReady().then(async () => {
   const results = [];
   try {
-    const win = openProbeWindow(BrowserWindow, { show: false, width: ${WINDOW.width}, height: ${WINDOW.height}, webPreferences: { backgroundThrottling: false } });
+    // Offscreen: every step waits on frames, and a window that is only hidden gets about one a second on GitHub's Linux and
+    // Windows runners, so the probe was killed at 120 s (test/renderer/lib/probeWindowsOffscreen.test.js).
+    const win = openProbeWindow(BrowserWindow, { show: false, width: ${WINDOW.width}, height: ${WINDOW.height}, webPreferences: { backgroundThrottling: false, offscreen: true } });
     await win.loadFile(path.join(DIRECTORY, 'natural.html'));
     const { widthPxMax, boxes: natural } = await win.webContents.executeJavaScript(NATURAL);
     await win.loadFile(path.join(DIRECTORY, 'canvas.html'));
