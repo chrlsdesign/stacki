@@ -359,8 +359,9 @@ function announceCreated(
   if (notifier.isClosed()) {
     return;
   }
-  // A writer names the file by its real path; the project may be open through a link.
-  const root = fs.existsSync(projectPath) ? fs.realpathSync(projectPath) : projectPath;
+  // A writer names the file by its real path (documentDisk.ts), so the project is read the same way: it may be open
+  // through a link, or by a Windows short name (`C:\Users\RUNNER~1`), which only the native call spells out.
+  const root = fs.existsSync(projectPath) ? fs.realpathSync.native(projectPath) : projectPath;
   const relative = path.relative(root, file);
   const folder = relative.split(path.sep)[0] ?? '';
   if (folder === '..' || path.isAbsolute(relative)) {
