@@ -2,7 +2,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { PropValuePolicyContext } from './propValuePolicy';
 import type { PropValues } from './propRules';
 import { isFragmentNode } from '../../editor/liveClasses';
-import React, { useContext, useRef } from 'react';
+import React, { Fragment, useContext, useRef } from 'react';
 import { ElementPanelEndContext } from './elementPanelEnd';
 import { elementIcon } from '../../ui/Icons';
 import { clickNote } from '../../ui/sound';
@@ -37,6 +37,15 @@ export default function PropsPanel(props: PropsPanelProps) {
   const stashRef = useRef(new Map<string, PropValues>());
   return <PropValuePolicyContext.Provider value={props.valuePolicy ?? 'instance'}>{renderPropsPanel(props, stashRef)}</PropValuePolicyContext.Provider>;
 }
+
+// Whose boxes the panel draws, as a React key: the node in its file, since another page has a node at the same path.
+//
+// Why: Chromium keeps one typing history for the whole window, and each step in it names the text box it was typed in.
+// A box handed from one element to the next therefore undid and redid the first element's words in the second one, and
+// they were saved there. A box of its own per element cannot: the steps of a box that leaves the page go with it.
+function boxesKey(props: Pick<PropsPanelProps, 'filePath'>, node: { readonly id: string }): string {
+  return `${props.filePath ?? ''}\u0000${node.id}`;
+}
 function renderPropsPanel(props: PropsPanelProps, stashRef: React.MutableRefObject<Map<string, PropValues>>) {
   const { node } = props;
   // A loop's Code row: no node of its own, the loop's code.
@@ -46,6 +55,7 @@ function renderPropsPanel(props: PropsPanelProps, stashRef: React.MutableRefObje
   if (!node) {
     return <EmptyPanel {...props} />;
   }
+  const boxes = boxesKey(props, node);
   switch (node.kind) {
     case 'frontmatter':
       return <FrontmatterPanel {...props} node={node} />;
@@ -53,27 +63,27 @@ function renderPropsPanel(props: PropsPanelProps, stashRef: React.MutableRefObje
       // `{label}` in the markup is a text connected to data, and keeps the Text
       // panel it had as words, where it can be disconnected; other code is code.
       return props.onSetTextPieces !== undefined && isTextConnection(node.value, props.bindContext || props.loopContext) ? (
-        <TextPanel {...props} node={{ kind: 'expr', id: node.id, value: node.value }} />
+        <TextPanel key={boxes} {...props} node={{ kind: 'expr', id: node.id, value: node.value }} />
       ) : (
-        <ExprPanel {...props} node={node} />
+        <ExprPanel key={boxes} {...props} node={node} />
       );
     case 'raw-line':
-      return <RawLinePanel {...props} node={node} />;
+      return <RawLinePanel key={boxes} {...props} node={node} />;
     case 'map':
-      return <MapPanel {...props} node={node} />;
+      return <MapPanel key={boxes} {...props} node={node} />;
     case 'function':
       return <FunctionCodePanel node={node} onOpenCodePanel={props.onOpenCodePanel} />;
     case 'cond':
-      return <CondPanel {...props} node={node} />;
+      return <CondPanel key={boxes} {...props} node={node} />;
     case 'branch':
       return <BranchPanel {...props} node={node} />;
     case 'comment':
-      return <CommentPanel {...props} node={node} />;
+      return <CommentPanel key={boxes} {...props} node={node} />;
     case 'raw':
-      return <RawPanel {...props} node={node} />;
+      return <RawPanel key={boxes} {...props} node={node} />;
     case 'text':
       // The node's own kind, restated: a value node's type spans every value kind.
-      return <TextPanel {...props} node={{ kind: 'text', id: node.id, value: node.value }} />;
+      return <TextPanel key={boxes} {...props} node={{ kind: 'text', id: node.id, value: node.value }} />;
     case 'element':
     case 'component':
     case 'chunk-group':
@@ -102,8 +112,10 @@ function InstancePropFieldsView(props: ElementPropsPanelProps) {
     <SoundHere>
       <div className="panel-section" ref={state.rootRef}>
         <div className="panel-body" style={{ padding: 0 }}>
-          <ElementSchemaFields state={state} />
-          <ElementExtraFields state={state} />
+          <Fragment key={boxesKey(state, state.node)}>
+            <ElementSchemaFields state={state} />
+            <ElementExtraFields state={state} />
+          </Fragment>
         </div>
       </div>
     </SoundHere>
@@ -155,16 +167,18 @@ function ElementPanelView({ state }: { readonly state: ElementState }) {
           {/* A slot isn't a tag choice — it's where the caller's content plugs
             in. Renaming it would silently turn it into an empty element. */}
 
-          <ElementContent state={state} />
-          <ElementLooseText state={state} />
-          <ElementSchemaFields state={state} />
-          <ElementExtraFields state={state} />
-          {/* Class, attributes, the comment and slot are the same four fields on
+          <Fragment key={boxesKey(state, node)}>
+            <ElementContent state={state} />
+            <ElementLooseText state={state} />
+            <ElementSchemaFields state={state} />
+            <ElementExtraFields state={state} />
+            {/* Class, attributes, the comment and slot are the same four fields on
             every node, and they're the ones you reach for least — folded away
             behind one heading so a component's own props are what the panel
             opens on. Shut by default; the choice sticks while the app is up. */}
-          <ElementSettingsHeader state={state} />
-          <ElementSettings state={state} />
+            <ElementSettingsHeader state={state} />
+            <ElementSettings state={state} />
+          </Fragment>
           {!isLayout && !allowAttrs && schema.length === 0 && extraProps.length === 0 && !showContentField && (
             <div className="props-empty">{node.kind === 'element' ? translate('props.panel.noAttributes') : translate('props.panel.noProps')}</div>
           )}

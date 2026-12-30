@@ -427,7 +427,9 @@ function EntryDetail(props: EntryDetailProps) {
         <EntryBanners state={props.state} />
         {props.rename && props.entry && <RenameEditor {...props} entry={props.entry} />}
         <FormIssues issues={props.formIssues} />
-        {props.entry && <EntryForm {...props} entry={props.entry} />}
+        {/* Boxes of its own for every entry: Chromium's typing history belongs to the text box, so a box handed to the next
+            entry would undo and redo the last entry's words in it. Named by its place in its file, since typing a slug renames it. */}
+        {props.entry && <EntryForm key={JSON.stringify([props.name, props.entry.file, props.entry.locator])} {...props} entry={props.entry} />}
         {props.entry?.hasBody && <BodyEditor {...props} entry={props.entry} />}
         {!props.entry && !props.state.readOnly && <div className="props-empty">{translate('contentUi.entry.select')}</div>}
       </div>

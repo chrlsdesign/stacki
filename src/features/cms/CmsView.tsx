@@ -83,6 +83,12 @@ function useCmsSaved(onSaved: CmsViewProps['onSaved']) {
 function useCmsDocument(props: CmsViewProps) {
   const [state, setState] = useState<DocumentState>({ kind: 'loading' });
   const [selection, setSelection] = useState(0);
+  // Counts the choices made, so an item put in the chosen one's place (a delete, a move) is known for another item.
+  const [choice, setChoice] = useState(0);
+  const select = (index: number) => {
+    setSelection(index);
+    setChoice((count) => count + 1);
+  };
   const [query, setQuery] = useState('');
   const translate = useTranslate();
   const { saved, markSaved } = useCmsSaved(props.onSaved);
@@ -139,7 +145,8 @@ function useCmsDocument(props: CmsViewProps) {
     ...props,
     state,
     selection,
-    setSelection,
+    setSelection: select,
+    choice,
     query,
     setQuery,
     saved,
@@ -246,7 +253,7 @@ function CmsContent({ model, snapshot }: ContentProps) {
               {model.openAsCode !== undefined && <OpenAsCodeButton onOpen={model.openAsCode} />}
             </>
           }
-          renderItem={(index) => <CmsDetailBody model={{ ...model, selection: index }} snapshot={snapshot} />}
+          renderItem={(index) => <CmsDetailBody key={itemKey(model, index, snapshot)} model={{ ...model, selection: index }} snapshot={snapshot} />}
         />
       </div>
     );
@@ -257,10 +264,15 @@ function CmsContent({ model, snapshot }: ContentProps) {
       {!snapshot.collection.single && <CmsItems model={model} snapshot={snapshot} actions={actions} />}
       <div className="cms-detail">
         <CmsDetailHead model={model} snapshot={snapshot} actions={actions} />
-        <CmsDetailBody model={model} snapshot={snapshot} />
+        <CmsDetailBody key={itemKey(model, model.selection, snapshot)} model={model} snapshot={snapshot} />
       </div>
     </div>
   );
+}
+// Every item gets boxes of its own: Chromium's typing history belongs to the text box, so a box handed to the next item
+// would undo and redo the last item's words in it. An item has no name to go by, so it is its place in a list this long.
+function itemKey(model: CmsModel, index: number, snapshot: CmsSnapshot): string {
+  return `${index}:${snapshot.items.length}:${model.choice}`;
 }
 function useCmsItems(model: CmsModel, snapshot: CmsSnapshot) {
   const { items, collection } = snapshot;
