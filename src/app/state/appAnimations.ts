@@ -1,20 +1,32 @@
 // Adding an animation to an element and taking one out (src/features/animations). The page gets the element's name and
 // the script tag as one undo step; the script is written by main.
 import { useCallback } from 'react';
+import { ok } from '../../../shared/core/result';
 import {
   ANIMATE_ATTRIBUTE,
   animationImport,
   newTarget,
   parseAnimationId,
+  type AnimationAddition,
   type AnimationChoice,
+  type AnimationEntry,
   type AnimationProblem,
+  type AnimationResult,
 } from '../../../shared/properties/animations/animationsContract';
 import type { MessageKey } from '../../../shared/properties/i18n/messages/en';
 import { insertGesture, propsGesture, sequence, type InsertPlace } from '../../editor/editGestures';
 import type { EditorModel } from '../../editor/pageView';
 import { findEditorNodeById } from '../../editor/pageState';
-import { animationNoun, animationPlace, animationTargets } from '../../features/animations/animationPage';
-import { addAnimation, listAnimations, removeAnimation, renameAnimation, restoreAnimation } from '../../features/animations/animationsBridge';
+import { animatedElement, animationNoun, animationPlace, animationTargets } from '../../features/animations/animationPage';
+import {
+  addAnimation,
+  listAnimations,
+  mergeAnimation,
+  removeAnimation,
+  renameAnimation,
+  restoreAnimation,
+  rewriteAnimation,
+} from '../../features/animations/animationsBridge';
 import { editingOffFor } from '../../lib/editorGate';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { projectRelativePath } from '../../lib/projectPath';
@@ -27,6 +39,10 @@ import type { useLifecycle } from './appNavigation';
 const PROBLEM_KEYS: Readonly<Record<AnimationProblem, MessageKey>> = {
   'no-package': 'animations.problem.noPackage',
   'id-taken': 'animations.problem.idTaken',
+  'id-element': 'animations.problem.idElement',
+  'id-trigger': 'animations.problem.idTrigger',
+  'id-same': 'animations.problem.idSame',
+  'id-code': 'animations.problem.idCode',
   'script-code': 'animations.problem.scriptCode',
   changed: 'animations.problem.changed',
   filesystem: 'animations.problem.filesystem',
@@ -38,11 +54,38 @@ export type AnimationOutcome = 'done' | 'refused';
 
 export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecycle: ReturnType<typeof useLifecycle>, history: ReturnType<typeof useHistory>) {
   const translate = useTranslate();
-  const { pageStateRef, projectRef, setRefreshKey } = coreState;
+  const { classesForRef, pageStateRef, projectRef, selectedClasses, setRefreshKey } = coreState;
   const { flushSave, showToast } = lifecycle;
   const { commitEdit, pushCommand } = history;
 
   const refuse = useCallback((problem: AnimationProblem) => showToast(translate(PROBLEM_KEYS[problem]), 'error'), [showToast, translate]);
+
+  // `unused` when no animation has the id, which is then a new animation's.
+  const addToAnimation = useCallback(
+    async (projectPath: string, addition: AnimationAddition): Promise<AnimationOutcome | 'unused'> => {
+      const { id } = addition;
+      const merged = await mergeAnimation(projectPath, addition);
+      if (!merged.ok) {
+        refuse(merged.error);
+        return 'refused';
+      }
+      if (merged.value.kind === 'unused') {
+        return 'unused';
+      }
+      const { script, before, after } = merged.value;
+      const rewrite = async (from: string, to: string): Promise<void> => {
+        const answer = await rewriteAnimation(projectPath, script, { id, from, to });
+        if (!answer.ok) {
+          throw new Error(answer.error);
+        }
+      };
+      pushCommand({ label: translate('animations.add'), undo: () => rewrite(after, before), redo: () => rewrite(before, after) });
+      setRefreshKey((count) => count + 1);
+      showToast(translate('animations.extended', { name: id, file: script }), 'success');
+      return 'done';
+    },
+    [pushCommand, refuse, setRefreshKey, showToast, translate],
+  );
 
   const animateElement = useCallback(
     async (nodeId: string, choice: AnimationChoice, filePath: string): Promise<AnimationOutcome> => {
@@ -58,6 +101,15 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
         refuse(held.error);
         return 'refused';
       }
+      const selected = findEditorNodeById(opened.model.nodes, nodeId);
+      const left = selected?.props?.[ANIMATE_ATTRIBUTE] === undefined ? leftBehind(held.value, choice.id, opened.model) : undefined;
+      if (choice.id !== undefined && selected !== undefined && left === undefined) {
+        const element = animatedElement(selected, classesForRef.current === nodeId ? selectedClasses : []);
+        const outcome = await addToAnimation(projectPath, { ...choice, id: choice.id, element });
+        if (outcome !== 'unused') {
+          return outcome;
+        }
+      }
       // Read again: the page may have been edited while main answered.
       const state = pageStateRef.current.pageState;
       const node = state?.editable === true ? findEditorNodeById(state.model.nodes, nodeId) : undefined;
@@ -67,14 +119,18 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
       const named = node.props?.[ANIMATE_ATTRIBUTE];
       // A name an undone animation left in the script is taken too, or that animation would play again with this one.
       const taken = new Set([...animationTargets(state.model.nodes), ...held.value.map((entry) => entry.target)]);
-      const target = named?.type === 'string' ? named.value : newTarget(file, animationNoun(String(node.name)), taken);
-      const added = await addAnimation(projectPath, script, { target, ...choice });
+      const target = named?.type === 'string' ? named.value : (left?.target ?? newTarget(file, animationNoun(String(node.name)), taken));
+      const added = await (left === undefined ? addAnimation(projectPath, script, { target, ...choice }) : takeUp(projectPath, left, choice));
       if (!added.ok) {
         refuse(added.error);
         return 'refused';
       }
       const { id } = added.value;
-      const takeBack = async (): Promise<void> => void (await removeAnimation(projectPath, script, id));
+      const takeBack = async (): Promise<void> => {
+        if (left === undefined) {
+          await removeAnimation(projectPath, script, id); // One left behind before stays as it is: it finds no element.
+        }
+      };
       const current = pageStateRef.current.pageState;
       if (current?.editable !== true || findEditorNodeById(current.model.nodes, nodeId) === undefined) {
         await takeBack();
@@ -97,7 +153,7 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
       showToast(translate('animations.added', { name: id, interact: translate('preview.interact.label') }), 'success');
       return 'done';
     },
-    [commitEdit, flushSave, pageStateRef, projectRef, pushCommand, refuse, setRefreshKey, showToast, translate],
+    [addToAnimation, classesForRef, commitEdit, flushSave, pageStateRef, projectRef, pushCommand, refuse, selectedClasses, setRefreshKey, showToast, translate],
   );
 
   // The element keeps its name, which on its own does nothing: the undo is then one step, in the script alone.
@@ -142,6 +198,19 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
     [projectRef, pushCommand, refuse, setRefreshKey, translate],
   );
   return { animateElement, removeElementAnimation, renameElementAnimation };
+}
+
+// The animation of an addition that was undone: its code stays in the script, for an element that lost its name. Typing its
+// id again means that animation, so the element takes the name and the effect is added to the code.
+function leftBehind(entries: readonly AnimationEntry[], id: string | undefined, model: EditorModel): AnimationEntry | undefined {
+  const targets = animationTargets(model.nodes);
+  return entries.find((entry) => entry.id === id && !targets.has(entry.target));
+}
+
+async function takeUp(projectPath: string, left: AnimationEntry, choice: AnimationChoice): Promise<AnimationResult<{ readonly id: string }>> {
+  const element = { tag: undefined, classes: [], attributes: { [ANIMATE_ATTRIBUTE]: left.target } };
+  const merged = await mergeAnimation(projectPath, { ...choice, id: left.id, element });
+  return merged.ok || merged.error === 'id-same' ? ok({ id: left.id }) : merged;
 }
 
 const STEP = { coalesceKey: undefined, urgency: true } as const;

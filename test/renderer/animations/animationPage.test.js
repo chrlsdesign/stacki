@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const loadRenderer = require('../../helpers/rendererModule.js');
 
-const { animationNoun, animationPlace, animationSubject, animationTargets } = loadRenderer('src/features/animations/animationPage.ts');
+const { animatedElement, animationNoun, animationPlace, animationSubject, animationTargets } = loadRenderer('src/features/animations/animationPage.ts');
 // The folder above, spelled apart: a site's own relative import is not a path into this repository.
 const UP = '..';
 const PAGE = 'src/pages/index.astro';
@@ -42,4 +42,20 @@ test('names are collected from the whole tree', () => {
   const tree = [element('m', 'main', named('a'), [element('d', 'div', {}, [element('p', 'p', named('b'))])])];
   assert.deepEqual([...animationTargets(tree)].sort(), ['a', 'b']);
   assert.deepEqual(['h3', 'p', 'a', 'section', 'Img'].map(animationNoun), ['heading', 'text', 'link', 'section', 'image']);
+});
+
+test('an element is described by what is written on it and the classes it has on the canvas', () => {
+  const box = element('b', 'div', {
+    class: { type: 'string', value: 'box  tall' },
+    id: { type: 'string', value: 'hero' },
+    hidden: { type: 'expression', value: 'x' },
+  });
+  assert.deepEqual(animatedElement(box, ['box', 'box_wrap']), {
+    tag: 'div',
+    classes: ['box', 'tall', 'box_wrap'],
+    attributes: { class: 'box  tall', id: 'hero' },
+  });
+  const heading = { id: 'c', kind: 'component', name: 'Heading', props: { tag: { type: 'string', value: 'h1' } } };
+  assert.equal(animatedElement(heading, []).tag, 'h1');
+  assert.equal(animatedElement({ ...heading, props: {} }, []).tag, undefined);
 });

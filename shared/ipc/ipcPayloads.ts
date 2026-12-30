@@ -6,7 +6,13 @@ import {
   parseSeoSetupRequest,
   parseSeoSourceRequest,
 } from '../properties/seo/seoContract';
-import { parseAnimationDraft, parseAnimationId, parseAnimationScriptPath } from '../properties/animations/animationsContract';
+import {
+  parseAnimationAddition,
+  parseAnimationDraft,
+  parseAnimationId,
+  parseAnimationScriptPath,
+  parseSiteScriptPath,
+} from '../properties/animations/animationsContract';
 import { parseFontInspectRequest, parseFontRevertRequest, parseFontSetupRequest } from '../properties/fonts/fontsContract';
 import { parseFontChangeRequest, parseFontFileSampleRequest, parseFontRecoverRequest, parseFontSampleRequest } from '../properties/fonts/fontChanges';
 import { parseOnlinePreviewRequest } from '../properties/fonts/fontCatalog';
@@ -459,6 +465,8 @@ export const IPC_PAYLOADS = {
   'animations:add': object({ ...project, script: parseAnimationScriptPath, draft: parseAnimationDraft }),
   'animations:remove': object({ ...project, script: parseAnimationScriptPath, id: text }),
   'animations:rename': object({ ...project, script: parseAnimationScriptPath, id: text, next: parseAnimationId }),
+  'animations:merge': object({ ...project, addition: parseAnimationAddition }),
+  'animations:rewrite': object({ ...project, script: parseSiteScriptPath, id: text, from: text, to: text }),
   'animations:restore': object({ ...project, script: parseAnimationScriptPath, code: text }),
   // The "Move styles" journal: its plan recorded before the move writes, cleared once whole, and a stopped one resolved.
   'styleMove:record': object({ ...project, journal: parseStyleMoveJournal }),

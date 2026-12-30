@@ -3,10 +3,13 @@ import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import {
   parseAnimationAdded,
   parseAnimationEntries,
+  parseAnimationMerge,
   parseAnimationRemoved,
   parseAnimationResult,
+  type AnimationAddition,
   type AnimationDraft,
   type AnimationEntry,
+  type AnimationMerge,
   type AnimationResult,
 } from '../../../shared/properties/animations/animationsContract';
 
@@ -32,6 +35,20 @@ export async function renameAnimation(
 ): Promise<AnimationResult<undefined>> {
   const payload = parseIpcPayload('animations:rename', { projectPath, script, ...change });
   return parseAnimationResult(await window.avb.renameAnimation(payload), () => undefined);
+}
+
+export async function mergeAnimation(projectPath: string, addition: AnimationAddition): Promise<AnimationResult<AnimationMerge>> {
+  const payload = parseIpcPayload('animations:merge', { projectPath, addition });
+  return parseAnimationResult(await window.avb.mergeAnimation(payload), parseAnimationMerge);
+}
+
+export async function rewriteAnimation(
+  projectPath: string,
+  script: string,
+  change: { readonly id: string; readonly from: string; readonly to: string },
+): Promise<AnimationResult<undefined>> {
+  const payload = parseIpcPayload('animations:rewrite', { projectPath, script, ...change });
+  return parseAnimationResult(await window.avb.rewriteAnimation(payload), () => undefined);
 }
 
 export async function restoreAnimation(projectPath: string, script: string, code: string): Promise<AnimationResult<undefined>> {

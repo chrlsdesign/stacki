@@ -7,6 +7,7 @@ import {
   animationScriptIn,
   isAnimationTarget,
   newTarget,
+  type AnimatedElement,
 } from '../../../shared/properties/animations/animationsContract';
 
 export interface AnimationPlace {
@@ -58,6 +59,22 @@ export function animationSubject(
     target: named?.value,
     newTarget: newTarget(file, animationNoun(String(node.name)), animationTargets(nodes)),
     script: animationPlace(nodes, file).script,
+  };
+}
+
+/** The element as a selector in a script can name it: what is written on it, and the classes it has on the canvas. */
+export function animatedElement(node: EditorNode, renderedClasses: readonly string[]): AnimatedElement {
+  const attributes: Record<string, string> = {};
+  for (const [name, prop] of Object.entries(node.props ?? {})) {
+    if (prop.type === 'string') {
+      attributes[name] = prop.value;
+    }
+  }
+  const written = (attributes['class'] ?? '').split(/\s+/).filter((name) => name !== '');
+  return {
+    tag: node.kind === 'element' ? node.name : attributes['tag'],
+    classes: [...new Set([...written, ...renderedClasses])],
+    attributes,
   };
 }
 

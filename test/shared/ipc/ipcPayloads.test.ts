@@ -687,6 +687,11 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   },
   'animations:remove': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up' },
   'animations:rename': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up', next: 'Headline' },
+  'animations:merge': {
+    projectPath: '/site',
+    addition: { id: 'test Box', trigger: 'load', effect: 'slide-up', element: { tag: 'div', classes: ['box'], attributes: { id: 'hero' } } },
+  },
+  'animations:rewrite': { projectPath: '/site', script: 'src/scripts/motion.js', id: 'test Box', from: '{ id: "test Box" }', to: '{ id: "test Box", y: 1 }' },
   'animations:restore': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', code: 'animate();' },
   'component:classUsage': { projectPath: '/site', pagePath: '/site/src/pages/index.astro', classes: ['card', 'card_title'] },
   'styleMove:record': {

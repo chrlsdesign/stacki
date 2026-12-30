@@ -4358,12 +4358,20 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
 - **In the script:** `src/scripts/animations/<path of the page or component>.js`, one top-level statement for each animation.
   It is a script file because the Anime.js editor cannot save code inside an `.astro` file. Ids are unique across
   `src/scripts`, because the editor refuses to save an id it finds twice.
-- **Channels:** `animations:list`, `animations:add`, `animations:rename`, `animations:remove`, `animations:restore`. Each takes a script path that
-  `parseAnimationScriptPath` holds inside the animations folder, and answers with a value or one of `ANIMATION_PROBLEMS`.
+- **Channels:** `animations:list`, `animations:add`, `animations:rename`, `animations:remove`, `animations:restore`,
+  `animations:merge`, `animations:rewrite`. Each but `animations:merge` takes a script path, which
+  `parseAnimationScriptPath` holds inside the animations folder (`parseSiteScriptPath` inside `src/scripts`, for
+  `animations:rewrite`). Each answers with a value or one of `ANIMATION_PROBLEMS`.
   `animations:remove` answers with the code it took out, and `animations:restore` puts that code back for undo.
 - **The `id`** is the name the Anime.js editor lists an animation by. The tab suggests one (`animationId`), the person can type
-  their own when adding and change it later; one already used in `src/scripts` is refused (`id-taken`).
-- An undone addition leaves its code in the script, where it finds no element. Its name is not given out again.
+  their own when adding and change it later. A new name that is already used in `src/scripts` is refused (`id-taken`).
+- **Adding with an `id` that exists** (`animations:merge`) puts the effect in that animation, in any script of `src/scripts`
+  and whoever wrote it: a property it lacks is added, one it has is commented out above its new value. It is refused when
+  the animation targets another element (`id-element`), plays at another time (`id-trigger`) or is not one plain `animate()`
+  call (`id-code`). The answer has the parameters before and after, which `animations:rewrite` swaps for undo and redo, and
+  only while they are still what Stacki wrote.
+- An undone addition leaves its code in the script, where it finds no element. Its name is not given out again,
+  unless its `id` is typed for an element with no name, which then takes it up.
 - An element named inside a component after its `{...rest}` keeps that name, so a use of the component that was animated on
   a page plays the component's own animation instead.
 - **Studio** has neither the tab nor the channels; the contract file reaches it because the shared IPC types name it.

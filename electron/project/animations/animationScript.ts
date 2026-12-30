@@ -18,6 +18,7 @@ import {
   type AnimationResult,
   type AnimationTrigger,
 } from '../../../shared/properties/animations/animationsContract';
+import { eolOf, parsed, visit } from './scriptSyntax';
 
 const PACKAGE = 'animejs';
 const SELECTOR = new RegExp(`^\\[${ANIMATE_ATTRIBUTE}="([^"]+)"\\]$`);
@@ -43,6 +44,17 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   tilt: ['rotate: { from: 0, to: 3 }'],
   fade: ['opacity: { from: 1, to: 0.7 }'],
 };
+
+// Anime.js lets the animation made last take a property from an earlier one for good, even while it only waits for a
+// pointer: a heading that slides up on load and lifts on hover stopped sliding. `none` leaves the earlier one alone.
+const ENTRANCE_LINES = ['duration: 800', "ease: 'out(3)'"];
+const REACTION_LINES = ['duration: 250', "ease: 'out(2)'", "composition: 'none'"];
+
+/** What an effect writes in an animation, one property each: what moves, then its timing. */
+export function animationProperties(trigger: AnimationTrigger, effect: AnimationEffect): readonly string[] {
+  const reacts = trigger === 'hover' || trigger === 'click';
+  return [...EFFECT_LINES[effect], ...(reacts ? REACTION_LINES : ENTRANCE_LINES)];
+}
 
 interface FoundAnimation extends AnimationEntry {
   /** The top-level statement the call is in, with the comment above it. */
@@ -140,28 +152,24 @@ export function withCode(source: string, code: string): AnimationResult<string> 
 
 function animationCode(draft: AnimationDraft, id: string): string {
   const selector = `[${ANIMATE_ATTRIBUTE}="${draft.target}"]`;
-  const call = (last: readonly string[], timing: readonly string[]): string => {
-    const lines = [`id: ${quoted(id)}`, ...EFFECT_LINES[draft.effect], ...timing, ...last];
+  const call = (last: readonly string[]): string => {
+    const lines = [`id: ${quoted(id)}`, ...animationProperties(draft.trigger, draft.effect), ...last];
     return `animate('${selector}', {\n${lines.map((line) => `  ${line},\n`).join('')}})`;
   };
-  const entrance = ['duration: 800', "ease: 'out(3)'"];
-  // Anime.js lets the animation made last take a property from an earlier one for good, even while it only waits for a
-  // pointer: a heading that slides up on load and lifts on hover stopped sliding. `none` leaves the earlier one alone.
-  const reaction = ['duration: 250', "ease: 'out(2)'", "composition: 'none'"];
   switch (draft.trigger) {
     case 'load':
-      return `${call([], entrance)};`;
+      return `${call([])};`;
     case 'view':
       // As soon as its top edge enters: a later point is never reached by an element at the very end of the page.
-      return `${call(["autoplay: onScroll({ enter: 'end start', leave: 'start end', sync: 'play none', repeat: false })"], entrance)};`;
+      return `${call(["autoplay: onScroll({ enter: 'end start', leave: 'start end', sync: 'play none', repeat: false })"])};`;
     case 'hover':
-      return block(call(['autoplay: false'], reaction), selector, [
+      return block(call(['autoplay: false']), selector, [
         "element.addEventListener('mouseenter', () => animation.play());",
         "element.addEventListener('mouseleave', () => animation.reverse());",
       ]);
     case 'click':
       return block(
-        call(['autoplay: false'], reaction),
+        call(['autoplay: false']),
         selector,
         ["element.addEventListener('click', () => {", '  open = !open;', '  open ? animation.play() : animation.reverse();', '});'],
         ['let open = false;'],
@@ -193,20 +201,10 @@ function quoted(id: string): string {
   return `'${id.replace(/[\\']/g, '\\$&')}'`;
 }
 
-function eolOf(source: string): string {
-  return source.includes('\r\n') ? '\r\n' : '\n';
-}
-
 function appended(source: string, code: string): string {
   const eol = eolOf(source);
   const body = source.trimEnd();
   return `${body}${body === '' ? '' : eol + eol}${code.replace(/\r?\n/g, eol)}${eol}`;
-}
-
-function parsed(source: string): ts.SourceFile | undefined {
-  const file = ts.createSourceFile('animations.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  const { diagnostics } = ts.transpileModule(source, { fileName: 'animations.js', reportDiagnostics: true, compilerOptions: { allowJs: true } });
-  return (diagnostics ?? []).length === 0 ? file : undefined;
 }
 
 // Each name is imported from the package under its own name, added to the first import that can take it.
@@ -326,15 +324,4 @@ function listenerTrigger(statement: ts.Statement): AnimationTrigger {
     }
   });
   return trigger;
-}
-
-// Every node once, without recursion: a script nests as deep as its author wrote it.
-function visit(root: ts.Node, see: (node: ts.Node) => void): void {
-  const pending: ts.Node[] = [root];
-  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    see(node);
-    const children: ts.Node[] = [];
-    ts.forEachChild(node, (child) => void children.push(child));
-    pending.push(...children.reverse());
-  }
 }

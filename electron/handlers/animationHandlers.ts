@@ -5,10 +5,11 @@ import * as path from 'node:path';
 import { assert } from '../../shared/core/assert';
 import { err, ok } from '../../shared/core/result';
 import { toRecord } from '../../shared/core/record';
-import type { AnimationResult } from '../../shared/properties/animations/animationsContract';
+import { isSiteScript, type AnimationResult } from '../../shared/properties/animations/animationsContract';
 import { digestOf } from '../documents/atomicWrite';
 import type { DocumentActors } from '../documents/documentActors';
 import { animationsIn, withAnimation, withAnimationId, withCode, withoutAnimation } from '../project/animations/animationScript';
+import { idUses, mergeAnimation, withParameters, type ScriptText } from '../project/animations/animationMerge';
 import { createProjectFile, readProjectText, writeExclusive } from '../project/fonts/fontFiles';
 import { projectPath as resolveInProject } from '../project/seo/seoFiles';
 import type { MainHost } from './mainHost';
@@ -62,6 +63,35 @@ export function registerAnimationHandlers(host: Host): void {
     }
     const written = writeScript(host, project, { script, before: source.value, after: next.value.source });
     return written.ok ? ok({ code: next.value.code }) : written;
+  });
+  host.ipcMain.handle('animations:merge', (_event, { projectPath, addition }) => {
+    const project = root(projectPath);
+    const script = scriptWithId(project, addition.id);
+    if (!script.ok) {
+      return script;
+    }
+    if (script.value === undefined) {
+      return ok({ kind: 'unused' });
+    }
+    const { name, source } = script.value;
+    const merged = mergeAnimation(script.value, addition);
+    if (!merged.ok) {
+      return merged;
+    }
+    const written = writeScript(host, project, { script: name, before: source, after: merged.value.source });
+    return written.ok ? ok({ kind: 'merged', script: name, before: merged.value.before, after: merged.value.after }) : written;
+  });
+  host.ipcMain.handle('animations:rewrite', (_event, { projectPath, script, id, from, to }) => {
+    const project = root(projectPath);
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    if (source.value === undefined) {
+      return err('missing');
+    }
+    const next = withParameters({ name: script, source: source.value }, { id, from, to });
+    return next.ok ? writeScript(host, project, { script, before: source.value, after: next.value }) : next;
   });
   host.ipcMain.handle('animations:rename', (_event, { projectPath, script, id, next }) => {
     const project = root(projectPath);
@@ -133,21 +163,41 @@ function hasAnime(root: string): boolean {
   }
 }
 
-// Every `id` written in the site's scripts, whatever it names: the editor refuses to save an animation it finds twice.
-function animationIds(root: string): ReadonlySet<string> {
-  const ids = new Set<string>();
+// The site's own scripts, by their path in the project.
+function siteScripts(root: string): readonly ScriptText[] {
   const folder = path.join(root, ...SCRIPTS_FOLDER);
   if (!fs.existsSync(folder)) {
-    return ids;
+    return [];
   }
-  for (const entry of fs.readdirSync(folder, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !/\.(?:js|ts|jsx|tsx)$/.test(entry.name)) {
-      continue;
+  return fs
+    .readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.join(entry.parentPath, entry.name))
+    .map((absolute) => ({ absolute, name: path.relative(root, absolute).split(path.sep).join('/') }))
+    .filter(({ name }) => isSiteScript(name))
+    .map(({ absolute, name }) => ({ name, source: fs.readFileSync(absolute, 'utf8') }));
+}
+
+// Every `id` written in a script, whatever it names: the editor refuses to save an animation it finds twice.
+function writtenIds(source: string): readonly string[] {
+  return [...source.matchAll(/\bid:\s*(['"`])((?:\\.|(?!\1).)*)\1/g)].map((match) => (match[2] ?? '').replace(/\\(.)/g, '$1'));
+}
+
+function animationIds(root: string): ReadonlySet<string> {
+  return new Set(siteScripts(root).flatMap(({ source }) => writtenIds(source)));
+}
+
+// The one script that has the id. A script is parsed only when the id's own words are in it.
+function scriptWithId(root: string, id: string): AnimationResult<ScriptText | undefined> {
+  const holding: ScriptText[] = [];
+  for (const script of siteScripts(root)) {
+    const uses = writtenIds(script.source).includes(id) ? idUses(script, id) : 0;
+    if (uses === 'unreadable' || uses > 1) {
+      return err('id-code');
     }
-    const source = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8');
-    for (const match of source.matchAll(/\bid:\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) {
-      ids.add((match[2] ?? '').replace(/\\(.)/g, '$1'));
+    if (uses === 1) {
+      holding.push(script);
     }
   }
-  return ids;
+  return holding.length > 1 ? err('id-code') : ok(holding[0]);
 }

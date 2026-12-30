@@ -11,12 +11,15 @@ import {
   effectsFor,
   isAnimationTarget,
   newTarget,
+  parseAnimationAddition,
   parseAnimationDraft,
   parseAnimationEntries,
   parseAnimationId,
+  parseAnimationMerge,
   parseAnimationRemoved,
   parseAnimationResult,
   parseAnimationScriptPath,
+  parseSiteScriptPath,
 } from '#dist/shared/properties/animations/animationsContract.js';
 
 // The folder above, spelled apart: a site's own relative import is not a path into this repository.
@@ -92,4 +95,20 @@ test('a reply is read as a value or a named problem, never anything else', () =>
   assert.throws(() => parseAnimationResult({ ok: false, error: 'other' }, parseAnimationRemoved), /Animation problem/);
   assert.throws(() => parseAnimationResult({ ok: true, value: {} }, parseAnimationRemoved));
   assert.throws(() => parseAnimationResult(undefined, parseAnimationRemoved));
+});
+
+test('an addition and its answer are read whole, and only for a script of the site', () => {
+  const element = { tag: undefined, classes: ['box'], attributes: { id: 'hero' } };
+  const addition = { id: 'test Box', trigger: 'load', effect: 'fade-in', element };
+  assert.deepEqual(parseAnimationAddition(addition), addition);
+  assert.throws(() => parseAnimationAddition({ ...addition, effect: 'grow' }), /Animation effect/);
+  assert.throws(() => parseAnimationAddition({ ...addition, element: { ...element, classes: [1] } }));
+  assert.throws(() => parseAnimationAddition({ ...addition, element: { ...element, attributes: { id: 1 } } }));
+  const merge = { kind: 'merged', script: 'src/scripts/motion.js', before: '{}', after: '{ x: 1 }' };
+  assert.deepEqual(parseAnimationMerge(merge), merge);
+  assert.deepEqual(parseAnimationMerge({ kind: 'unused' }), { kind: 'unused' });
+  assert.throws(() => parseAnimationMerge({ kind: 'other' }), /Animation merge/);
+  for (const file of ['src/pages/a.js', ['src/scripts', '..', 'a.js'].join('/'), 'src/scripts/a.css', '/src/scripts/a.js']) {
+    assert.throws(() => parseSiteScriptPath(file), file);
+  }
 });

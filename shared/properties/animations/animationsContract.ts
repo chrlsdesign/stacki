@@ -51,8 +51,41 @@ export interface AnimationDraft {
 /** What the Animation tab's form asks for. */
 export type AnimationChoice = Omit<AnimationDraft, 'target'>;
 
-/** `no-package`: the site has no Anime.js. `id-taken`: another animation of the site has that `id`. `script-code`: the script is written in a way Stacki does not change. */
-export const ANIMATION_PROBLEMS = ['no-package', 'id-taken', 'script-code', 'changed', 'filesystem', 'missing'] as const;
+/** The selected element, as far as a selector in a script can name it. `tag` is undefined for a component's own. */
+export interface AnimatedElement {
+  readonly tag: string | undefined;
+  readonly classes: readonly string[];
+  readonly attributes: Readonly<Record<string, string>>;
+}
+
+/** An effect for the animation that has this `id`, wherever in the site's scripts it is. */
+export interface AnimationAddition {
+  readonly id: string;
+  readonly trigger: AnimationTrigger;
+  readonly effect: AnimationEffect;
+  readonly element: AnimatedElement;
+}
+
+/** `unused`: no animation has the id. `before` and `after` are its parameters as written, for undo and redo. */
+export type AnimationMerge =
+  { readonly kind: 'unused' } | { readonly kind: 'merged'; readonly script: string; readonly before: string; readonly after: string };
+
+/**
+ * `no-package`: the site has no Anime.js. `id-taken`: another animation of the site has that `id`. The other `id-`
+ * problems are why an effect cannot be added to the animation that has it: it is another element's, it plays at another
+ * time, it has all of the effect already, or its code is not a plain `animate()` call. `script-code`: the script is written in a way Stacki does not change. */
+export const ANIMATION_PROBLEMS = [
+  'no-package',
+  'id-taken',
+  'id-element',
+  'id-trigger',
+  'id-same',
+  'id-code',
+  'script-code',
+  'changed',
+  'filesystem',
+  'missing',
+] as const;
 export type AnimationProblem = (typeof ANIMATION_PROBLEMS)[number];
 
 export type AnimationResult<T> = Result<T, AnimationProblem>;
@@ -60,11 +93,16 @@ export type AnimationResult<T> = Result<T, AnimationProblem>;
 const SCRIPT_FOLDER = 'src/scripts/animations/';
 // The path a script of ours can have: under the folder, plain segments, never a way out of it.
 const SCRIPT_PATH = /^src\/scripts\/animations\/(?:[^/\\]+\/)*[^/\\]+\.js$/;
+const SITE_SCRIPT_PATH = /^src\/scripts\/(?:[^/\\]+\/)*[^/\\]+\.[jt]sx?$/;
 const TARGET = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TARGET_WORD_LENGTH_MAX = 24;
 
 export function isAnimationScript(file: string): boolean {
   return SCRIPT_PATH.test(file) && !file.split('/').some((part) => part === '..' || part === '.');
+}
+
+export function isSiteScript(file: string): boolean {
+  return SITE_SCRIPT_PATH.test(file) && !file.split('/').some((part) => part === '..' || part === '.');
 }
 
 /** The script a page or component's animations go in when it has none yet: `src/pages/index.astro` → `…/pages/index.js`. */
@@ -190,15 +228,57 @@ export function parseAnimationId(input: unknown): string {
   return id;
 }
 
-export function parseAnimationDraft(input: unknown): AnimationDraft {
-  const value = record(input);
-  const trigger = parseTrigger(value['trigger']);
-  const effect = effectsFor(trigger).find((candidate) => candidate === value['effect']);
+function parseEffect(input: unknown, trigger: AnimationTrigger): AnimationEffect {
+  const effect = effectsFor(trigger).find((candidate) => candidate === input);
   if (effect === undefined) {
     throw new Error('Animation effect: not one of this trigger’s');
   }
+  return effect;
+}
+
+export function parseAnimationDraft(input: unknown): AnimationDraft {
+  const value = record(input);
+  const trigger = parseTrigger(value['trigger']);
+  const effect = parseEffect(value['effect'], trigger);
   const id = value['id'] === undefined ? undefined : parseAnimationId(value['id']);
   return { target: parseTarget(value['target']), trigger, effect, id };
+}
+
+export function parseAnimationAddition(input: unknown): AnimationAddition {
+  const value = record(input);
+  const element = record(value['element']);
+  const trigger = parseTrigger(value['trigger']);
+  const attributes = Object.entries(record(element['attributes'])).map(([name, written]) => [name, text(written)] as const);
+  return {
+    id: parseAnimationId(value['id']),
+    trigger,
+    effect: parseEffect(value['effect'], trigger),
+    element: {
+      tag: element['tag'] === undefined ? undefined : text(element['tag']),
+      classes: list(text)(element['classes']),
+      attributes: Object.fromEntries(attributes),
+    },
+  };
+}
+
+/** Any script of the site's, for an animation the person wrote themselves. */
+export function parseSiteScriptPath(input: unknown): string {
+  const file = text(input);
+  if (!isSiteScript(file)) {
+    throw new Error('Site script: expected a script in src/scripts');
+  }
+  return file;
+}
+
+export function parseAnimationMerge(input: unknown): AnimationMerge {
+  const value = record(input);
+  if (value['kind'] === 'unused') {
+    return { kind: 'unused' };
+  }
+  if (value['kind'] !== 'merged') {
+    throw new Error('Animation merge: unknown kind');
+  }
+  return { kind: 'merged', script: parseSiteScriptPath(value['script']), before: text(value['before']), after: text(value['after']) };
 }
 
 const parseEntry = object({ id: text, target: text, trigger: parseTrigger });

@@ -343,6 +343,8 @@ function pageBridge() {
     listAnimations: invoke('animations:list'),
     addAnimation: invoke('animations:add'),
     removeAnimation: invoke('animations:remove'),
+    mergeAnimation: invoke('animations:merge'),
+    rewriteAnimation: invoke('animations:rewrite'),
     renameAnimation: invoke('animations:rename'),
     restoreAnimation: invoke('animations:restore'),
     recordStyleMove: invoke('styleMove:record'),
