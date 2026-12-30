@@ -408,32 +408,51 @@ export function ElementClass({ state }: { readonly state: ElementState }) {
 
 export function ElementID({ state }: { readonly state: ElementState }) {
   const { node, loopContext, bindContext, dataContext, setPropCascading, idField } = state;
+  // The words as typed. The file gets them tidied, but the box keeps them until it is left: a text box rewritten between
+  // two keys loses its own undo, and Ctrl+Z then stops at a half-typed id.
+  const [typed, setTyped] = useState<{ readonly nodeID: string; readonly text: string }>();
+  if (idField === undefined) {
+    return undefined;
+  }
+  const written = node.props?.['id'];
   return (
-    <>
-      {idField && (
-        <PropField
-          key="id"
-          nodeKey={node.id}
-          bindContext={bindContext || loopContext}
-          field={idField}
-          value={node.props?.['id']}
-          {...spreadOf(state, 'id')}
-          dataContext={dataContext}
-          onChange={(next, immediate) => setPropCascading('id', idValue(next), immediate)}
-        />
-      )}
-    </>
+    // Lays nothing out: it only hears the box being left.
+    <div style={{ display: 'contents' }} onBlur={() => setTyped(undefined)}>
+      <PropField
+        key="id"
+        nodeKey={node.id}
+        bindContext={bindContext || loopContext}
+        field={idField}
+        value={typed?.nodeID === node.id ? idShown(typed.text, written) : written}
+        {...spreadOf(state, 'id')}
+        dataContext={dataContext}
+        onChange={(next, immediate) => {
+          setTyped(next?.type === 'string' ? { nodeID: node.id, text: next.value } : undefined);
+          setPropCascading('id', next?.type === 'string' ? idValue(next.value) : next, immediate);
+        }}
+      />
+    </div>
   );
+}
+
+// The typed words while they are what the file holds; anything else that set the id (an undo, an edit in code) shows as it is.
+function idShown(text: string, written: Attr | undefined): Attr | undefined {
+  if (text === '') {
+    return written;
+  }
+  const id = idValue(text);
+  const current = id === undefined ? written === undefined : written?.type === 'string' && written.value === id.value;
+  return current ? { type: 'string', value: text } : written;
 }
 
 // An id as HTML takes it: one word with no spaces, and without the `#` a link or a selector writes before it. An emptied
 // field takes the attribute out, since `id=""` names nothing.
-function idValue(next: Attr | undefined): Attr | undefined {
-  if (next?.type !== 'string') {
-    return next;
-  }
-  const text = next.value.trimStart().replace(/^#+/, '').replace(/\s+/g, '-');
-  return text === '' ? undefined : { type: 'string', value: text };
+function idValue(text: string): Extract<Attr, { readonly type: 'string' }> | undefined {
+  const id = text
+    .trim()
+    .replace(/^#+\s*/, '')
+    .replace(/\s+/g, '-');
+  return id === '' ? undefined : { type: 'string', value: id };
 }
 
 export function ElementStyle({ state }: { readonly state: ElementState }) {

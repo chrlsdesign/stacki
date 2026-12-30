@@ -166,6 +166,35 @@ test('a leading # and spaces are tidied into an id HTML accepts', async () => {
   assert.equal(untouched.page.source, '<div>Hi</div>\n', 'a lone # names nothing');
 });
 
+test('the box keeps the words as typed until it is left, so its own undo still works', async () => {
+  const panel = await openPage('<div>Hi</div>\n');
+  const box = panel.input();
+  const steps = [
+    ['hero', '<div id="hero">Hi</div>\n'],
+    ['hero ', '<div id="hero">Hi</div>\n'],
+    ['hero b', '<div id="hero-b">Hi</div>\n'],
+    ['hero ', '<div id="hero">Hi</div>\n'],
+    ['hero b', '<div id="hero-b">Hi</div>\n'],
+  ];
+  for (const [text, file] of steps) {
+    await type(panel.input(), text);
+    assert.equal(panel.page.source, file);
+    await panel.draw();
+    assert.equal(panel.input(), box, 'the same text box');
+    assert.equal(box.value, text, 'not rewritten between keys');
+  }
+  await act(async () => box.blur());
+  assert.equal(box.value, 'hero-b', 'left, it shows the id as written');
+});
+
+test('an id set from elsewhere while the box has typed words shows at once', async () => {
+  const panel = await openPage('<div>Hi</div>\n');
+  await type(panel.input(), 'hero b');
+  panel.page.source = '<div id="other">Hi</div>\n';
+  await panel.draw();
+  assert.equal(panel.input().value, 'other');
+});
+
 test('an id already in the file shows in the box and not as an attribute row too', async () => {
   const panel = await openPage('<div id="about" data-kind="a">Hi</div>\n');
   assert.equal(panel.input().value, 'about');
