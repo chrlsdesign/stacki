@@ -193,6 +193,8 @@ test('a project with no config file gets one with the plugin alone', () => {
   const source = renderImageCacheConfig(undefined, '/app/previewImageCache.js');
   assert.match(source, /const userConfig = \{\};/);
   assert.match(source, /previewImageCachePlugin\(base\.image\)/);
+  // It runs beside the canvas's server, which would otherwise lose its bundled packages to this one.
+  assert.match(source, /cacheDir: '\.\/node_modules\/\.avb\/image-cache-vite'/);
 });
 
 test('a project whose folder cannot take the config runs on its own', () => {

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { MOTION_EDITOR_CANVAS_MODULE, MOTION_EDITOR_MODULE } from '#dist/shared/properties/motionEditor.js';
 import { motionEditorAddress } from '#dist/electron/app/motionEditorFrame.js';
 import { ANIME_EDITOR_MODULE, animeEditorPlugin, withAnimeEditor } from '#dist/electron/previewServer/animeEditor.js';
@@ -16,7 +17,7 @@ const LOAD = `import '${ANIME_EDITOR_MODULE}';`;
 
 test('a script that uses Anime.js loads the editor first, and none of its lines move', () => {
   const loaded = withAnimeEditor(SCRIPT, '/site/src/scripts/motion.js');
-  assert.equal(loaded, LOAD + SCRIPT);
+  assert.equal(loaded, LOAD + SCRIPT.replace("'animejs'", `'${ANIME_EDITOR_MODULE}'`));
   assert.equal(loaded?.split('\n').length, SCRIPT.split('\n').length);
 });
 
@@ -31,6 +32,89 @@ test('every way of importing the package counts', () => {
   for (const code of forms) {
     assert.ok(withAnimeEditor(code, '/site/src/a.ts')?.startsWith(LOAD), code);
   }
+});
+
+test('the package comes through the editor module; a part of it, and the word elsewhere, stay as written', () => {
+  const through = (code: string) => withAnimeEditor(code, '/site/src/a.js')?.slice(LOAD.length);
+  assert.equal(through('import * as anime from "animejs";'), `import * as anime from "${ANIME_EDITOR_MODULE}";`);
+  assert.equal(through("await import('animejs')"), `await import('${ANIME_EDITOR_MODULE}')`);
+  const kept = "import { stagger } from 'animejs/utils';\nconst name = 'animejs';";
+  assert.equal(through(kept), kept);
+});
+
+// The module as the page runs it, with its imports handed in.
+function runCanvasModule(panel: 'hidden' | 'visible') {
+  const source = animeEditorPlugin().load(`\0${MOTION_EDITOR_CANVAS_MODULE}`) ?? '';
+  const body = source
+    .replace(/^import .*$/gm, '')
+    .replace(/^export \* .*$/gm, '')
+    .replace(/^import\.meta.*$/gm, '')
+    .replace(/^export /gm, '');
+  let check: unknown;
+  const animations: Record<string, unknown>[] = [];
+  const start = (state: object) => {
+    const animation: Record<string, unknown> = { paused: true, completed: false, duration: 800, ...state };
+    animation['seek'] = (soughtTo: number, ...rest: readonly unknown[]) => Object.assign(animation, { soughtTo, muted: rest[0] });
+    animations.push(animation);
+    return animation;
+  };
+  const page = vm.createContext({
+    queueMicrotask,
+    startAnimation: start,
+    startTimeline: start,
+    setInterval: (callback: unknown) => {
+      check = callback;
+    },
+    document: { querySelector: () => ({}) },
+    getComputedStyle: () => ({ visibility: panel }),
+  });
+  vm.runInContext(body, page);
+  return {
+    animate: (state: object, parameters: object): Record<string, unknown> => {
+      Object.assign(page, { state, parameters });
+      vm.runInContext('animate(state, parameters)', page);
+      return animations.at(-1) ?? {};
+    },
+    check: () => {
+      Object.assign(page, { check });
+      vm.runInContext('check()', page);
+    },
+  };
+}
+
+test('in select mode an animation the editor holds is put at its end, without its callbacks', async () => {
+  for (const [panel, soughtTo] of [
+    ['hidden', 800],
+    ['visible', undefined],
+  ] as const) {
+    const page = runCanvasModule(panel);
+    const held = page.animate({ paused: false }, { id: 'Rise' });
+    await Promise.resolve();
+    held['paused'] = true;
+    page.check();
+    assert.equal(held['soughtTo'], soughtTo, panel);
+    assert.equal(held['muted'], panel === 'hidden' ? true : undefined, panel);
+  }
+});
+
+test('an animation the page keeps waiting, a loop and a scroll-linked one are left alone', async () => {
+  const page = runCanvasModule('hidden');
+  const left = [
+    page.animate({}, { id: 'Menu', autoplay: false }),
+    page.animate({}, { id: 'Paused by the page' }),
+    page.animate({}, { id: 'Scrubbed', autoplay: { sync: true } }),
+    page.animate({ paused: false }, {}),
+    page.animate({ paused: false, duration: 1e12 }, { id: 'Loop' }),
+  ];
+  const waitsForView = page.animate({}, { id: 'View', autoplay: { sync: false } });
+  await Promise.resolve();
+  left.forEach((animation) => Object.assign(animation, { paused: true }));
+  page.check();
+  assert.deepEqual(
+    left.map((animation) => animation['soughtTo']),
+    [undefined, undefined, undefined, undefined, undefined],
+  );
+  assert.equal(waitsForView['soughtTo'], 800);
 });
 
 test('a script written in an .astro file counts; the component around it does not', () => {
@@ -49,6 +133,7 @@ test('modules without Anime.js, packages and virtual modules are left alone', ()
 
 test('the plugin serves the editor module to the page and nothing to the server', () => {
   const plugin = animeEditorPlugin();
+  assert.deepEqual(plugin.config().optimizeDeps.include, ['animejs'], 'the first animation finds the package ready');
   const resolved = plugin.resolveId(ANIME_EDITOR_MODULE);
   assert.ok(resolved !== undefined);
   assert.doesNotMatch(plugin.load(resolved) ?? '', /@animatorkit/, 'Preview, a browser tab and a phone play the page without the editor');

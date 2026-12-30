@@ -37,6 +37,15 @@ test('every trigger and effect reads back, is taken out whole, and goes back as 
   }
 });
 
+test('a hover or click animation leaves the property to one that plays on load', () => {
+  for (const trigger of ANIMATION_TRIGGERS) {
+    for (const effect of effectsFor(trigger)) {
+      const waits = trigger === 'hover' || trigger === 'click';
+      assert.equal(added(undefined, { target: 'home-text', trigger, effect }).source.includes("composition: 'none'"), waits, trigger);
+    }
+  }
+});
+
 test('names are titles, and one already used anywhere in the site is numbered', () => {
   assert.equal(added(undefined, HEADING).id, 'Home heading slide up');
   assert.equal(added(undefined, HEADING, new Set(['Home heading slide up'])).id, 'Home heading slide up 2');

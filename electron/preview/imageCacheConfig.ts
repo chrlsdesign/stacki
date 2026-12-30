@@ -24,6 +24,9 @@ export function renderImageCacheConfig(userConfig: string | undefined, pluginPat
     '  ...base,',
     '  vite: {',
     '    ...(base.vite || {}),',
+    // Its own, because it runs beside the canvas's server: with one folder for both, the server that finished bundling
+    // last deleted the other's packages, and the canvas's scripts failed with "504 Outdated Optimize Dep".
+    "    cacheDir: './node_modules/.avb/image-cache-vite',",
     '    plugins: [previewImageCachePlugin(base.image), ...((base.vite && base.vite.plugins) || [])],',
     '  },',
     '};',

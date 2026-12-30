@@ -13,12 +13,14 @@
 // what its license allows; nothing of it is copied into Stacki.
 import { readFileSync } from 'node:fs';
 import { assert } from '../../shared/core/assert';
-import { MOTION_EDITOR_CANVAS_MODULE, MOTION_EDITOR_MODULE } from '../../shared/properties/motionEditor';
+import { MOTION_EDITOR_CANVAS_MODULE, MOTION_EDITOR_MODULE, MOTION_EDITOR_SELECTOR } from '../../shared/properties/motionEditor';
 
 export const ANIME_EDITOR_MODULE = MOTION_EDITOR_MODULE;
 
 // An import of the package or one of its parts, static or dynamic, as a quoted specifier.
 const ANIME_IMPORT = /(?:\bfrom|\bimport|\bimport\s*\()\s*(['"])animejs(?:\/[^'"\n]*)?\1/;
+// The package itself, whose functions the module below hands on. A part of it (`animejs/utils`) is left as written.
+const ANIME_PACKAGE_IMPORT = /(\bfrom\s*|\bimport\s*|\bimport\s*\(\s*)(['"])animejs\2/g;
 const SCRIPT_FILE = /\.(?:js|mjs|ts|mts|jsx|tsx)$/i;
 // A <script> of an .astro file, which Astro serves as a module of its own.
 const ASTRO_SCRIPT = /(?:^|&)astro(?:=[^&]*)?&type=script(?:&|$)/;
@@ -38,9 +40,42 @@ const RELOAD_SOURCE = `import.meta.hot?.on(${JSON.stringify(RELOAD_EVENT)}, () =
 // follows its playhead and its loop button, so a looping one stood still in Preview. Every page is served the first,
 // which has no editor; Stacki asks for the second in its place in the canvas frame alone (electron/app/motionEditorFrame.ts).
 // Not a condition in one module: waiting for an import there would run the site's scripts after DOMContentLoaded.
+// It also hands the site its Anime.js (`export *`), so the canvas's one can keep the animations the page starts.
+// The editor holds the animation open in it at its playhead, also while its panels are hidden: with the playhead at the
+// start, an element that fades in was invisible in select mode, with nothing on screen to say why. While the panels
+// are hidden, the ones that should have played are put at their end, through Anime.js's own `seek`. Left alone:
+// - one without an id, which the editor cannot hold;
+// - one the page itself keeps waiting (`autoplay: false`, or paused as it was made), such as a closed menu;
+// - an endless loop, which has no end, and one tied to the scroll position, which the next scroll sets.
+const HELD_CHECK_MS = 500;
+const CANVAS_SOURCE = `import '@animatorkit/editor';
+import { animate as startAnimation, createTimeline as startTimeline } from 'animejs';
+export * from 'animejs';
+const playing = new Map();
+function keep(animation, parameters) {
+  const id = parameters?.id;
+  const autoplay = parameters?.autoplay;
+  if (typeof id !== 'string' || autoplay === false || autoplay?.sync === true) return animation;
+  queueMicrotask(() => {
+    if (typeof autoplay === 'object' || !animation.paused || animation.completed) playing.set(id, animation);
+  });
+  return animation;
+}
+export const animate = (targets, parameters) => keep(startAnimation(targets, parameters), parameters);
+export const createTimeline = (parameters) => keep(startTimeline(parameters), parameters);
+setInterval(() => {
+  const panel = document.querySelector(${JSON.stringify(MOTION_EDITOR_SELECTOR)});
+  if (panel === null || getComputedStyle(panel).visibility !== 'hidden') return;
+  for (const animation of playing.values()) {
+    const endless = animation.duration >= 1e12;
+    if (animation.paused && !animation.completed && !endless) animation.seek(animation.duration, true);
+  }
+}, ${String(HELD_CHECK_MS)});
+`;
+
 const MODULE_SOURCES: Readonly<Record<string, string>> = {
-  [`\0${MOTION_EDITOR_MODULE}`]: RELOAD_SOURCE,
-  [`\0${MOTION_EDITOR_CANVAS_MODULE}`]: `import '@animatorkit/editor';\n${RELOAD_SOURCE}`,
+  [`\0${MOTION_EDITOR_MODULE}`]: `export * from 'animejs';\n${RELOAD_SOURCE}`,
+  [`\0${MOTION_EDITOR_CANVAS_MODULE}`]: `${CANVAS_SOURCE}${RELOAD_SOURCE}`,
 };
 
 interface HotUpdate {
@@ -55,6 +90,7 @@ export interface AnimeEditorPlugin {
   readonly name: 'avb-anime-editor';
   readonly enforce: 'pre';
   readonly apply: 'serve';
+  readonly config: () => { readonly optimizeDeps: { readonly include: readonly string[] } };
   readonly resolveId: (id: string) => string | undefined;
   readonly load: (id: string) => string | undefined;
   readonly configureServer: (server: { readonly middlewares: { readonly use: (middleware: Middleware) => unknown } }) => void;
@@ -68,6 +104,10 @@ export function animeEditorPlugin(now: () => number = Date.now): AnimeEditorPlug
     name: 'avb-anime-editor',
     enforce: 'pre',
     apply: 'serve',
+    // Bundled before any page asks. Found only when the site's first animation is added, Vite would bundle again and load
+    // the page a second time, with the scripts of the first load refused.
+    // The editor needs the package, so a project that gets this plugin has it.
+    config: () => ({ optimizeDeps: { include: ['animejs'] } }),
     resolveId: (id) => (id === ANIME_EDITOR_MODULE ? `\0${id}` : undefined),
     load: (id) => MODULE_SOURCES[id],
     configureServer(server) {
@@ -111,8 +151,8 @@ export function withAnimeEditor(code: string, id: string): string | undefined {
     return undefined;
   }
   // On the module's own first line, so no line of it moves.
-  const loaded = `import '${ANIME_EDITOR_MODULE}';${code}`;
-  assert(loaded.endsWith(code), 'withAnimeEditor: the module itself is unchanged');
+  const loaded = `import '${ANIME_EDITOR_MODULE}';${code.replace(ANIME_PACKAGE_IMPORT, `$1$2${ANIME_EDITOR_MODULE}$2`)}`;
+  assert(loaded.split('\n').length === code.split('\n').length, 'withAnimeEditor: no line of the module moves');
   return loaded;
 }
 

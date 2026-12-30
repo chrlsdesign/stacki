@@ -111,7 +111,9 @@ function animationCode(draft: AnimationDraft, id: string): string {
     return `animate('${selector}', {\n${lines.map((line) => `  ${line},\n`).join('')}})`;
   };
   const entrance = ['duration: 800', "ease: 'out(3)'"];
-  const reaction = ['duration: 250', "ease: 'out(2)'"];
+  // Anime.js lets the animation made last take a property from an earlier one for good, even while it only waits for a
+  // pointer: a heading that slides up on load and lifts on hover stopped sliding. `none` leaves the earlier one alone.
+  const reaction = ['duration: 250', "ease: 'out(2)'", "composition: 'none'"];
   switch (draft.trigger) {
     case 'load':
       return `${call([], entrance)};`;

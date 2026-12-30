@@ -57,6 +57,8 @@ test('every statically written message key exists in the English catalog', () =>
   // A host name can take a namespace's shape (`fonts.bunny.net`, a host the Fonts screen contacts). No English key ends
   // in a top-level domain, so a literal that does is an address, not a key.
   const hostName = /\.(?:com|net|org|io|dev|app)$/;
+  // So can a file name (`editor.config.json`).
+  const fileName = /\.json$/;
   for (const file of files) {
     // Comments hold examples of keys, not uses of them.
     const text = fs
@@ -67,7 +69,7 @@ test('every statically written message key exists in the English catalog', () =>
     for (const match of candidates) {
       const key = match[1] ?? '';
       const namespace = key.slice(0, key.indexOf('.'));
-      if (namespaces.has(namespace) && !hostName.test(key) && !keys.has(key) && !keyList.some((known) => known.startsWith(`${key}.`))) {
+      if (namespaces.has(namespace) && !hostName.test(key) && !fileName.test(key) && !keys.has(key) && !keyList.some((known) => known.startsWith(`${key}.`))) {
         missing.push(`${path.relative(ROOT, file)}: ${key}`);
       }
     }

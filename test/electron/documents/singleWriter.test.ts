@@ -146,6 +146,9 @@ const ALLOWED: Readonly<Record<string, Readonly<Record<string, Allowed>>>> = {
   'electron/preview/imageCacheConfig.ts': {
     writeFileSync: { count: 1, reason: 'a generated dev server config in node_modules/.avb, never a page' },
   },
+  'electron/project/animeSetup.ts': {
+    writeFileSync: { count: 3, reason: "a new site's package.json, editor.config.json and AGENTS.md, before its first commit" },
+  },
   'electron/project/explorerOps.ts': {
     renameSync: {
       count: 4,
