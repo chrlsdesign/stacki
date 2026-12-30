@@ -95,7 +95,7 @@ export type LeftTab =
   | 'projectSettings'
   | 'ai'
   | undefined;
-export type RightTab = 'style' | 'settings';
+export type RightTab = 'style' | 'settings' | 'animation';
 export type DevStatus = 'off' | 'starting' | 'on';
 
 export interface NodeStates {

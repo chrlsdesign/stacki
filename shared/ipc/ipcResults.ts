@@ -338,6 +338,7 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'animations:list': AnimationResult<readonly AnimationEntry[]>;
   readonly 'animations:add': AnimationResult<{ readonly id: string }>;
   readonly 'animations:remove': AnimationResult<{ readonly code: string }>;
+  readonly 'animations:rename': AnimationResult<undefined>;
   readonly 'animations:restore': AnimationResult<undefined>;
   readonly 'styleMove:record': { readonly ok: true };
   readonly 'styleMove:clear': { readonly ok: true };

@@ -1,4 +1,4 @@
-// The Animations section's calls into the main process, each reply parsed before anything reads it.
+// The Animation tab's calls into the main process, each reply parsed before anything reads it.
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import {
   parseAnimationAdded,
@@ -23,6 +23,15 @@ export async function addAnimation(projectPath: string, script: string, draft: A
 export async function removeAnimation(projectPath: string, script: string, id: string): Promise<AnimationResult<{ readonly code: string }>> {
   const payload = parseIpcPayload('animations:remove', { projectPath, script, id });
   return parseAnimationResult(await window.avb.removeAnimation(payload), parseAnimationRemoved);
+}
+
+export async function renameAnimation(
+  projectPath: string,
+  script: string,
+  change: { readonly id: string; readonly next: string },
+): Promise<AnimationResult<undefined>> {
+  const payload = parseIpcPayload('animations:rename', { projectPath, script, ...change });
+  return parseAnimationResult(await window.avb.renameAnimation(payload), () => undefined);
 }
 
 export async function restoreAnimation(projectPath: string, script: string, code: string): Promise<AnimationResult<undefined>> {

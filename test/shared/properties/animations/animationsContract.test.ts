@@ -13,6 +13,7 @@ import {
   newTarget,
   parseAnimationDraft,
   parseAnimationEntries,
+  parseAnimationId,
   parseAnimationRemoved,
   parseAnimationResult,
   parseAnimationScriptPath,
@@ -66,12 +67,22 @@ test('a script path outside the animations folder is refused', () => {
 test('a draft has an effect of its own trigger and a plain target', () => {
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
-      assert.deepEqual(parseAnimationDraft({ target: 'home-text', trigger, effect }), { target: 'home-text', trigger, effect });
+      const draft = { target: 'home-text', trigger, effect, id: undefined };
+      assert.deepEqual(parseAnimationDraft(draft), draft);
     }
   }
   assert.throws(() => parseAnimationDraft({ target: 'home-text', trigger: 'load', effect: 'grow' }), /Animation effect/);
   assert.throws(() => parseAnimationDraft({ target: 'home-text', trigger: 'scroll', effect: 'fade-in' }), /Animation trigger/);
   assert.throws(() => parseAnimationDraft({ target: "a'] b", trigger: 'load', effect: 'fade-in' }), /Animation target/);
+});
+
+test('a typed id is words on one line, without the spaces around them', () => {
+  assert.equal(parseAnimationId("  Hero's title "), "Hero's title");
+  for (const id of ['', '   ', 'two\nlines', 'a\u2028b', 7, undefined]) {
+    assert.throws(() => parseAnimationId(id), String(id));
+  }
+  assert.equal(parseAnimationDraft({ target: 'home-text', trigger: 'load', effect: 'fade-in', id: ' Mine ' }).id, 'Mine');
+  assert.throws(() => parseAnimationDraft({ target: 'home-text', trigger: 'load', effect: 'fade-in', id: '' }), /Animation id/);
 });
 
 test('a reply is read as a value or a named problem, never anything else', () => {

@@ -498,7 +498,6 @@
     "src/features/cms/table/TableTips.tsx",
     "src/features/cms/table/useColumnSnap.ts",
     "src/features/cms/table/view/useListDrag.ts",
-    "src/features/props/elementPanelEnd.ts",
     "src/features/props/spread/SpreadMark.tsx",
     "src/features/props/spread/SpreadRow.tsx",
     "src/features/props/spread/effectiveProps.ts",

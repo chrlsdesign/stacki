@@ -10,6 +10,7 @@ import { assert } from '../../../shared/core/assert';
 import { err, ok } from '../../../shared/core/result';
 import {
   ANIMATE_ATTRIBUTE,
+  animationId,
   isAnimationTarget,
   type AnimationDraft,
   type AnimationEffect,
@@ -47,6 +48,9 @@ interface FoundAnimation extends AnimationEntry {
   /** The top-level statement the call is in, with the comment above it. */
   readonly start: number;
   readonly end: number;
+  /** The string literal of its `id`. */
+  readonly idStart: number;
+  readonly idEnd: number;
 }
 
 export function animationsIn(source: string): AnimationResult<readonly AnimationEntry[]> {
@@ -61,7 +65,10 @@ export function withAnimation(
   takenIds: ReadonlySet<string>,
 ): AnimationResult<{ readonly source: string; readonly id: string }> {
   assert(isAnimationTarget(draft.target), 'withAnimation: the target is safe in a selector');
-  const id = freeId(draft, takenIds);
+  if (draft.id !== undefined && takenIds.has(draft.id)) {
+    return err('id-taken');
+  }
+  const id = draft.id ?? animationId(draft.target, draft.effect, takenIds);
   const names = draft.trigger === 'view' ? ['animate', 'onScroll'] : ['animate'];
   const imported = withImports(source ?? NEW_SCRIPT, names);
   if (!imported.ok) {
@@ -97,6 +104,33 @@ export function withoutAnimation(source: string, id: string): AnimationResult<{ 
   return ok({ source: [before, after].filter((part) => part !== '').join(eol + eol) + (after === '' ? eol : ''), code });
 }
 
+/** The script with the animation `id` called `next` instead. Only the string itself changes. */
+export function withAnimationId(
+  source: string,
+  change: { readonly id: string; readonly next: string },
+  takenIds: ReadonlySet<string>,
+): AnimationResult<string> {
+  const found = findAnimations(source);
+  if (!found.ok) {
+    return found;
+  }
+  const entry = found.value.find((candidate) => candidate.id === change.id);
+  if (entry === undefined) {
+    return err('missing');
+  }
+  if (takenIds.has(change.next)) {
+    return err('id-taken');
+  }
+  const renamed = `${source.slice(0, entry.idStart)}${quoted(change.next)}${source.slice(entry.idEnd)}`;
+  const read = findAnimations(renamed);
+  assert(read.ok, 'withAnimationId: what was written parses');
+  assert(
+    read.value.some((candidate) => candidate.id === change.next && candidate.start === entry.start),
+    'withAnimationId: the new id reads back',
+  );
+  return ok(renamed);
+}
+
 /** Puts back code `withoutAnimation` took out. */
 export function withCode(source: string, code: string): AnimationResult<string> {
   const next = appended(source, code);
@@ -107,7 +141,7 @@ export function withCode(source: string, code: string): AnimationResult<string> 
 function animationCode(draft: AnimationDraft, id: string): string {
   const selector = `[${ANIMATE_ATTRIBUTE}="${draft.target}"]`;
   const call = (last: readonly string[], timing: readonly string[]): string => {
-    const lines = [`id: '${id}'`, ...EFFECT_LINES[draft.effect], ...timing, ...last];
+    const lines = [`id: ${quoted(id)}`, ...EFFECT_LINES[draft.effect], ...timing, ...last];
     return `animate('${selector}', {\n${lines.map((line) => `  ${line},\n`).join('')}})`;
   };
   const entrance = ['duration: 800', "ease: 'out(3)'"];
@@ -151,17 +185,12 @@ function block(call: string, selector: string, listeners: readonly string[], sta
   return `{\n${lines.join('\n').replace(/^/gm, '  ')}\n}`;
 }
 
-// The names the editor shows are titles: `home-heading` that slides up is "Home heading slide up".
-function freeId(draft: AnimationDraft, taken: ReadonlySet<string>): string {
-  const words = `${draft.target} ${draft.effect}`.replaceAll('-', ' ');
-  const name = words.charAt(0).toUpperCase() + words.slice(1);
-  for (let number = 1; number <= taken.size + 1; number += 1) {
-    const candidate = number === 1 ? name : `${name} ${number}`;
-    if (!taken.has(candidate)) {
-      return candidate;
-    }
+// A person's own words as a string: single quotes as in the rest of the script, double ones around an apostrophe.
+function quoted(id: string): string {
+  if (id.includes("'") && !/["\\]/.test(id)) {
+    return `"${id}"`;
   }
-  throw new Error('Assertion failed: freeId: a free name exists');
+  return `'${id.replace(/[\\']/g, '\\$&')}'`;
 }
 
 function eolOf(source: string): string {
@@ -253,7 +282,7 @@ function commentedStart(source: string, statement: ts.Statement): number {
 }
 
 // `animate('[data-animate="…"]', { id: '…', … })`, or undefined for any other code.
-function animationCall(node: ts.Node): { readonly id: string; readonly target: string; readonly trigger: AnimationTrigger | undefined } | undefined {
+function animationCall(node: ts.Node): (Omit<FoundAnimation, 'trigger' | 'start' | 'end'> & { readonly trigger: AnimationTrigger | undefined }) | undefined {
   if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression) || node.expression.text !== 'animate') {
     return undefined;
   }
@@ -266,7 +295,7 @@ function animationCall(node: ts.Node): { readonly id: string; readonly target: s
   if (target === undefined || id === undefined || !ts.isStringLiteralLike(id)) {
     return undefined;
   }
-  return { id: id.text, target, trigger: ownTrigger(valueOf(parameters, 'autoplay')) };
+  return { id: id.text, idStart: id.getStart(), idEnd: id.end, target, trigger: ownTrigger(valueOf(parameters, 'autoplay')) };
 }
 
 function valueOf(parameters: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {

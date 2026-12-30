@@ -349,7 +349,8 @@ function panelsOf(app: ShellView): AppEventState['panels'] {
   // the vocabulary is a published app contract (shared/properties/appsRpc.ts), widened only with its docs.
   // Files is not in it either: a new panel joins the vocabulary with its docs.
   const left = app.leftTab === 'projectSettings' || app.leftTab === 'elements' || app.leftTab === 'files' ? undefined : app.leftTab;
-  return { left, right: app.rightTab };
+  // Nor is Animation: apps see it as Settings, the panel its fields were in.
+  return { left, right: app.rightTab === 'animation' ? 'settings' : app.rightTab };
 }
 
 /**

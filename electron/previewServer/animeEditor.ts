@@ -46,6 +46,7 @@ const RELOAD_SOURCE = `import.meta.hot?.on(${JSON.stringify(RELOAD_EVENT)}, () =
 // are hidden, the ones that should have played are put at their end, through Anime.js's own `seek`. Left alone:
 // - one without an id, which the editor cannot hold;
 // - one the page itself keeps waiting (`autoplay: false`, or paused as it was made), such as a closed menu;
+// - one that waits to be scrolled into view, until it has been;
 // - an endless loop, which has no end, and one tied to the scroll position, which the next scroll sets.
 const HELD_CHECK_MS = 500;
 const CANVAS_SOURCE = `import '@animatorkit/editor';
@@ -55,9 +56,9 @@ const playing = new Map();
 function keep(animation, parameters) {
   const id = parameters?.id;
   const autoplay = parameters?.autoplay;
-  if (typeof id !== 'string' || autoplay === false || autoplay?.sync === true) return animation;
+  if (typeof id !== 'string' || autoplay === false || autoplay?.syncSmooth || autoplay?.syncEase) return animation;
   queueMicrotask(() => {
-    if (typeof autoplay === 'object' || !animation.paused || animation.completed) playing.set(id, animation);
+    if (typeof autoplay === 'object' || !animation.paused || animation.completed) playing.set(id, { animation, scroll: typeof autoplay === 'object' ? autoplay : undefined });
   });
   return animation;
 }
@@ -66,7 +67,8 @@ export const createTimeline = (parameters) => keep(startTimeline(parameters), pa
 setInterval(() => {
   const panel = document.querySelector(${JSON.stringify(MOTION_EDITOR_SELECTOR)});
   if (panel === null || getComputedStyle(panel).visibility !== 'hidden') return;
-  for (const animation of playing.values()) {
+  for (const { animation, scroll } of playing.values()) {
+    if (scroll?.began === false) continue;
     const endless = animation.duration >= 1e12;
     if (animation.paused && !animation.completed && !endless) animation.seek(animation.duration, true);
   }

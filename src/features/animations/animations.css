@@ -1,19 +1,25 @@
-/* The Animations section of the Settings panel: rows and label are the Attributes section's own. */
-.animations-section {
-  margin-top: 12px;
-}
-.animations-section .attrs-label-row > button {
-  margin-inline-start: auto;
+/* The Animation tab: titles, labels and fields are the Settings tab's own. */
+.animations-body {
+  padding: 0;
 }
 .animation-row {
-  cursor: default;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 6px;
 }
-.animation-row .row-action:focus-visible {
-  opacity: 1;
+.animation-row + .animation-row {
+  margin-top: 10px;
 }
-.animations-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
+.animation-id {
+  min-width: 0;
+  width: 100%;
+}
+.animation-when {
+  grid-row: 2;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+.animations-add {
+  width: 100%;
 }

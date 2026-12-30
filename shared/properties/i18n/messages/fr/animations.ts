@@ -15,13 +15,18 @@ export const messages = {
   'animations.effect.slideUp': 'Glisser vers le haut',
   'animations.effect.tilt': 'Incliner',
   'animations.effect.zoomIn': 'Zoom avant',
+  'animations.id': 'ID de l’animation',
+  'animations.idTip': 'Le nom sous lequel l’éditeur Anime.js affiche cette animation.',
   'animations.openComponent': 'Ouvrez ce composant pour animer les éléments qu’il contient.',
   'animations.problem.changed': 'Le script d’animation a changé au même moment. Réessayez.',
   'animations.problem.filesystem': 'Stacki n’a pas pu lire ou enregistrer le script d’animation.',
+  'animations.problem.idTaken': 'Une autre animation a déjà cet ID. Choisissez-en un autre.',
   'animations.problem.missing': 'Cette animation n’est plus dans le script.',
   'animations.problem.noPackage': 'Ce site n’a pas Anime.js. Installez d’abord le paquet animejs.',
   'animations.problem.scriptCode': 'Le script d’animation contient du code que Stacki ne peut pas modifier. Modifiez-le dans le panneau Fichiers.',
   'animations.remove': 'Retirer l’animation',
+  'animations.selectElement': 'Sélectionnez un élément de la page pour l’animer.',
+  'animations.tab': 'Animation', // same
   'animations.title': 'Animations', // same
   'animations.trigger.click': 'Au clic',
   'animations.trigger.hover': 'Au survol',

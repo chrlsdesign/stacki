@@ -77,7 +77,7 @@ export const DESIGN_CHANNELS: ReadonlySet<string> = new Set([
   ...['css:setSectionTitle', 'css:setVariable', 'css:variables', 'breakpointSync:apply', 'breakpointSync:restore'],
   ...['breakpointSync:scan', 'breakpointSync:usage'],
   // Animations, in the copy's scripts.
-  ...['animations:add', 'animations:list', 'animations:remove', 'animations:restore'],
+  ...['animations:add', 'animations:list', 'animations:remove', 'animations:rename', 'animations:restore'],
   // Components.
   ...['component:classUsage', 'component:create', 'component:discard', 'component:duplicate', 'component:editProperties'],
   ...['component:planRemove', 'component:planRename', 'component:previewPropertyRemoval', 'component:properties', 'component:remove'],

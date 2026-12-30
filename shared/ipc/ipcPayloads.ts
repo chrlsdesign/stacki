@@ -6,7 +6,7 @@ import {
   parseSeoSetupRequest,
   parseSeoSourceRequest,
 } from '../properties/seo/seoContract';
-import { parseAnimationDraft, parseAnimationScriptPath } from '../properties/animations/animationsContract';
+import { parseAnimationDraft, parseAnimationId, parseAnimationScriptPath } from '../properties/animations/animationsContract';
 import { parseFontInspectRequest, parseFontRevertRequest, parseFontSetupRequest } from '../properties/fonts/fontsContract';
 import { parseFontChangeRequest, parseFontFileSampleRequest, parseFontRecoverRequest, parseFontSampleRequest } from '../properties/fonts/fontChanges';
 import { parseOnlinePreviewRequest } from '../properties/fonts/fontCatalog';
@@ -454,10 +454,11 @@ export const IPC_PAYLOADS = {
   'component:usage': object({ ...named, exclude: optional(text) }),
   // Create component's "Move styles": which files other than the page mention each class (shared/properties/classUsage.ts).
   'component:classUsage': object({ ...project, pagePath: pathText, classes: parseClassUsageNames }),
-  // Animations added in the Settings panel (shared/properties/animations/animationsContract.ts).
+  // Animations added in the Animation tab (shared/properties/animations/animationsContract.ts).
   'animations:list': object({ ...project, script: parseAnimationScriptPath }),
   'animations:add': object({ ...project, script: parseAnimationScriptPath, draft: parseAnimationDraft }),
   'animations:remove': object({ ...project, script: parseAnimationScriptPath, id: text }),
+  'animations:rename': object({ ...project, script: parseAnimationScriptPath, id: text, next: parseAnimationId }),
   'animations:restore': object({ ...project, script: parseAnimationScriptPath, code: text }),
   // The "Move styles" journal: its plan recorded before the move writes, cleared once whole, and a stopped one resolved.
   'styleMove:record': object({ ...project, journal: parseStyleMoveJournal }),

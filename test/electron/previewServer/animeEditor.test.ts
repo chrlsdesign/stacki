@@ -102,11 +102,13 @@ test('an animation the page keeps waiting, a loop and a scroll-linked one are le
   const left = [
     page.animate({}, { id: 'Menu', autoplay: false }),
     page.animate({}, { id: 'Paused by the page' }),
-    page.animate({}, { id: 'Scrubbed', autoplay: { sync: true } }),
+    page.animate({}, { id: 'Scrubbed', autoplay: { sync: true, syncSmooth: 0.9, began: true } }),
     page.animate({ paused: false }, {}),
     page.animate({ paused: false, duration: 1e12 }, { id: 'Loop' }),
   ];
-  const waitsForView = page.animate({}, { id: 'View', autoplay: { sync: false } });
+  // What `sync: 'play none'` makes: Anime.js calls that `sync: true` too.
+  const scroll = { sync: true, syncSmooth: undefined, began: false };
+  const waitsForView = page.animate({}, { id: 'View', autoplay: scroll });
   await Promise.resolve();
   left.forEach((animation) => Object.assign(animation, { paused: true }));
   page.check();
@@ -114,6 +116,9 @@ test('an animation the page keeps waiting, a loop and a scroll-linked one are le
     left.map((animation) => animation['soughtTo']),
     [undefined, undefined, undefined, undefined, undefined],
   );
+  assert.equal(waitsForView['soughtTo'], undefined, 'not scrolled into view yet');
+  scroll.began = true;
+  page.check();
   assert.equal(waitsForView['soughtTo'], 800);
 });
 

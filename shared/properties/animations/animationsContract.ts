@@ -1,4 +1,4 @@
-// Animations added to an element in the Settings panel (src/features/animations): what can be picked, where the script
+// Animations added to an element in the Animation tab (src/features/animations): what can be picked, where the script
 // lives, and what crosses IPC. The page holds a `data-animate` name on the element and one `<script>` that imports the
 // file's own animation script; the script holds ordinary Anime.js calls (electron/project/animations/animationScript.ts).
 //
@@ -44,10 +44,15 @@ export interface AnimationDraft {
   readonly target: string;
   readonly trigger: AnimationTrigger;
   readonly effect: AnimationEffect;
+  /** The `id` the person typed; undefined takes one from `animationId`. */
+  readonly id: string | undefined;
 }
 
-/** `no-package`: the site has no Anime.js. `script-code`: the script is written in a way Stacki does not change. */
-export const ANIMATION_PROBLEMS = ['no-package', 'script-code', 'changed', 'filesystem', 'missing'] as const;
+/** What the Animation tab's form asks for. */
+export type AnimationChoice = Omit<AnimationDraft, 'target'>;
+
+/** `no-package`: the site has no Anime.js. `id-taken`: another animation of the site has that `id`. `script-code`: the script is written in a way Stacki does not change. */
+export const ANIMATION_PROBLEMS = ['no-package', 'id-taken', 'script-code', 'changed', 'filesystem', 'missing'] as const;
 export type AnimationProblem = (typeof ANIMATION_PROBLEMS)[number];
 
 export type AnimationResult<T> = Result<T, AnimationProblem>;
@@ -121,6 +126,23 @@ export function newTarget(file: string, noun: string, taken: ReadonlySet<string>
   throw new Error('Assertion failed: newTarget: a free name exists');
 }
 
+/**
+ * The `id` an animation gets when the person types none. The Anime.js editor lists animations by it and refuses to save one
+ * it finds twice, so it reads as a title and is numbered when taken: `home-heading` sliding up is "Home heading slide up".
+ */
+export function animationId(target: string, effect: AnimationEffect, taken: ReadonlySet<string>): string {
+  const words = `${target} ${effect}`.replaceAll('-', ' ');
+  const name = words.charAt(0).toUpperCase() + words.slice(1);
+  // One more try than there are ids taken always finds a free one.
+  for (let number = 1; number <= taken.size + 1; number += 1) {
+    const candidate = number === 1 ? name : `${name} ${number}`;
+    if (!taken.has(candidate)) {
+      return candidate;
+    }
+  }
+  throw new Error('Assertion failed: animationId: a free id exists');
+}
+
 function slug(word: string): string {
   return word
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -159,6 +181,15 @@ function parseTrigger(input: unknown): AnimationTrigger {
   return trigger;
 }
 
+/** An `id` a person typed: any words on one line, since it is written in the script as one string. */
+export function parseAnimationId(input: unknown): string {
+  const id = text(input).trim();
+  if (id === '' || /[\p{Cc}\u2028\u2029]/u.test(id)) {
+    throw new Error('Animation id: expected words on one line');
+  }
+  return id;
+}
+
 export function parseAnimationDraft(input: unknown): AnimationDraft {
   const value = record(input);
   const trigger = parseTrigger(value['trigger']);
@@ -166,7 +197,8 @@ export function parseAnimationDraft(input: unknown): AnimationDraft {
   if (effect === undefined) {
     throw new Error('Animation effect: not one of this trigger’s');
   }
-  return { target: parseTarget(value['target']), trigger, effect };
+  const id = value['id'] === undefined ? undefined : parseAnimationId(value['id']);
+  return { target: parseTarget(value['target']), trigger, effect, id };
 }
 
 const parseEntry = object({ id: text, target: text, trigger: parseTrigger });

@@ -160,6 +160,7 @@ interface InvokeChannels {
   readonly listAnimations: 'animations:list';
   readonly addAnimation: 'animations:add';
   readonly removeAnimation: 'animations:remove';
+  readonly renameAnimation: 'animations:rename';
   readonly restoreAnimation: 'animations:restore';
   readonly recordStyleMove: 'styleMove:record';
   readonly clearStyleMove: 'styleMove:clear';

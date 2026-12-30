@@ -2,8 +2,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { PropValuePolicyContext } from './propValuePolicy';
 import type { PropValues } from './propRules';
 import { isFragmentNode } from '../../editor/liveClasses';
-import React, { useContext, useRef } from 'react';
-import { ElementPanelEndContext } from './elementPanelEnd';
+import React, { useRef } from 'react';
 import { elementIcon } from '../../ui/Icons';
 import { clickNote } from '../../ui/sound';
 import { SoundHere } from '../../ui/soundScope';
@@ -114,7 +113,6 @@ function ElementPropsPanel(props: ElementPropsPanelProps) {
   return <ElementPanelView state={state} />;
 }
 function ElementPanelView({ state }: { readonly state: ElementState }) {
-  const end = useContext(ElementPanelEndContext);
   const translate = useTranslate();
   const { node, isLayout, currentLayoutName, schema, allowAttrs, extraProps, showContentField, rootRef } = state;
 
@@ -168,7 +166,6 @@ function ElementPanelView({ state }: { readonly state: ElementState }) {
           {!isLayout && !allowAttrs && schema.length === 0 && extraProps.length === 0 && !showContentField && (
             <div className="props-empty">{node.kind === 'element' ? translate('props.panel.noAttributes') : translate('props.panel.noProps')}</div>
           )}
-          {end}
         </div>
       </div>
     </SoundHere>

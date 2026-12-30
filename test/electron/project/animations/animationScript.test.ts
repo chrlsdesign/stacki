@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ANIMATION_TRIGGERS, effectsFor, type AnimationDraft } from '#dist/shared/properties/animations/animationsContract.js';
-import { animationsIn, withAnimation, withCode, withoutAnimation } from '#dist/electron/project/animations/animationScript.js';
+import { animationsIn, withAnimation, withAnimationId, withCode, withoutAnimation } from '#dist/electron/project/animations/animationScript.js';
 
 const NONE: ReadonlySet<string> = new Set();
-const HEADING: AnimationDraft = { target: 'home-heading', trigger: 'load', effect: 'slide-up' };
+const HEADING: AnimationDraft = { target: 'home-heading', trigger: 'load', effect: 'slide-up', id: undefined };
 
 function added(source: string | undefined, draft: AnimationDraft, taken = NONE) {
   const next = withAnimation(source, draft, taken);
@@ -25,7 +25,7 @@ test('every trigger and effect reads back, is taken out whole, and goes back as 
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
       const first = added(undefined, HEADING);
-      const both = added(first.source, { target: 'home-text', trigger, effect }, new Set([first.id]));
+      const both = added(first.source, { target: 'home-text', trigger, effect, id: undefined }, new Set([first.id]));
       assert.deepEqual(entries(both.source).at(-1), { id: both.id, target: 'home-text', trigger });
       const removed = withoutAnimation(both.source, both.id);
       assert.ok(removed.ok);
@@ -41,7 +41,7 @@ test('a hover or click animation leaves the property to one that plays on load',
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
       const waits = trigger === 'hover' || trigger === 'click';
-      assert.equal(added(undefined, { target: 'home-text', trigger, effect }).source.includes("composition: 'none'"), waits, trigger);
+      assert.equal(added(undefined, { target: 'home-text', trigger, effect, id: undefined }).source.includes("composition: 'none'"), waits, trigger);
     }
   }
 });
@@ -49,6 +49,26 @@ test('a hover or click animation leaves the property to one that plays on load',
 test('names are titles, and one already used anywhere in the site is numbered', () => {
   assert.equal(added(undefined, HEADING).id, 'Home heading slide up');
   assert.equal(added(undefined, HEADING, new Set(['Home heading slide up'])).id, 'Home heading slide up 2');
+});
+
+test('an id the person typed is written as they typed it, and one in use is refused', () => {
+  const typed = "Hero's \\ title";
+  const { source, id } = added(undefined, { ...HEADING, id: typed });
+  assert.equal(id, typed);
+  assert.equal(entries(source)[0]?.id, typed);
+  assert.deepEqual(withAnimation(source, { ...HEADING, id: typed }, new Set([typed])), { ok: false, error: 'id-taken' });
+});
+
+test('a new id changes the id alone, and changing it back restores the script', () => {
+  const first = added(undefined, HEADING);
+  const both = added(first.source, { target: 'home-text', trigger: 'hover', effect: 'lift', id: 'Lift' }, new Set([first.id]));
+  const renamed = withAnimationId(both.source, { id: 'Lift', next: "Card's lift" }, new Set([first.id, 'Lift']));
+  assert.ok(renamed.ok);
+  assert.equal(renamed.value, both.source.replace("'Lift'", '"Card\'s lift"'));
+  const back = withAnimationId(renamed.value, { id: "Card's lift", next: 'Lift' }, new Set([first.id, "Card's lift"]));
+  assert.deepEqual(back, { ok: true, value: both.source });
+  assert.deepEqual(withAnimationId(both.source, { id: 'Lift', next: first.id }, new Set([first.id, 'Lift'])), { ok: false, error: 'id-taken' });
+  assert.deepEqual(withAnimationId(both.source, { id: 'Gone', next: 'New' }, NONE), { ok: false, error: 'missing' });
 });
 
 test('an import is added to the one there, and only when it is missing', () => {

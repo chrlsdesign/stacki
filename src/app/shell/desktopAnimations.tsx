@@ -1,26 +1,48 @@
-// The Animations section for the selection, given to the Settings panel (elementPanelEnd.ts).
-import type { ReactNode } from 'react';
+// The right panel's Animation tab for the selection (src/features/animations), and its button in the tab strip.
 import { animationSubject } from '../../features/animations/animationPage';
-import { AnimationsSection } from '../../features/animations/AnimationsSection';
+import { AnimationPanel } from '../../features/animations/AnimationPanel';
+import { useTranslate } from '../../lib/i18n/useTranslate';
 import { projectRelativePath } from '../../lib/projectPath';
+import { ComponentIcon, elementIcon } from '../../ui/Icons';
 import type { ShellView } from '../App';
 
-export function animationsSection(app: ShellView): ReactNode {
+interface AnimationTabProps {
+  readonly app: ShellView;
+  /** Undefined also for a selection that is not a node of the open file, such as a component canvas's frame. */
+  readonly node: ShellView['selectedNode'];
+}
+
+export function AnimationTab({ app, node: selected }: AnimationTabProps) {
+  const node = selected?.kind === 'frontmatter' ? undefined : selected;
   const filePath = app.openEditableFile?.path;
-  if (filePath === undefined || app.model === undefined) {
-    return undefined;
-  }
-  const file = projectRelativePath(app.project.path, filePath, window.avb.platform);
-  const subject = animationSubject(app.selectedNode?.kind === 'frontmatter' ? undefined : app.selectedNode, app.model.nodes, file, app.selectedComponent);
+  const file = filePath === undefined ? undefined : projectRelativePath(app.project.path, filePath, window.avb.platform);
+  const subject = animationSubject(node, app.model?.nodes ?? [], file, app.selectedComponent);
   return (
-    <AnimationsSection
-      key={`${file}:${app.selectedId ?? ''}`}
+    <AnimationPanel
+      key={`${file ?? ''}:${node?.id ?? ''}`}
       projectPath={app.project.path}
       subject={subject}
+      title={
+        <>
+          {node?.kind === 'element' ? elementIcon(node.name, 16, 'props-title-icon') : <ComponentIcon size={16} className="props-title-icon" />}
+          {node?.name}
+        </>
+      }
       revision={`${app.historyTick}:${app.refreshKey}`}
-      onAdd={(nodeId, choice) => app.animateElement(nodeId, choice, filePath)}
+      onAdd={async (nodeId, choice) => (filePath === undefined ? 'refused' : app.animateElement(nodeId, choice, filePath))}
+      onRename={app.renameElementAnimation}
       onRemove={app.removeElementAnimation}
       onRefused={(message) => app.showToast(message, 'error')}
     />
+  );
+}
+
+/** Not an InspectorTabButton: that one is shared with Studio, which has no animations, and its tip names the tab's key. */
+export function AnimationTabButton({ active, select }: { readonly active: boolean; readonly select: () => void }) {
+  const translate = useTranslate();
+  return (
+    <button type="button" data-right-tab="animation" className={active ? 'on' : ''} onClick={select}>
+      {translate('animations.tab')}
+    </button>
   );
 }

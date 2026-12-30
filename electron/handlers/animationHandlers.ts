@@ -1,4 +1,4 @@
-// The Animations section's IPC (src/features/animations): lists, adds and removes animations in the open project's
+// The Animation tab's IPC (src/features/animations): lists, adds, renames and removes animations in the open project's
 // animation scripts (electron/project/animations/animationScript.ts). Expected failures come back as a named problem.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -8,7 +8,7 @@ import { toRecord } from '../../shared/core/record';
 import type { AnimationResult } from '../../shared/properties/animations/animationsContract';
 import { digestOf } from '../documents/atomicWrite';
 import type { DocumentActors } from '../documents/documentActors';
-import { animationsIn, withAnimation, withCode, withoutAnimation } from '../project/animations/animationScript';
+import { animationsIn, withAnimation, withAnimationId, withCode, withoutAnimation } from '../project/animations/animationScript';
 import { createProjectFile, readProjectText, writeExclusive } from '../project/fonts/fontFiles';
 import { projectPath as resolveInProject } from '../project/seo/seoFiles';
 import type { MainHost } from './mainHost';
@@ -62,6 +62,18 @@ export function registerAnimationHandlers(host: Host): void {
     }
     const written = writeScript(host, project, { script, before: source.value, after: next.value.source });
     return written.ok ? ok({ code: next.value.code }) : written;
+  });
+  host.ipcMain.handle('animations:rename', (_event, { projectPath, script, id, next }) => {
+    const project = root(projectPath);
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    if (source.value === undefined) {
+      return err('missing');
+    }
+    const renamed = withAnimationId(source.value, { id, next }, animationIds(project));
+    return renamed.ok ? writeScript(host, project, { script, before: source.value, after: renamed.value }) : renamed;
   });
   host.ipcMain.handle('animations:restore', (_event, { projectPath, script, code }) => {
     const project = root(projectPath);
@@ -133,8 +145,8 @@ function animationIds(root: string): ReadonlySet<string> {
       continue;
     }
     const source = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8');
-    for (const match of source.matchAll(/\bid:\s*(['"`])(.*?)\1/g)) {
-      ids.add(match[2] ?? '');
+    for (const match of source.matchAll(/\bid:\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) {
+      ids.add((match[2] ?? '').replace(/\\(.)/g, '$1'));
     }
   }
   return ids;

@@ -1,7 +1,13 @@
 // What an animation needs of the open page or component, read from its tree: the name the element already has, the
 // script the file already loads, and what to call an element that has no name yet.
 import type { EditorNode } from '../../editor/pageView';
-import { ANIMATE_ATTRIBUTE, animationScriptFor, animationScriptIn, isAnimationTarget } from '../../../shared/properties/animations/animationsContract';
+import {
+  ANIMATE_ATTRIBUTE,
+  animationScriptFor,
+  animationScriptIn,
+  isAnimationTarget,
+  newTarget,
+} from '../../../shared/properties/animations/animationsContract';
 
 export interface AnimationPlace {
   readonly script: string;
@@ -16,7 +22,8 @@ export interface AnimationPlace {
 export type AnimationSubject =
   | { readonly kind: 'none' }
   | { readonly kind: 'component' }
-  | { readonly kind: 'element'; readonly nodeId: string; readonly target: string | undefined; readonly script: string };
+  /** `target` is the name it has, `newTarget` the one it would get. */
+  | { readonly kind: 'element'; readonly nodeId: string; readonly target: string | undefined; readonly newTarget: string; readonly script: string };
 
 // They have no box of their own on the page, or are the page itself.
 const UNSUITED_TAGS: ReadonlySet<string> = new Set(['html', 'head', 'body', 'slot', 'template', 'meta', 'link', 'title', 'Fragment', '']);
@@ -45,7 +52,13 @@ export function animationSubject(
   if (named !== undefined && (named.type !== 'string' || !isAnimationTarget(named.value))) {
     return { kind: 'none' }; // Written by hand as code: its name is not known here.
   }
-  return { kind: 'element', nodeId: node.id, target: named?.value, script: animationPlace(nodes, file).script };
+  return {
+    kind: 'element',
+    nodeId: node.id,
+    target: named?.value,
+    newTarget: newTarget(file, animationNoun(String(node.name)), animationTargets(nodes)),
+    script: animationPlace(nodes, file).script,
+  };
 }
 
 export function animationPlace(nodes: readonly EditorNode[], file: string): AnimationPlace {

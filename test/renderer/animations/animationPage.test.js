@@ -1,4 +1,4 @@
-// Goal: the Animations section offers an animation only where one can work, and finds the names and the script a page
+// Goal: the Animation tab offers an animation only where one can work, and finds the names and the script a page
 // already has. Method: small page trees through the module's own functions.
 const assert = require('node:assert/strict');
 const test = require('node:test');
@@ -15,7 +15,7 @@ const script = (inner) => ({ id: 's', kind: 'raw', name: 'script', props: {}, in
 
 test('an element can be animated; the page itself, code and other files cannot', () => {
   const heading = element('h', 'h1');
-  assert.deepEqual(animationSubject(heading, [heading], PAGE), { kind: 'element', nodeId: 'h', target: undefined, script: SCRIPT });
+  assert.deepEqual(animationSubject(heading, [heading], PAGE), { kind: 'element', nodeId: 'h', target: undefined, newTarget: 'home-heading', script: SCRIPT });
   assert.equal(animationSubject(element('h', 'h1', named('home-heading')), [], PAGE).target, 'home-heading');
   assert.equal(animationSubject(element('b', 'body'), [], PAGE).kind, 'none');
   assert.equal(animationSubject(element('h', 'h1', { 'data-animate': { type: 'expression', value: 'name' } }), [], PAGE).kind, 'none');

@@ -95,8 +95,7 @@ import {
   isComponentCanvasPage,
   useComponentCanvas,
 } from '../../features/preview/componentCanvas/componentCanvasSession';
-import { ElementPanelEndContext } from '../../features/props/elementPanelEnd';
-import { animationsSection } from './desktopAnimations';
+import { AnimationTab, AnimationTabButton } from './desktopAnimations';
 import { PropFieldExtrasContext } from '../../features/props/propFieldExtras';
 import { useCanvasInstanceSettings, type CanvasInstanceSettings } from './canvasFrameSettings';
 import { desktopGuideSubject } from '../../features/preview/guideSettings';
@@ -610,6 +609,11 @@ const RIGHT_TABS = [
   { id: 'settings', labelKey: 'shell.rightTabs.settings' },
 ] as const satisfies readonly { readonly id: string; readonly labelKey: MessageKey }[];
 
+// The animations were a section of Settings, so a role that hides Settings still hides them.
+function canAnimate(role: ReturnType<typeof useCurrentRole>): boolean {
+  return canPanel(role, 'settings');
+}
+
 export function RightPanel({ app }: { readonly app: ShellView }) {
   const translate = useTranslate();
   // Hovering a component prop's option previews it on the canvas without writing.
@@ -619,7 +623,8 @@ export function RightPanel({ app }: { readonly app: ShellView }) {
   // A tab the project's role hides moves the panel to the one it shows; with neither, no panel.
   const role = useCurrentRole();
   const visible = RIGHT_TABS.filter((tab) => canPanel(role, tab.id));
-  const fallback = visible.some((tab) => tab.id === app.rightTab) ? undefined : visible[0]?.id;
+  const shown = visible.some((tab) => tab.id === app.rightTab) || (app.rightTab === 'animation' && canAnimate(role));
+  const fallback = shown ? undefined : visible[0]?.id;
   const { setRightTab } = app;
   // The Style panel kept behind the Settings tab sleeps: its own subscriptions wait until it is shown.
   useStylePanelShown({ shown: app.rightTab === 'style' });
@@ -681,14 +686,19 @@ export function RightPanel({ app }: { readonly app: ShellView }) {
           <PropFieldExtrasContext.Provider value={canvasInstance === undefined ? dynamic?.extras : canvasInstance.extras}>
             <RenderProbe name="SettingsPanel">
               <PanelBoundary name="The Settings panel" label={translate('shell.rightTabs.settingsPanel')} resetKey={app.selectedId}>
-                <ElementPanelEndContext.Provider value={canvasInstance === undefined && dynamic === undefined ? animationsSection(settingsApp) : undefined}>
-                  <MemoPropsPanel {...settingsOf(settingsApp, translate, canvasInstance, dynamic)} />
-                </ElementPanelEndContext.Provider>
+                <MemoPropsPanel {...settingsOf(settingsApp, translate, canvasInstance, dynamic)} />
               </PanelBoundary>
             </RenderProbe>
           </PropFieldExtrasContext.Provider>
         </PropPreviewContext.Provider>
       </KeptTabPanel>
+      {canAnimate(role) && (
+        <KeptTabPanel shown={app.rightTab === 'animation'}>
+          <PanelBoundary name="The Animation panel" label={translate('animations.tab')} resetKey={app.selectedId}>
+            <AnimationTab app={app} node={canvasInstance === undefined && dynamic === undefined ? app.selectedNode : undefined} />
+          </PanelBoundary>
+        </KeptTabPanel>
+      )}
     </ResizablePanel>
   );
 }
@@ -705,12 +715,14 @@ export function RightTabs({ app }: { readonly app: ShellView }) {
   const tabs = RIGHT_TABS.filter((tab) => canPanel(role, tab.id));
   const stripRef = useRef<HTMLDivElement>(null);
   const indicator = useTabIndicator(stripRef, app.rightTab, tabs.length);
+  const { setRightTab } = app;
   return (
     <div className="right-tabs" ref={stripRef}>
       {indicator && <span className="right-tabs-indicator" style={indicator} />}
       {tabs.map((tab) => (
-        <InspectorTabButton key={tab.id} tab={tab.id} label={translate(tab.labelKey)} active={app.rightTab === tab.id} select={app.setRightTab} />
+        <InspectorTabButton key={tab.id} tab={tab.id} label={translate(tab.labelKey)} active={app.rightTab === tab.id} select={setRightTab} />
       ))}
+      {canAnimate(role) && <AnimationTabButton active={app.rightTab === 'animation'} select={() => setRightTab('animation')} />}
     </div>
   );
 }
