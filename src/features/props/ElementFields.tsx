@@ -1,5 +1,5 @@
 // The fields of an element's settings panel: its content, loose text, schema
-// and extra fields, and the settings group — tag, class, style, attributes
+// and extra fields, and the settings group — tag, class, id, style, attributes
 // and slot (PropsPanel.tsx).
 
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -12,6 +12,7 @@ import { TagField } from './propNodeEditors';
 import { SpreadRow } from './spread/SpreadRow';
 import PropField from './PropField';
 import { ListPropField } from './ListPropField';
+import type { Attr } from '../../../shared/page/pageNode';
 import type { ValueChange } from './bindingTypes';
 import { AttributesSection } from './propAttributes';
 import { BindHandle, FieldDataPicker } from './propBindings';
@@ -405,6 +406,36 @@ export function ElementClass({ state }: { readonly state: ElementState }) {
   );
 }
 
+export function ElementID({ state }: { readonly state: ElementState }) {
+  const { node, loopContext, bindContext, dataContext, setPropCascading, idField } = state;
+  return (
+    <>
+      {idField && (
+        <PropField
+          key="id"
+          nodeKey={node.id}
+          bindContext={bindContext || loopContext}
+          field={idField}
+          value={node.props?.['id']}
+          {...spreadOf(state, 'id')}
+          dataContext={dataContext}
+          onChange={(next, immediate) => setPropCascading('id', idValue(next), immediate)}
+        />
+      )}
+    </>
+  );
+}
+
+// An id as HTML takes it: one word with no spaces, and without the `#` a link or a selector writes before it. An emptied
+// field takes the attribute out, since `id=""` names nothing.
+function idValue(next: Attr | undefined): Attr | undefined {
+  if (next?.type !== 'string') {
+    return next;
+  }
+  const text = next.value.trimStart().replace(/^#+/, '').replace(/\s+/g, '-');
+  return text === '' ? undefined : { type: 'string', value: text };
+}
+
 export function ElementStyle({ state }: { readonly state: ElementState }) {
   const { node, slotOptions, projectClasses, loopContext, bindContext, linkContext, dataContext, setPropCascading, styleField } = state;
   return (
@@ -505,6 +536,7 @@ export function ElementSettings({ state }: { readonly state: ElementState }) {
             <div>) without going to the code. */}
           <ElementTag state={state} />
           <ElementClass state={state} />
+          <ElementID state={state} />
           <ElementStyle state={state} />
           <ElementAttributes state={state} />
           {onSetComment && (node.kind === 'element' || node.kind === 'component') && <CommentField key="comment" value={comment} onCommit={onSetComment} />}

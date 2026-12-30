@@ -139,15 +139,19 @@ export function elementFieldLayout(props: ElementPropsPanelProps) {
   // props but are never a field or an attribute row (internalAttributes.ts).
   let extraProps = visibleAttributeNames(Object.keys(node.props || {})).filter((key) => !schemaNames.has(key) && !(showSlotField && key === 'slot'));
   // With a free-form Attributes section, unknown attrs live there instead of
-  // as individual fields — except class and style, which keep dedicated ones.
+  // as individual fields — except class, id and style, which keep dedicated ones.
   let attrNames: string[] = [];
+  // The id has a field of its own under Class wherever free-form attributes go. A component that declares `id` keeps it
+  // among its own props, and a <slot> or a Fragment draws no element to carry one.
+  const idField: FieldDefinition | undefined =
+    allowAttrs === true && node.name !== 'slot' && node.name !== 'Fragment' && !schemaNames.has('id') ? { name: 'id', type: 'string' } : undefined;
   // A spread is not a prop with a field. Where there is no Attributes section to list it, it is shown as written.
   const spreadValues = allowsFreeformAttrs ? [] : Object.values(node.props ?? {}).flatMap((attr) => (attr?.type === 'spread' ? [attr.value] : []));
   if (!allowsFreeformAttrs) {
     extraProps = extraProps.filter((key) => node.props?.[key]?.type !== 'spread');
   }
   if (allowsFreeformAttrs) {
-    attrNames = extraProps.filter((key) => key !== 'class' && key !== 'style' && key !== 'slot');
+    attrNames = extraProps.filter((key) => key !== 'class' && key !== 'style' && key !== 'slot' && !(idField !== undefined && key === 'id'));
     // `slot` is sorted last so a hand-written one lands where the picker's
     // does — directly above the comment — instead of in among the props.
     extraProps = extraProps.filter((key) => key === 'class' || key === 'slot').sort((left, right) => (left === 'slot' ? 1 : right === 'slot' ? -1 : 0));
@@ -186,6 +190,7 @@ export function elementFieldLayout(props: ElementPropsPanelProps) {
     showSlotField,
     extraProps,
     spreadValues,
+    idField,
     attrNames,
     showContentField,
     showLooseTextField,
@@ -340,7 +345,7 @@ export function elementSettings(
   spreads: SpreadReading,
 ) {
   const { node, isLayout, layouts = [], onChangeLayout, schema = [], allowAttrs, comment, onSetComment, onChangeTag } = props;
-  const { isSlot, showSlotField, attrNames } = layout;
+  const { isSlot, showSlotField, idField, attrNames } = layout;
   const classField: FieldDefinition | undefined =
     schema.find((field) => field.name === 'class' && appliesNow(field)) ||
     (node.props?.['class'] !== undefined || suppliesField(spreads, 'class') ? { name: 'class', type: 'string' } : undefined);
@@ -374,6 +379,7 @@ export function elementSettings(
   // How many of them actually carry something, shown on the closed header.
   const settingsCount =
     (node.props?.['class'] !== undefined ? 1 : 0) +
+    (idField !== undefined && node.props?.['id'] !== undefined ? 1 : 0) +
     (node.props?.['style'] !== undefined ? 1 : 0) +
     attrNames.length +
     (comment ? 1 : 0) +
