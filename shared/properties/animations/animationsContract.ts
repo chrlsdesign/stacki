@@ -40,6 +40,18 @@ export function stepPartsFor(trigger: AnimationTrigger): readonly AnimationParts
   return partsFor(trigger).filter((parts) => parts !== 'lines');
 }
 
+/**
+ * The animation that already splits the element's text, when one with `parts` would split it too. A second split works on
+ * the pieces of the first, so the text shows several times over and the first animation moves copies nobody sees.
+ */
+export function textSplitBy(animations: readonly ElementAnimation[], parts: AnimationParts | undefined): ElementAnimation | undefined {
+  return splitsText(parts) ? animations.find((animation) => splitsText(animation.parts)) : undefined;
+}
+
+function splitsText(parts: AnimationParts | undefined): boolean {
+  return parts !== undefined && parts !== 'children';
+}
+
 /** Lines are split again when the text wraps anew, which would take a pointer's animation out of its hands. */
 export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
   const reacts = trigger === 'hover' || trigger === 'click';

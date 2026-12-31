@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': 'Diese Animation ist nicht mehr im Skript.',
   'animations.problem.noPackage': 'Diese Website hat kein Anime.js. Installiere zuerst das Paket animejs.',
   'animations.problem.scriptCode': 'Das Animationsskript enthält Code, den Stacki nicht ändern kann. Bearbeite es im Dateien-Panel.',
+  'animations.problem.split': '„{name}“ teilt diesen Text bereits auf. Entferne sie zuerst oder animiere das ganze Element.',
   'animations.remove': 'Animation entfernen',
   'animations.selectElement': 'Wähle ein Element auf der Seite aus, um es zu animieren.',
   'animations.start': 'Beginnt',

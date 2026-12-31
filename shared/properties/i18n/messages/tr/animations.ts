@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': 'Bu animasyon artık betikte değil.',
   'animations.problem.noPackage': 'Bu sitede Anime.js yok. Önce animejs paketini yükleyin.',
   'animations.problem.scriptCode': 'Animasyon betiğinde Stacki’nin değiştiremediği kod var. Dosyalar panelinde düzenleyin.',
+  'animations.problem.split': '“{name}” bu metni zaten bölüyor. Önce onu kaldırın ya da tüm öğeyi canlandırın.',
   'animations.remove': 'Animasyonu kaldır',
   'animations.selectElement': 'Canlandırmak için sayfada bir öğe seçin.',
   'animations.start': 'Başlangıç',

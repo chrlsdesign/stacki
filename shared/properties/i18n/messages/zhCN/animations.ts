@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': '该动画已不在脚本中。',
   'animations.problem.noPackage': '此网站没有 Anime.js，请先安装 animejs 包。',
   'animations.problem.scriptCode': '动画脚本中有 Stacki 无法更改的代码，请在“文件”面板中编辑。',
+  'animations.problem.split': '“{name}”已拆分此文本。请先将其移除，或为整个元素添加动画。',
   'animations.remove': '移除动画',
   'animations.selectElement': '选择页面上的元素即可为其添加动画。',
   'animations.start': '开始',

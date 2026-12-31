@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': '해당 애니메이션이 더 이상 스크립트에 없습니다.',
   'animations.problem.noPackage': '이 사이트에는 Anime.js가 없습니다. 먼저 animejs 패키지를 설치하세요.',
   'animations.problem.scriptCode': '애니메이션 스크립트에 Stacki가 변경할 수 없는 코드가 있습니다. 파일 패널에서 편집하세요.',
+  'animations.problem.split': '“{name}”이(가) 이미 이 텍스트를 나누고 있습니다. 먼저 제거하거나 요소 전체에 애니메이션을 적용하세요.',
   'animations.remove': '애니메이션 제거',
   'animations.selectElement': '애니메이션을 적용할 요소를 페이지에서 선택하세요.',
   'animations.start': '시작',

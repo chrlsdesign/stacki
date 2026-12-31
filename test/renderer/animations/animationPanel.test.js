@@ -213,3 +213,31 @@ test('a step plays when its timeline does, so it is asked where it starts instea
   assert.equal(panel.calls.pop()[1].timeline, 'Menu');
   await panel.unmount();
 });
+
+test('text that one animation splits is not split again; its children and the whole element still can be', async () => {
+  const chars = { ...OWN, parts: 'chars' };
+  const panel = await mount({ ...ELEMENT, parts: ['children', 'words', 'chars'] }, [chars]);
+  const add = () => press(document.querySelector('.animations-add'));
+  await choose('Plays', 'On hover');
+  for (const parts of ['Text by words', 'Text by characters']) {
+    await choose('Animate', parts);
+    await add();
+    const [name, message] = panel.calls.pop();
+    assert.equal(name, 'refused');
+    assert.match(message, /Home heading slide up/);
+  }
+  await choose('Timeline', 'New timeline');
+  await add();
+  assert.equal(panel.calls.pop()[0], 'refused', 'a step would split it too');
+  await choose('Timeline', 'None');
+  for (const parts of ['Children', 'The whole element']) {
+    await choose('Animate', parts);
+    await add();
+    assert.equal(panel.calls.pop()[0], 'add');
+  }
+  await choose('Plays', 'On page load');
+  await choose('Animate', 'Text by characters');
+  await add();
+  assert.equal(panel.calls.pop()[2].id, 'Home heading slide up', 'the same time and parts join the animation');
+  await panel.unmount();
+});

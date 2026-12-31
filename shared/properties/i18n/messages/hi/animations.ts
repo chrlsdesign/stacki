@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': 'वह ऐनिमेशन अब स्क्रिप्ट में नहीं है।',
   'animations.problem.noPackage': 'इस साइट में Anime.js नहीं है। पहले animejs पैकेज इंस्टॉल करें।',
   'animations.problem.scriptCode': 'ऐनिमेशन स्क्रिप्ट में ऐसा कोड है जिसे Stacki नहीं बदल सकता। इसे फ़ाइलें पैनल में संपादित करें।',
+  'animations.problem.split': '“{name}” पहले से इस टेक्स्ट को बाँटता है। पहले उसे हटाएँ, या पूरे एलिमेंट को एनिमेट करें।',
   'animations.remove': 'ऐनिमेशन हटाएँ',
   'animations.selectElement': 'ऐनिमेट करने के लिए पेज पर कोई एलिमेंट चुनें।',
   'animations.start': 'शुरुआत',

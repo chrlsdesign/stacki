@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': 'Animasi itu sudah tidak ada di skrip.',
   'animations.problem.noPackage': 'Situs ini tidak memiliki Anime.js. Pasang paket animejs terlebih dahulu.',
   'animations.problem.scriptCode': 'Skrip animasi berisi kode yang tidak dapat diubah Stacki. Edit di panel File.',
+  'animations.problem.split': '“{name}” sudah memecah teks ini. Hapus dulu, atau animasikan seluruh elemen.',
   'animations.remove': 'Hapus animasi',
   'animations.selectElement': 'Pilih elemen di halaman untuk menganimasikannya.',
   'animations.start': 'Mulai',

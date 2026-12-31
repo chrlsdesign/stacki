@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': 'لم تعد هذه الحركة موجودة في السكربت.',
   'animations.problem.noPackage': 'لا يحتوي هذا الموقع على Anime.js. ثبّت حزمة animejs أولًا.',
   'animations.problem.scriptCode': 'يحتوي سكربت الحركة على كود لا يستطيع Stacki تغييره. عدّله في لوحة الملفات.',
+  'animations.problem.split': '«{name}» تقسّم هذا النص بالفعل. أزلها أولًا، أو حرّك العنصر كاملًا.',
   'animations.remove': 'إزالة الحركة',
   'animations.selectElement': 'اختر عنصرًا في الصفحة لتحريكه.',
   'animations.start': 'يبدأ',

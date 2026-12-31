@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': 'האנימציה הזאת כבר לא נמצאת בסקריפט.',
   'animations.problem.noPackage': 'באתר הזה אין Anime.js. יש להתקין קודם את החבילה animejs.',
   'animations.problem.scriptCode': 'בסקריפט האנימציה יש קוד ש־Stacki לא יכול לשנות. אפשר לערוך אותו בחלונית הקבצים.',
+  'animations.problem.split': '“{name}” כבר מפצלת את הטקסט הזה. הסירו אותה קודם, או הנפישו את האלמנט כולו.',
   'animations.remove': 'הסרת אנימציה',
   'animations.selectElement': 'יש לבחור אלמנט בדף כדי להנפיש אותו.',
   'animations.start': 'מתחיל',

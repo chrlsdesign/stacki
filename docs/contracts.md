@@ -4361,7 +4361,8 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
 - **What moves:** the element, its children, or its text split by `splitText()` into lines, words or characters
   (`ANIMATION_PARTS`), the last four one after another with `stagger()`. Lines are remade when the text wraps anew, so they
   play on load and on scroll only. `splitText()` splits the first element with the name, so of a component used several
-  times the split goes on each use.
+  times the split goes on each use. An element's text is split once: a second split would work on the pieces of the first,
+  so the tab refuses an animation that needs one and names the animation that splits it (`textSplitBy`).
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by
   its own id or by a `data-animate` name it gets in the same edit.
 - **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,

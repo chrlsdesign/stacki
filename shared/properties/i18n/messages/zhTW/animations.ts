@@ -50,6 +50,7 @@ export const messages = {
   'animations.problem.missing': '該動畫已不在指令碼中。',
   'animations.problem.noPackage': '此網站沒有 Anime.js，請先安裝 animejs 套件。',
   'animations.problem.scriptCode': '動畫指令碼中有 Stacki 無法變更的程式碼，請在「檔案」面板中編輯。',
+  'animations.problem.split': '「{name}」已拆分此文字。請先將其移除，或為整個元素加入動畫。',
   'animations.remove': '移除動畫',
   'animations.selectElement': '選取頁面上的元素即可為其加上動畫。',
   'animations.start': '開始',

@@ -11,6 +11,7 @@ import {
   partsFor,
   STEP_STARTS,
   stepPartsFor,
+  textSplitBy,
   timelineName,
   type AnimationChoice,
   type AnimatedElement,
@@ -147,6 +148,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
           containers={containers}
           timelines={timelines}
           newTimeline={timelineName(subject.file, new Set([...ids, ...timelines.map(({ id }) => id)]))}
+          onRefused={props.onRefused}
           suggestId={(effect, parts) => animationId({ target: subject.target ?? subject.newTarget, effect, parts }, ids)}
           onAdd={(choice) => change(() => props.onAdd(subject.nodeId, choice))}
         />
@@ -248,6 +250,7 @@ interface AnimationFormProps {
   readonly timelines: readonly AnimationTimeline[];
   /** What a new timeline is called unless the person types a name. */
   readonly newTimeline: string;
+  readonly onRefused: (message: string) => void;
   readonly suggestId: (effect: AnimationEffect, parts: AnimationParts | undefined) => string;
   readonly onAdd: (choice: AnimationChoice) => Promise<'done' | 'refused' | undefined>;
 }
@@ -259,7 +262,7 @@ const NEW = 'new';
 
 const timelineKey = ({ script, id }: AnimationTimeline): string => `${script}\n${id}`;
 
-function AnimationForm({ busy, animations, parts: possible, containers, timelines, newTimeline, suggestId, onAdd }: AnimationFormProps) {
+function AnimationForm({ busy, animations, parts: possible, containers, timelines, newTimeline, onRefused, suggestId, onAdd }: AnimationFormProps) {
   const translate = useTranslate();
   const [chosenTimeline, setTimeline] = useState(ALONE);
   const [typedTimeline, setTypedTimeline] = useState<string>();
@@ -286,6 +289,12 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
   const container = picksContainer ? containers.find((candidate) => candidate.nodeId === chosenContainer) : undefined;
   const suggested = suggestId(effect, parts);
   const add = async (): Promise<void> => {
+    // An effect that joins the animation uses the split that is there.
+    const split = joined === undefined ? textSplitBy(animations, parts) : undefined;
+    if (split !== undefined) {
+      onRefused(translate('animations.problem.split', { name: split.id ?? split.script }));
+      return;
+    }
     const typed = asksId ? typedId?.trim() : undefined;
     const id = joined ?? (typed === '' ? undefined : typed);
     const name = typedTimeline?.trim();
