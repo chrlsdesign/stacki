@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': 'बड़ा करें',
   'animations.effect.jelly': 'जेली',
   'animations.effect.lift': 'ऊपर उठाएँ',
+  'animations.effect.liquid': 'तरल छवि',
   'animations.effect.maskUp': 'मास्क से ऊपर आना',
   'animations.effect.morph': 'बदलती आकृति',
   'animations.effect.nudge': 'हल्का खिसकाएँ',

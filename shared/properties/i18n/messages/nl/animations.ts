@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': 'Vergroten',
   'animations.effect.jelly': 'Gelei',
   'animations.effect.lift': 'Optillen',
+  'animations.effect.liquid': 'Vloeibare afbeelding',
   'animations.effect.maskUp': 'Uit een masker omhoog',
   'animations.effect.morph': 'Vervormende vlek',
   'animations.effect.nudge': 'Duwtje',

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   ANIMATION_TRIGGERS,
   effectsFor,
+  isShaderEffect,
   partsFor,
   SCROLL_PLAYS,
   STAGGER_ORDERS,
@@ -28,6 +29,7 @@ interface AnimationFormProps {
   readonly busy: boolean;
   readonly animations: readonly ElementAnimation[];
   readonly parts: readonly AnimationParts[];
+  readonly images: boolean;
   readonly containers: readonly { readonly nodeId: string; readonly label: string }[];
   readonly timelines: readonly AnimationTimeline[];
   /** What a new timeline is called unless the person types a name. */
@@ -43,7 +45,18 @@ const NEW = 'new';
 
 const timelineKey = ({ script, id }: AnimationTimeline): string => `${script}\n${id}`;
 
-export function AnimationForm({ busy, animations, parts: possible, containers, timelines, newTimeline, onRefused, suggestId, onAdd }: AnimationFormProps) {
+export function AnimationForm({
+  busy,
+  animations,
+  parts: possible,
+  images,
+  containers,
+  timelines,
+  newTimeline,
+  onRefused,
+  suggestId,
+  onAdd,
+}: AnimationFormProps) {
   const translate = useTranslate();
   const choices = useChoices();
   const [chosenTimeline, setTimeline] = useState(ALONE);
@@ -69,7 +82,9 @@ export function AnimationForm({ busy, animations, parts: possible, containers, t
   const joinable = alone && trigger !== 'loop' ? animations.filter((animation) => animation.id !== undefined && animation.timeline === undefined) : [];
   const joined = joinable.find((animation) => animation.trigger === trigger && animation.parts === parts)?.id;
   // The mask of a rising text is cut where the text is split, so it cannot be added to a split that is there.
-  const effects = effectsFor(trigger, parts).filter((candidate) => joined === undefined || candidate !== 'mask-up');
+  const effects = effectsFor(trigger, parts)
+    .filter((candidate) => joined === undefined || candidate !== 'mask-up')
+    .filter((candidate) => images || !isShaderEffect(candidate));
   const effect = effects.find((candidate) => candidate === chosenEffect) ?? effects[0] ?? chosenEffect;
   const asksId = animations.every((animation) => animation.id === undefined);
   const picksOrder = parts !== undefined && joined === undefined;

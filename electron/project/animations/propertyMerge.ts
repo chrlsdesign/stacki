@@ -137,5 +137,5 @@ function indexIn(object: ts.ObjectLiteralExpression, name: string): number {
 function nameOf(line: string): string {
   const colon = line.indexOf(':');
   assert(colon > 0, 'nameOf: a line is a name and a value');
-  return line.slice(0, colon);
+  return line.slice(0, colon).replace(/^'(.*)'$/, '$1');
 }

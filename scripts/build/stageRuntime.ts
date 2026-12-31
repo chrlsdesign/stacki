@@ -21,6 +21,9 @@ const files = [
   'resources/icon.icns',
   'resources/icon.ico',
   'resources/icon.png',
+  // Put in a site that uses them (electron/project/animations/shaderFiles.ts).
+  'resources/shaders/images.js',
+  'resources/shaders/liquid.js',
 ] as const;
 
 // TypeScript's `lib.*.d.ts`, for the code editor's type checker. The packager leaves every `.d.ts` out of the app, so

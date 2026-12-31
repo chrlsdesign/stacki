@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': '확대',
   'animations.effect.jelly': '젤리',
   'animations.effect.lift': '들어 올리기',
+  'animations.effect.liquid': '액체처럼 흐르는 이미지',
   'animations.effect.maskUp': '마스크에서 올라오기',
   'animations.effect.morph': '변형되는 블롭',
   'animations.effect.nudge': '살짝 밀기',

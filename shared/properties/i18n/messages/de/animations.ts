@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': 'Vergrößern',
   'animations.effect.jelly': 'Wackelpudding',
   'animations.effect.lift': 'Anheben',
+  'animations.effect.liquid': 'Flüssiges Bild',
   'animations.effect.maskUp': 'Aus Maske aufsteigen',
   'animations.effect.morph': 'Wabernde Form',
   'animations.effect.nudge': 'Anstupsen',

@@ -32,8 +32,14 @@ export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spi
 /** Entrances of several parts: a mask is cut around each line, word or letter, and what is scattered is each its own way. */
 export const PARTS_EFFECTS = ['mask-up', 'scatter-in', 'gather-in', 'drum-in', 'decode'] as const;
 export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'morph', 'turn'] as const;
+/** Effects that draw the element's images anew with a shader (resources/shaders), so they are nothing without an image. */
+export const SHADER_EFFECTS = ['liquid'] as const;
 export type AnimationEffect =
-  (typeof ENTRANCE_EFFECTS)[number] | (typeof PARTS_EFFECTS)[number] | (typeof REACTION_EFFECTS)[number] | (typeof LOOP_EFFECTS)[number];
+  | (typeof SHADER_EFFECTS)[number]
+  | (typeof ENTRANCE_EFFECTS)[number]
+  | (typeof PARTS_EFFECTS)[number]
+  | (typeof REACTION_EFFECTS)[number]
+  | (typeof LOOP_EFFECTS)[number];
 
 /** When an animation plays. `load` and `view` bring an element in; `hover` and `click` play forwards, then back; `loop` never ends. */
 export const ANIMATION_TRIGGERS = ['load', 'view', 'hover', 'click', 'loop'] as const;
@@ -77,6 +83,10 @@ export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
   return enters ? ANIMATION_PARTS : ANIMATION_PARTS.filter((parts) => parts !== 'lines');
 }
 
+export function isShaderEffect(effect: AnimationEffect): boolean {
+  return SHADER_EFFECTS.some((shader) => shader === effect);
+}
+
 // A mask is cut around split text. Decoding writes the text of each part anew, which would drop a link inside a line or a child.
 function movesParts(effect: (typeof PARTS_EFFECTS)[number], parts: AnimationParts): boolean {
   switch (effect) {
@@ -101,6 +111,8 @@ export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | u
     case 'view':
       return parts === undefined ? ENTRANCE_EFFECTS : [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts))];
     case 'hover':
+      // The pointer that stirs an image is over it. Words and letters hold none.
+      return splitsText(parts) ? REACTION_EFFECTS : [...REACTION_EFFECTS, 'liquid'];
     case 'click':
       return REACTION_EFFECTS;
     case 'loop':

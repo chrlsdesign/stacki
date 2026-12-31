@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': 'Büyüt',
   'animations.effect.jelly': 'Jöle',
   'animations.effect.lift': 'Yükselt',
+  'animations.effect.liquid': 'Sıvı görsel',
   'animations.effect.maskUp': 'Maskeden yüksel',
   'animations.effect.morph': 'Şekil değiştiren leke',
   'animations.effect.nudge': 'Hafifçe it',

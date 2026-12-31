@@ -24,6 +24,7 @@ test('an element can be animated; the page itself, code and other files cannot',
     scripts: [SCRIPT],
     file: PAGE,
     parts: [],
+    images: false,
     around: [],
   });
   assert.equal(animationSubject(element('h', 'h1', named('home-heading')), [], PAGE).target, 'home-heading');
@@ -80,6 +81,10 @@ test('the text of an element can be split, its children taken one by one, and wh
   assert.deepEqual(parts(heading), ['lines', 'words', 'chars']);
   assert.deepEqual(parts(list), ['children', 'lines', 'words', 'chars']);
   assert.deepEqual(parts(image), []);
+  // Only what is or holds an image can have it drawn by a shader.
+  const images = (node) => animationSubject(node, page, PAGE, { extendsTag: 'div' }).images;
+  assert.deepEqual([heading, image, list].map(images), [false, true, true]);
+  assert.equal(images({ id: 'c', kind: 'component', name: 'Card', props: {} }), true, 'what a component holds is not known here');
   assert.deepEqual(animationSubject(heading, page, PAGE).around, [
     { nodeId: 'l', label: 'ul.list', selector: undefined },
     { nodeId: 'm', label: 'main', selector: '#top' },

@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': 'Membesar',
   'animations.effect.jelly': 'Jeli',
   'animations.effect.lift': 'Terangkat',
+  'animations.effect.liquid': 'Gambar cair',
   'animations.effect.maskUp': 'Muncul dari balik mask',
   'animations.effect.morph': 'Bentuk berubah',
   'animations.effect.nudge': 'Geser sedikit',

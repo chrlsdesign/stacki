@@ -77,6 +77,8 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   jelly: ['scaleX: [{ from: 1, to: 1.15 }, { to: 0.92 }, { to: 1.04 }, { to: 1 }]', 'scaleY: [{ from: 1, to: 0.88 }, { to: 1.08 }, { to: 0.98 }, { to: 1 }]'],
   'tilt-3d': ['perspective: { from: 600, to: 600 }', 'rotateX: { from: 0, to: 8 }', 'rotateY: { from: 0, to: -12 }', 'scale: { from: 1, to: 1.04 }'],
   fade: ['opacity: { from: 1, to: 0.7 }'],
+  // Custom properties, which the script of the shader reads from the element. The last two hold still, for the editor to tune.
+  liquid: ["'--liquid': { from: 0, to: 0.7 }", "'--liquid-size': { from: 0.25, to: 0.25 }", "'--liquid-fringe': { from: 0.1, to: 0.1 }"],
   float: ['y: { from: 0, to: -12 }'],
   pulse: ['scale: { from: 1, to: 1.05 }'],
   blink: ['opacity: { from: 1, to: 0.4 }'],
@@ -107,6 +109,7 @@ const EFFECT_TIMING: Readonly<Partial<Record<AnimationEffect, Timing>>> = {
   'drum-in': { duration: 900, ease: 'out(3)' },
   jelly: { duration: 700, ease: 'inOut(2)' },
   'tilt-3d': { duration: 400, ease: 'out(3)' },
+  liquid: { duration: 600, ease: 'out(2)' },
   morph: { duration: 4000, ease: 'inOut(2)' },
   'mask-up': { duration: 900, ease: 'out(4)' },
   turn: { duration: 8000, ease: 'linear' },

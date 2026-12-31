@@ -5,6 +5,7 @@ import { useState } from 'react';
 import {
   effectsFor,
   effectsToChange,
+  isShaderEffect,
   partsToChange,
   SCROLL_PLAYS,
   STAGGER_ORDERS,
@@ -31,6 +32,7 @@ interface AnimationEditorProps {
   readonly animation: ElementAnimation;
   readonly animations: readonly ElementAnimation[];
   readonly parts: readonly AnimationParts[];
+  readonly images: boolean;
   readonly containers: readonly AnimationSurrounding[];
   readonly onRefused: (message: string) => void;
   readonly onUpdate: (revision: AnimationRevision) => Promise<unknown>;
@@ -62,6 +64,7 @@ function RecipeEditor({
   recipe,
   animations,
   parts: possible,
+  images,
   containers,
   onRefused,
   onUpdate,
@@ -79,7 +82,7 @@ function RecipeEditor({
   const asked = picks.parts ?? animation.parts ?? WHOLE;
   const moved = offered.includes(asked) ? asked : WHOLE;
   const parts = moved === WHOLE ? undefined : moved;
-  const effects = effectsToChange(changeable, trigger, parts);
+  const effects = effectsToChange(changeable, trigger, parts).filter((choice) => images || choice === recipe.effect || !isShaderEffect(choice));
   const effect = effectFor(picks.effect ?? recipe.effect ?? CUSTOM, { effects, recipe, trigger });
   // Parts that were not there play from the first one, and a scroll that was not there plays once.
   const order = picks.order ?? (animation.parts === undefined ? 'first' : (recipe.order ?? CUSTOM));

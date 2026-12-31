@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': '放大',
   'animations.effect.jelly': '果凍',
   'animations.effect.lift': '上浮',
+  'animations.effect.liquid': '液態圖片',
   'animations.effect.maskUp': '從遮罩中升起',
   'animations.effect.morph': '變形色塊',
   'animations.effect.nudge': '輕推',

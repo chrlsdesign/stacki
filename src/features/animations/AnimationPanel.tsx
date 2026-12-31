@@ -102,6 +102,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
             busy={busy}
             animations={animations}
             parts={subject.parts}
+            images={subject.images}
             containers={containers}
             timelines={timelines}
             newTimeline={timelineName(subject.file, new Set([...ids, ...timelines.map(({ id }) => id)]))}
@@ -124,6 +125,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
             animation={shown}
             animations={animations}
             parts={subject.parts}
+            images={subject.images}
             containers={containers}
             onRefused={props.onRefused}
             onUpdate={(revision) => change(() => props.onUpdate(shown, revision))}

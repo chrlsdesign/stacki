@@ -4368,6 +4368,12 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   less motion and is not offered in a timeline. `mask-up` cuts its masks in the `splitText()` call, so it is not added to an
   animation that is there. `decode` writes each part's text anew, so it is for words and characters only, and
   `scrambleText()` sets its duration. Easing, distance and time are the editor's to change.
+- **Shader effects** (`SHADER_EFFECTS`) draw the images of the element anew with WebGL, and are offered only where there may be
+  one. The animation is a plain call that moves custom properties of the element (`'--liquid'`), so everything here and the
+  editor treat it as any other. The scripts that read them and draw are Stacki's own (`resources/shaders`, plain WebGL 2, no
+  package): `shaderFiles.ts` puts them in `src/scripts/shaders` when a script first uses one, never over a file that is
+  there, and keeps the script's import of them in step with what it uses on every write. The real `<img>` stays in the page;
+  without WebGL 2, with reduced motion, or for an image of another site that sends no CORS header, it is simply shown.
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by
   its own id or by a `data-animate` name it gets in the same edit.
 - **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,

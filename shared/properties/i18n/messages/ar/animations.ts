@@ -24,6 +24,7 @@ export const messages = {
   'animations.effect.grow': 'تكبير',
   'animations.effect.jelly': 'هلام',
   'animations.effect.lift': 'رفع',
+  'animations.effect.liquid': 'صورة سائلة',
   'animations.effect.maskUp': 'الصعود من قناع',
   'animations.effect.morph': 'شكل متحوّل',
   'animations.effect.nudge': 'دفعة خفيفة',

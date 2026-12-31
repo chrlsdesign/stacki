@@ -9,6 +9,7 @@ import { isSiteScript, type AnimationResult } from '../../shared/properties/anim
 import { digestOf } from '../documents/atomicWrite';
 import type { DocumentActors } from '../documents/documentActors';
 import { animationsIn, withAnimation, withCode, withoutAnimation } from '../project/animations/animationScript';
+import { shaderFile, withShaders } from '../project/animations/shaderFiles';
 import { withUpdate } from '../project/animations/animationUpdate';
 import { elementAnimations, withAnimationId, withFirstId } from '../project/animations/siteAnimations';
 import { timelinesIn, withoutStep, withStep, withSwap } from '../project/animations/timelineScript';
@@ -223,6 +224,7 @@ function readScript(root: string, script: string): AnimationResult<string | unde
   }
 }
 
+// Whatever changed in the script, it gets the files its shader effects are drawn by, and no others.
 function writeScript(
   host: Host,
   root: string,
@@ -232,13 +234,21 @@ function writeScript(
   if (absolute === undefined) {
     return err('filesystem');
   }
+  const { source: after, files } = withShaders({ name: change.script, source: change.after });
+  for (const file of files) {
+    // One that is there is the site's own by now, changed perhaps.
+    const made = createProjectFile(root, file, shaderFile(file), writeExclusive);
+    if (!made.ok && made.error !== 'exists') {
+      return err('filesystem');
+    }
+  }
   if (change.before === undefined) {
-    const created = createProjectFile(root, change.script, Buffer.from(change.after, 'utf8'), writeExclusive);
+    const created = createProjectFile(root, change.script, Buffer.from(after, 'utf8'), writeExclusive);
     if (!created.ok) {
       return err('filesystem');
     }
   } else {
-    const report = host.documents.writeText(absolute, change.after, digestOf(change.before));
+    const report = host.documents.writeText(absolute, after, digestOf(change.before));
     if (report.tag !== 'applied') {
       return err(report.tag === 'rejected' && report.reason === 'write-failed' ? 'filesystem' : 'changed');
     }

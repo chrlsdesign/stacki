@@ -41,6 +41,8 @@ export type AnimationSubject =
       readonly file: string;
       /** What can move besides the element itself. */
       readonly parts: readonly AnimationParts[];
+      /** Whether it is or holds an image, as far as the page says. */
+      readonly images: boolean;
       /** The elements around it, nearest first: one of them may be what scrolls. */
       readonly around: readonly AnimationSurrounding[];
     };
@@ -90,6 +92,7 @@ export function animationSubject(
     scripts: [...new Set([script, ...loadedScripts(nodes, file)])],
     file,
     parts: animationParts(node),
+    images: [node, ...everyNode(node.children ?? [])].some(showsImage),
     around: surroundings(nodes, node.id),
   };
 }
@@ -100,6 +103,11 @@ function animationParts(node: EditorNode): readonly AnimationParts[] {
   const texts = node.kind === 'component' || inside.some((child) => child.kind !== 'element' && child.kind !== 'raw');
   const children = (node.children ?? []).some((child) => child.kind !== 'text' && child.kind !== 'raw');
   return ANIMATION_PARTS.filter((parts) => (parts === 'children' ? children : texts));
+}
+
+// Any component may hold one: what is in it is its own file's.
+function showsImage(node: EditorNode): boolean {
+  return node.kind === 'component' ? node.name !== 'Fragment' : node.kind === 'element' && node.name === 'img';
 }
 
 function surroundings(nodes: readonly EditorNode[], nodeId: string): readonly AnimationSurrounding[] {

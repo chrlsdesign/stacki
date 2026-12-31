@@ -43,6 +43,7 @@ export const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
   decode: 'animations.effect.decode',
   jelly: 'animations.effect.jelly',
   'tilt-3d': 'animations.effect.tilt3d',
+  liquid: 'animations.effect.liquid',
   morph: 'animations.effect.morph',
   'scatter-in': 'animations.effect.scatterIn',
   grow: 'animations.effect.grow',
