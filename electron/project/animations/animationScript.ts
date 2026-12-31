@@ -102,7 +102,7 @@ function animationCode(draft: AnimationDraft, id: string): string {
   const selector = selectorFor(draft.target);
   const reacts = trigger === 'hover' || trigger === 'click';
   // The parts of an element move and are remade, so the element itself is watched for them.
-  const scroll = scrollLine({ container, watched: parts === undefined ? undefined : selector, play });
+  const scroll = scrollLine({ container, watched: parts === undefined ? undefined : selector, play, effect });
   const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scroll] : [];
   const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, effect), ...staggerLines(parts, order), ...autoplay];
   return statementCode({ selector, trigger, parts, edge: edgeOf(effect) }, objectCode(lines));

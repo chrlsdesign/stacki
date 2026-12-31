@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'دفعة خفيفة',
   'animations.effect.popIn': 'ظهور مفاجئ',
   'animations.effect.pulse': 'نبض',
+  'animations.effect.ring': 'حلقة صور ثلاثية الأبعاد',
   'animations.effect.rotateIn': 'دخول بدوران',
   'animations.effect.scatterIn': 'دخول متناثر',
   'animations.effect.shake': 'اهتزاز',

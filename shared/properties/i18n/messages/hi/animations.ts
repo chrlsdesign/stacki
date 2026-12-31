@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'हल्का खिसकाएँ',
   'animations.effect.popIn': 'उभरकर आएँ',
   'animations.effect.pulse': 'धड़कना',
+  'animations.effect.ring': 'छवियों का 3D घेरा',
   'animations.effect.rotateIn': 'घूमते हुए आएँ',
   'animations.effect.scatterIn': 'बिखरकर आना',
   'animations.effect.shake': 'हिलाएँ',

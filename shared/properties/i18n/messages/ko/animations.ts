@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': '살짝 밀기',
   'animations.effect.popIn': '팝 인',
   'animations.effect.pulse': '맥동',
+  'animations.effect.ring': '이미지 3D 링',
   'animations.effect.rotateIn': '회전하며 나타나기',
   'animations.effect.scatterIn': '흩어져 나타나기',
   'animations.effect.shake': '흔들기',

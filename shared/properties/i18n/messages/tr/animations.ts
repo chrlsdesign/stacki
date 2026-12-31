@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'Hafifçe it',
   'animations.effect.popIn': 'Fırlayarak gel',
   'animations.effect.pulse': 'Nabız gibi at',
+  'animations.effect.ring': '3B görsel halkası',
   'animations.effect.rotateIn': 'Dönerek gel',
   'animations.effect.scatterIn': 'Dağınık gir',
   'animations.effect.shake': 'Salla',

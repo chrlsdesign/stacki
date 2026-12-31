@@ -47,6 +47,19 @@ test("a script of the person's own keeps its line endings and its imports", () =
   assert.deepEqual(withShaders({ name, source: 'const = broken' }), { source: 'const = broken', files: [] });
 });
 
+test('two effects bring two imports and one of the script they share', () => {
+  const draft = { target: 'home-list', trigger: 'view', effect: 'ring', parts: undefined, container: undefined, id: 'Ring' } as const;
+  const next = withAnimation(added('liquid'), draft, new Set());
+  assert.ok(next.ok);
+  assert.match(next.value.source, /leave: 'start end', sync: true/, 'it turns for as long as it is seen');
+  const shaded = withShaders({ name, source: next.value.source });
+  assert.ok(shaded.source.includes(`${IMPORT}\nimport '../../shaders/ring.js';\n`), shaded.source);
+  assert.deepEqual(
+    shaded.files.map((file) => file.split('/').at(-1)),
+    ['images.js', 'liquid.js', 'ring.js'],
+  );
+});
+
 test('every shader effect has its files in the app', () => {
   for (const effect of SHADER_EFFECTS) {
     for (const file of ['images', effect]) {

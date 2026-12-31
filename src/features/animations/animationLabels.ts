@@ -44,6 +44,7 @@ export const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
   jelly: 'animations.effect.jelly',
   'tilt-3d': 'animations.effect.tilt3d',
   liquid: 'animations.effect.liquid',
+  ring: 'animations.effect.ring',
   morph: 'animations.effect.morph',
   'scatter-in': 'animations.effect.scatterIn',
   grow: 'animations.effect.grow',

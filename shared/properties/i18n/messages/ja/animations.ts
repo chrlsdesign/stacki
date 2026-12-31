@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': '少しずらす',
   'animations.effect.popIn': 'ポップイン',
   'animations.effect.pulse': '脈打つ',
+  'animations.effect.ring': '画像の3Dリング',
   'animations.effect.rotateIn': '回転イン',
   'animations.effect.scatterIn': '散らばって登場',
   'animations.effect.shake': '揺らす',

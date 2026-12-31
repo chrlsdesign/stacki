@@ -7,6 +7,7 @@ import {
   effectsToChange,
   partsToChange,
   triggersToChange,
+  usualScroll,
   type AnimationChange,
   type AnimationEffect,
   type AnimationParts,
@@ -96,7 +97,7 @@ function settled({ recipe, targets }: ReadAnimation, change: AnimationChange): S
     effect: change.effect ?? recipe.effect,
     // New parts play from the first one, and a scroll plays once, unless another choice is made.
     order: change.order ?? (targets.parts === undefined ? 'first' : recipe.order),
-    scroll: change.scroll ?? (recipe.trigger === 'view' ? recipe.scroll : 'once'),
+    scroll: change.scroll ?? (recipe.trigger === 'view' ? recipe.scroll : usualScroll(change.effect ?? recipe.effect)),
     container: trigger === 'view' ? container : undefined,
     start: change.start ?? recipe.start,
   };
@@ -173,7 +174,7 @@ function startLines(choice: Settled, selector: string): readonly string[] {
     case 'click':
       return ['autoplay: false'];
     case 'view':
-      return [scrollLine({ container: choice.container, watched: watched(choice.parts, selector), play: choice.scroll })];
+      return [scrollLine({ container: choice.container, watched: watched(choice.parts, selector), play: choice.scroll, effect: choice.effect })];
     default: {
       const exhaustive: never = choice.trigger;
       return exhaustive;
@@ -189,7 +190,8 @@ function watched(parts: AnimationParts | undefined, selector: string): string | 
 // Still the scroll: only what is another choice changes inside `onScroll()`, so a tuned `enter` stays.
 function withScroll(code: string, call: MovingCall, { recipe, targets }: ReadAnimation, next: Settled): string | undefined {
   const options = scrollOptions(call.parameters);
-  const same = recipe.scroll === next.scroll && recipe.container === next.container && targets.parts === next.parts;
+  const [played, plays] = [playLines(recipe), playLines(next)];
+  const same = played.join() === plays.join() && recipe.container === next.container && targets.parts === next.parts;
   if (same) {
     return code;
   }
@@ -205,16 +207,16 @@ function withScroll(code: string, call: MovingCall, { recipe, targets }: ReadAni
     before: [
       ...(container === undefined ? [] : [`container: ${container.getText()}`]),
       ...scrollPlace({ container: undefined, watched: watched(targets.parts, selector) }),
-      ...playLines(recipe.scroll),
+      ...played,
     ],
-    after: [...scrollPlace({ container: next.container, watched: watched(next.parts, selector) }), ...playLines(next.scroll)],
+    after: [...scrollPlace({ container: next.container, watched: watched(next.parts, selector) }), ...plays],
     replaces: recipe.scroll === undefined && next.scroll !== undefined ? SCROLL_NAMES : [],
   });
   return replaced === undefined ? undefined : code.slice(0, at) + replaced + code.slice(at + written.length);
 }
 
-function playLines(play: Settled['scroll']): readonly string[] {
-  return play === undefined ? [] : scrollPlay(play);
+function playLines({ scroll, effect }: Pick<Settled, 'scroll' | 'effect'>): readonly string[] {
+  return scroll === undefined ? [] : scrollPlay(scroll, effect);
 }
 
 function says(parameters: ts.ObjectLiteralExpression, line: string): boolean {

@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { err, ok } from '../../../shared/core/result';
 import {
   ANIMATE_ATTRIBUTE,
+  usualScroll,
   type AnimationEffect,
   type AnimationParts,
   type AnimationResult,
@@ -77,8 +78,9 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   jelly: ['scaleX: [{ from: 1, to: 1.15 }, { to: 0.92 }, { to: 1.04 }, { to: 1 }]', 'scaleY: [{ from: 1, to: 0.88 }, { to: 1.08 }, { to: 0.98 }, { to: 1 }]'],
   'tilt-3d': ['perspective: { from: 600, to: 600 }', 'rotateX: { from: 0, to: 8 }', 'rotateY: { from: 0, to: -12 }', 'scale: { from: 1, to: 1.04 }'],
   fade: ['opacity: { from: 1, to: 0.7 }'],
-  // Custom properties, which the script of the shader reads from the element. The last two hold still, for the editor to tune.
+  // Custom properties, which the script of the shader reads from the element. All but the first hold still, for the editor to tune.
   liquid: ["'--liquid': { from: 0, to: 0.7 }", "'--liquid-size': { from: 0.25, to: 0.25 }", "'--liquid-fringe': { from: 0.1, to: 0.1 }"],
+  ring: ["'--ring': { from: 0, to: 1 }", "'--ring-bend': { from: 0.35, to: 0.35 }", "'--ring-blur': { from: 0.5, to: 0.5 }"],
   float: ['y: { from: 0, to: -12 }'],
   pulse: ['scale: { from: 1, to: 1.05 }'],
   blink: ['opacity: { from: 1, to: 0.4 }'],
@@ -110,6 +112,7 @@ const EFFECT_TIMING: Readonly<Partial<Record<AnimationEffect, Timing>>> = {
   jelly: { duration: 700, ease: 'inOut(2)' },
   'tilt-3d': { duration: 400, ease: 'out(3)' },
   liquid: { duration: 600, ease: 'out(2)' },
+  ring: { duration: 20000, ease: 'linear' }, // Its length only counts in a loop: a scroll moves it at its own pace.
   morph: { duration: 4000, ease: 'inOut(2)' },
   'mask-up': { duration: 900, ease: 'out(4)' },
   turn: { duration: 8000, ease: 'linear' },
@@ -134,7 +137,7 @@ const TRIGGER_TIMING: Readonly<Record<AnimationTrigger, Timing>> = {
 
 // Back and forth, except for a turn that ends where it starts.
 function loopLines(effect: AnimationEffect | undefined): readonly string[] {
-  return effect === 'turn' ? ['loop: true', COMPOSITION] : ['loop: true', 'alternate: true', COMPOSITION];
+  return effect === 'turn' || effect === 'ring' ? ['loop: true', COMPOSITION] : ['loop: true', 'alternate: true', COMPOSITION];
 }
 
 /** What an effect writes in an animation, one property each: what moves, then its timing. */
@@ -207,6 +210,7 @@ export interface ScrollStart {
   readonly container: string | undefined;
   readonly watched: string | undefined;
   readonly play: ScrollPlay | undefined;
+  readonly effect: AnimationEffect | undefined;
 }
 
 // As soon as its top edge enters: a later point is never reached by an element at the very end of the page. One that
@@ -218,8 +222,10 @@ const SCROLL_CODE: Readonly<Record<ScrollPlay, readonly string[]>> = {
   follow: ["enter: 'end start'", "leave: 'min+=50% center'", 'sync: true'],
 };
 
-export function scrollLine({ container, watched, play = 'once' }: ScrollStart): string {
-  return `autoplay: onScroll({ ${[...scrollPlace({ container, watched }), ...SCROLL_CODE[play]].join(', ')} })`;
+const RING_FOLLOWS = ["enter: 'end start'", "leave: 'start end'", 'sync: true'];
+
+export function scrollLine({ container, watched, effect, play = usualScroll(effect) }: ScrollStart): string {
+  return `autoplay: onScroll({ ${[...scrollPlace({ container, watched }), ...scrollPlay(play, effect)].join(', ')} })`;
 }
 
 export function scrollPlace({ container, watched }: Pick<ScrollStart, 'container' | 'watched'>): readonly string[] {
@@ -227,8 +233,9 @@ export function scrollPlace({ container, watched }: Pick<ScrollStart, 'container
 }
 
 /** What of `onScroll()` says how an animation goes along with the scroll. */
-export function scrollPlay(play: ScrollPlay): readonly string[] {
-  return SCROLL_CODE[play];
+export function scrollPlay(play: ScrollPlay, effect: AnimationEffect | undefined): readonly string[] {
+  // A ring turns for as long as it is seen; everything else has arrived by the middle of the screen.
+  return effect === 'ring' && play === 'follow' ? RING_FOLLOWS : SCROLL_CODE[play];
 }
 
 const ORDER_CODE: Readonly<Record<StaggerOrder, string>> = {

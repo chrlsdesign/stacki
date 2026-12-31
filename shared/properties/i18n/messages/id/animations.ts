@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'Geser sedikit',
   'animations.effect.popIn': 'Muncul tiba-tiba',
   'animations.effect.pulse': 'Berdenyut',
+  'animations.effect.ring': 'Cincin gambar 3D',
   'animations.effect.rotateIn': 'Masuk berputar',
   'animations.effect.scatterIn': 'Masuk tersebar',
   'animations.effect.shake': 'Bergetar',

@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': '輕推',
   'animations.effect.popIn': '彈出',
   'animations.effect.pulse': '脈動',
+  'animations.effect.ring': '3D 圖片環',
   'animations.effect.rotateIn': '旋轉進入',
   'animations.effect.scatterIn': '散落進入',
   'animations.effect.shake': '抖動',

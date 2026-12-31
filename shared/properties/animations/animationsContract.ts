@@ -33,7 +33,7 @@ export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spi
 export const PARTS_EFFECTS = ['mask-up', 'scatter-in', 'gather-in', 'drum-in', 'decode'] as const;
 export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'morph', 'turn'] as const;
 /** Effects that draw the element's images anew with a shader (resources/shaders), so they are nothing without an image. */
-export const SHADER_EFFECTS = ['liquid'] as const;
+export const SHADER_EFFECTS = ['liquid', 'ring'] as const;
 export type AnimationEffect =
   | (typeof SHADER_EFFECTS)[number]
   | (typeof ENTRANCE_EFFECTS)[number]
@@ -83,6 +83,11 @@ export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
   return enters ? ANIMATION_PARTS : ANIMATION_PARTS.filter((parts) => parts !== 'lines');
 }
 
+/** How a scroll moves an effect unless another choice is made: a ring that is scrolled past turns with the scroll. */
+export function usualScroll(effect: AnimationEffect | undefined): ScrollPlay {
+  return effect === 'ring' ? 'follow' : 'once';
+}
+
 export function isShaderEffect(effect: AnimationEffect): boolean {
   return SHADER_EFFECTS.some((shader) => shader === effect);
 }
@@ -105,18 +110,24 @@ function movesParts(effect: (typeof PARTS_EFFECTS)[number], parts: AnimationPart
   }
 }
 
+function entrancesOf(parts: AnimationParts): readonly AnimationEffect[] {
+  return [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts))];
+}
+
 export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | undefined): readonly AnimationEffect[] {
   switch (trigger) {
-    case 'load':
     case 'view':
-      return parts === undefined ? ENTRANCE_EFFECTS : [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts))];
+      // One ring for all the images of an element, not one for each.
+      return parts === undefined ? [...ENTRANCE_EFFECTS, 'ring'] : entrancesOf(parts);
+    case 'load':
+      return parts === undefined ? ENTRANCE_EFFECTS : entrancesOf(parts);
     case 'hover':
       // The pointer that stirs an image is over it. Words and letters hold none.
       return splitsText(parts) ? REACTION_EFFECTS : [...REACTION_EFFECTS, 'liquid'];
     case 'click':
       return REACTION_EFFECTS;
     case 'loop':
-      return LOOP_EFFECTS;
+      return parts === undefined ? [...LOOP_EFFECTS, 'ring'] : LOOP_EFFECTS;
     default: {
       const exhaustive: never = trigger;
       return exhaustive;

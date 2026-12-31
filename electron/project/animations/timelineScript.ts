@@ -157,10 +157,10 @@ function checked(name: string, source: string): AnimationResult<string> {
 }
 
 function timelineCode(step: TimelineStep, timeline: string, id: string): string {
-  const { container, scroll: play, trigger } = step;
+  const { container, effect, scroll: play, trigger } = step;
   const selector = selectorFor(step.target);
   const reacts = trigger === 'hover' || trigger === 'click';
-  const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scrollLine({ container, watched: selector, play })] : [];
+  const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scrollLine({ container, watched: selector, play, effect })] : [];
   const made = `const timeline = createTimeline({ ${[`id: ${quoted(timeline)}`, ...autoplay].join(', ')} });`;
   // One that waits for a pointer starts from how the element looks, so it has no first frame to draw.
   const ready = reacts ? pointerCode(trigger, selector, 'timeline') : ['timeline.init();'];

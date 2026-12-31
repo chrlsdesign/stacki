@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'Empurrar',
   'animations.effect.popIn': 'Saltar',
   'animations.effect.pulse': 'Pulsar',
+  'animations.effect.ring': 'Anel 3D de imagens',
   'animations.effect.rotateIn': 'Entrar girando',
   'animations.effect.scatterIn': 'Entrar espalhado',
   'animations.effect.shake': 'Sacudir',

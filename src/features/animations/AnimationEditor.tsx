@@ -6,6 +6,7 @@ import {
   effectsFor,
   effectsToChange,
   isShaderEffect,
+  usualScroll,
   partsToChange,
   SCROLL_PLAYS,
   STAGGER_ORDERS,
@@ -84,9 +85,9 @@ function RecipeEditor({
   const parts = moved === WHOLE ? undefined : moved;
   const effects = effectsToChange(changeable, trigger, parts).filter((choice) => images || choice === recipe.effect || !isShaderEffect(choice));
   const effect = effectFor(picks.effect ?? recipe.effect ?? CUSTOM, { effects, recipe, trigger });
-  // Parts that were not there play from the first one, and a scroll that was not there plays once.
+  // Parts that were not there play from the first one, and a scroll that was not there as is usual for the effect.
   const order = picks.order ?? (animation.parts === undefined ? 'first' : (recipe.order ?? CUSTOM));
-  const scroll = picks.scroll ?? (recipe.trigger === 'view' ? (recipe.scroll ?? CUSTOM) : 'once');
+  const scroll = picks.scroll ?? (recipe.trigger === 'view' ? (recipe.scroll ?? CUSTOM) : usualScroll(known(effect)));
   const start = picks.start ?? recipe.start ?? CUSTOM;
   const scrolls = trigger === 'view' && animation.timeline === undefined;
   const place = recipe.container === undefined ? PAGE : (containers.find(({ selector }) => selector === recipe.container)?.nodeId ?? SAME);

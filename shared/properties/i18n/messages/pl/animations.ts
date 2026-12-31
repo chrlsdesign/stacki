@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'Lekkie przesunięcie',
   'animations.effect.popIn': 'Wyskakiwanie',
   'animations.effect.pulse': 'Pulsowanie',
+  'animations.effect.ring': 'Pierścień obrazów 3D',
   'animations.effect.rotateIn': 'Wejście z obrotem',
   'animations.effect.scatterIn': 'Wlot z rozproszenia',
   'animations.effect.shake': 'Potrząsanie',

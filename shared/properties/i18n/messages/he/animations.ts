@@ -30,6 +30,7 @@ export const messages = {
   'animations.effect.nudge': 'דחיפה קלה',
   'animations.effect.popIn': 'הופעה פתאומית',
   'animations.effect.pulse': 'פעימה',
+  'animations.effect.ring': 'טבעת תמונות בתלת־ממד',
   'animations.effect.rotateIn': 'כניסה בסיבוב',
   'animations.effect.scatterIn': 'כניסה מפוזרת',
   'animations.effect.shake': 'רעידה',

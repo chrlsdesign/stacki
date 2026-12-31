@@ -4,6 +4,7 @@ import {
   ANIMATION_TRIGGERS,
   effectsFor,
   isShaderEffect,
+  usualScroll,
   partsFor,
   SCROLL_PLAYS,
   STAGGER_ORDERS,
@@ -62,7 +63,8 @@ export function AnimationForm({
   const [chosenTimeline, setTimeline] = useState(ALONE);
   const [typedTimeline, setTypedTimeline] = useState<string>();
   const [order, setOrder] = useState<StaggerOrder>('first');
-  const [scroll, setScroll] = useState<ScrollPlay>('once');
+  // Undefined until the person picks: how a scroll usually moves the effect.
+  const [chosenScroll, setScroll] = useState<ScrollPlay>();
   const [start, setStart] = useState<StepStart>('after');
   const [chosenTrigger, setTrigger] = useState<AnimationTrigger>('load');
   const [chosenEffect, setEffect] = useState<AnimationEffect>('slide-up');
@@ -86,6 +88,7 @@ export function AnimationForm({
     .filter((candidate) => joined === undefined || candidate !== 'mask-up')
     .filter((candidate) => images || !isShaderEffect(candidate));
   const effect = effects.find((candidate) => candidate === chosenEffect) ?? effects[0] ?? chosenEffect;
+  const scroll = chosenScroll ?? usualScroll(effect);
   const asksId = animations.every((animation) => animation.id === undefined);
   const picksOrder = parts !== undefined && joined === undefined;
   const picksScroll = trigger === 'view' && timeline === undefined && joined === undefined;
