@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': '彈跳進入',
   'animations.effect.circleIn': '從圓形展開',
   'animations.effect.decode': '解碼',
+  'animations.effect.develop': '如墨水般暈開',
   'animations.effect.drumIn': '滾筒轉入',
   'animations.effect.fade': '淡化',
   'animations.effect.fadeIn': '淡入',

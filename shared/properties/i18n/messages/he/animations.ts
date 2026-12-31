@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'כניסה בקפיצה',
   'animations.effect.circleIn': 'פתיחה מתוך עיגול',
   'animations.effect.decode': 'פענוח',
+  'animations.effect.develop': 'התפשטות כמו דיו',
   'animations.effect.drumIn': 'גלגול על תוף',
   'animations.effect.fade': 'עמעום',
   'animations.effect.fadeIn': 'הופעה הדרגתית',

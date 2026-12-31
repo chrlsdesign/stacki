@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Masuk memantul',
   'animations.effect.circleIn': 'Buka dari lingkaran',
   'animations.effect.decode': 'Urai kode',
+  'animations.effect.develop': 'Menyebar seperti tinta',
   'animations.effect.drumIn': 'Menggulung di atas drum',
   'animations.effect.fade': 'Pudar',
   'animations.effect.fadeIn': 'Muncul perlahan',

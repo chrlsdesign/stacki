@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Entrer en rebondissant',
   'animations.effect.circleIn': 'Ouvrir depuis un cercle',
   'animations.effect.decode': 'Décoder',
+  'animations.effect.develop': 'Se répandre comme de l’encre',
   'animations.effect.drumIn': 'Rouler sur un tambour',
   'animations.effect.fade': 'Estomper',
   'animations.effect.fadeIn': 'Apparaître',

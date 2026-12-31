@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'دخول بارتداد',
   'animations.effect.circleIn': 'الانفتاح من دائرة',
   'animations.effect.decode': 'فك التشفير',
+  'animations.effect.develop': 'الانتشار كالحبر',
   'animations.effect.drumIn': 'الدوران على أسطوانة',
   'animations.effect.fade': 'بهتان',
   'animations.effect.fadeIn': 'ظهور تدريجي',

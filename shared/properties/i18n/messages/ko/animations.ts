@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': '바운스 인',
   'animations.effect.circleIn': '원에서 열리기',
   'animations.effect.decode': '해독',
+  'animations.effect.develop': '잉크처럼 번지며 나타나기',
   'animations.effect.drumIn': '드럼처럼 굴러 들어오기',
   'animations.effect.fade': '흐리게',
   'animations.effect.fadeIn': '페이드 인',

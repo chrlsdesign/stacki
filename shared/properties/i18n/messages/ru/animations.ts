@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Появление с отскоком',
   'animations.effect.circleIn': 'Раскрытие из круга',
   'animations.effect.decode': 'Расшифровка',
+  'animations.effect.develop': 'Растекание, как чернила',
   'animations.effect.drumIn': 'Вкат на барабане',
   'animations.effect.fade': 'Затухание',
   'animations.effect.fadeIn': 'Появление',

@@ -33,7 +33,7 @@ export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spi
 export const PARTS_EFFECTS = ['mask-up', 'scatter-in', 'gather-in', 'drum-in', 'decode'] as const;
 export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'morph', 'turn'] as const;
 /** Effects that draw the element's images anew with a shader (resources/shaders), so they are nothing without an image. */
-export const SHADER_EFFECTS = ['liquid', 'ring', 'warp'] as const;
+export const SHADER_EFFECTS = ['liquid', 'ring', 'warp', 'develop'] as const;
 export type AnimationEffect =
   | (typeof SHADER_EFFECTS)[number]
   | (typeof ENTRANCE_EFFECTS)[number]
@@ -111,16 +111,17 @@ function movesParts(effect: (typeof PARTS_EFFECTS)[number], parts: AnimationPart
 }
 
 function entrancesOf(parts: AnimationParts): readonly AnimationEffect[] {
-  return [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts))];
+  const images: readonly AnimationEffect[] = splitsText(parts) ? [] : ['develop']; // Words and letters hold none.
+  return [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts)), ...images];
 }
 
 export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | undefined): readonly AnimationEffect[] {
   switch (trigger) {
     case 'view':
       // One ring for all the images of an element, not one for each.
-      return parts === undefined ? [...ENTRANCE_EFFECTS, 'ring', 'warp'] : entrancesOf(parts);
+      return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop', 'ring', 'warp'] : entrancesOf(parts);
     case 'load':
-      return parts === undefined ? ENTRANCE_EFFECTS : entrancesOf(parts);
+      return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop'] : entrancesOf(parts);
     case 'hover':
       // The pointer that stirs an image is over it. Words and letters hold none.
       return splitsText(parts) ? REACTION_EFFECTS : [...REACTION_EFFECTS, 'liquid'];

@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Entrar quicando',
   'animations.effect.circleIn': 'Abrir a partir de um círculo',
   'animations.effect.decode': 'Decodificar',
+  'animations.effect.develop': 'Espalhar como tinta',
   'animations.effect.drumIn': 'Rolar sobre um tambor',
   'animations.effect.fade': 'Esmaecer',
   'animations.effect.fadeIn': 'Surgir',

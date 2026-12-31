@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Binnenstuiteren',
   'animations.effect.circleIn': 'Vanuit een cirkel openen',
   'animations.effect.decode': 'Ontcijferen',
+  'animations.effect.develop': 'Uitvloeien als inkt',
   'animations.effect.drumIn': 'Over een trommel inrollen',
   'animations.effect.fade': 'Vervagen',
   'animations.effect.fadeIn': 'Infaden',

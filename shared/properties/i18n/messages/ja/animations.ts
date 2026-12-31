@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'バウンドイン',
   'animations.effect.circleIn': '円から開く',
   'animations.effect.decode': '文字を解読',
+  'animations.effect.develop': 'インクのように広がる',
   'animations.effect.drumIn': 'ドラムのように回転して登場',
   'animations.effect.fade': '薄くする',
   'animations.effect.fadeIn': 'フェードイン',

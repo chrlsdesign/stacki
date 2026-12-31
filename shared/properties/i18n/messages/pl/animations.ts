@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Wejście z odbiciem',
   'animations.effect.circleIn': 'Otwarcie z koła',
   'animations.effect.decode': 'Odszyfrowanie',
+  'animations.effect.develop': 'Rozlewanie jak atrament',
   'animations.effect.drumIn': 'Wtoczenie na bębnie',
   'animations.effect.fade': 'Przygaszenie',
   'animations.effect.fadeIn': 'Pojawianie',

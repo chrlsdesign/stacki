@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Zıplayarak gel',
   'animations.effect.circleIn': 'Daireden açıl',
   'animations.effect.decode': 'Şifre çöz',
+  'animations.effect.develop': 'Mürekkep gibi yayıl',
   'animations.effect.drumIn': 'Tambur üzerinde dön',
   'animations.effect.fade': 'Soldur',
   'animations.effect.fadeIn': 'Belirerek gel',

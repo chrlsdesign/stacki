@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Bounce in',
   'animations.effect.circleIn': 'Open from a circle',
   'animations.effect.decode': 'Decode',
+  'animations.effect.develop': 'Spread in like ink',
   'animations.effect.drumIn': 'Roll in on a drum',
   'animations.effect.fade': 'Fade',
   'animations.effect.fadeIn': 'Fade in',

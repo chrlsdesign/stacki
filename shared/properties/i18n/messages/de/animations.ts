@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'Hereinspringen',
   'animations.effect.circleIn': 'Aus Kreis öffnen',
   'animations.effect.decode': 'Entschlüsseln',
+  'animations.effect.develop': 'Wie Tinte ausbreiten',
   'animations.effect.drumIn': 'Über eine Walze einrollen',
   'animations.effect.fade': 'Verblassen',
   'animations.effect.fadeIn': 'Einblenden',

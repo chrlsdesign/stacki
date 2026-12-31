@@ -15,6 +15,7 @@ export const messages = {
   'animations.effect.bounceIn': 'उछलते हुए आएँ',
   'animations.effect.circleIn': 'गोले से खुलना',
   'animations.effect.decode': 'डिकोड',
+  'animations.effect.develop': 'स्याही की तरह फैलना',
   'animations.effect.drumIn': 'ड्रम पर घूमकर आना',
   'animations.effect.fade': 'धुंधला करें',
   'animations.effect.fadeIn': 'धीरे-धीरे दिखें',
