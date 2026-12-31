@@ -42,7 +42,7 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   // Without a perspective the browser draws the turn flat, as a squash.
   'flip-in': ['opacity: { from: 0, to: 1 }', 'perspective: { from: 800, to: 800 }', 'rotateX: { from: -80, to: 0 }'],
   'blur-in': ['opacity: { from: 0, to: 1 }', "filter: { from: 'blur(12px)', to: 'blur(0px)' }"],
-  'mask-up': ["y: { from: '130%', to: 0 }"],
+  'mask-up': ["y: { from: '160%', to: 0 }"],
   // The same places every time the page loads, so what the person tunes in the editor is what plays.
   'scatter-in': [
     'opacity: { from: 0, to: 1 }',
@@ -190,11 +190,12 @@ export function staggerLines(parts: AnimationParts | undefined, order: StaggerOr
 const SPLIT_NAMES = { lines: 'line', words: 'word', chars: 'char' } as const;
 
 /**
- * How `splitText()` is to split. Text that rises from a mask gets one around each part, a little taller than the text:
- * where lines are set close together, an exact one cuts the tails off g and y for good.
+ * How `splitText()` is to split. Text that rises from a mask gets one around each part, a little larger than its line:
+ * where lines are set close together, an exact one cuts the tail off g and the accent off É for good. A clip path is
+ * larger without room of its own, so the text keeps the height it has. The part starts far enough down to be past it.
  */
 export function splitOptions(parts: 'lines' | 'words' | 'chars', effect: AnimationEffect): string {
-  const mask = `'<span style="overflow: clip; padding-bottom: 0.2em; margin-bottom: -0.2em"><span data-${SPLIT_NAMES[parts]}="{i}">{value}</span></span>'`;
+  const mask = `'<span style="clip-path: inset(-0.2em -0.1em)"><span data-${SPLIT_NAMES[parts]}="{i}">{value}</span></span>'`;
   const words = parts === 'lines' ? ', words: false' : '';
   return `{ ${parts}: ${effect === 'mask-up' ? mask : 'true'}${words} }`;
 }

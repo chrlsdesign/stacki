@@ -147,7 +147,7 @@ test('order, scroll behaviour, masks and loops are written as the editor can cha
   assert.match(code({ trigger: 'view', effect: 'fade-in', parts: undefined, scroll: 'every' }), /sync: 'restart none', repeat: true/);
   assert.match(code({ trigger: 'view', effect: 'fade-in', parts: 'lines', scroll: 'follow' }), /leave: 'min\+=50% center', sync: true/);
   for (const parts of ['lines', 'words', 'chars'] as const) {
-    assert.match(code({ trigger: 'load', effect: 'mask-up', parts }), new RegExp(`\\{ ${parts}: '<span style="overflow: clip;`));
+    assert.match(code({ trigger: 'load', effect: 'mask-up', parts }), new RegExp(`\\{ ${parts}: '<span style="clip-path: inset`));
   }
   assert.match(code({ trigger: 'load', effect: 'scatter-in', parts: 'chars' }), /import \{ animate, engine, random, splitText, stagger \}/);
   const float = code({ trigger: 'loop', effect: 'float', parts: undefined });
