@@ -3,7 +3,7 @@
 // scripts through the pure functions, each change undone by its own answer.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ANIMATION_TRIGGERS, effectsFor, STEP_STARTS, stepPartsFor, type TimelineStep } from '#dist/shared/properties/animations/animationsContract.js';
+import { effectsFor, STEP_STARTS, stepPartsFor, TIMELINE_TRIGGERS, type TimelineStep } from '#dist/shared/properties/animations/animationsContract.js';
 import { elementAnimations } from '#dist/electron/project/animations/siteAnimations.js';
 import { timelinesIn, withoutStep, withStep, withSwap } from '#dist/electron/project/animations/timelineScript.js';
 
@@ -40,7 +40,7 @@ test('steps are written in the order they are added, each with where it starts',
 });
 
 test('each trigger and part reads back as a step of the timeline', () => {
-  for (const trigger of ANIMATION_TRIGGERS) {
+  for (const trigger of TIMELINE_TRIGGERS) {
     for (const parts of [undefined, ...stepPartsFor(trigger)]) {
       const container = trigger === 'view' ? '#list' : undefined;
       const { source } = stepped(undefined, { ...FIRST, trigger, parts, container, effect: effectsFor(trigger)[1] ?? 'fade' });

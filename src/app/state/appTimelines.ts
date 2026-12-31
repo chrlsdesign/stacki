@@ -72,8 +72,8 @@ export function useTimelines(coreState: ReturnType<typeof useCoreState>, lifecyc
       const taken = new Set([...animationTargets(state.model.nodes), ...held.value.map((entry) => entry.target)]);
       const target = named?.type === 'string' ? named.value : newTarget(file, animationNoun(String(node.name)), taken);
       const scroller = choice.containerId === undefined ? undefined : scrollerOf(state.model, choice.containerId, file, new Set([...taken, target]));
-      const { trigger, effect, parts, id } = choice;
-      const added = await addTimelineStep(projectPath, script, { target, trigger, effect, parts, id, container: scroller?.selector, timeline });
+      const { trigger, effect, parts, order, scroll, id } = choice;
+      const added = await addTimelineStep(projectPath, script, { target, trigger, effect, parts, order, scroll, id, container: scroller?.selector, timeline });
       if (!added.ok) {
         return refuse(added.error);
       }

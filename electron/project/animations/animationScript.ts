@@ -16,7 +16,7 @@ import {
   type AnimationResult,
   type AnimationTrigger,
 } from '../../../shared/properties/animations/animationsContract';
-import { movingCallOf, targetsOf, valueOf } from './animationCalls';
+import { loops, movingCallOf, targetsOf, valueOf } from './animationCalls';
 import {
   animationProperties,
   appended,
@@ -28,8 +28,10 @@ import {
   scrollLine,
   SELECTOR,
   selectorFor,
+  splitOptions,
   staggerLines,
   targetsCode,
+  unlessReduced,
   withImports,
 } from './animationCode';
 import { eolOf, parsed, visit } from './scriptSyntax';
@@ -99,19 +101,22 @@ export function withCode(source: string, code: string): AnimationResult<string> 
 }
 
 function animationCode(draft: AnimationDraft, id: string): string {
-  const { container, parts, trigger } = draft;
+  const { container, effect, order, parts, scroll: play, trigger } = draft;
   const selector = selectorFor(draft.target);
   const reacts = trigger === 'hover' || trigger === 'click';
   // The parts of an element move and are remade, so the element itself is watched for them.
-  const scroll = scrollLine({ container, watched: parts === undefined ? undefined : selector });
+  const scroll = scrollLine({ container, watched: parts === undefined ? undefined : selector, play });
   const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scroll] : [];
-  const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, draft.effect), ...staggerLines(parts), ...autoplay];
+  const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, effect), ...staggerLines(parts, order), ...autoplay];
   const call = callCode('animate', targetsCode(selector, parts), lines);
   if (parts === 'lines') {
     // Its lines are other elements each time the text wraps anew, so the split makes the animation, again for each.
-    return `splitText('${selector}', { lines: true, words: false }).addEffect((text) =>\n${call.replace(/^/gm, '  ')},\n);`;
+    return `splitText('${selector}', ${splitOptions(parts, effect)}).addEffect((text) =>\n${call.replace(/^/gm, '  ')},\n);`;
   }
-  const split = parts === 'words' || parts === 'chars' ? [`const text = splitText('${selector}', { ${parts}: true });`] : [];
+  const split = parts === 'words' || parts === 'chars' ? [`const text = splitText('${selector}', ${splitOptions(parts, effect)});`] : [];
+  if (trigger === 'loop') {
+    return unlessReduced(block([...split, `${call};`]));
+  }
   if (!reacts) {
     return split.length === 0 ? `${call};` : block([...split, `${call};`]);
   }
@@ -154,7 +159,8 @@ function animationCall(node: ts.Node): { readonly id: string; readonly target: s
   if (target === undefined || id === undefined || !ts.isStringLiteralLike(id)) {
     return undefined;
   }
-  return { id: id.text, target, trigger: ownTrigger(valueOf(call.timeline?.parameters ?? call.parameters, 'autoplay')) };
+  const trigger = loops(call) ? 'loop' : ownTrigger(valueOf(call.timeline?.parameters ?? call.parameters, 'autoplay'));
+  return { id: id.text, target, trigger };
 }
 
 // What the call says about when it plays; undefined when something else starts it.

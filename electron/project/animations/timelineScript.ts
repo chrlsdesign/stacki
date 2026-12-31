@@ -24,6 +24,7 @@ import {
   quoted,
   scrollLine,
   selectorFor,
+  splitOptions,
   staggerLines,
   targetsCode,
   withImports,
@@ -156,10 +157,10 @@ function checked(name: string, source: string): AnimationResult<string> {
 }
 
 function timelineCode(step: TimelineStep, timeline: string, id: string): string {
-  const { container, trigger } = step;
+  const { container, scroll: play, trigger } = step;
   const selector = selectorFor(step.target);
   const reacts = trigger === 'hover' || trigger === 'click';
-  const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scrollLine({ container, watched: selector })] : [];
+  const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scrollLine({ container, watched: selector, play })] : [];
   const made = `const timeline = createTimeline({ ${[`id: ${quoted(timeline)}`, ...autoplay].join(', ')} });`;
   // One that waits for a pointer starts from how the element looks, so it has no first frame to draw.
   const ready = reacts ? pointerCode(trigger, selector, 'timeline') : ['timeline.init();'];
@@ -167,10 +168,10 @@ function timelineCode(step: TimelineStep, timeline: string, id: string): string 
 }
 
 function stepCode(step: TimelineStep, id: string, place: { readonly name: string; readonly start: StepStart }): string {
-  const { effect, parts, trigger } = step;
+  const { effect, order, parts, trigger } = step;
   const selector = selectorFor(step.target);
-  const split = parts === 'words' || parts === 'chars' ? `splitText('${selector}', { ${parts}: true }).${parts}` : targetsCode(selector, parts);
-  const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, effect), ...staggerLines(parts)];
+  const split = parts === 'words' || parts === 'chars' ? `splitText('${selector}', ${splitOptions(parts, effect)}).${parts}` : targetsCode(selector, parts);
+  const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, effect), ...staggerLines(parts, order)];
   return `${callCode(`${place.name}.add`, split, lines, POSITIONS[place.start])};`;
 }
 

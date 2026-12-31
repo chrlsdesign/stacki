@@ -9,11 +9,13 @@ import {
   type AnimationParts,
   type AnimationResult,
   type AnimationTrigger,
+  type ScrollPlay,
+  type StaggerOrder,
 } from '../../../shared/properties/animations/animationsContract';
 import { eolOf, parsed, visit } from './scriptSyntax';
 
 const PACKAGE = 'animejs';
-const ANIME_NAMES = ['animate', 'createTimeline', 'onScroll', 'splitText', 'stagger'] as const;
+const ANIME_NAMES = ['animate', 'createTimeline', 'onScroll', 'random', 'splitText', 'stagger'] as const;
 export const SELECTOR = new RegExp(`^\\[${ANIMATE_ATTRIBUTE}="([^"]+)"\\]$`);
 
 // Sped up rather than left out: an element that starts invisible must still end visible.
@@ -40,6 +42,14 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   // Without a perspective the browser draws the turn flat, as a squash.
   'flip-in': ['opacity: { from: 0, to: 1 }', 'perspective: { from: 800, to: 800 }', 'rotateX: { from: -80, to: 0 }'],
   'blur-in': ['opacity: { from: 0, to: 1 }', "filter: { from: 'blur(12px)', to: 'blur(0px)' }"],
+  'mask-up': ["y: { from: '130%', to: 0 }"],
+  // The same places every time the page loads, so what the person tunes in the editor is what plays.
+  'scatter-in': [
+    'opacity: { from: 0, to: 1 }',
+    'x: { from: random({ min: -60, max: 60, perTarget: true, seed: 1 }), to: 0 }',
+    'y: { from: random({ min: -60, max: 60, perTarget: true, seed: 2 }), to: 0 }',
+    'rotate: { from: random({ min: -45, max: 45, perTarget: true, seed: 3 }), to: 0 }',
+  ],
   grow: ['scale: { from: 1, to: 1.05 }'],
   shrink: ['scale: { from: 1, to: 0.95 }'],
   lift: ['y: { from: 0, to: -6 }'],
@@ -48,6 +58,11 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   spin: ['rotate: { from: 0, to: 360 }'],
   shake: ['x: [{ from: 0, to: -6 }, { to: 6 }, { to: -4 }, { to: 0 }]'],
   fade: ['opacity: { from: 1, to: 0.7 }'],
+  float: ['y: { from: 0, to: -12 }'],
+  pulse: ['scale: { from: 1, to: 1.05 }'],
+  blink: ['opacity: { from: 1, to: 0.4 }'],
+  wiggle: ['rotate: { from: -3, to: 3 }'],
+  turn: ['rotate: { from: 0, to: 360 }'],
 };
 
 interface Timing {
@@ -56,12 +71,16 @@ interface Timing {
 }
 
 const ENTRANCE_TIMING: Timing = { duration: 800, ease: 'out(3)' };
+// Slow enough to stay in the background.
+const LOOP_TIMING: Timing = { duration: 1500, ease: 'inOut(2)' };
 const REACTION_TIMING: Timing = { duration: 250, ease: 'out(2)' };
 
 // The effects that are not themselves at their trigger's own pace: a pop is its overshoot, a bounce its landings.
 const EFFECT_TIMING: Readonly<Partial<Record<AnimationEffect, Timing>>> = {
   'pop-in': { duration: 600, ease: 'outBack' },
   'bounce-in': { duration: 1000, ease: 'outBounce' },
+  'mask-up': { duration: 900, ease: 'out(4)' },
+  turn: { duration: 8000, ease: 'linear' },
   spin: { duration: 600, ease: 'inOut(2)' },
   shake: { duration: 400, ease: 'inOut(2)' },
 };
@@ -71,13 +90,27 @@ const STAGGER_MS: Readonly<Record<AnimationParts, number>> = { children: 100, li
 
 // Anime.js lets the animation made last take a property from an earlier one for good, even while it only waits for a
 // pointer: a heading that slides up on load and lifts on hover stopped sliding. `none` leaves the earlier one alone.
-const REACTION_COMPOSITION = "composition: 'none'";
+const COMPOSITION = "composition: 'none'";
+
+const TRIGGER_TIMING: Readonly<Record<AnimationTrigger, Timing>> = {
+  load: ENTRANCE_TIMING,
+  view: ENTRANCE_TIMING,
+  hover: REACTION_TIMING,
+  click: REACTION_TIMING,
+  loop: LOOP_TIMING,
+};
+
+// Back and forth, except for a turn that ends where it starts.
+function loopLines(effect: AnimationEffect): readonly string[] {
+  return effect === 'turn' ? ['loop: true', COMPOSITION] : ['loop: true', 'alternate: true', COMPOSITION];
+}
 
 /** What an effect writes in an animation, one property each: what moves, then its timing. */
 export function animationProperties(trigger: AnimationTrigger, effect: AnimationEffect): readonly string[] {
   const reacts = trigger === 'hover' || trigger === 'click';
-  const { duration, ease } = EFFECT_TIMING[effect] ?? (reacts ? REACTION_TIMING : ENTRANCE_TIMING);
-  return [...EFFECT_LINES[effect], `duration: ${duration}`, `ease: '${ease}'`, ...(reacts ? [REACTION_COMPOSITION] : [])];
+  const { duration, ease } = EFFECT_TIMING[effect] ?? TRIGGER_TIMING[trigger];
+  const more = trigger === 'loop' ? loopLines(effect) : reacts ? [COMPOSITION] : [];
+  return [...EFFECT_LINES[effect], `duration: ${duration}`, `ease: '${ease}'`, ...more];
 }
 
 /** Plays what `name` holds as the pointer enters or clicks the element, and back again after. */
@@ -120,17 +153,55 @@ export function targetsCode(selector: string, parts: AnimationParts | undefined)
   }
 }
 
-// As soon as its top edge enters: a later point is never reached by an element at the very end of the page.
-/** `watched` is the element waited for, where that is not simply what moves. */
-export function scrollLine({ container, watched }: { readonly container: string | undefined; readonly watched: string | undefined }): string {
-  const within = container === undefined ? '' : `container: '${container}', `;
-  const target = watched === undefined ? '' : `target: '${watched}', `;
-  return `autoplay: onScroll({ ${within}${target}enter: 'end start', leave: 'start end', sync: 'play none', repeat: false })`;
+/** What a scroll animation waits for. `watched` is the element, where that is not simply what moves. */
+export interface ScrollStart {
+  readonly container: string | undefined;
+  readonly watched: string | undefined;
+  readonly play: ScrollPlay | undefined;
 }
 
+// As soon as its top edge enters: a later point is never reached by an element at the very end of the page. One that
+// follows the scroll is done at the middle of the screen, or where the page ends for an element that never gets there. It
+// follows exactly: smoothed (`sync: 0.9`), one jump down the page could leave it short of where the scroll is.
+const SCROLL_CODE: Readonly<Record<ScrollPlay, string>> = {
+  once: "enter: 'end start', leave: 'start end', sync: 'play none', repeat: false",
+  every: "enter: 'end start', leave: 'start end', sync: 'restart none', repeat: true",
+  follow: "enter: 'end start', leave: 'min+=50% center', sync: true",
+};
+
+export function scrollLine({ container, watched, play = 'once' }: ScrollStart): string {
+  const within = container === undefined ? '' : `container: '${container}', `;
+  const target = watched === undefined ? '' : `target: '${watched}', `;
+  return `autoplay: onScroll({ ${within}${target}${SCROLL_CODE[play]} })`;
+}
+
+const ORDER_CODE: Readonly<Record<StaggerOrder, string>> = {
+  first: '',
+  last: ", { from: 'last' }",
+  center: ", { from: 'center' }",
+  random: ", { from: 'random', seed: 1 }",
+};
+
 /** The delay that has parts of an element play one after another; nothing for the element itself. */
-export function staggerLines(parts: AnimationParts | undefined): readonly string[] {
-  return parts === undefined ? [] : [`delay: stagger(${STAGGER_MS[parts]})`];
+export function staggerLines(parts: AnimationParts | undefined, order: StaggerOrder = 'first'): readonly string[] {
+  return parts === undefined ? [] : [`delay: stagger(${STAGGER_MS[parts]}${ORDER_CODE[order]})`];
+}
+
+const SPLIT_NAMES = { lines: 'line', words: 'word', chars: 'char' } as const;
+
+/**
+ * How `splitText()` is to split. Text that rises from a mask gets one around each part, a little taller than the text:
+ * where lines are set close together, an exact one cuts the tails off g and y for good.
+ */
+export function splitOptions(parts: 'lines' | 'words' | 'chars', effect: AnimationEffect): string {
+  const mask = `'<span style="overflow: clip; padding-bottom: 0.2em; margin-bottom: -0.2em"><span data-${SPLIT_NAMES[parts]}="{i}">{value}</span></span>'`;
+  const words = parts === 'lines' ? ', words: false' : '';
+  return `{ ${parts}: ${effect === 'mask-up' ? mask : 'true'}${words} }`;
+}
+
+/** Runs a block unless the person asked their device for less motion: a loop has no end to jump to. */
+export function unlessReduced(code: string): string {
+  return `if (!matchMedia('(prefers-reduced-motion: reduce)').matches) ${code}`;
 }
 
 /** `call(targets, { … })` with one parameter on each line, and what follows them. */

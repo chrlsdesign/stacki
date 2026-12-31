@@ -9,9 +9,12 @@ import {
   effectsFor,
   isAnimationScript,
   partsFor,
+  SCROLL_PLAYS,
+  STAGGER_ORDERS,
   STEP_STARTS,
   stepPartsFor,
   textSplitBy,
+  TIMELINE_TRIGGERS,
   timelineName,
   type AnimationChoice,
   type AnimatedElement,
@@ -20,6 +23,8 @@ import {
   type AnimationTimeline,
   type AnimationTrigger,
   type ElementAnimation,
+  type ScrollPlay,
+  type StaggerOrder,
   type StepStart,
 } from '../../../shared/properties/animations/animationsContract';
 import type { MessageKey } from '../../../shared/properties/i18n/messages/en';
@@ -37,6 +42,7 @@ const TRIGGER_KEYS: Readonly<Record<AnimationTrigger, MessageKey>> = {
   view: 'animations.trigger.view',
   hover: 'animations.trigger.hover',
   click: 'animations.trigger.click',
+  loop: 'animations.trigger.loop',
 };
 
 const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
@@ -52,6 +58,8 @@ const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
   'rotate-in': 'animations.effect.rotateIn',
   'flip-in': 'animations.effect.flipIn',
   'blur-in': 'animations.effect.blurIn',
+  'mask-up': 'animations.effect.maskUp',
+  'scatter-in': 'animations.effect.scatterIn',
   grow: 'animations.effect.grow',
   shrink: 'animations.effect.shrink',
   lift: 'animations.effect.lift',
@@ -60,6 +68,11 @@ const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
   spin: 'animations.effect.spin',
   shake: 'animations.effect.shake',
   fade: 'animations.effect.fade',
+  float: 'animations.effect.float',
+  pulse: 'animations.effect.pulse',
+  blink: 'animations.effect.blink',
+  wiggle: 'animations.effect.wiggle',
+  turn: 'animations.effect.turn',
 };
 
 const PARTS_KEYS: Readonly<Record<AnimationParts | 'whole', MessageKey>> = {
@@ -74,6 +87,19 @@ const START_KEYS: Readonly<Record<StepStart, MessageKey>> = {
   after: 'animations.start.after',
   overlap: 'animations.start.overlap',
   with: 'animations.start.with',
+};
+
+const ORDER_KEYS: Readonly<Record<StaggerOrder, MessageKey>> = {
+  first: 'animations.order.first',
+  last: 'animations.order.last',
+  center: 'animations.order.center',
+  random: 'animations.order.random',
+};
+
+const SCROLL_KEYS: Readonly<Record<ScrollPlay, MessageKey>> = {
+  once: 'animations.scroll.once',
+  every: 'animations.scroll.every',
+  follow: 'animations.scroll.follow',
 };
 
 export interface AnimationPanelProps {
@@ -266,6 +292,8 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
   const translate = useTranslate();
   const [chosenTimeline, setTimeline] = useState(ALONE);
   const [typedTimeline, setTypedTimeline] = useState<string>();
+  const [order, setOrder] = useState<StaggerOrder>('first');
+  const [scroll, setScroll] = useState<ScrollPlay>('once');
   const [start, setStart] = useState<StepStart>('after');
   const [chosenTrigger, setTrigger] = useState<AnimationTrigger>('load');
   const [chosenEffect, setEffect] = useState<AnimationEffect>('slide-up');
@@ -276,17 +304,21 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
   const timeline = timelines.find((candidate) => timelineKey(candidate) === chosenTimeline);
   const alone = timeline === undefined && chosenTimeline !== NEW;
   // Every step of a timeline plays when the timeline does.
-  const trigger = timeline?.trigger ?? chosenTrigger;
-  const effects = effectsFor(trigger);
-  const effect = effects.find((candidate) => candidate === chosenEffect) ?? effects[0] ?? chosenEffect;
+  const triggers = alone ? ANIMATION_TRIGGERS : TIMELINE_TRIGGERS;
+  const trigger = timeline?.trigger ?? triggers.find((candidate) => candidate === chosenTrigger) ?? 'load';
   const offered = (alone ? partsFor(trigger) : stepPartsFor(trigger)).filter((candidate) => possible.includes(candidate));
   const parts = offered.find((candidate) => candidate === chosenParts);
   // An effect that plays when one of the element's animations does belongs in that one, so its id is not asked again.
-  const joinable = alone ? animations.filter((animation) => animation.id !== undefined && animation.timeline === undefined) : [];
+  // Two loops keep their own pace, so one never joins the other.
+  const joinable = alone && trigger !== 'loop' ? animations.filter((animation) => animation.id !== undefined && animation.timeline === undefined) : [];
   const joined = joinable.find((animation) => animation.trigger === trigger && animation.parts === parts)?.id;
+  // The mask of a rising text is cut where the text is split, so it cannot be added to a split that is there.
+  const effects = effectsFor(trigger, parts).filter((candidate) => joined === undefined || candidate !== 'mask-up');
+  const effect = effects.find((candidate) => candidate === chosenEffect) ?? effects[0] ?? chosenEffect;
   const asksId = animations.every((animation) => animation.id === undefined);
-  const picksContainer = trigger === 'view' && timeline === undefined && joined === undefined;
-  const container = picksContainer ? containers.find((candidate) => candidate.nodeId === chosenContainer) : undefined;
+  const picksOrder = parts !== undefined && joined === undefined;
+  const picksScroll = trigger === 'view' && timeline === undefined && joined === undefined;
+  const container = picksScroll ? containers.find((candidate) => candidate.nodeId === chosenContainer) : undefined;
   const suggested = suggestId(effect, parts);
   const add = async (): Promise<void> => {
     // An effect that joins the animation uses the split that is there.
@@ -300,7 +332,8 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
     const name = typedTimeline?.trim();
     const created = { kind: 'new', id: name === undefined || name === '' ? newTimeline : name } as const;
     const joins = timeline === undefined ? created : ({ kind: 'existing', id: timeline.id, script: timeline.script, start } as const);
-    if ((await onAdd({ trigger, effect, parts, containerId: container?.nodeId, id, timeline: alone ? undefined : joins })) === 'done') {
+    const options = { order: picksOrder ? order : undefined, scroll: picksScroll ? scroll : undefined };
+    if ((await onAdd({ ...options, trigger, effect, parts, containerId: container?.nodeId, id, timeline: alone ? undefined : joins })) === 'done') {
       setTypedId(undefined);
       setTypedTimeline(undefined);
       setTimeline(ALONE);
@@ -342,7 +375,7 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
           <Dropdown
             ariaLabel={translate('animations.when')}
             value={trigger}
-            options={ANIMATION_TRIGGERS.map((value) => ({ value, label: translate(TRIGGER_KEYS[value]) }))}
+            options={triggers.map((value) => ({ value, label: translate(TRIGGER_KEYS[value]) }))}
             onChange={setTrigger}
           />
         </div>
@@ -357,7 +390,7 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
           />
         </div>
       )}
-      {picksContainer && (
+      {picksScroll && (
         <div className="props-field">
           <div className="props-label-row" data-tooltip={translate('animations.containerTip')}>
             {translate('animations.container')}
@@ -370,6 +403,17 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
           />
         </div>
       )}
+      {picksScroll && (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.scroll')}</div>
+          <Dropdown
+            ariaLabel={translate('animations.scroll')}
+            value={scroll}
+            options={SCROLL_PLAYS.map((value) => ({ value, label: translate(SCROLL_KEYS[value]) }))}
+            onChange={setScroll}
+          />
+        </div>
+      )}
       {offered.length > 0 && (
         <div className="props-field">
           <div className="props-label-row">{translate('animations.parts')}</div>
@@ -378,6 +422,17 @@ function AnimationForm({ busy, animations, parts: possible, containers, timeline
             value={parts ?? WHOLE}
             options={[WHOLE, ...offered].map((value) => ({ value, label: translate(PARTS_KEYS[value]) }))}
             onChange={setChosenParts}
+          />
+        </div>
+      )}
+      {picksOrder && (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.order')}</div>
+          <Dropdown
+            ariaLabel={translate('animations.order')}
+            value={order}
+            options={STAGGER_ORDERS.map((value) => ({ value, label: translate(ORDER_KEYS[value]) }))}
+            onChange={setOrder}
           />
         </div>
       )}

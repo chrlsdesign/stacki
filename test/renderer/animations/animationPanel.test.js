@@ -98,6 +98,9 @@ async function type(input, value) {
 // The page here draws nothing, so it has no scrolling; an open dropdown shows its chosen row by it.
 dom.window.HTMLElement.prototype.scrollIntoView = () => undefined;
 
+// What a choice says, without the options that do not apply to it.
+const said = (choice) => Object.fromEntries(Object.entries(choice).filter(([, value]) => value !== undefined));
+
 const press = (element) => act(async () => element.click());
 
 test('with nothing to animate the tab says what to do', async () => {
@@ -118,14 +121,23 @@ test('the id is suggested, free, and left to Stacki unless the person types one'
   assert.deepEqual(panel.calls.pop(), [
     'add',
     'h',
-    { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: undefined, timeline: undefined },
+    { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: undefined, timeline: undefined, order: undefined, scroll: undefined },
   ]);
   await type(field, ' Hero title ');
   await press(add);
   assert.deepEqual(panel.calls.pop(), [
     'add',
     'h',
-    { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: 'Hero title', timeline: undefined },
+    {
+      trigger: 'load',
+      effect: 'slide-up',
+      parts: undefined,
+      containerId: undefined,
+      id: 'Hero title',
+      timeline: undefined,
+      order: undefined,
+      scroll: undefined,
+    },
   ]);
   assert.equal(field.value, 'Home heading slide up 2', 'the next one starts from a suggestion again');
   await panel.unmount();
@@ -159,7 +171,16 @@ test('an element with an animation is not asked for an id: the same time joins i
   await press(hover);
   assert.equal(add.textContent, 'Add animation');
   await press(add);
-  assert.deepEqual(panel.calls.pop()[2], { trigger: 'hover', effect: 'grow', parts: undefined, containerId: undefined, id: undefined, timeline: undefined });
+  assert.deepEqual(panel.calls.pop()[2], {
+    trigger: 'hover',
+    effect: 'grow',
+    parts: undefined,
+    containerId: undefined,
+    id: undefined,
+    timeline: undefined,
+    order: undefined,
+    scroll: undefined,
+  });
   await panel.unmount();
 });
 
@@ -239,5 +260,30 @@ test('text that one animation splits is not split again; its children and the wh
   await choose('Animate', 'Text by characters');
   await add();
   assert.equal(panel.calls.pop()[2].id, 'Home heading slide up', 'the same time and parts join the animation');
+  await panel.unmount();
+});
+
+test('order is asked for parts and scroll behaviour for scrolling, and neither for what joins an animation', async () => {
+  const panel = await mount(ELEMENT, [OWN]);
+  const fields = () => ['Order', 'Scroll behavior'].map((label) => document.querySelectorAll(`[aria-label="${label}"]`).length);
+  const add = async () => {
+    await press(document.querySelector('.animations-add'));
+    return said(panel.calls.pop()[2]);
+  };
+  assert.deepEqual(fields(), [0, 0]);
+  await choose('Plays', 'When scrolled into view');
+  await choose('Scroll behavior', 'Follow');
+  await choose('Animate', 'Text by words');
+  await choose('Order', 'Random');
+  await choose('Effect', 'Rise from a mask');
+  assert.deepEqual(await add(), { trigger: 'view', effect: 'mask-up', parts: 'words', order: 'random', scroll: 'follow' });
+  await choose('Animate', 'The whole element');
+  await choose('Plays', 'On page load');
+  assert.deepEqual(fields(), [0, 0]);
+  assert.deepEqual(await add(), { trigger: 'load', effect: 'fade-in', id: 'Home heading slide up' });
+  await choose('Plays', 'All the time');
+  assert.deepEqual(await add(), { trigger: 'loop', effect: 'float' });
+  await choose('Timeline', 'New timeline');
+  assert.equal((await choose('Plays', 'On hover')).includes('All the time, in a loop'), false);
   await panel.unmount();
 });

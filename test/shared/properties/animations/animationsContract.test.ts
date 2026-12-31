@@ -71,7 +71,7 @@ test('a script path outside the animations folder is refused', () => {
 test('a draft has an effect of its own trigger and a plain target', () => {
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
-      const draft = { target: 'home-text', trigger, effect, parts: undefined, container: undefined, id: undefined };
+      const draft = { target: 'home-text', trigger, effect, parts: undefined, container: undefined, order: undefined, scroll: undefined, id: undefined };
       assert.deepEqual(parseAnimationDraft(draft), draft);
     }
   }
@@ -99,13 +99,27 @@ test('a reply is read as a value or a named problem, never anything else', () =>
 });
 
 test('parts and a container are taken only where they can work, and a container only as one element', () => {
-  const draft = { target: 'home-text', trigger: 'view', effect: 'fade-in', parts: 'lines', container: '#list', id: undefined };
+  const draft = {
+    target: 'home-text',
+    trigger: 'view',
+    effect: 'fade-in',
+    parts: 'lines',
+    container: '#list',
+    order: 'center',
+    scroll: 'every',
+    id: undefined,
+  };
   assert.deepEqual(parseAnimationDraft(draft), draft);
   assert.equal(parseAnimationDraft({ ...draft, container: '[data-animate="home-list"]' }).container, '[data-animate="home-list"]');
   for (const container of ['.list', "#a'] b", '#', '[data-animate="A b"]', 'body']) {
     assert.throws(() => parseAnimationDraft({ ...draft, container }), /Animation container/, container);
   }
   assert.throws(() => parseAnimationDraft({ ...draft, trigger: 'load' }), /only for scrolling/);
+  assert.throws(() => parseAnimationDraft({ ...draft, order: 'middle' }), /Animation option/);
+  assert.throws(() => parseAnimationDraft({ ...draft, scroll: true }), /Animation option/);
+  assert.equal(parseAnimationDraft({ ...draft, effect: 'mask-up' }).effect, 'mask-up');
+  assert.throws(() => parseAnimationDraft({ ...draft, parts: 'children', effect: 'mask-up' }), /Animation effect/);
+  assert.throws(() => parseAnimationDraft({ ...draft, parts: undefined, effect: 'scatter-in' }), /Animation effect/);
   assert.throws(() => parseAnimationDraft({ ...draft, parts: 'letters' }), /Animation parts/);
   assert.throws(() => parseAnimationDraft({ ...draft, trigger: 'hover', effect: 'lift', container: undefined }), /Animation parts/);
   assert.equal(containerSelector({ id: 'list', target: 'home-list' }), '#list');

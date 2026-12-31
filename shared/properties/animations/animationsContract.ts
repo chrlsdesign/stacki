@@ -25,15 +25,30 @@ export const ENTRANCE_EFFECTS = [
   'blur-in',
 ] as const;
 export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spin', 'shake', 'fade'] as const;
-export type AnimationEffect = (typeof ENTRANCE_EFFECTS)[number] | (typeof REACTION_EFFECTS)[number];
+/** Entrances of several parts: a mask is cut around each line, word or letter, and what is scattered is each its own way. */
+export const PARTS_EFFECTS = ['mask-up', 'scatter-in'] as const;
+export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'turn'] as const;
+export type AnimationEffect =
+  (typeof ENTRANCE_EFFECTS)[number] | (typeof PARTS_EFFECTS)[number] | (typeof REACTION_EFFECTS)[number] | (typeof LOOP_EFFECTS)[number];
 
-/** When an animation plays. `load` and `view` bring an element in; `hover` and `click` play forwards, then back. */
-export const ANIMATION_TRIGGERS = ['load', 'view', 'hover', 'click'] as const;
+/** When an animation plays. `load` and `view` bring an element in; `hover` and `click` play forwards, then back; `loop` never ends. */
+export const ANIMATION_TRIGGERS = ['load', 'view', 'hover', 'click', 'loop'] as const;
 export type AnimationTrigger = (typeof ANIMATION_TRIGGERS)[number];
 
 /** What moves, when it is not the element itself: its children, or its text split up, one after another. */
 export const ANIMATION_PARTS = ['children', 'lines', 'words', 'chars'] as const;
 export type AnimationParts = (typeof ANIMATION_PARTS)[number];
+
+/** Where the parts start from, one after another. */
+export const STAGGER_ORDERS = ['first', 'last', 'center', 'random'] as const;
+export type StaggerOrder = (typeof STAGGER_ORDERS)[number];
+
+/** What scrolling into view does: plays once, plays again each time, or moves the animation along with the scroll. */
+export const SCROLL_PLAYS = ['once', 'every', 'follow'] as const;
+export type ScrollPlay = (typeof SCROLL_PLAYS)[number];
+
+/** A timeline ends, and a loop in one would hold it up forever. */
+export const TIMELINE_TRIGGERS = ANIMATION_TRIGGERS.filter((trigger) => trigger !== 'loop');
 
 /** What a step of a timeline can move: a timeline keeps its elements, and lines are made anew. */
 export function stepPartsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
@@ -48,24 +63,26 @@ export function textSplitBy(animations: readonly ElementAnimation[], parts: Anim
   return splitsText(parts) ? animations.find((animation) => splitsText(animation.parts)) : undefined;
 }
 
-function splitsText(parts: AnimationParts | undefined): boolean {
+export function splitsText(parts: AnimationParts | undefined): boolean {
   return parts !== undefined && parts !== 'children';
 }
 
-/** Lines are split again when the text wraps anew, which would take a pointer's animation out of its hands. */
+/** Lines are split again when the text wraps anew, which would take a pointer's animation out of its hands and start a loop over. */
 export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
-  const reacts = trigger === 'hover' || trigger === 'click';
-  return reacts ? ANIMATION_PARTS.filter((parts) => parts !== 'lines') : ANIMATION_PARTS;
+  const enters = trigger === 'load' || trigger === 'view';
+  return enters ? ANIMATION_PARTS : ANIMATION_PARTS.filter((parts) => parts !== 'lines');
 }
 
-export function effectsFor(trigger: AnimationTrigger): readonly AnimationEffect[] {
+export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | undefined): readonly AnimationEffect[] {
   switch (trigger) {
     case 'load':
     case 'view':
-      return ENTRANCE_EFFECTS;
+      return parts === undefined ? ENTRANCE_EFFECTS : [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => effect !== 'mask-up' || splitsText(parts))];
     case 'hover':
     case 'click':
       return REACTION_EFFECTS;
+    case 'loop':
+      return LOOP_EFFECTS;
     default: {
       const exhaustive: never = trigger;
       return exhaustive;
@@ -87,6 +104,10 @@ export interface AnimationDraft {
   readonly parts: AnimationParts | undefined;
   /** The selector of the element that scrolls, for `view`; undefined for the page. */
   readonly container: string | undefined;
+  /** From the first part unless it says otherwise. */
+  readonly order?: StaggerOrder | undefined;
+  /** For `view`: once unless it says otherwise. */
+  readonly scroll?: ScrollPlay | undefined;
   /** The `id` the person typed; undefined takes one from `animationId`. */
   readonly id: string | undefined;
 }
@@ -364,8 +385,8 @@ export function parseAnimationId(input: unknown): string {
   return id;
 }
 
-function parseEffect(input: unknown, trigger: AnimationTrigger): AnimationEffect {
-  const effect = effectsFor(trigger).find((candidate) => candidate === input);
+function parseEffect(input: unknown, trigger: AnimationTrigger, parts: AnimationParts | undefined): AnimationEffect {
+  const effect = effectsFor(trigger, parts).find((candidate) => candidate === input);
   if (effect === undefined) {
     throw new Error('Animation effect: not one of this trigger’s');
   }
@@ -386,19 +407,33 @@ function parseParts(input: unknown, trigger: AnimationTrigger): AnimationParts |
 export function parseAnimationDraft(input: unknown): AnimationDraft {
   const value = record(input);
   const trigger = parseTrigger(value['trigger']);
-  const effect = parseEffect(value['effect'], trigger);
+  const parts = parseParts(value['parts'], trigger);
+  const effect = parseEffect(value['effect'], trigger, parts);
+  const order = parseOption(value['order'], STAGGER_ORDERS);
+  const scroll = parseOption(value['scroll'], SCROLL_PLAYS);
   const id = value['id'] === undefined ? undefined : parseAnimationId(value['id']);
   const container = value['container'] === undefined ? undefined : parseContainer(value['container']);
   if (container !== undefined && trigger !== 'view') {
     throw new Error('Animation container: only for scrolling into view');
   }
-  return { target: parseTarget(value['target']), trigger, effect, parts: parseParts(value['parts'], trigger), container, id };
+  return { target: parseTarget(value['target']), trigger, effect, parts, container, order, scroll, id };
+}
+
+function parseOption<T extends string>(input: unknown, options: readonly T[]): T | undefined {
+  const option = options.find((candidate) => candidate === input);
+  if (input !== undefined && option === undefined) {
+    throw new Error('Animation option: unknown value');
+  }
+  return option;
 }
 
 export function parseTimelineStep(input: unknown): TimelineStep {
   const draft = parseAnimationDraft(input);
   if (draft.parts === 'lines') {
     throw new Error('Animation parts: a timeline cannot hold lines');
+  }
+  if (draft.trigger === 'loop') {
+    throw new Error('Animation trigger: a timeline cannot hold a loop');
   }
   const timeline = record(record(input)['timeline']);
   const id = parseAnimationId(timeline['id']);
@@ -423,11 +458,12 @@ export function parseAnimationTimelines(input: unknown): readonly AnimationTimel
 export function parseAnimationAddition(input: unknown): AnimationAddition {
   const value = record(input);
   const trigger = parseTrigger(value['trigger']);
+  const parts = parseParts(value['parts'], trigger);
   return {
     id: parseAnimationId(value['id']),
     trigger,
-    effect: parseEffect(value['effect'], trigger),
-    parts: parseParts(value['parts'], trigger),
+    effect: parseEffect(value['effect'], trigger, parts),
+    parts,
     element: parseAnimatedElement(value['element']),
   };
 }

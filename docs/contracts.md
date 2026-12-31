@@ -4363,6 +4363,10 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   play on load and on scroll only. `splitText()` splits the first element with the name, so of a component used several
   times the split goes on each use. An element's text is split once: a second split would work on the pieces of the first,
   so the tab refuses an animation that needs one and names the animation that splits it (`textSplitBy`).
+- **Options:** parts start from the first, the last, the center or at random (`STAGGER_ORDERS`); a scroll animation plays
+  once, each time, or along with the scroll (`SCROLL_PLAYS`); a `loop` never ends, so it is left out for people who ask for
+  less motion and is not offered in a timeline. `mask-up` cuts its masks in the `splitText()` call, so it is not added to an
+  animation that is there. Easing, distance and time are the editor's to change.
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by
   its own id or by a `data-animate` name it gets in the same edit.
 - **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,

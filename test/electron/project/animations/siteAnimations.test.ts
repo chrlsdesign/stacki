@@ -26,7 +26,7 @@ test('a hand-written animation is listed with its id, when it plays and what it 
     id: 'test Box',
     selector: '.motion-box',
     parts: undefined,
-    trigger: 'load',
+    trigger: 'loop',
     moves: ['y', 'rotate'],
     timeline: undefined,
     own: false,

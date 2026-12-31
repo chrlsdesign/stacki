@@ -10,7 +10,7 @@ import {
   type AnimationResult,
   type ElementAnimation,
 } from '../../../shared/properties/animations/animationsContract';
-import { movingCalls, propertyName, targetsOf, triggerOf, valueOf } from './animationCalls';
+import { movingCalls, movingTrigger, propertyName, targetsOf, valueOf } from './animationCalls';
 import { timelineId } from './timelineScript';
 import { idUses, objectsWithId, type MergedAnimation, type ScriptText } from './animationMerge';
 import { isOwnSelector, quoted } from './animationCode';
@@ -63,7 +63,7 @@ function animationsOf(file: ts.SourceFile, script: string, element: AnimatedElem
         code: call.parameters.getText(file),
         selector: targets.selector,
         parts: targets.parts,
-        trigger: triggerOf(timeline ?? call),
+        trigger: movingTrigger(call),
         timeline: timeline === undefined ? undefined : (timelineId(timeline) ?? timeline.name ?? 'timeline'),
         moves: movesOf(call.parameters),
         // A step can be Stacki's in a timeline the person wrote.

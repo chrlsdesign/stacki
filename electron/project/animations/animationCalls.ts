@@ -195,6 +195,18 @@ function bindingOf(name: ts.Identifier): ts.VariableDeclaration | ts.ParameterDe
 }
 
 /** Undefined for an animation that something other than the page, the scroll or a pointer starts. */
+/** When a call that moves something plays: a step when its timeline does. */
+export function movingTrigger(call: MovingCall): AnimationTrigger | undefined {
+  const trigger = triggerOf(call.timeline ?? call);
+  return trigger === 'load' && loops(call) ? 'loop' : trigger;
+}
+
+/** Whether an animation starts over for good. One in a timeline ends, or the timeline never would. */
+export function loops({ parameters, timeline }: Pick<MovingCall, 'parameters' | 'timeline'>): boolean {
+  const loop = timeline === undefined ? valueOf(parameters, 'loop') : undefined;
+  return loop?.kind === ts.SyntaxKind.TrueKeyword && valueOf(parameters, 'autoplay') === undefined;
+}
+
 export function triggerOf({ call, parameters }: Pick<TimelineCall, 'call' | 'parameters'>): AnimationTrigger | undefined {
   const autoplay = parameters === undefined ? undefined : valueOf(parameters, 'autoplay');
   if (autoplay === undefined || autoplay.kind === ts.SyntaxKind.TrueKeyword) {

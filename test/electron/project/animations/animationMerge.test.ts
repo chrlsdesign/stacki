@@ -121,9 +121,10 @@ test("Stacki's own animations of every trigger take every effect of that trigger
       } else {
         merged(own.value.source, addition);
       }
-      const other = ANIMATION_TRIGGERS.find((candidate) => candidate !== trigger && effectsFor(candidate) === effectsFor(trigger));
-      assert.ok(other !== undefined);
-      assert.equal(refused(own.value.source, { ...addition, trigger: other }), 'id-trigger');
+      for (const other of ANIMATION_TRIGGERS.filter((candidate) => candidate !== trigger)) {
+        assert.equal(refused(own.value.source, { ...addition, trigger: other }), 'id-trigger');
+      }
+      assert.equal(refused(own.value.source, { ...addition, effect: 'mask-up' }), 'id-code', 'its mask is not in the animation');
     }
   }
 });

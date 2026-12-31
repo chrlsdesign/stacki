@@ -121,7 +121,16 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
       const taken = new Set([...animationTargets(state.model.nodes), ...held.value.map((entry) => entry.target)]);
       const target = named?.type === 'string' ? named.value : (left?.target ?? newTarget(file, animationNoun(String(node.name)), taken));
       const scroller = choice.containerId === undefined ? undefined : scrollerOf(state.model, choice.containerId, file, new Set([...taken, target]));
-      const draft = { target, trigger: choice.trigger, effect: choice.effect, parts: choice.parts, id: choice.id, container: scroller?.selector };
+      const draft = {
+        target,
+        trigger: choice.trigger,
+        effect: choice.effect,
+        parts: choice.parts,
+        order: choice.order,
+        scroll: choice.scroll,
+        id: choice.id,
+        container: scroller?.selector,
+      };
       const added = await (left === undefined ? addAnimation(projectPath, script, draft) : takeUp(projectPath, left, choice));
       if (!added.ok) {
         refuse(added.error);

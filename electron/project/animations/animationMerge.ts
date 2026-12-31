@@ -8,7 +8,7 @@ import ts from 'typescript';
 import { assert } from '../../../shared/core/assert';
 import { err, ok } from '../../../shared/core/result';
 import type { AnimationAddition, AnimationResult } from '../../../shared/properties/animations/animationsContract';
-import { animateCallOf, propertyName, targetsOf, triggerOf, valueOf, type AnimateCall } from './animationCalls';
+import { animateCallOf, movingTrigger, propertyName, targetsOf, valueOf, type AnimateCall } from './animationCalls';
 import { animationProperties } from './animationCode';
 import { elementMatches } from './elementSelector';
 import { eolOf, parsed, visit } from './scriptSyntax';
@@ -37,7 +37,8 @@ export function mergeAnimation(script: ScriptText, addition: AnimationAddition):
   if (file === undefined || call === undefined) {
     return err('id-code');
   }
-  const refused = refusal(call, addition);
+  // The mask is cut where the text is split, which is not in the animation's own object.
+  const refused = addition.effect === 'mask-up' ? 'id-code' : refusal(call, addition);
   if (refused !== undefined) {
     return err(refused);
   }
@@ -102,7 +103,7 @@ function animateCall(file: ts.SourceFile, id: string): AnimateCall | undefined {
 function refusal(call: AnimateCall, addition: AnimationAddition): 'id-code' | 'id-element' | 'id-trigger' | undefined {
   const targets = targetsOf(call.targets);
   const matches = targets === undefined ? undefined : elementMatches(targets.selector, addition.element);
-  const trigger = triggerOf(call);
+  const trigger = movingTrigger({ ...call, timeline: undefined });
   if (matches === undefined || trigger === undefined) {
     return 'id-code'; // Which element, or when it plays, is worked out as the script runs.
   }

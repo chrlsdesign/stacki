@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ANIMATION_TRIGGERS, effectsFor, partsFor, type AnimationDraft } from '#dist/shared/properties/animations/animationsContract.js';
 import { animationsIn, withAnimation, withCode, withoutAnimation } from '#dist/electron/project/animations/animationScript.js';
-import { withAnimationId } from '#dist/electron/project/animations/siteAnimations.js';
+import { elementAnimations, withAnimationId } from '#dist/electron/project/animations/siteAnimations.js';
 
 const NONE: ReadonlySet<string> = new Set();
 const HEADING: AnimationDraft = { target: 'home-heading', trigger: 'load', effect: 'slide-up', parts: undefined, container: undefined, id: undefined };
@@ -38,10 +38,10 @@ test('every trigger and effect reads back, is taken out whole, and goes back as 
   }
 });
 
-test('a hover or click animation leaves the property to one that plays on load', () => {
+test('a hover, click or looping animation leaves the property to one that plays on load', () => {
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
-      const waits = trigger === 'hover' || trigger === 'click';
+      const waits = trigger !== 'load' && trigger !== 'view';
       assert.equal(
         added(undefined, { target: 'home-text', trigger, effect, parts: undefined, container: undefined, id: undefined }).source.includes(
           "composition: 'none'",
@@ -128,4 +128,30 @@ test('a script that cannot be read or changed safely is refused', () => {
   const grouped = `import { animate } from 'animejs';\nif (window) {\n  ${call('One')}\n  ${call('Two')}\n}\n`;
   assert.equal(entries(grouped).length, 2);
   assert.deepEqual(withoutAnimation(grouped, 'One'), { ok: false, error: 'script-code' });
+});
+
+test('order, scroll behaviour, masks and loops are written as the editor can change them, and read back', () => {
+  const plain = { target: 'home-text', container: undefined, id: 'Text' } as const;
+  const code = (draft: Omit<AnimationDraft, keyof typeof plain>) => {
+    const made = withAnimation(undefined, { ...plain, ...draft }, new Set());
+    assert.ok(made.ok);
+    const element = { tag: 'p', classes: [], attributes: { 'data-animate': 'home-text' } };
+    const [read] = elementAnimations([{ name: 'src/scripts/animations/a.js', source: made.value.source }], element);
+    assert.deepEqual([read?.trigger, read?.parts, read?.own], [draft.trigger, draft.parts, true]);
+    const removed = withoutAnimation(made.value.source, 'Text');
+    assert.ok(removed.ok);
+    assert.equal(removed.value.source.includes("id: 'Text'"), false);
+    return made.value.source;
+  };
+  assert.match(code({ trigger: 'load', effect: 'fade-in', parts: 'words', order: 'center' }), /delay: stagger\(60, \{ from: 'center' \}\)/);
+  assert.match(code({ trigger: 'view', effect: 'fade-in', parts: undefined, scroll: 'every' }), /sync: 'restart none', repeat: true/);
+  assert.match(code({ trigger: 'view', effect: 'fade-in', parts: 'lines', scroll: 'follow' }), /leave: 'min\+=50% center', sync: true/);
+  for (const parts of ['lines', 'words', 'chars'] as const) {
+    assert.match(code({ trigger: 'load', effect: 'mask-up', parts }), new RegExp(`\\{ ${parts}: '<span style="overflow: clip;`));
+  }
+  assert.match(code({ trigger: 'load', effect: 'scatter-in', parts: 'chars' }), /import \{ animate, engine, random, splitText, stagger \}/);
+  const float = code({ trigger: 'loop', effect: 'float', parts: undefined });
+  assert.match(float, /if \(!matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) \{\n {2}animate\(/);
+  assert.match(float, /loop: true,\n {4}alternate: true/);
+  assert.equal(code({ trigger: 'loop', effect: 'turn', parts: 'chars' }).includes('alternate'), false, 'a turn goes on, not back');
 });
