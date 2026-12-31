@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': '3Dで傾ける',
   'animations.effect.turn': '回転し続ける',
   'animations.effect.unveil': 'ベールを上げる',
+  'animations.effect.warp': 'スクロールで画像を曲げる',
   'animations.effect.wiggle': 'ゆらゆら',
   'animations.effect.zoomIn': 'ズームイン',
   'animations.effect.zoomOut': 'ズームアウト',

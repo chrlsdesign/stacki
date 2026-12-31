@@ -14,9 +14,9 @@ const FOLDER = 'src/scripts/shaders';
 const RESOURCES = path.join(__dirname, '../../../resources/shaders');
 
 /** The custom property that asks for each shader, by the name of its file. */
-const SHADER_PROPERTIES = { liquid: '--liquid', ring: '--ring' } as const;
+const SHADER_PROPERTIES = { liquid: '--liquid', ring: '--ring', warp: '--warp' } as const;
 type Shader = keyof typeof SHADER_PROPERTIES;
-const SHADERS: readonly Shader[] = ['liquid', 'ring'];
+const SHADERS: readonly Shader[] = ['liquid', 'ring', 'warp'];
 
 export interface ShadedScript {
   readonly source: string;

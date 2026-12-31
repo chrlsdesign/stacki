@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': 'Tilt in 3D',
   'animations.effect.turn': 'Keep turning',
   'animations.effect.unveil': 'Unveil',
+  'animations.effect.warp': 'Warp images with the scroll',
   'animations.effect.wiggle': 'Wiggle',
   'animations.effect.zoomIn': 'Zoom in',
   'animations.effect.zoomOut': 'Zoom out',

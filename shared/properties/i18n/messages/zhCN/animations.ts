@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': '3D 倾斜',
   'animations.effect.turn': '持续旋转',
   'animations.effect.unveil': '揭开',
+  'animations.effect.warp': '图像随滚动弯曲',
   'animations.effect.wiggle': '摇摆',
   'animations.effect.zoomIn': '缩放进入',
   'animations.effect.zoomOut': '缩小进入',

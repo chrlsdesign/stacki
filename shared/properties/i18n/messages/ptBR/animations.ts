@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': 'Inclinar em 3D',
   'animations.effect.turn': 'Girar sem parar',
   'animations.effect.unveil': 'Desvendar',
+  'animations.effect.warp': 'Curvar imagens com a rolagem',
   'animations.effect.wiggle': 'Balançar',
   'animations.effect.zoomIn': 'Aproximar',
   'animations.effect.zoomOut': 'Afastar',

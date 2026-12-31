@@ -25,6 +25,7 @@ const files = [
   'resources/shaders/images.js',
   'resources/shaders/liquid.js',
   'resources/shaders/ring.js',
+  'resources/shaders/warp.js',
 ] as const;
 
 // TypeScript's `lib.*.d.ts`, for the code editor's type checker. The packager leaves every `.d.ts` out of the app, so

@@ -81,6 +81,7 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   // Custom properties, which the script of the shader reads from the element. All but the first hold still, for the editor to tune.
   liquid: ["'--liquid': { from: 0, to: 0.7 }", "'--liquid-size': { from: 0.25, to: 0.25 }", "'--liquid-fringe': { from: 0.1, to: 0.1 }"],
   ring: ["'--ring': { from: 0, to: 1 }", "'--ring-bend': { from: 0.35, to: 0.35 }", "'--ring-blur': { from: 0.5, to: 0.5 }"],
+  warp: ["'--warp': { from: 1, to: 0 }", "'--warp-speed': { from: 1, to: 1 }", "'--warp-fringe': { from: 0.25, to: 0.25 }"],
   float: ['y: { from: 0, to: -12 }'],
   pulse: ['scale: { from: 1, to: 1.05 }'],
   blink: ['opacity: { from: 1, to: 0.4 }'],
@@ -113,6 +114,7 @@ const EFFECT_TIMING: Readonly<Partial<Record<AnimationEffect, Timing>>> = {
   'tilt-3d': { duration: 400, ease: 'out(3)' },
   liquid: { duration: 600, ease: 'out(2)' },
   ring: { duration: 20000, ease: 'linear' }, // Its length only counts in a loop: a scroll moves it at its own pace.
+  warp: { duration: 1200, ease: 'out(3)' },
   morph: { duration: 4000, ease: 'inOut(2)' },
   'mask-up': { duration: 900, ease: 'out(4)' },
   turn: { duration: 8000, ease: 'linear' },

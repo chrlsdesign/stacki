@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': 'Наклон в 3D',
   'animations.effect.turn': 'Постоянное вращение',
   'animations.effect.unveil': 'Раскрытие',
+  'animations.effect.warp': 'Изгиб изображений при прокрутке',
   'animations.effect.wiggle': 'Покачивание',
   'animations.effect.zoomIn': 'Приближение',
   'animations.effect.zoomOut': 'Отдаление',

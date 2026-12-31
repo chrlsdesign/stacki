@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': 'إمالة ثلاثية الأبعاد',
   'animations.effect.turn': 'دوران مستمر',
   'animations.effect.unveil': 'كشف',
+  'animations.effect.warp': 'تقويس الصور مع التمرير',
   'animations.effect.wiggle': 'اهتزاز',
   'animations.effect.zoomIn': 'تقريب',
   'animations.effect.zoomOut': 'تبعيد',

@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': '3B eğil',
   'animations.effect.turn': 'Sürekli dön',
   'animations.effect.unveil': 'Perdeyi kaldır',
+  'animations.effect.warp': 'Görselleri kaydırmayla bük',
   'animations.effect.wiggle': 'Kıpırdan',
   'animations.effect.zoomIn': 'Yakınlaş',
   'animations.effect.zoomOut': 'Uzaklaş',

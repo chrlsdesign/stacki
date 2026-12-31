@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': '3D में झुकना',
   'animations.effect.turn': 'घूमते रहना',
   'animations.effect.unveil': 'अनावरण',
+  'animations.effect.warp': 'स्क्रॉल के साथ छवियाँ मोड़ें',
   'animations.effect.wiggle': 'हिलना-डुलना',
   'animations.effect.zoomIn': 'ज़ूम इन',
   'animations.effect.zoomOut': 'ज़ूम आउट',

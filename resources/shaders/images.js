@@ -167,7 +167,10 @@ function makeStage() {
   return { canvas, gl, program, texture, buffer, free, size };
 }
 
-/** An image, and the canvas that lies on it while an effect plays. */
+// Which layer lies on an image now: two effects on one image take turns, as one canvas would hide the other.
+const shownOn = new WeakMap();
+
+/** An image, and the canvas that lies on it while an effect plays. One that is `first` takes the place of another effect. */
 export class ImageLayer {
   constructor(image) {
     this.image = image;
@@ -176,6 +179,7 @@ export class ImageLayer {
     this.canvas.style.cssText =
       'position:absolute;margin:0;max-width:none;max-height:none;pointer-events:none;transition:none;animation:none;border:0 solid transparent';
     this.shown = false;
+    this.first = false;
   }
 
   /** The image as the page shows it, cut the way `object-fit` cuts it, in a texture. False when it cannot be read. */
@@ -224,6 +228,14 @@ export class ImageLayer {
   show() {
     const { canvas, image } = this;
     if (!this.shown) {
+      const other = shownOn.get(image);
+      if (other !== undefined) {
+        if (!this.first) {
+          return;
+        }
+        other.hide();
+      }
+      shownOn.set(image, this);
       this.shown = true;
       this.mask = image.style.maskImage;
       image.after(canvas);
@@ -243,6 +255,7 @@ export class ImageLayer {
   hide() {
     if (this.shown) {
       this.shown = false;
+      shownOn.delete(this.image);
       this.canvas.remove();
       this.image.style.maskImage = this.mask;
     }

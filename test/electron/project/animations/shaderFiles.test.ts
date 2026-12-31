@@ -60,6 +60,16 @@ test('two effects bring two imports and one of the script they share', () => {
   );
 });
 
+test('a warped image is flat by the middle of the screen, unless it is to play by itself', () => {
+  const draft = { target: 'home-image', trigger: 'view', effect: 'warp', parts: undefined, container: undefined, id: 'Warp' } as const;
+  const usual = withAnimation(undefined, draft, new Set());
+  assert.ok(usual.ok);
+  assert.match(usual.value.source, /leave: 'min\+=50% center', sync: true/);
+  const alone = withAnimation(undefined, { ...draft, scroll: 'once' }, new Set());
+  assert.ok(alone.ok);
+  assert.match(alone.value.source, /sync: 'play none'/);
+});
+
 test('every shader effect has its files in the app', () => {
   for (const effect of SHADER_EFFECTS) {
     for (const file of ['images', effect]) {

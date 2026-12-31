@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.tilt3d': 'Miring 3D',
   'animations.effect.turn': 'Terus berputar',
   'animations.effect.unveil': 'Singkap',
+  'animations.effect.warp': 'Lengkungkan gambar saat menggulir',
   'animations.effect.wiggle': 'Bergoyang',
   'animations.effect.zoomIn': 'Perbesar masuk',
   'animations.effect.zoomOut': 'Perkecil masuk',
