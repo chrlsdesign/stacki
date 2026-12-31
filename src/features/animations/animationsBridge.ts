@@ -7,7 +7,9 @@ import {
   parseAnimationNamed,
   parseAnimationRemoved,
   parseAnimationResult,
+  parseAnimationTimelines,
   parseElementAnimations,
+  parseStepAdded,
   type AnimatedElement,
   type AnimationAddition,
   type AnimationDraft,
@@ -15,7 +17,9 @@ import {
   type AnimationMerge,
   type AnimationNaming,
   type AnimationResult,
+  type AnimationTimeline,
   type ElementAnimation,
+  type TimelineStep,
 } from '../../../shared/properties/animations/animationsContract';
 
 export async function listAnimations(projectPath: string, script: string): Promise<AnimationResult<readonly AnimationEntry[]>> {
@@ -68,6 +72,38 @@ export async function rewriteAnimation(
 ): Promise<AnimationResult<undefined>> {
   const payload = parseIpcPayload('animations:rewrite', { projectPath, script, ...change });
   return parseAnimationResult(await window.avb.rewriteAnimation(payload), () => undefined);
+}
+
+export async function listTimelines(projectPath: string, scripts: readonly string[]): Promise<AnimationResult<readonly AnimationTimeline[]>> {
+  const payload = parseIpcPayload('animations:timelines', { projectPath, scripts });
+  return parseAnimationResult(await window.avb.listTimelines(payload), parseAnimationTimelines);
+}
+
+export async function addTimelineStep(
+  projectPath: string,
+  script: string,
+  step: TimelineStep,
+): Promise<AnimationResult<{ readonly id: string; readonly before: string; readonly after: string }>> {
+  const payload = parseIpcPayload('animations:step', { projectPath, script, step });
+  return parseAnimationResult(await window.avb.addTimelineStep(payload), parseStepAdded);
+}
+
+export async function removeTimelineStep(
+  projectPath: string,
+  script: string,
+  id: string,
+): Promise<AnimationResult<{ readonly before: string; readonly after: string }>> {
+  const payload = parseIpcPayload('animations:unstep', { projectPath, script, id });
+  return parseAnimationResult(await window.avb.removeTimelineStep(payload), parseAnimationNamed);
+}
+
+export async function swapAnimationCode(
+  projectPath: string,
+  script: string,
+  change: { readonly from: string; readonly to: string },
+): Promise<AnimationResult<undefined>> {
+  const payload = parseIpcPayload('animations:swap', { projectPath, script, ...change });
+  return parseAnimationResult(await window.avb.swapAnimationCode(payload), () => undefined);
 }
 
 export async function restoreAnimation(projectPath: string, script: string, code: string): Promise<AnimationResult<undefined>> {

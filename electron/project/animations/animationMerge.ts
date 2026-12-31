@@ -9,7 +9,7 @@ import { assert } from '../../../shared/core/assert';
 import { err, ok } from '../../../shared/core/result';
 import type { AnimationAddition, AnimationResult } from '../../../shared/properties/animations/animationsContract';
 import { animateCallOf, propertyName, targetsOf, triggerOf, valueOf, type AnimateCall } from './animationCalls';
-import { animationProperties } from './animationScript';
+import { animationProperties } from './animationCode';
 import { elementMatches } from './elementSelector';
 import { eolOf, parsed, visit } from './scriptSyntax';
 

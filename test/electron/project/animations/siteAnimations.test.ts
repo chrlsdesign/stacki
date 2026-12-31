@@ -28,6 +28,7 @@ test('a hand-written animation is listed with its id, when it plays and what it 
     parts: undefined,
     trigger: 'load',
     moves: ['y', 'rotate'],
+    timeline: undefined,
     own: false,
   });
 });

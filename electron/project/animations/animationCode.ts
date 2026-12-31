@@ -1,0 +1,207 @@
+// The code Stacki writes in an animation script: what an effect changes, whose element it moves and how it is started. Every
+// value is a literal in its call, because that is what the Anime.js editor can change and save
+// (node_modules/@animatorkit/editor/docs/agents.md in the site).
+import ts from 'typescript';
+import { err, ok } from '../../../shared/core/result';
+import {
+  ANIMATE_ATTRIBUTE,
+  type AnimationEffect,
+  type AnimationParts,
+  type AnimationResult,
+  type AnimationTrigger,
+} from '../../../shared/properties/animations/animationsContract';
+import { eolOf, parsed, visit } from './scriptSyntax';
+
+const PACKAGE = 'animejs';
+const ANIME_NAMES = ['animate', 'createTimeline', 'onScroll', 'splitText', 'stagger'] as const;
+export const SELECTOR = new RegExp(`^\\[${ANIMATE_ATTRIBUTE}="([^"]+)"\\]$`);
+
+// Sped up rather than left out: an element that starts invisible must still end visible.
+export const NEW_SCRIPT = `import { engine } from '${PACKAGE}';
+
+// For people who ask their device for less motion, animations jump to their end.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  engine.speed = 1000;
+}
+`;
+
+// What moves. Every value is one the Anime.js editor can change: a number, a unit string or a list of keyframes.
+const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
+  'fade-in': ['opacity: { from: 0, to: 1 }'],
+  'slide-up': ['opacity: { from: 0, to: 1 }', 'y: { from: 40, to: 0 }'],
+  'slide-down': ['opacity: { from: 0, to: 1 }', 'y: { from: -40, to: 0 }'],
+  'slide-left': ['opacity: { from: 0, to: 1 }', 'x: { from: 40, to: 0 }'],
+  'slide-right': ['opacity: { from: 0, to: 1 }', 'x: { from: -40, to: 0 }'],
+  'zoom-in': ['opacity: { from: 0, to: 1 }', 'scale: { from: 0.9, to: 1 }'],
+  'zoom-out': ['opacity: { from: 0, to: 1 }', 'scale: { from: 1.1, to: 1 }'],
+  'pop-in': ['opacity: { from: 0, to: 1 }', 'scale: { from: 0.6, to: 1 }'],
+  'bounce-in': ['opacity: { from: 0, to: 1 }', 'y: { from: -60, to: 0 }'],
+  'rotate-in': ['opacity: { from: 0, to: 1 }', 'rotate: { from: -8, to: 0 }'],
+  // Without a perspective the browser draws the turn flat, as a squash.
+  'flip-in': ['opacity: { from: 0, to: 1 }', 'perspective: { from: 800, to: 800 }', 'rotateX: { from: -80, to: 0 }'],
+  'blur-in': ['opacity: { from: 0, to: 1 }', "filter: { from: 'blur(12px)', to: 'blur(0px)' }"],
+  grow: ['scale: { from: 1, to: 1.05 }'],
+  shrink: ['scale: { from: 1, to: 0.95 }'],
+  lift: ['y: { from: 0, to: -6 }'],
+  nudge: ['x: { from: 0, to: 6 }'],
+  tilt: ['rotate: { from: 0, to: 3 }'],
+  spin: ['rotate: { from: 0, to: 360 }'],
+  shake: ['x: [{ from: 0, to: -6 }, { to: 6 }, { to: -4 }, { to: 0 }]'],
+  fade: ['opacity: { from: 1, to: 0.7 }'],
+};
+
+interface Timing {
+  readonly duration: number;
+  readonly ease: string;
+}
+
+const ENTRANCE_TIMING: Timing = { duration: 800, ease: 'out(3)' };
+const REACTION_TIMING: Timing = { duration: 250, ease: 'out(2)' };
+
+// The effects that are not themselves at their trigger's own pace: a pop is its overshoot, a bounce its landings.
+const EFFECT_TIMING: Readonly<Partial<Record<AnimationEffect, Timing>>> = {
+  'pop-in': { duration: 600, ease: 'outBack' },
+  'bounce-in': { duration: 1000, ease: 'outBounce' },
+  spin: { duration: 600, ease: 'inOut(2)' },
+  shake: { duration: 400, ease: 'inOut(2)' },
+};
+
+// How long after one part the next one starts. Close enough that a line of letters is one movement.
+const STAGGER_MS: Readonly<Record<AnimationParts, number>> = { children: 100, lines: 100, words: 60, chars: 30 };
+
+// Anime.js lets the animation made last take a property from an earlier one for good, even while it only waits for a
+// pointer: a heading that slides up on load and lifts on hover stopped sliding. `none` leaves the earlier one alone.
+const REACTION_COMPOSITION = "composition: 'none'";
+
+/** What an effect writes in an animation, one property each: what moves, then its timing. */
+export function animationProperties(trigger: AnimationTrigger, effect: AnimationEffect): readonly string[] {
+  const reacts = trigger === 'hover' || trigger === 'click';
+  const { duration, ease } = EFFECT_TIMING[effect] ?? (reacts ? REACTION_TIMING : ENTRANCE_TIMING);
+  return [...EFFECT_LINES[effect], `duration: ${duration}`, `ease: '${ease}'`, ...(reacts ? [REACTION_COMPOSITION] : [])];
+}
+
+/** Plays what `name` holds as the pointer enters or clicks the element, and back again after. */
+export function pointerCode(trigger: 'hover' | 'click', selector: string, name: string): readonly string[] {
+  const listeners =
+    trigger === 'hover'
+      ? [`element.addEventListener('mouseenter', () => ${name}.play());`, `element.addEventListener('mouseleave', () => ${name}.reverse());`]
+      : ["element.addEventListener('click', () => {", '  open = !open;', `  open ? ${name}.play() : ${name}.reverse();`, '});'];
+  return [
+    ...(trigger === 'click' ? ['let open = false;'] : []),
+    `for (const element of document.querySelectorAll('${selector}')) {`,
+    ...listeners.map((line) => `  ${line}`),
+    '}',
+  ];
+}
+
+export function selectorFor(target: string): string {
+  return `[${ANIMATE_ATTRIBUTE}="${target}"]`;
+}
+
+/** Whether a selector is one Stacki writes, which names one element of a page and nothing else. */
+export function isOwnSelector(selector: string): boolean {
+  return SELECTOR.test(selector);
+}
+
+export function targetsCode(selector: string, parts: AnimationParts | undefined): string {
+  switch (parts) {
+    case undefined:
+      return `'${selector}'`;
+    case 'children':
+      return `'${selector} > *'`;
+    case 'lines':
+    case 'words':
+    case 'chars':
+      return `text.${parts}`;
+    default: {
+      const exhaustive: never = parts;
+      return exhaustive;
+    }
+  }
+}
+
+// As soon as its top edge enters: a later point is never reached by an element at the very end of the page.
+/** `watched` is the element waited for, where that is not simply what moves. */
+export function scrollLine({ container, watched }: { readonly container: string | undefined; readonly watched: string | undefined }): string {
+  const within = container === undefined ? '' : `container: '${container}', `;
+  const target = watched === undefined ? '' : `target: '${watched}', `;
+  return `autoplay: onScroll({ ${within}${target}enter: 'end start', leave: 'start end', sync: 'play none', repeat: false })`;
+}
+
+/** The delay that has parts of an element play one after another; nothing for the element itself. */
+export function staggerLines(parts: AnimationParts | undefined): readonly string[] {
+  return parts === undefined ? [] : [`delay: stagger(${STAGGER_MS[parts]})`];
+}
+
+/** `call(targets, { … })` with one parameter on each line, and what follows them. */
+export function callCode(call: string, targets: string, lines: readonly string[], position = ''): string {
+  return `${call}(${targets}, {\n${lines.map((line) => `  ${line},\n`).join('')}}${position})`;
+}
+
+// In a block of its own, so its names never meet another animation's.
+export function block(lines: readonly string[]): string {
+  return `{\n${lines.join('\n').replace(/^/gm, '  ')}\n}`;
+}
+
+// A person's own words as a string: single quotes as in the rest of the script, double ones around an apostrophe.
+export function quoted(id: string): string {
+  if (id.includes("'") && !/["\\]/.test(id)) {
+    return `"${id}"`;
+  }
+  return `'${id.replace(/[\\']/g, '\\$&')}'`;
+}
+
+/** The script with a statement more at its end. */
+export function appended(source: string, code: string): string {
+  const eol = eolOf(source);
+  const body = source.trimEnd();
+  return `${body}${body === '' ? '' : eol + eol}${code.replace(/\r?\n/g, eol)}${eol}`;
+}
+
+// Each Anime.js function `code` calls is imported from the package under its own name, added to the first import that can take it.
+export function withImports(source: string, code: string): AnimationResult<string> {
+  const names = ANIME_NAMES.filter((name) => new RegExp(`(?<![.\\w])${name}\\(`).test(code));
+  const file = parsed(source);
+  if (file === undefined) {
+    return err('script-code');
+  }
+  const present = new Set<string>();
+  let bindings: ts.NamedImports | undefined;
+  for (const statement of file.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) || statement.moduleSpecifier.text !== PACKAGE) {
+      continue;
+    }
+    const named = statement.importClause?.namedBindings;
+    if (named !== undefined && ts.isNamedImports(named)) {
+      bindings ??= named;
+      for (const element of named.elements) {
+        if (element.propertyName === undefined) {
+          present.add(element.name.text);
+        }
+      }
+    }
+  }
+  const missing = names.filter((name) => !present.has(name));
+  if (missing.length === 0) {
+    return ok(source);
+  }
+  if (missing.some((name) => declares(file, name))) {
+    return err('script-code'); // The name means something else here.
+  }
+  if (bindings === undefined) {
+    return ok(`import { ${missing.join(', ')} } from '${PACKAGE}';${eolOf(source)}${source}`);
+  }
+  const all = [...missing, ...bindings.elements.map((element) => element.getText(file))].sort((left, right) => left.localeCompare(right));
+  return ok(`${source.slice(0, bindings.getStart(file))}{ ${all.join(', ')} }${source.slice(bindings.end)}`);
+}
+
+function declares(file: ts.SourceFile, name: string): boolean {
+  let found = false;
+  visit(file, (node) => {
+    const declared = ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isImportSpecifier(node) || ts.isImportClause(node);
+    if (declared && node.name !== undefined && ts.isIdentifier(node.name) && node.name.text === name) {
+      found = true;
+    }
+  });
+  return found;
+}

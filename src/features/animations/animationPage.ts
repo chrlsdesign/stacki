@@ -8,6 +8,7 @@ import {
   animationScriptIn,
   isAnimationTarget,
   newTarget,
+  siteScriptsIn,
   type AnimatedElement,
   type AnimationParts,
 } from '../../../shared/properties/animations/animationsContract';
@@ -32,6 +33,10 @@ export type AnimationSubject =
       readonly target: string | undefined;
       readonly newTarget: string;
       readonly script: string;
+      /** That one and the others the file loads, whose timelines play on it. */
+      readonly scripts: readonly string[];
+      /** The page or component it is in. */
+      readonly file: string;
       /** What can move besides the element itself. */
       readonly parts: readonly AnimationParts[];
       /** The elements around it, nearest first: one of them may be what scrolls. */
@@ -67,6 +72,7 @@ export function animationSubject(
   } else if (node.kind !== 'element' || UNSUITED_TAGS.has(String(node.name))) {
     return { kind: 'none' };
   }
+  const { script } = animationPlace(nodes, file);
   const named = node.props?.[ANIMATE_ATTRIBUTE];
   if (named !== undefined && (named.type !== 'string' || !isAnimationTarget(named.value))) {
     return { kind: 'none' }; // Written by hand as code: its name is not known here.
@@ -76,7 +82,9 @@ export function animationSubject(
     nodeId: node.id,
     target: named?.value,
     newTarget: newTarget(file, animationNoun(String(node.name)), animationTargets(nodes)),
-    script: animationPlace(nodes, file).script,
+    script,
+    scripts: [...new Set([script, ...loadedScripts(nodes, file)])],
+    file,
     parts: animationParts(node),
     around: surroundings(nodes, node.id),
   };
@@ -132,6 +140,10 @@ export function animationPlace(nodes: readonly EditorNode[], file: string): Anim
     }
   }
   return { script: animationScriptFor(file), tag: 'missing' };
+}
+
+function loadedScripts(nodes: readonly EditorNode[], file: string): readonly string[] {
+  return everyNode(nodes).flatMap((node) => (node.kind === 'raw' && node.name === 'script' ? siteScriptsIn(node.inner ?? '', file) : []));
 }
 
 export function animationTargets(nodes: readonly EditorNode[]): ReadonlySet<string> {

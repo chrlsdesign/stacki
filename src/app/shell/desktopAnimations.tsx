@@ -31,10 +31,22 @@ export function AnimationTab({ app, node: selected }: AnimationTabProps) {
         </>
       }
       revision={`${app.historyTick}:${app.refreshKey}`}
-      onAdd={async (nodeId, choice) => (filePath === undefined ? 'refused' : app.animateElement(nodeId, choice, filePath))}
+      onAdd={async (nodeId, choice) => {
+        if (filePath === undefined) {
+          return 'refused';
+        }
+        const { timeline } = choice;
+        return timeline === undefined ? app.animateElement(nodeId, choice, filePath) : app.addTimelineStep(nodeId, { ...choice, timeline }, filePath);
+      }}
       onRename={app.renameElementAnimation}
       onName={app.nameElementAnimation}
-      onRemove={app.removeElementAnimation}
+      onRemove={async (animation) => {
+        if (animation.timeline !== undefined) {
+          await app.removeTimelineStep(animation);
+        } else if (animation.id !== undefined) {
+          await app.removeElementAnimation(animation.script, animation.id);
+        }
+      }}
       onRefused={(message) => app.showToast(message, 'error')}
     />
   );

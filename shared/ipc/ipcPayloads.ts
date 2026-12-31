@@ -14,6 +14,7 @@ import {
   parseAnimationNaming,
   parseAnimationScriptPath,
   parseSiteScriptPath,
+  parseTimelineStep,
 } from '../properties/animations/animationsContract';
 import { parseFontInspectRequest, parseFontRevertRequest, parseFontSetupRequest } from '../properties/fonts/fontsContract';
 import { parseFontChangeRequest, parseFontFileSampleRequest, parseFontRecoverRequest, parseFontSampleRequest } from '../properties/fonts/fontChanges';
@@ -468,6 +469,10 @@ export const IPC_PAYLOADS = {
   'animations:remove': object({ ...project, script: parseAnimationScriptPath, id: text }),
   'animations:element': object({ ...project, element: parseAnimatedElement }),
   'animations:name': object({ ...project, script: parseSiteScriptPath, naming: parseAnimationNaming }),
+  'animations:timelines': object({ ...project, scripts: list(parseSiteScriptPath) }),
+  'animations:step': object({ ...project, script: parseSiteScriptPath, step: parseTimelineStep }),
+  'animations:unstep': object({ ...project, script: parseSiteScriptPath, id: text }),
+  'animations:swap': object({ ...project, script: parseSiteScriptPath, from: text, to: text }),
   'animations:rename': object({ ...project, script: parseSiteScriptPath, id: text, next: parseAnimationId }),
   'animations:merge': object({ ...project, addition: parseAnimationAddition }),
   'animations:rewrite': object({ ...project, script: parseSiteScriptPath, id: text, from: text, to: text }),

@@ -687,6 +687,22 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   },
   'animations:element': { projectPath: '/site', element: { tag: 'div', classes: ['box'], attributes: { id: 'hero' } } },
   'animations:name': { projectPath: '/site', script: 'src/scripts/motion.js', naming: { index: 0, code: '{ x: 1 }', id: 'Box' } },
+  'animations:timelines': { projectPath: '/site', scripts: ['src/scripts/motion.js'] },
+  'animations:step': {
+    projectPath: '/site',
+    script: 'src/scripts/animations/pages/index.js',
+    step: {
+      target: 'home-h1',
+      trigger: 'load',
+      effect: 'slide-up',
+      parts: undefined,
+      container: undefined,
+      id: undefined,
+      timeline: { kind: 'existing', id: 'Intro', script: 'src/scripts/motion.js', start: 'with' },
+    },
+  },
+  'animations:unstep': { projectPath: '/site', script: 'src/scripts/motion.js', id: 'Title' },
+  'animations:swap': { projectPath: '/site', script: 'src/scripts/motion.js', from: 'a();', to: '' },
   'animations:remove': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up' },
   'animations:rename': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up', next: 'Headline' },
   'animations:merge': {

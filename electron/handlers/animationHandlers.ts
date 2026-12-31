@@ -10,6 +10,7 @@ import { digestOf } from '../documents/atomicWrite';
 import type { DocumentActors } from '../documents/documentActors';
 import { animationsIn, withAnimation, withCode, withoutAnimation } from '../project/animations/animationScript';
 import { elementAnimations, withAnimationId, withFirstId } from '../project/animations/siteAnimations';
+import { timelinesIn, withoutStep, withStep, withSwap } from '../project/animations/timelineScript';
 import { idUses, mergeAnimation, withParameters, type ScriptText } from '../project/animations/animationMerge';
 import { createProjectFile, readProjectText, writeExclusive } from '../project/fonts/fontFiles';
 import { projectPath as resolveInProject } from '../project/seo/seoFiles';
@@ -93,6 +94,61 @@ export function registerAnimationHandlers(host: Host): void {
       return err('missing');
     }
     const next = withParameters({ name: script, source: source.value }, { id, from, to });
+    return next.ok ? writeScript(host, project, { script, before: source.value, after: next.value }) : next;
+  });
+  host.ipcMain.handle('animations:timelines', (_event, { projectPath, scripts }) => {
+    const project = root(projectPath);
+    return ok(
+      [...new Set(scripts)].flatMap((name) => {
+        const source = readScript(project, name);
+        return source.ok && source.value !== undefined ? timelinesIn({ name, source: source.value }) : [];
+      }),
+    );
+  });
+  host.ipcMain.handle('animations:step', (_event, { projectPath, script, step }) => {
+    const project = root(projectPath);
+    if (!hasAnime(project)) {
+      return err('no-package');
+    }
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    const next = withStep({ name: script, source: source.value }, step, animationIds(project));
+    if (!next.ok) {
+      return next;
+    }
+    const { id, before, after } = next.value;
+    const written = writeScript(host, project, { script, before: source.value, after: next.value.source });
+    return written.ok ? ok({ id, before, after }) : written;
+  });
+  host.ipcMain.handle('animations:unstep', (_event, { projectPath, script, id }) => {
+    const project = root(projectPath);
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    if (source.value === undefined) {
+      return err('missing');
+    }
+    const next = withoutStep({ name: script, source: source.value }, id);
+    if (!next.ok) {
+      return next;
+    }
+    const { before, after } = next.value;
+    const written = writeScript(host, project, { script, before: source.value, after: next.value.source });
+    return written.ok ? ok({ before, after }) : written;
+  });
+  host.ipcMain.handle('animations:swap', (_event, { projectPath, script, from, to }) => {
+    const project = root(projectPath);
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    if (source.value === undefined) {
+      return err('missing');
+    }
+    const next = withSwap({ name: script, source: source.value }, { from, to });
     return next.ok ? writeScript(host, project, { script, before: source.value, after: next.value }) : next;
   });
   host.ipcMain.handle('animations:name', (_event, { projectPath, script, naming }) => {

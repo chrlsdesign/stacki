@@ -21,6 +21,8 @@ test('an element can be animated; the page itself, code and other files cannot',
     target: undefined,
     newTarget: 'home-heading',
     script: SCRIPT,
+    scripts: [SCRIPT],
+    file: PAGE,
     parts: [],
     around: [],
   });
@@ -82,4 +84,10 @@ test('the text of an element can be split, its children taken one by one, and wh
     { nodeId: 'l', label: 'ul.list' },
     { nodeId: 'm', label: 'main' },
   ]);
+});
+
+test("a file's timelines are looked for in its own script and in the others it loads", () => {
+  const loads = script([`${UP}/scripts/motion.js`, 'animejs', `${UP}/lib/other.js`].map((path) => `\n  import '${path}';`).join(''));
+  const heading = { ...script(''), id: 'h', kind: 'element', name: 'h1' };
+  assert.deepEqual(animationSubject(heading, [heading, loads], PAGE, undefined).scripts, [SCRIPT, 'src/scripts/motion.js']);
 });

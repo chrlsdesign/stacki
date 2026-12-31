@@ -52,7 +52,17 @@ export const messages = {
   'animations.problem.scriptCode': 'Le script d’animation contient du code que Stacki ne peut pas modifier. Modifiez-le dans le panneau Fichiers.',
   'animations.remove': 'Retirer l’animation',
   'animations.selectElement': 'Sélectionnez un élément de la page pour l’animer.',
+  'animations.start': 'Démarre',
+  'animations.start.after': 'Après l’étape précédente',
+  'animations.start.overlap': 'En chevauchant l’étape précédente',
+  'animations.start.with': 'En même temps que l’étape précédente',
+  'animations.stepAdded': '« {name} » ajoutée à « {timeline} ».',
   'animations.tab': 'Animation', // same
+  'animations.timeline': 'Timeline', // same
+  'animations.timelineName': 'Nom de la timeline',
+  'animations.timelineNew': 'Nouvelle timeline',
+  'animations.timelineNone': 'Aucune, se joue seule',
+  'animations.timelineTip': 'Anime plusieurs éléments l’un après l’autre.',
   'animations.title': 'Animations', // same
   'animations.trigger.click': 'Au clic',
   'animations.trigger.code': 'Lancée par son propre code',

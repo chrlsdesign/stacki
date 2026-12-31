@@ -7,13 +7,19 @@ import {
   ANIMATION_TRIGGERS,
   animationId,
   effectsFor,
+  isAnimationScript,
   partsFor,
+  STEP_STARTS,
+  stepPartsFor,
+  timelineName,
   type AnimationChoice,
   type AnimatedElement,
   type AnimationEffect,
   type AnimationParts,
+  type AnimationTimeline,
   type AnimationTrigger,
   type ElementAnimation,
+  type StepStart,
 } from '../../../shared/properties/animations/animationsContract';
 import type { MessageKey } from '../../../shared/properties/i18n/messages/en';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -63,6 +69,12 @@ const PARTS_KEYS: Readonly<Record<AnimationParts | 'whole', MessageKey>> = {
   chars: 'animations.parts.chars',
 };
 
+const START_KEYS: Readonly<Record<StepStart, MessageKey>> = {
+  after: 'animations.start.after',
+  overlap: 'animations.start.overlap',
+  with: 'animations.start.with',
+};
+
 export interface AnimationPanelProps {
   readonly projectPath: string;
   readonly subject: AnimationSubject;
@@ -73,7 +85,7 @@ export interface AnimationPanelProps {
   /** What is selected, as the Settings tab titles it. */
   readonly title: ReactNode;
   readonly onAdd: (nodeId: string, choice: AnimationChoice) => Promise<'done' | 'refused'>;
-  readonly onRemove: (script: string, id: string) => Promise<void>;
+  readonly onRemove: (animation: ElementAnimation) => Promise<void>;
   readonly onRename: (script: string, id: string, next: string) => Promise<'done' | 'refused'>;
   /** Gives an animation its first id. */
   readonly onName: (animation: ElementAnimation, id: string) => Promise<'done' | 'refused'>;
@@ -86,7 +98,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
   const translate = useTranslate();
   const { subject } = props;
   const [busy, setBusy] = useState(false);
-  const { animations, ids, reload } = useElementAnimations(props);
+  const { animations, ids, timelines, reload } = useElementAnimations(props);
   const containers = useScrollContainers(props);
   if (subject.kind !== 'element') {
     const description = translate(subject.kind === 'component' ? 'animations.openComponent' : 'animations.selectElement');
@@ -124,7 +136,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
           <AnimationRows
             animations={animations}
             busy={busy}
-            onRemove={(script, id) => void change(() => props.onRemove(script, id))}
+            onRemove={(animation) => void change(() => props.onRemove(animation))}
             onCall={(animation, next) => change(() => call(animation, next))}
           />
         )}
@@ -133,6 +145,8 @@ export function AnimationPanel(props: AnimationPanelProps) {
           animations={animations}
           parts={subject.parts}
           containers={containers}
+          timelines={timelines}
+          newTimeline={timelineName(subject.file, new Set([...ids, ...timelines.map(({ id }) => id)]))}
           suggestId={(effect, parts) => animationId({ target: subject.target ?? subject.newTarget, effect, parts }, ids)}
           onAdd={(choice) => change(() => props.onAdd(subject.nodeId, choice))}
         />
@@ -144,7 +158,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
 interface AnimationRowsProps {
   readonly animations: readonly ElementAnimation[];
   readonly busy: boolean;
-  readonly onRemove: (script: string, id: string) => void;
+  readonly onRemove: (animation: ElementAnimation) => void;
   readonly onCall: (animation: ElementAnimation, id: string) => Promise<unknown>;
 }
 
@@ -167,7 +181,7 @@ function AnimationRows({ animations, busy, onRemove, onCall }: AnimationRowsProp
                   data-tooltip={translate('animations.remove')}
                   aria-label={translate('animations.remove')}
                   disabled={busy}
-                  onClick={() => onRemove(script, id)}
+                  onClick={() => onRemove(animation)}
                 >
                   <TrashIcon size={12} />
                 </button>
@@ -181,12 +195,13 @@ function AnimationRows({ animations, busy, onRemove, onCall }: AnimationRowsProp
 }
 
 // When it plays, what of the element moves and how, and the file of one the person wrote themselves.
-function describe({ trigger, parts, moves, own, script }: ElementAnimation, translate: ReturnType<typeof useTranslate>): readonly string[] {
+function describe({ trigger, timeline, parts, moves, own, script }: ElementAnimation, translate: ReturnType<typeof useTranslate>): readonly string[] {
   return [
     translate(trigger === undefined ? 'animations.trigger.code' : TRIGGER_KEYS[trigger]),
+    ...(timeline === undefined ? [] : [timeline]),
     ...(parts === undefined ? [] : [translate(PARTS_KEYS[parts])]),
     ...(moves.length === 0 ? [] : [moves.join(', ')]),
-    ...(own ? [] : [script.slice('src/scripts/'.length)]),
+    ...(own && isAnimationScript(script) ? [] : [script.slice('src/scripts/'.length)]),
   ];
 }
 
@@ -230,54 +245,109 @@ interface AnimationFormProps {
   readonly animations: readonly ElementAnimation[];
   readonly parts: readonly AnimationParts[];
   readonly containers: readonly { readonly nodeId: string; readonly label: string }[];
+  readonly timelines: readonly AnimationTimeline[];
+  /** What a new timeline is called unless the person types a name. */
+  readonly newTimeline: string;
   readonly suggestId: (effect: AnimationEffect, parts: AnimationParts | undefined) => string;
   readonly onAdd: (choice: AnimationChoice) => Promise<'done' | 'refused' | undefined>;
 }
 
 const PAGE = 'page';
 const WHOLE = 'whole' as const;
+const ALONE = 'alone';
+const NEW = 'new';
 
-function AnimationForm({ busy, animations, parts: possible, containers, suggestId, onAdd }: AnimationFormProps) {
+const timelineKey = ({ script, id }: AnimationTimeline): string => `${script}\n${id}`;
+
+function AnimationForm({ busy, animations, parts: possible, containers, timelines, newTimeline, suggestId, onAdd }: AnimationFormProps) {
   const translate = useTranslate();
-  const [trigger, setTrigger] = useState<AnimationTrigger>('load');
-  const [effect, setEffect] = useState<AnimationEffect>('slide-up');
+  const [chosenTimeline, setTimeline] = useState(ALONE);
+  const [typedTimeline, setTypedTimeline] = useState<string>();
+  const [start, setStart] = useState<StepStart>('after');
+  const [chosenTrigger, setTrigger] = useState<AnimationTrigger>('load');
+  const [chosenEffect, setEffect] = useState<AnimationEffect>('slide-up');
   const [chosenParts, setChosenParts] = useState<AnimationParts | typeof WHOLE>(WHOLE);
   const [chosenContainer, setContainer] = useState(PAGE);
   // Undefined until the person types: the suggested id then follows the effect.
   const [typedId, setTypedId] = useState<string>();
-  const offered = partsFor(trigger).filter((candidate) => possible.includes(candidate));
+  const timeline = timelines.find((candidate) => timelineKey(candidate) === chosenTimeline);
+  const alone = timeline === undefined && chosenTimeline !== NEW;
+  // Every step of a timeline plays when the timeline does.
+  const trigger = timeline?.trigger ?? chosenTrigger;
+  const effects = effectsFor(trigger);
+  const effect = effects.find((candidate) => candidate === chosenEffect) ?? effects[0] ?? chosenEffect;
+  const offered = (alone ? partsFor(trigger) : stepPartsFor(trigger)).filter((candidate) => possible.includes(candidate));
   const parts = offered.find((candidate) => candidate === chosenParts);
   // An effect that plays when one of the element's animations does belongs in that one, so its id is not asked again.
-  const joined = animations.find((animation) => animation.id !== undefined && animation.trigger === trigger && animation.parts === parts)?.id;
+  const joinable = alone ? animations.filter((animation) => animation.id !== undefined && animation.timeline === undefined) : [];
+  const joined = joinable.find((animation) => animation.trigger === trigger && animation.parts === parts)?.id;
   const asksId = animations.every((animation) => animation.id === undefined);
-  const picksContainer = trigger === 'view' && joined === undefined;
+  const picksContainer = trigger === 'view' && timeline === undefined && joined === undefined;
   const container = picksContainer ? containers.find((candidate) => candidate.nodeId === chosenContainer) : undefined;
   const suggested = suggestId(effect, parts);
   const add = async (): Promise<void> => {
     const typed = asksId ? typedId?.trim() : undefined;
     const id = joined ?? (typed === '' ? undefined : typed);
-    if ((await onAdd({ trigger, effect, parts, containerId: container?.nodeId, id })) === 'done') {
+    const name = typedTimeline?.trim();
+    const created = { kind: 'new', id: name === undefined || name === '' ? newTimeline : name } as const;
+    const joins = timeline === undefined ? created : ({ kind: 'existing', id: timeline.id, script: timeline.script, start } as const);
+    if ((await onAdd({ trigger, effect, parts, containerId: container?.nodeId, id, timeline: alone ? undefined : joins })) === 'done') {
       setTypedId(undefined);
-    }
-  };
-  const chooseTrigger = (next: AnimationTrigger): void => {
-    setTrigger(next);
-    const [first] = effectsFor(next);
-    if (!effectsFor(next).includes(effect) && first !== undefined) {
-      setEffect(first);
+      setTypedTimeline(undefined);
+      setTimeline(ALONE);
     }
   };
   return (
     <>
       <div className="props-field">
-        <div className="props-label-row">{translate('animations.when')}</div>
+        <div className="props-label-row" data-tooltip={translate('animations.timelineTip')}>
+          {translate('animations.timeline')}
+        </div>
         <Dropdown
-          ariaLabel={translate('animations.when')}
-          value={trigger}
-          options={ANIMATION_TRIGGERS.map((value) => ({ value, label: translate(TRIGGER_KEYS[value]) }))}
-          onChange={chooseTrigger}
+          ariaLabel={translate('animations.timeline')}
+          value={alone ? ALONE : chosenTimeline}
+          options={[
+            { value: ALONE, label: translate('animations.timelineNone') },
+            ...timelines.map((candidate) => ({ value: timelineKey(candidate), label: candidate.id })),
+            { value: NEW, label: translate('animations.timelineNew') },
+          ]}
+          onChange={setTimeline}
         />
       </div>
+      {chosenTimeline === NEW && (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.timelineName')}</div>
+          <input
+            type="text"
+            aria-label={translate('animations.timelineName')}
+            spellCheck={false}
+            placeholder={newTimeline}
+            value={typedTimeline ?? newTimeline}
+            onChange={(event) => setTypedTimeline(event.target.value)}
+          />
+        </div>
+      )}
+      {timeline === undefined ? (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.when')}</div>
+          <Dropdown
+            ariaLabel={translate('animations.when')}
+            value={trigger}
+            options={ANIMATION_TRIGGERS.map((value) => ({ value, label: translate(TRIGGER_KEYS[value]) }))}
+            onChange={setTrigger}
+          />
+        </div>
+      ) : (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.start')}</div>
+          <Dropdown
+            ariaLabel={translate('animations.start')}
+            value={start}
+            options={STEP_STARTS.map((value) => ({ value, label: translate(START_KEYS[value]) }))}
+            onChange={setStart}
+          />
+        </div>
+      )}
       {picksContainer && (
         <div className="props-field">
           <div className="props-label-row" data-tooltip={translate('animations.containerTip')}>
@@ -307,7 +377,7 @@ function AnimationForm({ busy, animations, parts: possible, containers, suggestI
         <Dropdown
           ariaLabel={translate('animations.what')}
           value={effect}
-          options={effectsFor(trigger).map((value) => ({ value, label: translate(EFFECT_KEYS[value]) }))}
+          options={effects.map((value) => ({ value, label: translate(EFFECT_KEYS[value]) }))}
           onChange={setEffect}
         />
       </div>

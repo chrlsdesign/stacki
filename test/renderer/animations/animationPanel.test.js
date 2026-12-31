@@ -34,7 +34,17 @@ const { createRoot } = require('react-dom/client');
 const { AnimationPanel } = require(output);
 
 const SCRIPT = 'src/scripts/animations/pages/index.js';
-const ELEMENT = { kind: 'element', nodeId: 'h', target: 'home-heading', newTarget: 'home-heading', script: SCRIPT, parts: ['words'], around: [] };
+const ELEMENT = {
+  kind: 'element',
+  nodeId: 'h',
+  target: 'home-heading',
+  newTarget: 'home-heading',
+  script: SCRIPT,
+  scripts: [SCRIPT],
+  file: 'src/pages/index.astro',
+  parts: ['words', 'lines'],
+  around: [],
+};
 const LISTED = [{ id: 'Home heading slide up', target: 'home-heading', trigger: 'load' }];
 const OWN = {
   script: SCRIPT,
@@ -49,11 +59,12 @@ const OWN = {
 const BY_HAND = { ...OWN, script: 'src/scripts/motion.js', id: undefined, selector: '.box', trigger: 'click', moves: ['rotate'], own: false };
 const TAG = { tag: 'h1', classes: [], attributes: {} };
 
-async function mount(subject, animations = []) {
+async function mount(subject, animations = [], timelines = []) {
   const calls = [];
   dom.window.avb = {
     listAnimations: async () => ({ ok: true, value: LISTED }),
     listElementAnimations: async () => ({ ok: true, value: animations }),
+    listTimelines: async () => ({ ok: true, value: timelines }),
   };
   const record =
     (name, answer) =>
@@ -84,6 +95,9 @@ async function type(input, value) {
   });
 }
 
+// The page here draws nothing, so it has no scrolling; an open dropdown shows its chosen row by it.
+dom.window.HTMLElement.prototype.scrollIntoView = () => undefined;
+
 const press = (element) => act(async () => element.click());
 
 test('with nothing to animate the tab says what to do', async () => {
@@ -101,10 +115,18 @@ test('the id is suggested, free, and left to Stacki unless the person types one'
   assert.equal(field.value, 'Home heading slide up 2', 'the first is taken by the listed animation');
   const add = document.querySelector('.animations-add');
   await press(add);
-  assert.deepEqual(panel.calls.pop(), ['add', 'h', { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: undefined }]);
+  assert.deepEqual(panel.calls.pop(), [
+    'add',
+    'h',
+    { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: undefined, timeline: undefined },
+  ]);
   await type(field, ' Hero title ');
   await press(add);
-  assert.deepEqual(panel.calls.pop(), ['add', 'h', { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: 'Hero title' }]);
+  assert.deepEqual(panel.calls.pop(), [
+    'add',
+    'h',
+    { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: 'Hero title', timeline: undefined },
+  ]);
   assert.equal(field.value, 'Home heading slide up 2', 'the next one starts from a suggestion again');
   await panel.unmount();
 });
@@ -137,7 +159,7 @@ test('an element with an animation is not asked for an id: the same time joins i
   await press(hover);
   assert.equal(add.textContent, 'Add animation');
   await press(add);
-  assert.deepEqual(panel.calls.pop()[2], { trigger: 'hover', effect: 'grow', parts: undefined, containerId: undefined, id: undefined });
+  assert.deepEqual(panel.calls.pop()[2], { trigger: 'hover', effect: 'grow', parts: undefined, containerId: undefined, id: undefined, timeline: undefined });
   await panel.unmount();
 });
 
@@ -150,6 +172,44 @@ test('an animation written by hand says what it does and where it is, and can be
   assert.equal(document.querySelectorAll('.animation-row button').length, 0);
   await type(field, 'Box');
   await act(async () => field.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true })));
-  assert.deepEqual(panel.calls.pop(), ['name', { ...BY_HAND, parts: undefined }, 'Box']);
+  assert.deepEqual(panel.calls.pop(), ['name', { ...BY_HAND, parts: undefined, timeline: undefined }, 'Box']);
+  await panel.unmount();
+});
+
+async function choose(label, wanted) {
+  await press(document.querySelector(`[aria-label="${label}"]`));
+  const options = [...document.querySelectorAll('[role="option"]')];
+  await press(options.find((option) => option.textContent.includes(wanted)));
+  return options.map((option) => option.textContent);
+}
+
+test('a new timeline is named for the page, and takes the first step with when it plays', async () => {
+  const panel = await mount(ELEMENT, [], [{ id: 'Home timeline', script: SCRIPT, trigger: 'load' }]);
+  await choose('Timeline', 'New timeline');
+  assert.equal(document.querySelector('[aria-label="Timeline name"]').value, 'Home timeline 2');
+  await choose('Plays', 'When scrolled into view');
+  assert.equal((await choose('Animate', 'Text by words')).includes('Text by lines'), false, 'a timeline cannot hold lines');
+  await press(document.querySelector('.animations-add'));
+  const [, , choice] = panel.calls.pop();
+  assert.deepEqual(choice.timeline, { kind: 'new', id: 'Home timeline 2' });
+  assert.deepEqual([choice.trigger, choice.parts], ['view', 'words']);
+  assert.equal(document.querySelectorAll('[aria-label="Timeline name"]').length, 0, 'the form is back to an animation on its own');
+  await panel.unmount();
+});
+
+test('a step plays when its timeline does, so it is asked where it starts instead', async () => {
+  const step = { ...OWN, timeline: 'Menu', trigger: 'hover' };
+  const panel = await mount(ELEMENT, [step], [{ id: 'Menu', script: 'src/scripts/motion.js', trigger: 'hover' }]);
+  assert.match(document.body.textContent, /On hover · Menu · opacity, y/);
+  assert.equal(document.querySelector('.animations-add').textContent, 'Add animation', 'an effect on its own never joins a step');
+  await choose('Timeline', 'Menu');
+  assert.equal(document.querySelectorAll('[aria-label="Plays"]').length, 0);
+  await choose('Starts', 'Together');
+  await press(document.querySelector('.animations-add'));
+  const [, , choice] = panel.calls.pop();
+  assert.deepEqual(choice.timeline, { kind: 'existing', id: 'Menu', script: 'src/scripts/motion.js', start: 'with' });
+  assert.deepEqual([choice.trigger, choice.effect], ['hover', 'grow']);
+  await press(document.querySelector('.animation-row button'));
+  assert.equal(panel.calls.pop()[1].timeline, 'Menu');
   await panel.unmount();
 });

@@ -1,9 +1,9 @@
 // The animations of the selected element, in any of the site's scripts: the tab's own and the ones written by hand.
 import { useCallback, useEffect, useState } from 'react';
-import type { AnimatedElement, ElementAnimation } from '../../../shared/properties/animations/animationsContract';
+import type { AnimatedElement, AnimationTimeline, ElementAnimation } from '../../../shared/properties/animations/animationsContract';
 import { queryCanvas } from '../../editor/canvasQuery';
 import type { AnimationSubject } from './animationPage';
-import { listAnimations, listElementAnimations } from './animationsBridge';
+import { listAnimations, listElementAnimations, listTimelines } from './animationsBridge';
 
 interface Asked {
   readonly projectPath: string;
@@ -17,13 +17,16 @@ interface Held {
   readonly animations: readonly ElementAnimation[];
   /** The ids of the page's own animation script, which a suggested one must not repeat. */
   readonly ids: ReadonlySet<string>;
+  /** The timelines of the scripts the file loads. */
+  readonly timelines: readonly AnimationTimeline[];
 }
 
-const NOTHING: Held = { animations: [], ids: new Set() };
+const NOTHING: Held = { animations: [], ids: new Set(), timelines: [] };
 
 /** A script that cannot be read lists nothing; adding to it says why. */
 export function useElementAnimations({ projectPath, subject, element, pathFor, revision }: Asked) {
   const script = subject.kind === 'element' ? subject.script : undefined;
+  const scripts = subject.kind === 'element' ? subject.scripts.join('\n') : '';
   const path = subject.kind === 'element' ? pathFor(subject.nodeId) : undefined;
   // By what it says: the element is described anew each time the panel draws.
   const described = element === undefined ? undefined : JSON.stringify(element);
@@ -35,10 +38,15 @@ export function useElementAnimations({ projectPath, subject, element, pathFor, r
     }
     let current = true;
     const read = async (): Promise<Held> => {
-      const [own, found] = await Promise.all([listAnimations(projectPath, script), listElementAnimations(projectPath, element)]);
+      const [own, found, timelines] = await Promise.all([
+        listAnimations(projectPath, script),
+        listElementAnimations(projectPath, element),
+        listTimelines(projectPath, scripts.split('\n')),
+      ]);
       return {
         animations: found.ok ? await seenOnCanvas(found.value, path) : [],
         ids: new Set(own.ok ? own.value.map((entry) => entry.id) : []),
+        timelines: timelines.ok ? timelines.value : [],
       };
     };
     read().then(
@@ -53,7 +61,7 @@ export function useElementAnimations({ projectPath, subject, element, pathFor, r
       current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `described` stands for `element`.
-  }, [projectPath, script, path, described, revision, tick]);
+  }, [projectPath, script, scripts, path, described, revision, tick]);
   const reload = useCallback(() => setTick((count) => count + 1), []);
   return { ...held, reload };
 }

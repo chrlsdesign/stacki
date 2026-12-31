@@ -29,11 +29,66 @@ export function animateCallOf(node: ts.Node): AnimateCall | undefined {
   return targets !== undefined && parameters !== undefined && ts.isObjectLiteralExpression(parameters) ? { call: node, targets, parameters } : undefined;
 }
 
-/** Every `animate()` call of the script, in the order they are written. */
-export function animateCalls(file: ts.SourceFile): readonly AnimateCall[] {
-  const found: AnimateCall[] = [];
+/** The `createTimeline()` call a step is added to, and the constant that holds it, if one does. */
+export interface TimelineCall {
+  readonly call: ts.CallExpression;
+  readonly parameters: ts.ObjectLiteralExpression | undefined;
+  readonly name: string | undefined;
+}
+
+/** An `animate()` call, or a `timeline.add()` that moves something as part of its timeline. */
+export interface MovingCall extends AnimateCall {
+  readonly timeline: TimelineCall | undefined;
+}
+
+export function movingCallOf(node: ts.Node): MovingCall | undefined {
+  const animates = animateCallOf(node);
+  if (animates !== undefined) {
+    return { ...animates, timeline: undefined };
+  }
+  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== 'add') {
+    return undefined;
+  }
+  const [targets, parameters] = node.arguments;
+  const timeline = timelineOf(node.expression.expression);
+  if (timeline === undefined || targets === undefined || parameters === undefined || !ts.isObjectLiteralExpression(parameters)) {
+    return undefined;
+  }
+  return { call: node, targets, parameters, timeline };
+}
+
+/** The timeline a chain of calls is on: `timeline`, `timeline.add(…)` or `createTimeline(…).add(…)`. */
+export function timelineOf(chained: ts.Expression): TimelineCall | undefined {
+  let holder = chained;
+  while (ts.isCallExpression(holder) && ts.isPropertyAccessExpression(holder.expression)) {
+    holder = holder.expression.expression; // Ends where the chain starts.
+  }
+  const made = ts.isIdentifier(holder) ? constantValue(holder) : holder;
+  const first = made === undefined ? undefined : startOfChain(made);
+  if (first === undefined || !ts.isCallExpression(first) || first.expression.getText() !== 'createTimeline') {
+    return undefined;
+  }
+  const [parameters] = first.arguments;
+  return {
+    call: first,
+    parameters: parameters !== undefined && ts.isObjectLiteralExpression(parameters) ? parameters : undefined,
+    name: ts.isIdentifier(holder) ? holder.text : undefined,
+  };
+}
+
+function startOfChain(expression: ts.Expression): ts.Expression {
+  let start = expression;
+  while (ts.isCallExpression(start) && ts.isPropertyAccessExpression(start.expression)) {
+    start = start.expression.expression;
+  }
+  return start;
+}
+
+/** Every call of the script that moves something, in the order they are written. */
+export function movingCalls(file: ts.SourceFile): readonly MovingCall[] {
+  const found: MovingCall[] = [];
   visit(file, (node) => {
-    const call = animateCallOf(node);
+    const call = movingCallOf(node);
     if (call !== undefined) {
       found.push(call);
     }
@@ -55,21 +110,28 @@ export function targetsOf(targets: ts.Expression): AnimationTargets | undefined 
 
 // `text.words`, where `text` is a constant that is `splitText('.box', …)` or what such a call hands its effect.
 function splitTargets(targets: ts.Expression): AnimationTargets | undefined {
-  if (!ts.isPropertyAccessExpression(targets) || !ts.isIdentifier(targets.expression)) {
+  if (!ts.isPropertyAccessExpression(targets)) {
     return undefined;
   }
   const part = targets.name.text;
   if (part !== 'lines' && part !== 'words' && part !== 'chars') {
     return undefined;
   }
-  const binding = bindingOf(targets.expression);
-  const splitter = binding === undefined ? undefined : ts.isParameter(binding) ? splitterOfEffect(binding) : binding.initializer;
+  const splitter = ts.isIdentifier(targets.expression) ? splitterNamed(targets.expression) : targets.expression;
   if (splitter === undefined || !ts.isCallExpression(splitter) || calledName(splitter) !== 'splitText') {
     return undefined;
   }
   const [text] = splitter.arguments;
   const selector = text === undefined ? undefined : selectorOf(text);
   return selector === undefined ? undefined : { selector, parts: part };
+}
+
+function splitterNamed(name: ts.Identifier): ts.Expression | undefined {
+  const binding = bindingOf(name);
+  if (binding === undefined) {
+    return undefined;
+  }
+  return ts.isParameter(binding) ? splitterOfEffect(binding) : binding.initializer;
 }
 
 // The `splitText()` call of `splitText(…).addEffect((text) => …)`, or of the constant that `.addEffect` is called on.
@@ -133,8 +195,8 @@ function bindingOf(name: ts.Identifier): ts.VariableDeclaration | ts.ParameterDe
 }
 
 /** Undefined for an animation that something other than the page, the scroll or a pointer starts. */
-export function triggerOf({ call, parameters }: Pick<AnimateCall, 'call' | 'parameters'>): AnimationTrigger | undefined {
-  const autoplay = valueOf(parameters, 'autoplay');
+export function triggerOf({ call, parameters }: Pick<TimelineCall, 'call' | 'parameters'>): AnimationTrigger | undefined {
+  const autoplay = parameters === undefined ? undefined : valueOf(parameters, 'autoplay');
   if (autoplay === undefined || autoplay.kind === ts.SyntaxKind.TrueKeyword) {
     // Made as a pointer event arrives, or else as the page starts.
     return triggerOfEvents(eventsAround(call)) ?? 'load';

@@ -4366,10 +4366,18 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   its own id or by a `data-animate` name it gets in the same edit.
 - **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,
   with its id, when it plays and what it changes. One written by hand can be renamed, and one with no id given one
-  (`animations:name`); only the tab's own can be removed there. A call whose targets are worked out as it runs, or that is
+  (`animations:name`); only the tab's own can be removed there, steps it put in a hand-written timeline included. A call whose targets are worked out as it runs, or that is
   in an `.astro` file, is not found.
+- **Timelines:** an element can also be a step of a timeline: a new one, a block of its own at the end of the file's
+  animation script, or any in a script the file loads whose `createTimeline({ id })` a constant holds
+  (`animations:timelines`). `animations:step` writes the step after the last one, starting after the step before, overlapping
+  it or with it; every step plays when the timeline does. `animations:unstep` takes one out, and the timeline with its last.
+  Both answer with the piece of code before and after, which `animations:swap` exchanges for undo and redo, only while it is
+  found exactly once. The step is its own undo step, after the page's: left in the script it would keep its place in the
+  timeline with nothing to move. A timeline keeps the elements it was made with, so lines are not offered in one.
 - **Channels:** `animations:list`, `animations:element`, `animations:add`, `animations:name`, `animations:rename`,
-  `animations:remove`, `animations:restore`, `animations:merge`, `animations:rewrite`. A script path is held inside the
+  `animations:remove`, `animations:restore`, `animations:merge`, `animations:rewrite`, `animations:timelines`,
+  `animations:step`, `animations:unstep`, `animations:swap`. A script path is held inside the
   animations folder by `parseAnimationScriptPath`, or inside `src/scripts` by `parseSiteScriptPath` for a change to a
   script the person may have written. Each answers with a value or one of `ANIMATION_PROBLEMS`.
   `animations:remove` answers with the code it took out, and `animations:restore` puts that code back for undo.

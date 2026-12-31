@@ -35,6 +35,11 @@ export type AnimationTrigger = (typeof ANIMATION_TRIGGERS)[number];
 export const ANIMATION_PARTS = ['children', 'lines', 'words', 'chars'] as const;
 export type AnimationParts = (typeof ANIMATION_PARTS)[number];
 
+/** What a step of a timeline can move: a timeline keeps its elements, and lines are made anew. */
+export function stepPartsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
+  return partsFor(trigger).filter((parts) => parts !== 'lines');
+}
+
 /** Lines are split again when the text wraps anew, which would take a pointer's animation out of its hands. */
 export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
   const reacts = trigger === 'hover' || trigger === 'click';
@@ -78,6 +83,27 @@ export interface AnimationDraft {
 export interface AnimationChoice extends Omit<AnimationDraft, 'target' | 'container'> {
   /** The element of the page that scrolls. */
   readonly containerId: string | undefined;
+  /** Undefined for an animation on its own. */
+  readonly timeline: StepTimeline | undefined;
+}
+
+/** When a step of a timeline starts, by the step before it. */
+export const STEP_STARTS = ['after', 'overlap', 'with'] as const;
+export type StepStart = (typeof STEP_STARTS)[number];
+
+/** The timeline a step goes in; a new one starts with it. */
+export type StepTimeline =
+  { readonly kind: 'new'; readonly id: string } | { readonly kind: 'existing'; readonly id: string; readonly script: string; readonly start: StepStart };
+
+export interface TimelineStep extends AnimationDraft {
+  readonly timeline: StepTimeline;
+}
+
+/** A timeline of a script that a step can be added to. */
+export interface AnimationTimeline {
+  readonly id: string;
+  readonly script: string;
+  readonly trigger: AnimationTrigger;
 }
 
 /** The selected element, as far as a selector in a script can name it. `tag` is undefined for a component's own. */
@@ -108,6 +134,8 @@ export interface ElementAnimation {
   readonly parts: AnimationParts | undefined;
   /** Undefined for one that something else starts. */
   readonly trigger: AnimationTrigger | undefined;
+  /** The timeline it is a step of. */
+  readonly timeline: string | undefined;
   /** The properties it changes, by their Anime.js names. */
   readonly moves: readonly string[];
   /** Added in the Animation tab, so it can be taken out there. */
@@ -189,9 +217,16 @@ export function animationImport(file: string, script: string): string {
 /** The animation script a `<script>` tag of `file` loads, or undefined for any other script. */
 export function animationScriptIn(inner: string, file: string): string | undefined {
   const specifier = /^\s*import\s*(['"])(\.{1,2}\/[^'"\n]+)\1;?\s*$/.exec(inner)?.[2];
-  if (specifier === undefined) {
-    return undefined;
-  }
+  const script = specifier === undefined ? undefined : pathFrom(file, specifier);
+  return script !== undefined && isAnimationScript(script) ? script : undefined;
+}
+
+/** Every script of the site's own that a `<script>` tag of `file` loads by its path. */
+export function siteScriptsIn(inner: string, file: string): readonly string[] {
+  return [...inner.matchAll(/^\s*import\s*(['"])(\.{1,2}\/[^'"\n]+)\1/gm)].map((match) => pathFrom(file, match[2] ?? '')).filter(isSiteScript);
+}
+
+function pathFrom(file: string, specifier: string): string {
   const parts = file.split('/').slice(0, -1);
   for (const part of specifier.split('/')) {
     if (part === '..') {
@@ -200,8 +235,7 @@ export function animationScriptIn(inner: string, file: string): string | undefin
       parts.push(part);
     }
   }
-  const script = parts.join('/');
-  return isAnimationScript(script) ? script : undefined;
+  return parts.join('/');
 }
 
 /** A name for an element not named yet: its file and what it is, `home-heading`, numbered when that is taken. */
@@ -237,6 +271,18 @@ export function animationId(draft: Pick<AnimationDraft, 'target' | 'effect' | 'p
     }
   }
   throw new Error('Assertion failed: animationId: a free id exists');
+}
+
+/** The `id` a new timeline gets when the person types none: `src/pages/index.astro` → "Home timeline". */
+export function timelineName(file: string, taken: ReadonlySet<string>): string {
+  const words = newTarget(file, 'timeline', new Set()).replaceAll('-', ' ');
+  const name = words.charAt(0).toUpperCase() + words.slice(1);
+  let number = 1;
+  // One more try than there are ids taken always finds a free one.
+  while (number <= taken.size && taken.has(number === 1 ? name : `${name} ${number}`)) {
+    number += 1;
+  }
+  return number === 1 ? name : `${name} ${number}`;
 }
 
 function slug(word: string): string {
@@ -337,6 +383,31 @@ export function parseAnimationDraft(input: unknown): AnimationDraft {
   return { target: parseTarget(value['target']), trigger, effect, parts: parseParts(value['parts'], trigger), container, id };
 }
 
+export function parseTimelineStep(input: unknown): TimelineStep {
+  const draft = parseAnimationDraft(input);
+  if (draft.parts === 'lines') {
+    throw new Error('Animation parts: a timeline cannot hold lines');
+  }
+  const timeline = record(record(input)['timeline']);
+  const id = parseAnimationId(timeline['id']);
+  if (timeline['kind'] === 'new') {
+    return { ...draft, timeline: { kind: 'new', id } };
+  }
+  const start = STEP_STARTS.find((candidate) => candidate === timeline['start']);
+  if (timeline['kind'] !== 'existing' || start === undefined) {
+    throw new Error('Animation timeline: unknown kind or start');
+  }
+  return { ...draft, timeline: { kind: 'existing', id, script: parseSiteScriptPath(timeline['script']), start } };
+}
+
+export function parseStepAdded(input: unknown): { readonly id: string; readonly before: string; readonly after: string } {
+  return object({ id: text, before: text, after: text })(input);
+}
+
+export function parseAnimationTimelines(input: unknown): readonly AnimationTimeline[] {
+  return list(object({ id: text, script: parseSiteScriptPath, trigger: parseTrigger }))(input);
+}
+
 export function parseAnimationAddition(input: unknown): AnimationAddition {
   const value = record(input);
   const trigger = parseTrigger(value['trigger']);
@@ -387,6 +458,7 @@ function parseElementAnimation(input: unknown): ElementAnimation {
     selector: text(value['selector']),
     parts,
     trigger: value['trigger'] === undefined ? undefined : parseTrigger(value['trigger']),
+    timeline: value['timeline'] === undefined ? undefined : text(value['timeline']),
     moves: list(text)(value['moves']),
     own: boolean(value['own']),
   };

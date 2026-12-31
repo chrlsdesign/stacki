@@ -10,9 +10,10 @@ import {
   type AnimationResult,
   type ElementAnimation,
 } from '../../../shared/properties/animations/animationsContract';
-import { animateCalls, propertyName, targetsOf, triggerOf, valueOf } from './animationCalls';
+import { movingCalls, propertyName, targetsOf, triggerOf, valueOf } from './animationCalls';
+import { timelineId } from './timelineScript';
 import { idUses, objectsWithId, type MergedAnimation, type ScriptText } from './animationMerge';
-import { isOwnSelector, quoted } from './animationScript';
+import { isOwnSelector, quoted } from './animationCode';
 import { elementMatches } from './elementSelector';
 import { eolOf, parsed } from './scriptSyntax';
 
@@ -40,19 +41,20 @@ const PLAYBACK: ReadonlySet<string> = new Set([
 export function elementAnimations(scripts: readonly ScriptText[], element: AnimatedElement): readonly ElementAnimation[] {
   return scripts.flatMap((script) => {
     // Parsed only when it can hold one: a site has many scripts, and this runs for each selected element.
-    const file = /\banimate\s*\(/.test(script.source) ? parsed(script.source, script.name) : undefined;
+    const file = /\b(?:animate|createTimeline)\s*\(/.test(script.source) ? parsed(script.source, script.name) : undefined;
     return file === undefined ? [] : animationsOf(file, script.name, element);
   });
 }
 
 function animationsOf(file: ts.SourceFile, script: string, element: AnimatedElement): readonly ElementAnimation[] {
-  return animateCalls(file).flatMap((call, index): readonly ElementAnimation[] => {
+  return movingCalls(file).flatMap((call, index): readonly ElementAnimation[] => {
     const targets = targetsOf(call.targets);
     if (targets === undefined || elementMatches(targets.selector, element) !== true) {
       return [];
     }
     const written = valueOf(call.parameters, 'id');
     const id = written !== undefined && ts.isStringLiteralLike(written) ? written.text : undefined;
+    const { timeline } = call;
     return [
       {
         script,
@@ -61,9 +63,11 @@ function animationsOf(file: ts.SourceFile, script: string, element: AnimatedElem
         code: call.parameters.getText(file),
         selector: targets.selector,
         parts: targets.parts,
-        trigger: triggerOf(call),
+        trigger: triggerOf(timeline ?? call),
+        timeline: timeline === undefined ? undefined : (timelineId(timeline) ?? timeline.name ?? 'timeline'),
         moves: movesOf(call.parameters),
-        own: id !== undefined && isAnimationScript(script) && isOwnSelector(targets.selector),
+        // A step can be Stacki's in a timeline the person wrote.
+        own: id !== undefined && isOwnSelector(targets.selector) && (timeline !== undefined || isAnimationScript(script)),
       },
     ];
   });
@@ -109,7 +113,7 @@ export function withFirstId(script: ScriptText, naming: AnimationNaming, takenId
   if (file === undefined) {
     return err('script-code');
   }
-  const parameters = animateCalls(file)[naming.index]?.parameters;
+  const parameters = movingCalls(file)[naming.index]?.parameters;
   // The script as the person sees it listed, or not at all: its calls are only told apart by their order.
   if (parameters?.getText(file) !== naming.code) {
     return err('changed');
