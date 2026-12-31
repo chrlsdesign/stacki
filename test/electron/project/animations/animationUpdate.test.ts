@@ -137,8 +137,9 @@ test('effects that share a property stay apart, also after their values are tune
   assert.equal(tuned({ effect: 'unveil', parts: undefined }, 'inset(120%', 'inset(100%'), 'unveil');
   assert.equal(tuned({ effect: 'circle-in', parts: undefined }, 'circle(0% at 50% 50%)', 'circle(10% at 0% 100%)'), 'circle-in');
   assert.equal(tuned({ effect: 'gather-in', parts: 'chars' }, 'stagger([-80, 80])', 'stagger([-20, 20])'), 'gather-in');
-  assert.equal(tuned({ effect: 'decode', parts: 'words' }, "chars: 'A-Z0-9'", "chars: '01'"), 'decode');
+  assert.equal(tuned({ effect: 'decode', parts: 'words' }, "chars: 'a-z0-9'", "chars: 'A-Z0-9'"), 'decode');
   assert.equal(tuned({ effect: 'drum-in', parts: 'words' }, 'rotateX: { from: 100', 'rotateX: { from: 80'), 'drum-in');
+  assert.equal(tuned({ effect: 'drum-in', parts: 'words' }, "to: '50% 50% 0em'", "to: '50% 50% -0.8em'"), 'drum-in', 'as it was first written');
 });
 
 test('a tuned value that the new effect replaces stays in a comment, an untouched one goes', () => {

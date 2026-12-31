@@ -57,14 +57,16 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   ],
   // Spread out from the middle, without a letter spacing that would wrap the text anew.
   'gather-in': ['opacity: { from: 0, to: 1 }', 'x: { from: stagger([-80, 80]), to: 0 }'],
-  // The axis lies behind each part, so it comes over the top of a drum where a flip turns on the spot.
+  // The axis starts behind each part, so it comes over the top of a drum where a flip turns on the spot. It ends in the
+  // part itself: left behind it, the perspective would keep the part drawn larger than its text.
   'drum-in': [
     'opacity: { from: 0, to: 1 }',
     'perspective: { from: 600, to: 600 }',
     'rotateX: { from: 100, to: 0 }',
-    "transformOrigin: { from: '50% 50% -0.8em', to: '50% 50% -0.8em' }",
+    "transformOrigin: { from: '50% 50% -0.8em', to: '50% 50% 0em' }",
   ],
-  decode: ["innerHTML: scrambleText({ chars: 'A-Z0-9', settleDuration: 600, settleRate: 20 })"],
+  // Capitals are so much wider than most text that lines would wrap anew while they settle.
+  decode: ["innerHTML: scrambleText({ chars: 'a-z0-9', settleDuration: 600, settleRate: 20 })"],
   grow: ['scale: { from: 1, to: 1.05 }'],
   shrink: ['scale: { from: 1, to: 0.95 }'],
   lift: ['y: { from: 0, to: -6 }'],
