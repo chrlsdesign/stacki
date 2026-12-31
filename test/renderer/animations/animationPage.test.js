@@ -15,7 +15,15 @@ const script = (inner) => ({ id: 's', kind: 'raw', name: 'script', props: {}, in
 
 test('an element can be animated; the page itself, code and other files cannot', () => {
   const heading = element('h', 'h1');
-  assert.deepEqual(animationSubject(heading, [heading], PAGE), { kind: 'element', nodeId: 'h', target: undefined, newTarget: 'home-heading', script: SCRIPT });
+  assert.deepEqual(animationSubject(heading, [heading], PAGE), {
+    kind: 'element',
+    nodeId: 'h',
+    target: undefined,
+    newTarget: 'home-heading',
+    script: SCRIPT,
+    parts: [],
+    around: [],
+  });
   assert.equal(animationSubject(element('h', 'h1', named('home-heading')), [], PAGE).target, 'home-heading');
   assert.equal(animationSubject(element('b', 'body'), [], PAGE).kind, 'none');
   assert.equal(animationSubject(element('h', 'h1', { 'data-animate': { type: 'expression', value: 'name' } }), [], PAGE).kind, 'none');
@@ -58,4 +66,20 @@ test('an element is described by what is written on it and the classes it has on
   const heading = { id: 'c', kind: 'component', name: 'Heading', props: { tag: { type: 'string', value: 'h1' } } };
   assert.equal(animatedElement(heading, []).tag, 'h1');
   assert.equal(animatedElement({ ...heading, props: {} }, []).tag, undefined);
+});
+
+test('the text of an element can be split, its children taken one by one, and what is around it scroll', () => {
+  const text = { id: 't', kind: 'text', props: {}, text: 'Hi' };
+  const heading = element('h', 'h1', {}, [text]);
+  const image = element('i', 'img');
+  const list = element('l', 'ul', { class: { type: 'string', value: 'list tall' } }, [heading, image]);
+  const page = [element('b', 'body', {}, [element('m', 'main', {}, [list])])];
+  const parts = (node) => animationSubject(node, page, PAGE).parts;
+  assert.deepEqual(parts(heading), ['lines', 'words', 'chars']);
+  assert.deepEqual(parts(list), ['children', 'lines', 'words', 'chars']);
+  assert.deepEqual(parts(image), []);
+  assert.deepEqual(animationSubject(heading, page, PAGE).around, [
+    { nodeId: 'l', label: 'ul.list' },
+    { nodeId: 'm', label: 'main' },
+  ]);
 });

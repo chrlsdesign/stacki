@@ -1,5 +1,5 @@
 // The right panel's Animation tab for the selection (src/features/animations), and its button in the tab strip.
-import { animationSubject } from '../../features/animations/animationPage';
+import { animatedElement, animationSubject } from '../../features/animations/animationPage';
 import { AnimationPanel } from '../../features/animations/AnimationPanel';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { projectRelativePath } from '../../lib/projectPath';
@@ -22,6 +22,8 @@ export function AnimationTab({ app, node: selected }: AnimationTabProps) {
       key={`${file ?? ''}:${node?.id ?? ''}`}
       projectPath={app.project.path}
       subject={subject}
+      element={node === undefined ? undefined : animatedElement(node, app.classesForRef.current === node.id ? app.selectedClasses : [])}
+      pathFor={app.pathFor}
       title={
         <>
           {node?.kind === 'element' ? elementIcon(node.name, 16, 'props-title-icon') : <ComponentIcon size={16} className="props-title-icon" />}
@@ -31,6 +33,7 @@ export function AnimationTab({ app, node: selected }: AnimationTabProps) {
       revision={`${app.historyTick}:${app.refreshKey}`}
       onAdd={async (nodeId, choice) => (filePath === undefined ? 'refused' : app.animateElement(nodeId, choice, filePath))}
       onRename={app.renameElementAnimation}
+      onName={app.nameElementAnimation}
       onRemove={app.removeElementAnimation}
       onRefused={(message) => app.showToast(message, 'error')}
     />

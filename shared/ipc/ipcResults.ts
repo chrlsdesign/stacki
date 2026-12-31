@@ -15,7 +15,7 @@ import type { MessageRef } from '../core/i18n/messageReference';
 import type { BreakpointSyncApplied, BreakpointSyncScan, BreakpointUsage } from '../properties/breakpointSyncPlan';
 import type { MicrophoneReport } from '../properties/microphone';
 import type { DictationStatus, DownloadOutcome } from '../properties/voice/dictationModel';
-import type { AnimationEntry, AnimationMerge, AnimationResult } from '../properties/animations/animationsContract';
+import type { AnimationEntry, AnimationMerge, AnimationResult, ElementAnimation } from '../properties/animations/animationsContract';
 import type { ClassUsageReply } from '../properties/classUsage';
 import type { PendingStyleMove, StyleMoveResolution } from '../properties/styleMoveJournal';
 import type { AiResults } from './aiChat';
@@ -340,6 +340,8 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'animations:remove': AnimationResult<{ readonly code: string }>;
   readonly 'animations:merge': AnimationResult<AnimationMerge>;
   readonly 'animations:rewrite': AnimationResult<undefined>;
+  readonly 'animations:element': AnimationResult<readonly ElementAnimation[]>;
+  readonly 'animations:name': AnimationResult<{ readonly before: string; readonly after: string }>;
   readonly 'animations:rename': AnimationResult<undefined>;
   readonly 'animations:restore': AnimationResult<undefined>;
   readonly 'styleMove:record': { readonly ok: true };

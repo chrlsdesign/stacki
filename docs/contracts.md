@@ -4358,16 +4358,27 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
 - **In the script:** `src/scripts/animations/<path of the page or component>.js`, one top-level statement for each animation.
   It is a script file because the Anime.js editor cannot save code inside an `.astro` file. Ids are unique across
   `src/scripts`, because the editor refuses to save an id it finds twice.
-- **Channels:** `animations:list`, `animations:add`, `animations:rename`, `animations:remove`, `animations:restore`,
-  `animations:merge`, `animations:rewrite`. Each but `animations:merge` takes a script path, which
-  `parseAnimationScriptPath` holds inside the animations folder (`parseSiteScriptPath` inside `src/scripts`, for
-  `animations:rewrite`). Each answers with a value or one of `ANIMATION_PROBLEMS`.
+- **What moves:** the element, its children, or its text split by `splitText()` into lines, words or characters
+  (`ANIMATION_PARTS`), the last four one after another with `stagger()`. Lines are remade when the text wraps anew, so they
+  play on load and on scroll only. `splitText()` splits the first element with the name, so of a component used several
+  times the split goes on each use.
+- **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by
+  its own id or by a `data-animate` name it gets in the same edit.
+- **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,
+  with its id, when it plays and what it changes. One written by hand can be renamed, and one with no id given one
+  (`animations:name`); only the tab's own can be removed there. A call whose targets are worked out as it runs, or that is
+  in an `.astro` file, is not found.
+- **Channels:** `animations:list`, `animations:element`, `animations:add`, `animations:name`, `animations:rename`,
+  `animations:remove`, `animations:restore`, `animations:merge`, `animations:rewrite`. A script path is held inside the
+  animations folder by `parseAnimationScriptPath`, or inside `src/scripts` by `parseSiteScriptPath` for a change to a
+  script the person may have written. Each answers with a value or one of `ANIMATION_PROBLEMS`.
   `animations:remove` answers with the code it took out, and `animations:restore` puts that code back for undo.
-- **The `id`** is the name the Anime.js editor lists an animation by. The tab suggests one (`animationId`), the person can type
-  their own when adding and change it later. A new name that is already used in `src/scripts` is refused (`id-taken`).
+- **The `id`** is the name the Anime.js editor lists an animation by. The tab suggests one (`animationId`) and the person can type
+  their own while the element has none. After that it is not asked for: an effect with the trigger and parts of one of its
+  animations joins that one, any other makes a new one with a suggested id, and each id can be changed in the list. A new name that is already used in `src/scripts` is refused (`id-taken`).
 - **Adding with an `id` that exists** (`animations:merge`) puts the effect in that animation, in any script of `src/scripts`
   and whoever wrote it: a property it lacks is added, one it has is commented out above its new value. It is refused when
-  the animation targets another element (`id-element`), plays at another time (`id-trigger`) or is not one plain `animate()`
+  the animation targets another element or other parts of it (`id-element`), plays at another time (`id-trigger`) or is not one plain `animate()`
   call (`id-code`). The answer has the parameters before and after, which `animations:rewrite` swaps for undo and redo, and
   only while they are still what Stacki wrote.
 - An undone addition leaves its code in the script, where it finds no element. Its name is not given out again,

@@ -3,13 +3,19 @@
 // of many shapes through the pure merge, each result put back again; then selectors against one element.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ANIMATION_TRIGGERS, effectsFor, type AnimatedElement, type AnimationAddition } from '#dist/shared/properties/animations/animationsContract.js';
+import {
+  ANIMATION_PARTS,
+  ANIMATION_TRIGGERS,
+  effectsFor,
+  type AnimatedElement,
+  type AnimationAddition,
+} from '#dist/shared/properties/animations/animationsContract.js';
 import { idUses, mergeAnimation, withParameters } from '#dist/electron/project/animations/animationMerge.js';
 import { withAnimation } from '#dist/electron/project/animations/animationScript.js';
 import { elementMatches } from '#dist/electron/project/animations/elementSelector.js';
 
 const BOX: AnimatedElement = { tag: 'div', classes: ['box', 'tall'], attributes: { id: 'hero', 'data-animate': 'home-div', class: 'box tall' } };
-const SLIDE: AnimationAddition = { id: 'test Box', trigger: 'load', effect: 'slide-up', element: BOX };
+const SLIDE: AnimationAddition = { id: 'test Box', trigger: 'load', effect: 'slide-up', parts: undefined, element: BOX };
 
 function merged(source: string, addition: AnimationAddition = SLIDE, name = 'src/scripts/motion.js') {
   const result = mergeAnimation({ name, source }, addition);
@@ -87,6 +93,16 @@ test('adding again and again keeps one comment for each old value, in a script t
   assert.equal(refused(source, { ...SLIDE, effect: 'zoom-in' }), 'id-same');
 });
 
+test('an effect with a pace of its own brings it along, and its keyframes stay one value', () => {
+  const kept = "const nod = animate('.box', { id: 'test Box', autoplay: false, x: [{ to: 3 }, { to: 0 }], ease: 'linear' });";
+  const next = merged(`${kept}\nbox.addEventListener('click', () => nod.play());\n`, { ...SLIDE, trigger: 'click', effect: 'shake' });
+  assert.ok(next.includes('/* x: [{ to: 3 }, { to: 0 }] */ x: [{ from: 0, to: -6 }, { to: 6 }, { to: -4 }, { to: 0 }]'), next);
+  assert.ok(next.includes("/* ease: 'linear' */ ease: 'inOut(2)'"), next);
+  assert.ok(next.includes('duration: 400'), next);
+  const popped = merged("animate('.box', { id: 'test Box', opacity: 1 });\n", { ...SLIDE, effect: 'pop-in' });
+  assert.ok(popped.includes("ease: 'outBack'"), popped);
+});
+
 test('an old value with a comment or several lines in it is still commented out whole', () => {
   const next = merged(`animate('.box', {\r\n  id: 'test Box',\r\n  y: {\r\n    from: 5, /* a bit */\r\n    to: 0,\r\n  },\r\n});\r\n`);
   assert.ok(next.includes('  // y: {\r\n//     from: 5, /* a bit */\r\n//     to: 0,\r\n//   }\r\n  y: { from: 40, to: 0 },\r\n'), next);
@@ -97,7 +113,7 @@ test("Stacki's own animations of every trigger take every effect of that trigger
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
       const [first = effect] = effectsFor(trigger);
-      const own = withAnimation(undefined, { target: 'home-div', trigger, effect: first, id: 'test Box' }, new Set());
+      const own = withAnimation(undefined, { target: 'home-div', trigger, effect: first, parts: undefined, container: undefined, id: 'test Box' }, new Set());
       assert.ok(own.ok);
       const addition = { ...SLIDE, trigger, effect };
       if (first === effect) {
@@ -146,6 +162,17 @@ test('an id that is not one plain animation is refused', () => {
   assert.equal(refused("animate('.box', { id: 'test Box', duration: 1, ...shared });"), 'id-code');
   assert.equal(refused("animate('.box', { id: 'test Box' "), 'id-code');
   assert.equal(idUses({ name: 'a.js', source: "// animate('.box', { id: 'test Box' });" }, 'test Box'), 0, 'code in a comment is no animation');
+});
+
+test('an effect joins split text or children only when it is for those same parts', () => {
+  for (const parts of ANIMATION_PARTS) {
+    const draft = { target: 'home-div', trigger: 'load', effect: 'fade-in', parts, container: undefined, id: 'test Box' } as const;
+    const own = withAnimation(undefined, draft, new Set());
+    assert.ok(own.ok);
+    const next = merged(own.value.source, { ...SLIDE, parts });
+    assert.match(next, /delay: stagger\(\d+\)/, 'its stagger stays');
+    assert.equal(refused(own.value.source), 'id-element', parts);
+  }
 });
 
 test('undo is refused once the animation has changed', () => {

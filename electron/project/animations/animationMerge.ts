@@ -7,14 +7,11 @@
 import ts from 'typescript';
 import { assert } from '../../../shared/core/assert';
 import { err, ok } from '../../../shared/core/result';
-import type { AnimationAddition, AnimationResult, AnimationTrigger } from '../../../shared/properties/animations/animationsContract';
+import type { AnimationAddition, AnimationResult } from '../../../shared/properties/animations/animationsContract';
+import { animateCallOf, propertyName, targetsOf, triggerOf, valueOf, type AnimateCall } from './animationCalls';
 import { animationProperties } from './animationScript';
 import { elementMatches } from './elementSelector';
 import { eolOf, parsed, visit } from './scriptSyntax';
-
-/** The two names Anime.js has for one movement: a second one would fight the first. */
-const SAME_PROPERTY: Readonly<Record<string, string>> = { translateX: 'x', translateY: 'y', translateZ: 'z' };
-const HOVER_EVENTS: ReadonlySet<string> = new Set(['mouseenter', 'mouseover', 'pointerenter', 'pointerover']);
 
 export interface ScriptText {
   readonly name: string;
@@ -40,7 +37,7 @@ export function mergeAnimation(script: ScriptText, addition: AnimationAddition):
   if (file === undefined || call === undefined) {
     return err('id-code');
   }
-  const refused = refusal(file, call, addition);
+  const refused = refusal(call, addition);
   if (refused !== undefined) {
     return err(refused);
   }
@@ -73,16 +70,12 @@ export function withParameters(script: ScriptText, change: { readonly id: string
     return err('changed');
   }
   const source = script.source.slice(0, start) + change.to + script.source.slice(call.parameters.end);
-  return idUses({ ...script, source }, change.id) === 1 ? ok(source) : err('script-code');
+  const uses = idUses({ ...script, source }, change.id);
+  // None when what is put back is the animation as it was before it had an id.
+  return uses === 0 || uses === 1 ? ok(source) : err('script-code');
 }
 
-interface AnimateCall {
-  readonly call: ts.CallExpression;
-  readonly targets: ts.Expression;
-  readonly parameters: ts.ObjectLiteralExpression;
-}
-
-function objectsWithId(file: ts.SourceFile, id: string): readonly ts.ObjectLiteralExpression[] {
+export function objectsWithId(file: ts.SourceFile, id: string): readonly ts.ObjectLiteralExpression[] {
   const found: ts.ObjectLiteralExpression[] = [];
   visit(file, (node) => {
     if (ts.isObjectLiteralExpression(node)) {
@@ -99,123 +92,25 @@ function objectsWithId(file: ts.SourceFile, id: string): readonly ts.ObjectLiter
 function animateCall(file: ts.SourceFile, id: string): AnimateCall | undefined {
   const [parameters, another] = objectsWithId(file, id);
   const call = parameters?.parent;
-  if (parameters === undefined || another !== undefined || call === undefined || !ts.isCallExpression(call)) {
+  if (another !== undefined || call === undefined) {
     return undefined;
   }
-  const [targets, second] = call.arguments;
-  const animates = ts.isIdentifier(call.expression) && call.expression.text === 'animate';
-  return animates && targets !== undefined && second === parameters ? { call, targets, parameters } : undefined;
+  const animates = animateCallOf(call);
+  return animates?.parameters === parameters ? animates : undefined;
 }
 
-function refusal(file: ts.SourceFile, call: AnimateCall, addition: AnimationAddition): 'id-code' | 'id-element' | 'id-trigger' | undefined {
-  const selector = selectorOf(file, call.targets);
-  const matches = selector === undefined ? undefined : elementMatches(selector, addition.element);
-  const trigger = triggerOf(file, call);
+function refusal(call: AnimateCall, addition: AnimationAddition): 'id-code' | 'id-element' | 'id-trigger' | undefined {
+  const targets = targetsOf(call.targets);
+  const matches = targets === undefined ? undefined : elementMatches(targets.selector, addition.element);
+  const trigger = triggerOf(call);
   if (matches === undefined || trigger === undefined) {
     return 'id-code'; // Which element, or when it plays, is worked out as the script runs.
   }
-  if (!matches) {
+  // The letters of a heading are not the heading: an effect for the one would not be seen as the other's.
+  if (!matches || targets?.parts !== addition.parts) {
     return 'id-element';
   }
   return trigger === addition.trigger ? undefined : 'id-trigger';
-}
-
-// The selector of `'.box'`, `document.querySelector('.box')`, `utils.$('.box')`, or a constant that is one of these.
-function selectorOf(file: ts.SourceFile, targets: ts.Expression): string | undefined {
-  const written = ts.isIdentifier(targets) ? constantValue(file, targets.text) : targets;
-  if (written === undefined) {
-    return undefined;
-  }
-  if (ts.isStringLiteralLike(written)) {
-    return written.text;
-  }
-  if (!ts.isCallExpression(written)) {
-    return undefined;
-  }
-  const name = ts.isPropertyAccessExpression(written.expression) ? written.expression.name.text : written.expression.getText(file);
-  const [first] = written.arguments;
-  const queries = name === 'querySelector' || name === 'querySelectorAll' || name === '$';
-  return queries && first !== undefined && ts.isStringLiteralLike(first) ? first.text : undefined;
-}
-
-// Undefined also when two constants of the script share the name: which one is meant is not worked out here.
-function constantValue(file: ts.SourceFile, name: string): ts.Expression | undefined {
-  const values: (ts.Expression | undefined)[] = [];
-  visit(file, (node) => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name) {
-      const constant = (ts.getCombinedNodeFlags(node) & ts.NodeFlags.Const) !== 0;
-      values.push(constant ? node.initializer : undefined);
-    }
-  });
-  return values.length === 1 ? values[0] : undefined;
-}
-
-function triggerOf(file: ts.SourceFile, { call, parameters }: AnimateCall): AnimationTrigger | undefined {
-  const autoplay = valueOf(parameters, 'autoplay');
-  if (autoplay === undefined || autoplay.kind === ts.SyntaxKind.TrueKeyword) {
-    // Made as a pointer event arrives, or else as the page starts.
-    return triggerOfEvents(eventsAround(call)) ?? 'load';
-  }
-  if (autoplay.kind === ts.SyntaxKind.FalseKeyword) {
-    return triggerOfEvents(eventsPlaying(file, call));
-  }
-  const scrolls = ts.isCallExpression(autoplay) && autoplay.expression.getText(file) === 'onScroll';
-  return scrolls ? 'view' : undefined;
-}
-
-function triggerOfEvents(events: readonly string[]): AnimationTrigger | undefined {
-  if (events.some((event) => HOVER_EVENTS.has(event))) {
-    return 'hover';
-  }
-  return events.includes('click') ? 'click' : undefined;
-}
-
-function eventsAround(call: ts.Node): readonly string[] {
-  const events: string[] = [];
-  // Climbs at most as far as the file, whose parent is undefined.
-  for (let node: ts.Node | undefined = call.parent; node !== undefined; node = node.parent) {
-    events.push(...eventOf(node));
-  }
-  return events;
-}
-
-// The events whose listeners name the variable the animation is kept in, within the block that variable lives in.
-function eventsPlaying(file: ts.SourceFile, call: ts.CallExpression): readonly string[] {
-  const declaration = call.parent;
-  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name)) {
-    return [];
-  }
-  const name = declaration.name.text;
-  let scope: ts.Node = declaration;
-  while (!ts.isBlock(scope) && !ts.isSourceFile(scope)) {
-    scope = scope.parent; // Ends at the file, which every node is in.
-  }
-  const events: string[] = [];
-  visit(scope, (node) => {
-    const event = eventOf(node);
-    if (event.length > 0 && names(node, name)) {
-      events.push(...event);
-    }
-  });
-  return events;
-}
-
-function eventOf(node: ts.Node): readonly string[] {
-  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== 'addEventListener') {
-    return [];
-  }
-  const [event] = node.arguments;
-  return event !== undefined && ts.isStringLiteralLike(event) ? [event.text] : [];
-}
-
-function names(root: ts.Node, name: string): boolean {
-  let found = false;
-  visit(root, (node) => {
-    if (ts.isIdentifier(node) && node.text === name) {
-      found = true;
-    }
-  });
-  return found;
 }
 
 interface Edit {
@@ -299,20 +194,4 @@ function plain(code: string): string {
     .replace(/["`]/g, "'")
     .replace(/\s+/g, '')
     .replace(/,(?=[}\]])/g, '');
-}
-
-function propertyName(name: ts.PropertyName): string | undefined {
-  if (!ts.isIdentifier(name) && !ts.isStringLiteralLike(name)) {
-    return undefined;
-  }
-  return SAME_PROPERTY[name.text] ?? name.text;
-}
-
-function valueOf(parameters: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {
-  for (const property of parameters.properties) {
-    if (ts.isPropertyAssignment(property) && propertyName(property.name) === name) {
-      return property.initializer;
-    }
-  }
-  return undefined;
 }

@@ -3,11 +3,12 @@
 // code, Windows line endings, other imports and broken code.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ANIMATION_TRIGGERS, effectsFor, type AnimationDraft } from '#dist/shared/properties/animations/animationsContract.js';
-import { animationsIn, withAnimation, withAnimationId, withCode, withoutAnimation } from '#dist/electron/project/animations/animationScript.js';
+import { ANIMATION_TRIGGERS, effectsFor, partsFor, type AnimationDraft } from '#dist/shared/properties/animations/animationsContract.js';
+import { animationsIn, withAnimation, withCode, withoutAnimation } from '#dist/electron/project/animations/animationScript.js';
+import { withAnimationId } from '#dist/electron/project/animations/siteAnimations.js';
 
 const NONE: ReadonlySet<string> = new Set();
-const HEADING: AnimationDraft = { target: 'home-heading', trigger: 'load', effect: 'slide-up', id: undefined };
+const HEADING: AnimationDraft = { target: 'home-heading', trigger: 'load', effect: 'slide-up', parts: undefined, container: undefined, id: undefined };
 
 function added(source: string | undefined, draft: AnimationDraft, taken = NONE) {
   const next = withAnimation(source, draft, taken);
@@ -25,7 +26,7 @@ test('every trigger and effect reads back, is taken out whole, and goes back as 
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
       const first = added(undefined, HEADING);
-      const both = added(first.source, { target: 'home-text', trigger, effect, id: undefined }, new Set([first.id]));
+      const both = added(first.source, { target: 'home-text', trigger, effect, parts: undefined, container: undefined, id: undefined }, new Set([first.id]));
       assert.deepEqual(entries(both.source).at(-1), { id: both.id, target: 'home-text', trigger });
       const removed = withoutAnimation(both.source, both.id);
       assert.ok(removed.ok);
@@ -41,7 +42,13 @@ test('a hover or click animation leaves the property to one that plays on load',
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
       const waits = trigger === 'hover' || trigger === 'click';
-      assert.equal(added(undefined, { target: 'home-text', trigger, effect, id: undefined }).source.includes("composition: 'none'"), waits, trigger);
+      assert.equal(
+        added(undefined, { target: 'home-text', trigger, effect, parts: undefined, container: undefined, id: undefined }).source.includes(
+          "composition: 'none'",
+        ),
+        waits,
+        trigger,
+      );
     }
   }
 });
@@ -59,16 +66,41 @@ test('an id the person typed is written as they typed it, and one in use is refu
   assert.deepEqual(withAnimation(source, { ...HEADING, id: typed }, new Set([typed])), { ok: false, error: 'id-taken' });
 });
 
+test('split text and children read back, are taken out whole, and stagger; a container is named', () => {
+  for (const trigger of ANIMATION_TRIGGERS) {
+    for (const parts of partsFor(trigger)) {
+      const container = trigger === 'view' ? '#list' : undefined;
+      const draft: AnimationDraft = { target: 'home-text', trigger, effect: effectsFor(trigger)[0] ?? 'fade', parts, container, id: undefined };
+      const { source, id } = added(undefined, draft);
+      assert.deepEqual(entries(source), [{ id, target: 'home-text', trigger }]);
+      assert.match(source, /import \{ animate, engine, (?:onScroll, )?(?:splitText, )?stagger \} from 'animejs'/);
+      assert.equal(source.includes("container: '#list'"), trigger === 'view');
+      const removed = withoutAnimation(source, id);
+      assert.ok(removed.ok);
+      assert.equal(removed.value.source.includes('splitText('), false, 'the split goes with its animation');
+      const restored = withCode(removed.value.source, removed.value.code);
+      assert.deepEqual(restored, { ok: true, value: source });
+    }
+  }
+});
+
 test('a new id changes the id alone, and changing it back restores the script', () => {
   const first = added(undefined, HEADING);
-  const both = added(first.source, { target: 'home-text', trigger: 'hover', effect: 'lift', id: 'Lift' }, new Set([first.id]));
-  const renamed = withAnimationId(both.source, { id: 'Lift', next: "Card's lift" }, new Set([first.id, 'Lift']));
+  const both = added(
+    first.source,
+    { target: 'home-text', trigger: 'hover', effect: 'lift', parts: undefined, container: undefined, id: 'Lift' },
+    new Set([first.id]),
+  );
+  const renamed = withAnimationId({ name: 'a.js', source: both.source }, { id: 'Lift', next: "Card's lift" }, new Set([first.id, 'Lift']));
   assert.ok(renamed.ok);
-  assert.equal(renamed.value, both.source.replace("'Lift'", '"Card\'s lift"'));
-  const back = withAnimationId(renamed.value, { id: "Card's lift", next: 'Lift' }, new Set([first.id, "Card's lift"]));
+  assert.equal(renamed.value, both.source.replace("'Lift'", "'Card\\'s lift'"));
+  const back = withAnimationId({ name: 'a.js', source: renamed.value }, { id: "Card's lift", next: 'Lift' }, new Set([first.id, "Card's lift"]));
   assert.deepEqual(back, { ok: true, value: both.source });
-  assert.deepEqual(withAnimationId(both.source, { id: 'Lift', next: first.id }, new Set([first.id, 'Lift'])), { ok: false, error: 'id-taken' });
-  assert.deepEqual(withAnimationId(both.source, { id: 'Gone', next: 'New' }, NONE), { ok: false, error: 'missing' });
+  assert.deepEqual(withAnimationId({ name: 'a.js', source: both.source }, { id: 'Lift', next: first.id }, new Set([first.id, 'Lift'])), {
+    ok: false,
+    error: 'id-taken',
+  });
+  assert.deepEqual(withAnimationId({ name: 'a.js', source: both.source }, { id: 'Gone', next: 'New' }, NONE), { ok: false, error: 'missing' });
 });
 
 test('an import is added to the one there, and only when it is missing', () => {

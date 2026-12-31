@@ -3,11 +3,13 @@
 import type { EditorNode } from '../../editor/pageView';
 import {
   ANIMATE_ATTRIBUTE,
+  ANIMATION_PARTS,
   animationScriptFor,
   animationScriptIn,
   isAnimationTarget,
   newTarget,
   type AnimatedElement,
+  type AnimationParts,
 } from '../../../shared/properties/animations/animationsContract';
 
 export interface AnimationPlace {
@@ -24,7 +26,23 @@ export type AnimationSubject =
   | { readonly kind: 'none' }
   | { readonly kind: 'component' }
   /** `target` is the name it has, `newTarget` the one it would get. */
-  | { readonly kind: 'element'; readonly nodeId: string; readonly target: string | undefined; readonly newTarget: string; readonly script: string };
+  | {
+      readonly kind: 'element';
+      readonly nodeId: string;
+      readonly target: string | undefined;
+      readonly newTarget: string;
+      readonly script: string;
+      /** What can move besides the element itself. */
+      readonly parts: readonly AnimationParts[];
+      /** The elements around it, nearest first: one of them may be what scrolls. */
+      readonly around: readonly AnimationSurrounding[];
+    };
+
+export interface AnimationSurrounding {
+  readonly nodeId: string;
+  /** As the Navigator names it: its tag and first class. */
+  readonly label: string;
+}
 
 // They have no box of their own on the page, or are the page itself.
 const UNSUITED_TAGS: ReadonlySet<string> = new Set(['html', 'head', 'body', 'slot', 'template', 'meta', 'link', 'title', 'Fragment', '']);
@@ -59,7 +77,35 @@ export function animationSubject(
     target: named?.value,
     newTarget: newTarget(file, animationNoun(String(node.name)), animationTargets(nodes)),
     script: animationPlace(nodes, file).script,
+    parts: animationParts(node),
+    around: surroundings(nodes, node.id),
   };
+}
+
+// What a component holds is its own file's, so nothing is ruled out for one.
+function animationParts(node: EditorNode): readonly AnimationParts[] {
+  const inside = everyNode(node.children ?? []);
+  const texts = node.kind === 'component' || inside.some((child) => child.kind !== 'element' && child.kind !== 'raw');
+  const children = (node.children ?? []).some((child) => child.kind !== 'text' && child.kind !== 'raw');
+  return ANIMATION_PARTS.filter((parts) => (parts === 'children' ? children : texts));
+}
+
+function surroundings(nodes: readonly EditorNode[], nodeId: string): readonly AnimationSurrounding[] {
+  const parents = new Map<string, EditorNode>();
+  for (const node of everyNode(nodes)) {
+    for (const child of node.children ?? []) {
+      parents.set(child.id, node);
+    }
+  }
+  const around: AnimationSurrounding[] = [];
+  // At most every node once: a tree has no way back down.
+  for (let parent = parents.get(nodeId); parent !== undefined; parent = parents.get(parent.id)) {
+    if ((parent.kind === 'element' || parent.kind === 'component') && !UNSUITED_TAGS.has(String(parent.name)) && parent.id !== 'layout') {
+      const [first] = animatedElement(parent, []).classes;
+      around.push({ nodeId: parent.id, label: first === undefined ? String(parent.name) : `${parent.name}.${first}` });
+    }
+  }
+  return around;
 }
 
 /** The element as a selector in a script can name it: what is written on it, and the classes it has on the canvas. */

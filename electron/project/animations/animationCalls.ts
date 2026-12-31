@@ -1,0 +1,218 @@
+// What an `animate()` call of a script says, whoever wrote it: which element it moves, all of it or its parts one by one,
+// and when it plays. The script is read and never run, so a call that works its targets out as it runs is not known.
+import ts from 'typescript';
+import type { AnimationParts, AnimationTrigger } from '../../../shared/properties/animations/animationsContract';
+import { visit } from './scriptSyntax';
+
+/** The two names Anime.js has for one movement: a second one would fight the first. */
+const SAME_PROPERTY: Readonly<Record<string, string>> = { translateX: 'x', translateY: 'y', translateZ: 'z' };
+const HOVER_EVENTS: ReadonlySet<string> = new Set(['mouseenter', 'mouseover', 'pointerenter', 'pointerover']);
+const CHILDREN = /\s*>\s*\*$/;
+
+export interface AnimateCall {
+  readonly call: ts.CallExpression;
+  readonly targets: ts.Expression;
+  readonly parameters: ts.ObjectLiteralExpression;
+}
+
+/** The element a call is about. `parts` are what it moves of it, undefined for the element itself. */
+export interface AnimationTargets {
+  readonly selector: string;
+  readonly parts: AnimationParts | undefined;
+}
+
+export function animateCallOf(node: ts.Node): AnimateCall | undefined {
+  if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression) || node.expression.text !== 'animate') {
+    return undefined;
+  }
+  const [targets, parameters] = node.arguments;
+  return targets !== undefined && parameters !== undefined && ts.isObjectLiteralExpression(parameters) ? { call: node, targets, parameters } : undefined;
+}
+
+/** Every `animate()` call of the script, in the order they are written. */
+export function animateCalls(file: ts.SourceFile): readonly AnimateCall[] {
+  const found: AnimateCall[] = [];
+  visit(file, (node) => {
+    const call = animateCallOf(node);
+    if (call !== undefined) {
+      found.push(call);
+    }
+  });
+  return found;
+}
+
+export function targetsOf(targets: ts.Expression): AnimationTargets | undefined {
+  const split = splitTargets(targets);
+  if (split !== undefined) {
+    return split;
+  }
+  const selector = selectorOf(targets);
+  if (selector === undefined) {
+    return undefined;
+  }
+  return CHILDREN.test(selector) ? { selector: selector.replace(CHILDREN, ''), parts: 'children' } : { selector, parts: undefined };
+}
+
+// `text.words`, where `text` is a constant that is `splitText('.box', …)` or what such a call hands its effect.
+function splitTargets(targets: ts.Expression): AnimationTargets | undefined {
+  if (!ts.isPropertyAccessExpression(targets) || !ts.isIdentifier(targets.expression)) {
+    return undefined;
+  }
+  const part = targets.name.text;
+  if (part !== 'lines' && part !== 'words' && part !== 'chars') {
+    return undefined;
+  }
+  const binding = bindingOf(targets.expression);
+  const splitter = binding === undefined ? undefined : ts.isParameter(binding) ? splitterOfEffect(binding) : binding.initializer;
+  if (splitter === undefined || !ts.isCallExpression(splitter) || calledName(splitter) !== 'splitText') {
+    return undefined;
+  }
+  const [text] = splitter.arguments;
+  const selector = text === undefined ? undefined : selectorOf(text);
+  return selector === undefined ? undefined : { selector, parts: part };
+}
+
+// The `splitText()` call of `splitText(…).addEffect((text) => …)`, or of the constant that `.addEffect` is called on.
+function splitterOfEffect(parameter: ts.ParameterDeclaration): ts.Expression | undefined {
+  const added = parameter.parent.parent;
+  if (!ts.isCallExpression(added) || !ts.isPropertyAccessExpression(added.expression) || added.expression.name.text !== 'addEffect') {
+    return undefined;
+  }
+  const splitter = added.expression.expression;
+  return ts.isIdentifier(splitter) ? constantValue(splitter) : splitter;
+}
+
+// The selector of `'.box'`, `document.querySelector('.box')`, `utils.$('.box')`, or a constant that is one of these.
+function selectorOf(targets: ts.Expression): string | undefined {
+  const written = ts.isIdentifier(targets) ? constantValue(targets) : targets;
+  if (written === undefined) {
+    return undefined;
+  }
+  if (ts.isStringLiteralLike(written)) {
+    return written.text;
+  }
+  if (!ts.isCallExpression(written)) {
+    return undefined;
+  }
+  const name = calledName(written);
+  const [first] = written.arguments;
+  const queries = name === 'querySelector' || name === 'querySelectorAll' || name === '$';
+  return queries && first !== undefined && ts.isStringLiteralLike(first) ? first.text : undefined;
+}
+
+function calledName(call: ts.CallExpression): string {
+  return ts.isPropertyAccessExpression(call.expression) ? call.expression.name.text : call.expression.getText();
+}
+
+function constantValue(name: ts.Identifier): ts.Expression | undefined {
+  const binding = bindingOf(name);
+  return binding !== undefined && ts.isVariableDeclaration(binding) ? binding.initializer : undefined;
+}
+
+// The constant or parameter a name means where it is used: the innermost one around it. Undefined for a variable that can
+// be given another value, and for anything else a script can declare.
+function bindingOf(name: ts.Identifier): ts.VariableDeclaration | ts.ParameterDeclaration | undefined {
+  const named = (declared: { readonly name: ts.BindingName }): boolean => ts.isIdentifier(declared.name) && declared.name.text === name.text;
+  // Climbs at most as far as the file, whose parent is undefined.
+  for (let scope: ts.Node | undefined = name.parent; scope !== undefined; scope = scope.parent) {
+    if (ts.isFunctionLike(scope)) {
+      const parameter = scope.parameters.find(named);
+      if (parameter !== undefined) {
+        return parameter;
+      }
+    } else if (ts.isBlock(scope) || ts.isSourceFile(scope)) {
+      const declaration = scope.statements
+        .flatMap((statement) => (ts.isVariableStatement(statement) ? statement.declarationList.declarations : []))
+        .find(named);
+      if (declaration !== undefined) {
+        return (ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const) === 0 ? undefined : declaration;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Undefined for an animation that something other than the page, the scroll or a pointer starts. */
+export function triggerOf({ call, parameters }: Pick<AnimateCall, 'call' | 'parameters'>): AnimationTrigger | undefined {
+  const autoplay = valueOf(parameters, 'autoplay');
+  if (autoplay === undefined || autoplay.kind === ts.SyntaxKind.TrueKeyword) {
+    // Made as a pointer event arrives, or else as the page starts.
+    return triggerOfEvents(eventsAround(call)) ?? 'load';
+  }
+  if (autoplay.kind === ts.SyntaxKind.FalseKeyword) {
+    return triggerOfEvents(eventsPlaying(call));
+  }
+  const scrolls = ts.isCallExpression(autoplay) && autoplay.expression.getText() === 'onScroll';
+  return scrolls ? 'view' : undefined;
+}
+
+function triggerOfEvents(events: readonly string[]): AnimationTrigger | undefined {
+  if (events.some((event) => HOVER_EVENTS.has(event))) {
+    return 'hover';
+  }
+  return events.includes('click') ? 'click' : undefined;
+}
+
+function eventsAround(call: ts.Node): readonly string[] {
+  const events: string[] = [];
+  // Climbs at most as far as the file, whose parent is undefined.
+  for (let node: ts.Node | undefined = call.parent; node !== undefined; node = node.parent) {
+    events.push(...eventOf(node));
+  }
+  return events;
+}
+
+// The events whose listeners name the variable the animation is kept in, within the block that variable lives in.
+function eventsPlaying(call: ts.CallExpression): readonly string[] {
+  const declaration = call.parent;
+  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name)) {
+    return [];
+  }
+  const name = declaration.name.text;
+  let scope: ts.Node = declaration;
+  while (!ts.isBlock(scope) && !ts.isSourceFile(scope)) {
+    scope = scope.parent; // Ends at the file, which every node is in.
+  }
+  const events: string[] = [];
+  visit(scope, (node) => {
+    const event = eventOf(node);
+    if (event.length > 0 && names(node, name)) {
+      events.push(...event);
+    }
+  });
+  return events;
+}
+
+function eventOf(node: ts.Node): readonly string[] {
+  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.name.text !== 'addEventListener') {
+    return [];
+  }
+  const [event] = node.arguments;
+  return event !== undefined && ts.isStringLiteralLike(event) ? [event.text] : [];
+}
+
+function names(root: ts.Node, name: string): boolean {
+  let found = false;
+  visit(root, (node) => {
+    if (ts.isIdentifier(node) && node.text === name) {
+      found = true;
+    }
+  });
+  return found;
+}
+
+export function propertyName(name: ts.PropertyName): string | undefined {
+  if (!ts.isIdentifier(name) && !ts.isStringLiteralLike(name)) {
+    return undefined;
+  }
+  return SAME_PROPERTY[name.text] ?? name.text;
+}
+
+export function valueOf(parameters: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {
+  for (const property of parameters.properties) {
+    if (ts.isPropertyAssignment(property) && propertyName(property.name) === name) {
+      return property.initializer;
+    }
+  }
+  return undefined;
+}

@@ -4,19 +4,42 @@
 //
 // The calls are in a script file and not in the page because the Anime.js editor can only save a script file.
 import { assert } from '../../core/assert';
-import { boolean, list, object, record, text } from '../../core/boundary';
+import { boolean, count, list, object, record, text } from '../../core/boundary';
 import type { Result } from '../../core/result';
 
 /** The attribute that names an animated element. A class would do, but classes are renamed and combined for styling. */
 export const ANIMATE_ATTRIBUTE = 'data-animate';
 
-export const ENTRANCE_EFFECTS = ['fade-in', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'zoom-in'] as const;
-export const REACTION_EFFECTS = ['grow', 'lift', 'tilt', 'fade'] as const;
+export const ENTRANCE_EFFECTS = [
+  'fade-in',
+  'slide-up',
+  'slide-down',
+  'slide-left',
+  'slide-right',
+  'zoom-in',
+  'zoom-out',
+  'pop-in',
+  'bounce-in',
+  'rotate-in',
+  'flip-in',
+  'blur-in',
+] as const;
+export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spin', 'shake', 'fade'] as const;
 export type AnimationEffect = (typeof ENTRANCE_EFFECTS)[number] | (typeof REACTION_EFFECTS)[number];
 
 /** When an animation plays. `load` and `view` bring an element in; `hover` and `click` play forwards, then back. */
 export const ANIMATION_TRIGGERS = ['load', 'view', 'hover', 'click'] as const;
 export type AnimationTrigger = (typeof ANIMATION_TRIGGERS)[number];
+
+/** What moves, when it is not the element itself: its children, or its text split up, one after another. */
+export const ANIMATION_PARTS = ['children', 'lines', 'words', 'chars'] as const;
+export type AnimationParts = (typeof ANIMATION_PARTS)[number];
+
+/** Lines are split again when the text wraps anew, which would take a pointer's animation out of its hands. */
+export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
+  const reacts = trigger === 'hover' || trigger === 'click';
+  return reacts ? ANIMATION_PARTS.filter((parts) => parts !== 'lines') : ANIMATION_PARTS;
+}
 
 export function effectsFor(trigger: AnimationTrigger): readonly AnimationEffect[] {
   switch (trigger) {
@@ -44,12 +67,18 @@ export interface AnimationDraft {
   readonly target: string;
   readonly trigger: AnimationTrigger;
   readonly effect: AnimationEffect;
+  readonly parts: AnimationParts | undefined;
+  /** The selector of the element that scrolls, for `view`; undefined for the page. */
+  readonly container: string | undefined;
   /** The `id` the person typed; undefined takes one from `animationId`. */
   readonly id: string | undefined;
 }
 
 /** What the Animation tab's form asks for. */
-export type AnimationChoice = Omit<AnimationDraft, 'target'>;
+export interface AnimationChoice extends Omit<AnimationDraft, 'target' | 'container'> {
+  /** The element of the page that scrolls. */
+  readonly containerId: string | undefined;
+}
 
 /** The selected element, as far as a selector in a script can name it. `tag` is undefined for a component's own. */
 export interface AnimatedElement {
@@ -63,7 +92,33 @@ export interface AnimationAddition {
   readonly id: string;
   readonly trigger: AnimationTrigger;
   readonly effect: AnimationEffect;
+  readonly parts: AnimationParts | undefined;
   readonly element: AnimatedElement;
+}
+
+/** An animation the element has in one of the site's scripts, whoever wrote it, as its code says. */
+export interface ElementAnimation {
+  readonly script: string;
+  /** Which `animate()` call of the script it is, which is all that tells one without an id from another. */
+  readonly index: number;
+  readonly id: string | undefined;
+  /** Its parameters as written. */
+  readonly code: string;
+  readonly selector: string;
+  readonly parts: AnimationParts | undefined;
+  /** Undefined for one that something else starts. */
+  readonly trigger: AnimationTrigger | undefined;
+  /** The properties it changes, by their Anime.js names. */
+  readonly moves: readonly string[];
+  /** Added in the Animation tab, so it can be taken out there. */
+  readonly own: boolean;
+}
+
+/** An `id` for the animation at `index`, as long as its parameters are still `code`. */
+export interface AnimationNaming {
+  readonly index: number;
+  readonly code: string;
+  readonly id: string;
 }
 
 /** `unused`: no animation has the id. `before` and `after` are its parameters as written, for undo and redo. */
@@ -95,6 +150,9 @@ const SCRIPT_FOLDER = 'src/scripts/animations/';
 const SCRIPT_PATH = /^src\/scripts\/animations\/(?:[^/\\]+\/)*[^/\\]+\.js$/;
 const SITE_SCRIPT_PATH = /^src\/scripts\/(?:[^/\\]+\/)*[^/\\]+\.[jt]sx?$/;
 const TARGET = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// An id a selector can hold with nothing escaped.
+const PLAIN_ID = /^[A-Za-z_][\w-]*$/;
+const CONTAINER_NAME = new RegExp(`^\\[${ANIMATE_ATTRIBUTE}="([^"]+)"\\]$`);
 const TARGET_WORD_LENGTH_MAX = 24;
 
 export function isAnimationScript(file: string): boolean {
@@ -168,8 +226,8 @@ export function newTarget(file: string, noun: string, taken: ReadonlySet<string>
  * The `id` an animation gets when the person types none. The Anime.js editor lists animations by it and refuses to save one
  * it finds twice, so it reads as a title and is numbered when taken: `home-heading` sliding up is "Home heading slide up".
  */
-export function animationId(target: string, effect: AnimationEffect, taken: ReadonlySet<string>): string {
-  const words = `${target} ${effect}`.replaceAll('-', ' ');
+export function animationId(draft: Pick<AnimationDraft, 'target' | 'effect' | 'parts'>, taken: ReadonlySet<string>): string {
+  const words = [draft.target, draft.parts ?? [], draft.effect].flat().join(' ').replaceAll('-', ' ');
   const name = words.charAt(0).toUpperCase() + words.slice(1);
   // One more try than there are ids taken always finds a free one.
   for (let number = 1; number <= taken.size + 1; number += 1) {
@@ -188,6 +246,26 @@ function slug(word: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .slice(0, TARGET_WORD_LENGTH_MAX)
     .replace(/^-+|-+$/g, '');
+}
+
+/** The selector of an element that scrolls: its own id, or the name Stacki gave it. */
+export function containerSelector(named: { readonly id: string | undefined; readonly target: string }): string {
+  const { id } = named;
+  return id !== undefined && PLAIN_ID.test(id) ? `#${id}` : `[${ANIMATE_ATTRIBUTE}="${named.target}"]`;
+}
+
+function parseContainer(input: unknown): string {
+  const selector = text(input);
+  const target = CONTAINER_NAME.exec(selector)?.[1];
+  if (selector.startsWith('#') ? !PLAIN_ID.test(selector.slice(1)) : target === undefined || !isAnimationTarget(target)) {
+    throw new Error('Animation container: expected the selector of one element');
+  }
+  return selector;
+}
+
+/** Whether `containerSelector` names an element by this id, so it needs no name of Stacki's. */
+export function isPlainId(id: string): boolean {
+  return PLAIN_ID.test(id);
 }
 
 /** A `data-animate` value Stacki can write in a selector as it is. */
@@ -236,28 +314,81 @@ function parseEffect(input: unknown, trigger: AnimationTrigger): AnimationEffect
   return effect;
 }
 
+function parseParts(input: unknown, trigger: AnimationTrigger): AnimationParts | undefined {
+  if (input === undefined) {
+    return undefined;
+  }
+  const parts = partsFor(trigger).find((candidate) => candidate === input);
+  if (parts === undefined) {
+    throw new Error('Animation parts: not some that this trigger can move');
+  }
+  return parts;
+}
+
 export function parseAnimationDraft(input: unknown): AnimationDraft {
   const value = record(input);
   const trigger = parseTrigger(value['trigger']);
   const effect = parseEffect(value['effect'], trigger);
   const id = value['id'] === undefined ? undefined : parseAnimationId(value['id']);
-  return { target: parseTarget(value['target']), trigger, effect, id };
+  const container = value['container'] === undefined ? undefined : parseContainer(value['container']);
+  if (container !== undefined && trigger !== 'view') {
+    throw new Error('Animation container: only for scrolling into view');
+  }
+  return { target: parseTarget(value['target']), trigger, effect, parts: parseParts(value['parts'], trigger), container, id };
 }
 
 export function parseAnimationAddition(input: unknown): AnimationAddition {
   const value = record(input);
-  const element = record(value['element']);
   const trigger = parseTrigger(value['trigger']);
-  const attributes = Object.entries(record(element['attributes'])).map(([name, written]) => [name, text(written)] as const);
   return {
     id: parseAnimationId(value['id']),
     trigger,
     effect: parseEffect(value['effect'], trigger),
-    element: {
-      tag: element['tag'] === undefined ? undefined : text(element['tag']),
-      classes: list(text)(element['classes']),
-      attributes: Object.fromEntries(attributes),
-    },
+    parts: parseParts(value['parts'], trigger),
+    element: parseAnimatedElement(value['element']),
+  };
+}
+
+export function parseAnimatedElement(input: unknown): AnimatedElement {
+  const element = record(input);
+  const attributes = Object.entries(record(element['attributes'])).map(([name, written]) => [name, text(written)] as const);
+  return {
+    tag: element['tag'] === undefined ? undefined : text(element['tag']),
+    classes: list(text)(element['classes']),
+    attributes: Object.fromEntries(attributes),
+  };
+}
+
+export function parseAnimationNaming(input: unknown): AnimationNaming {
+  const value = record(input);
+  return { index: count(value['index']), code: text(value['code']), id: parseAnimationId(value['id']) };
+}
+
+/** The parameters of an animation before and after a change, which undo and redo swap. */
+export function parseAnimationNamed(input: unknown): { readonly before: string; readonly after: string } {
+  return object({ before: text, after: text })(input);
+}
+
+export function parseElementAnimations(input: unknown): readonly ElementAnimation[] {
+  return list(parseElementAnimation)(input);
+}
+
+function parseElementAnimation(input: unknown): ElementAnimation {
+  const value = record(input);
+  const parts = ANIMATION_PARTS.find((candidate) => candidate === value['parts']);
+  if (parts !== value['parts']) {
+    throw new Error('Animation parts: unknown value');
+  }
+  return {
+    script: parseSiteScriptPath(value['script']),
+    index: count(value['index']),
+    id: value['id'] === undefined ? undefined : text(value['id']),
+    code: text(value['code']),
+    selector: text(value['selector']),
+    parts,
+    trigger: value['trigger'] === undefined ? undefined : parseTrigger(value['trigger']),
+    moves: list(text)(value['moves']),
+    own: boolean(value['own']),
   };
 }
 

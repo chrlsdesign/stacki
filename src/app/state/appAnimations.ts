@@ -5,6 +5,8 @@ import { ok } from '../../../shared/core/result';
 import {
   ANIMATE_ATTRIBUTE,
   animationImport,
+  containerSelector,
+  isPlainId,
   newTarget,
   parseAnimationId,
   type AnimationAddition,
@@ -12,9 +14,11 @@ import {
   type AnimationEntry,
   type AnimationProblem,
   type AnimationResult,
+  type ElementAnimation,
 } from '../../../shared/properties/animations/animationsContract';
 import type { MessageKey } from '../../../shared/properties/i18n/messages/en';
 import { insertGesture, propsGesture, sequence, type InsertPlace } from '../../editor/editGestures';
+import type { EditGesture } from '../../editor/pageEdits';
 import type { EditorModel } from '../../editor/pageView';
 import { findEditorNodeById } from '../../editor/pageState';
 import { animatedElement, animationNoun, animationPlace, animationTargets } from '../../features/animations/animationPage';
@@ -22,6 +26,7 @@ import {
   addAnimation,
   listAnimations,
   mergeAnimation,
+  nameAnimation,
   removeAnimation,
   renameAnimation,
   restoreAnimation,
@@ -120,7 +125,9 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
       // A name an undone animation left in the script is taken too, or that animation would play again with this one.
       const taken = new Set([...animationTargets(state.model.nodes), ...held.value.map((entry) => entry.target)]);
       const target = named?.type === 'string' ? named.value : (left?.target ?? newTarget(file, animationNoun(String(node.name)), taken));
-      const added = await (left === undefined ? addAnimation(projectPath, script, { target, ...choice }) : takeUp(projectPath, left, choice));
+      const scroller = choice.containerId === undefined ? undefined : scrollerOf(state.model, choice.containerId, file, new Set([...taken, target]));
+      const draft = { target, trigger: choice.trigger, effect: choice.effect, parts: choice.parts, id: choice.id, container: scroller?.selector };
+      const added = await (left === undefined ? addAnimation(projectPath, script, draft) : takeUp(projectPath, left, choice));
       if (!added.ok) {
         refuse(added.error);
         return 'refused';
@@ -136,9 +143,9 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
         await takeBack();
         return 'refused';
       }
-      const naming = named === undefined ? propsGesture(nodeId, { [ANIMATE_ATTRIBUTE]: { type: 'string', value: target } }, STEP) : undefined;
+      const naming = named === undefined ? namingGesture(nodeId, target) : undefined;
       const loading = animationPlace(current.model.nodes, file).tag === 'present' ? undefined : loadingGesture(current.model, animationImport(file, script));
-      const gesture = naming !== undefined && loading !== undefined ? sequence(naming, loading) : (naming ?? loading);
+      const gesture = together([naming, scroller?.naming, loading]);
       if (gesture === undefined) {
         pushCommand(scriptCommand({ projectPath, script, id, label: translate('animations.add') }, 'added'));
       } else {
@@ -197,7 +204,36 @@ export function useAnimations(coreState: ReturnType<typeof useCoreState>, lifecy
     },
     [projectRef, pushCommand, refuse, setRefreshKey, translate],
   );
-  return { animateElement, removeElementAnimation, renameElementAnimation };
+  const nameElementAnimation = useCallback(
+    async (animation: ElementAnimation, typed: string): Promise<AnimationOutcome> => {
+      const projectPath = projectRef.current?.path;
+      if (projectPath === undefined || editingOffFor('insert') !== undefined) {
+        return 'refused';
+      }
+      const { script, index, code } = animation;
+      const id = parseAnimationId(typed);
+      const given = await nameAnimation(projectPath, script, { index, code, id });
+      if (!given.ok) {
+        refuse(given.error);
+        return 'refused';
+      }
+      const { before, after } = given.value;
+      const settle = (answer: AnimationResult<unknown>): void => {
+        if (!answer.ok) {
+          throw new Error(answer.error);
+        }
+      };
+      pushCommand({
+        label: translate('animations.id'),
+        undo: async () => settle(await rewriteAnimation(projectPath, script, { id, from: after, to: before })),
+        redo: async () => settle(await nameAnimation(projectPath, script, { index, code, id })),
+      });
+      setRefreshKey((count) => count + 1);
+      return 'done';
+    },
+    [projectRef, pushCommand, refuse, setRefreshKey, translate],
+  );
+  return { animateElement, nameElementAnimation, removeElementAnimation, renameElementAnimation };
 }
 
 // The animation of an addition that was undone: its code stays in the script, for an element that lost its name. Typing its
@@ -214,6 +250,28 @@ async function takeUp(projectPath: string, left: AnimationEntry, choice: Animati
 }
 
 const STEP = { coalesceKey: undefined, urgency: true } as const;
+
+function namingGesture(nodeId: string, target: string): EditGesture {
+  return propsGesture(nodeId, { [ANIMATE_ATTRIBUTE]: { type: 'string', value: target } }, STEP);
+}
+
+function together(gestures: readonly (EditGesture | undefined)[]): EditGesture | undefined {
+  return gestures.reduce((all, next) => (all !== undefined && next !== undefined ? sequence(all, next) : (all ?? next)), undefined);
+}
+
+// How the script finds the element that scrolls: by its own id, or by a name it gets as the animated element does.
+function scrollerOf(model: EditorModel, nodeId: string, file: string, taken: ReadonlySet<string>) {
+  const node = findEditorNodeById(model.nodes, nodeId);
+  if (node === undefined) {
+    return undefined;
+  }
+  const id = node.props?.['id'];
+  const named = node.props?.[ANIMATE_ATTRIBUTE];
+  const own = id?.type === 'string' && isPlainId(id.value) ? id.value : undefined;
+  const target = named?.type === 'string' ? named.value : newTarget(file, animationNoun(String(node.name)), taken);
+  const naming = own === undefined && named === undefined ? namingGesture(nodeId, target) : undefined;
+  return { selector: containerSelector({ id: own, target }), naming };
+}
 
 // The script goes last inside the layout, or last in the file when there is none.
 function loadingGesture(model: EditorModel, inner: string) {

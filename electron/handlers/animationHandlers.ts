@@ -8,7 +8,8 @@ import { toRecord } from '../../shared/core/record';
 import { isSiteScript, type AnimationResult } from '../../shared/properties/animations/animationsContract';
 import { digestOf } from '../documents/atomicWrite';
 import type { DocumentActors } from '../documents/documentActors';
-import { animationsIn, withAnimation, withAnimationId, withCode, withoutAnimation } from '../project/animations/animationScript';
+import { animationsIn, withAnimation, withCode, withoutAnimation } from '../project/animations/animationScript';
+import { elementAnimations, withAnimationId, withFirstId } from '../project/animations/siteAnimations';
 import { idUses, mergeAnimation, withParameters, type ScriptText } from '../project/animations/animationMerge';
 import { createProjectFile, readProjectText, writeExclusive } from '../project/fonts/fontFiles';
 import { projectPath as resolveInProject } from '../project/seo/seoFiles';
@@ -32,6 +33,7 @@ export function registerAnimationHandlers(host: Host): void {
     }
     return source.value === undefined ? ok([]) : animationsIn(source.value);
   });
+  host.ipcMain.handle('animations:element', (_event, { projectPath, element }) => ok(elementAnimations(siteScripts(root(projectPath)), element)));
   host.ipcMain.handle('animations:add', (_event, { projectPath, script, draft }) => {
     const project = root(projectPath);
     if (!hasAnime(project)) {
@@ -93,6 +95,23 @@ export function registerAnimationHandlers(host: Host): void {
     const next = withParameters({ name: script, source: source.value }, { id, from, to });
     return next.ok ? writeScript(host, project, { script, before: source.value, after: next.value }) : next;
   });
+  host.ipcMain.handle('animations:name', (_event, { projectPath, script, naming }) => {
+    const project = root(projectPath);
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    if (source.value === undefined) {
+      return err('missing');
+    }
+    const named = withFirstId({ name: script, source: source.value }, naming, animationIds(project));
+    if (!named.ok) {
+      return named;
+    }
+    const { before, after } = named.value;
+    const written = writeScript(host, project, { script, before: source.value, after: named.value.source });
+    return written.ok ? ok({ before, after }) : written;
+  });
   host.ipcMain.handle('animations:rename', (_event, { projectPath, script, id, next }) => {
     const project = root(projectPath);
     const source = readScript(project, script);
@@ -102,7 +121,7 @@ export function registerAnimationHandlers(host: Host): void {
     if (source.value === undefined) {
       return err('missing');
     }
-    const renamed = withAnimationId(source.value, { id, next }, animationIds(project));
+    const renamed = withAnimationId({ name: script, source: source.value }, { id, next }, animationIds(project));
     return renamed.ok ? writeScript(host, project, { script, before: source.value, after: renamed.value }) : renamed;
   });
   host.ipcMain.handle('animations:restore', (_event, { projectPath, script, code }) => {

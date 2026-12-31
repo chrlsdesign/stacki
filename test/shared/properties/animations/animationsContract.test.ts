@@ -8,6 +8,7 @@ import {
   animationImport,
   animationScriptFor,
   animationScriptIn,
+  containerSelector,
   effectsFor,
   isAnimationTarget,
   newTarget,
@@ -70,7 +71,7 @@ test('a script path outside the animations folder is refused', () => {
 test('a draft has an effect of its own trigger and a plain target', () => {
   for (const trigger of ANIMATION_TRIGGERS) {
     for (const effect of effectsFor(trigger)) {
-      const draft = { target: 'home-text', trigger, effect, id: undefined };
+      const draft = { target: 'home-text', trigger, effect, parts: undefined, container: undefined, id: undefined };
       assert.deepEqual(parseAnimationDraft(draft), draft);
     }
   }
@@ -97,9 +98,23 @@ test('a reply is read as a value or a named problem, never anything else', () =>
   assert.throws(() => parseAnimationResult(undefined, parseAnimationRemoved));
 });
 
+test('parts and a container are taken only where they can work, and a container only as one element', () => {
+  const draft = { target: 'home-text', trigger: 'view', effect: 'fade-in', parts: 'lines', container: '#list', id: undefined };
+  assert.deepEqual(parseAnimationDraft(draft), draft);
+  assert.equal(parseAnimationDraft({ ...draft, container: '[data-animate="home-list"]' }).container, '[data-animate="home-list"]');
+  for (const container of ['.list', "#a'] b", '#', '[data-animate="A b"]', 'body']) {
+    assert.throws(() => parseAnimationDraft({ ...draft, container }), /Animation container/, container);
+  }
+  assert.throws(() => parseAnimationDraft({ ...draft, trigger: 'load' }), /only for scrolling/);
+  assert.throws(() => parseAnimationDraft({ ...draft, parts: 'letters' }), /Animation parts/);
+  assert.throws(() => parseAnimationDraft({ ...draft, trigger: 'hover', effect: 'lift', container: undefined }), /Animation parts/);
+  assert.equal(containerSelector({ id: 'list', target: 'home-list' }), '#list');
+  assert.equal(containerSelector({ id: '1st', target: 'home-list' }), '[data-animate="home-list"]');
+});
+
 test('an addition and its answer are read whole, and only for a script of the site', () => {
   const element = { tag: undefined, classes: ['box'], attributes: { id: 'hero' } };
-  const addition = { id: 'test Box', trigger: 'load', effect: 'fade-in', element };
+  const addition = { id: 'test Box', trigger: 'load', effect: 'fade-in', parts: 'words', element };
   assert.deepEqual(parseAnimationAddition(addition), addition);
   assert.throws(() => parseAnimationAddition({ ...addition, effect: 'grow' }), /Animation effect/);
   assert.throws(() => parseAnimationAddition({ ...addition, element: { ...element, classes: [1] } }));

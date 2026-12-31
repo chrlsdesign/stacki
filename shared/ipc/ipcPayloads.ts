@@ -7,9 +7,11 @@ import {
   parseSeoSourceRequest,
 } from '../properties/seo/seoContract';
 import {
+  parseAnimatedElement,
   parseAnimationAddition,
   parseAnimationDraft,
   parseAnimationId,
+  parseAnimationNaming,
   parseAnimationScriptPath,
   parseSiteScriptPath,
 } from '../properties/animations/animationsContract';
@@ -464,7 +466,9 @@ export const IPC_PAYLOADS = {
   'animations:list': object({ ...project, script: parseAnimationScriptPath }),
   'animations:add': object({ ...project, script: parseAnimationScriptPath, draft: parseAnimationDraft }),
   'animations:remove': object({ ...project, script: parseAnimationScriptPath, id: text }),
-  'animations:rename': object({ ...project, script: parseAnimationScriptPath, id: text, next: parseAnimationId }),
+  'animations:element': object({ ...project, element: parseAnimatedElement }),
+  'animations:name': object({ ...project, script: parseSiteScriptPath, naming: parseAnimationNaming }),
+  'animations:rename': object({ ...project, script: parseSiteScriptPath, id: text, next: parseAnimationId }),
   'animations:merge': object({ ...project, addition: parseAnimationAddition }),
   'animations:rewrite': object({ ...project, script: parseSiteScriptPath, id: text, from: text, to: text }),
   'animations:restore': object({ ...project, script: parseAnimationScriptPath, code: text }),

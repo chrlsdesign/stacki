@@ -341,6 +341,8 @@ function pageBridge() {
     componentUsage: invoke('component:usage'),
     componentClassUsage: invoke('component:classUsage'),
     listAnimations: invoke('animations:list'),
+    listElementAnimations: invoke('animations:element'),
+    nameAnimation: invoke('animations:name'),
     addAnimation: invoke('animations:add'),
     removeAnimation: invoke('animations:remove'),
     mergeAnimation: invoke('animations:merge'),

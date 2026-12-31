@@ -34,12 +34,27 @@ const { createRoot } = require('react-dom/client');
 const { AnimationPanel } = require(output);
 
 const SCRIPT = 'src/scripts/animations/pages/index.js';
-const ELEMENT = { kind: 'element', nodeId: 'h', target: 'home-heading', newTarget: 'home-heading', script: SCRIPT };
+const ELEMENT = { kind: 'element', nodeId: 'h', target: 'home-heading', newTarget: 'home-heading', script: SCRIPT, parts: ['words'], around: [] };
 const LISTED = [{ id: 'Home heading slide up', target: 'home-heading', trigger: 'load' }];
+const OWN = {
+  script: SCRIPT,
+  index: 0,
+  id: 'Home heading slide up',
+  code: '{}',
+  selector: '[data-animate="home-heading"]',
+  trigger: 'load',
+  moves: ['opacity', 'y'],
+  own: true,
+};
+const BY_HAND = { ...OWN, script: 'src/scripts/motion.js', id: undefined, selector: '.box', trigger: 'click', moves: ['rotate'], own: false };
+const TAG = { tag: 'h1', classes: [], attributes: {} };
 
-async function mount(subject) {
+async function mount(subject, animations = []) {
   const calls = [];
-  dom.window.avb = { listAnimations: async () => ({ ok: true, value: LISTED }) };
+  dom.window.avb = {
+    listAnimations: async () => ({ ok: true, value: LISTED }),
+    listElementAnimations: async () => ({ ok: true, value: animations }),
+  };
   const record =
     (name, answer) =>
     async (...values) => {
@@ -47,8 +62,16 @@ async function mount(subject) {
       return answer;
     };
   const root = createRoot(document.getElementById('root'));
-  const props = { projectPath: '/site', subject, title: 'h1', revision: '0', onRefused: (message) => calls.push(['refused', message]) };
-  const handlers = { onAdd: record('add', 'done'), onRemove: record('remove'), onRename: record('rename', 'done') };
+  const props = {
+    projectPath: '/site',
+    subject,
+    title: 'h1',
+    element: TAG,
+    pathFor: () => undefined,
+    revision: '0',
+    onRefused: (message) => calls.push(['refused', message]),
+  };
+  const handlers = { onAdd: record('add', 'done'), onRemove: record('remove'), onRename: record('rename', 'done'), onName: record('name', 'done') };
   await act(async () => root.render(React.createElement(AnimationPanel, { ...props, ...handlers })));
   return { calls, inputs: () => [...document.querySelectorAll('input[type="text"]')], unmount: () => act(async () => root.unmount()) };
 }
@@ -78,16 +101,16 @@ test('the id is suggested, free, and left to Stacki unless the person types one'
   assert.equal(field.value, 'Home heading slide up 2', 'the first is taken by the listed animation');
   const add = document.querySelector('.animations-add');
   await press(add);
-  assert.deepEqual(panel.calls.pop(), ['add', 'h', { trigger: 'load', effect: 'slide-up', id: undefined }]);
+  assert.deepEqual(panel.calls.pop(), ['add', 'h', { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: undefined }]);
   await type(field, ' Hero title ');
   await press(add);
-  assert.deepEqual(panel.calls.pop(), ['add', 'h', { trigger: 'load', effect: 'slide-up', id: 'Hero title' }]);
+  assert.deepEqual(panel.calls.pop(), ['add', 'h', { trigger: 'load', effect: 'slide-up', parts: undefined, containerId: undefined, id: 'Hero title' }]);
   assert.equal(field.value, 'Home heading slide up 2', 'the next one starts from a suggestion again');
   await panel.unmount();
 });
 
 test('a listed animation is renamed when its field is left, and not when nothing changed or it is emptied', async () => {
-  const panel = await mount(ELEMENT);
+  const panel = await mount(ELEMENT, [OWN]);
   const [field] = panel.inputs();
   assert.equal(field.value, 'Home heading slide up');
   const leave = () => act(async () => field.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true })));
@@ -99,5 +122,34 @@ test('a listed animation is renamed when its field is left, and not when nothing
   await type(field, 'Headline');
   await leave();
   assert.deepEqual(panel.calls, [['rename', SCRIPT, 'Home heading slide up', 'Headline']]);
+  await panel.unmount();
+});
+
+test('an element with an animation is not asked for an id: the same time joins it, another time makes a new one', async () => {
+  const panel = await mount(ELEMENT, [OWN, BY_HAND]);
+  assert.equal(panel.inputs().length, 2, 'one for each animation, none in the form');
+  const add = document.querySelector('.animations-add');
+  assert.match(add.textContent, /Home heading slide up/);
+  await press(add);
+  assert.equal(panel.calls.pop()[2].id, 'Home heading slide up');
+  await press(document.querySelector('[aria-label="Plays"]'));
+  const hover = [...document.querySelectorAll('[role="option"]')].find((option) => option.textContent.includes('On hover'));
+  await press(hover);
+  assert.equal(add.textContent, 'Add animation');
+  await press(add);
+  assert.deepEqual(panel.calls.pop()[2], { trigger: 'hover', effect: 'grow', parts: undefined, containerId: undefined, id: undefined });
+  await panel.unmount();
+});
+
+test('an animation written by hand says what it does and where it is, and can be given an id but not removed', async () => {
+  const panel = await mount(ELEMENT, [BY_HAND]);
+  const [field, asked] = panel.inputs();
+  assert.equal(field.value, '');
+  assert.ok(asked, 'without an id on any, the form asks for one');
+  assert.match(document.body.textContent, /On click · rotate · motion\.js/);
+  assert.equal(document.querySelectorAll('.animation-row button').length, 0);
+  await type(field, 'Box');
+  await act(async () => field.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true })));
+  assert.deepEqual(panel.calls.pop(), ['name', { ...BY_HAND, parts: undefined }, 'Box']);
   await panel.unmount();
 });

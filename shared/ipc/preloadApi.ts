@@ -158,6 +158,8 @@ interface InvokeChannels {
   readonly componentUsage: 'component:usage';
   readonly componentClassUsage: 'component:classUsage';
   readonly listAnimations: 'animations:list';
+  readonly listElementAnimations: 'animations:element';
+  readonly nameAnimation: 'animations:name';
   readonly addAnimation: 'animations:add';
   readonly removeAnimation: 'animations:remove';
   readonly mergeAnimation: 'animations:merge';

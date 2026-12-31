@@ -2,15 +2,18 @@
 // when it plays and what it does. Fine-tuning is the Anime.js editor's, on the canvas in Interact mode.
 //
 // The tab says what it is for even with nothing to animate selected, because an empty tab reads as a broken one.
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ANIMATION_TRIGGERS,
   animationId,
   effectsFor,
+  partsFor,
   type AnimationChoice,
+  type AnimatedElement,
   type AnimationEffect,
-  type AnimationEntry,
+  type AnimationParts,
   type AnimationTrigger,
+  type ElementAnimation,
 } from '../../../shared/properties/animations/animationsContract';
 import type { MessageKey } from '../../../shared/properties/i18n/messages/en';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -18,7 +21,8 @@ import Dropdown from '../../ui/Dropdown';
 import { EmptyState } from '../../ui/EmptyState';
 import { PlayIcon, TrashIcon } from '../../ui/Icons';
 import type { AnimationSubject } from './animationPage';
-import { listAnimations } from './animationsBridge';
+import { useElementAnimations } from './useElementAnimations';
+import { useScrollContainers } from './useScrollContainers';
 import './animations.css';
 
 const TRIGGER_KEYS: Readonly<Record<AnimationTrigger, MessageKey>> = {
@@ -35,20 +39,44 @@ const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
   'slide-left': 'animations.effect.slideLeft',
   'slide-right': 'animations.effect.slideRight',
   'zoom-in': 'animations.effect.zoomIn',
+  'zoom-out': 'animations.effect.zoomOut',
+  'pop-in': 'animations.effect.popIn',
+  'bounce-in': 'animations.effect.bounceIn',
+  'rotate-in': 'animations.effect.rotateIn',
+  'flip-in': 'animations.effect.flipIn',
+  'blur-in': 'animations.effect.blurIn',
   grow: 'animations.effect.grow',
+  shrink: 'animations.effect.shrink',
   lift: 'animations.effect.lift',
+  nudge: 'animations.effect.nudge',
   tilt: 'animations.effect.tilt',
+  spin: 'animations.effect.spin',
+  shake: 'animations.effect.shake',
   fade: 'animations.effect.fade',
+};
+
+const PARTS_KEYS: Readonly<Record<AnimationParts | 'whole', MessageKey>> = {
+  whole: 'animations.parts.whole',
+  children: 'animations.parts.children',
+  lines: 'animations.parts.lines',
+  words: 'animations.parts.words',
+  chars: 'animations.parts.chars',
 };
 
 export interface AnimationPanelProps {
   readonly projectPath: string;
   readonly subject: AnimationSubject;
+  /** The selected element as a script's selector can name it, to find the animations written by hand. */
+  readonly element: AnimatedElement | undefined;
+  /** Where an element is on the canvas, which knows what scrolls and what a selector finds. */
+  readonly pathFor: (nodeId: string) => string | undefined;
   /** What is selected, as the Settings tab titles it. */
   readonly title: ReactNode;
   readonly onAdd: (nodeId: string, choice: AnimationChoice) => Promise<'done' | 'refused'>;
   readonly onRemove: (script: string, id: string) => Promise<void>;
   readonly onRename: (script: string, id: string, next: string) => Promise<'done' | 'refused'>;
+  /** Gives an animation its first id. */
+  readonly onName: (animation: ElementAnimation, id: string) => Promise<'done' | 'refused'>;
   /** Changes when the page or its history does, so an undo is read back. */
   readonly revision: string;
   readonly onRefused: (message: string) => void;
@@ -58,7 +86,8 @@ export function AnimationPanel(props: AnimationPanelProps) {
   const translate = useTranslate();
   const { subject } = props;
   const [busy, setBusy] = useState(false);
-  const { entries, ids, reload } = useElementAnimations(props);
+  const { animations, ids, reload } = useElementAnimations(props);
+  const containers = useScrollContainers(props);
   if (subject.kind !== 'element') {
     const description = translate(subject.kind === 'component' ? 'animations.openComponent' : 'animations.selectElement');
     return (
@@ -85,21 +114,26 @@ export function AnimationPanel(props: AnimationPanelProps) {
       reload();
     }
   };
+  const call = (animation: ElementAnimation, next: string) =>
+    animation.id === undefined ? props.onName(animation, next) : props.onRename(animation.script, animation.id, next);
   return (
     <div className="panel-section grow">
       <div className="props-title">{props.title}</div>
       <div className="panel-body animations-body">
-        {entries.length > 0 && (
+        {animations.length > 0 && (
           <AnimationRows
-            entries={entries}
+            animations={animations}
             busy={busy}
-            onRemove={(id) => void change(() => props.onRemove(subject.script, id))}
-            onRename={(id, next) => change(() => props.onRename(subject.script, id, next))}
+            onRemove={(script, id) => void change(() => props.onRemove(script, id))}
+            onCall={(animation, next) => change(() => call(animation, next))}
           />
         )}
         <AnimationForm
           busy={busy}
-          suggestId={(effect) => animationId(subject.target ?? subject.newTarget, effect, ids)}
+          animations={animations}
+          parts={subject.parts}
+          containers={containers}
+          suggestId={(effect, parts) => animationId({ target: subject.target ?? subject.newTarget, effect, parts }, ids)}
           onAdd={(choice) => change(() => props.onAdd(subject.nodeId, choice))}
         />
       </div>
@@ -108,37 +142,52 @@ export function AnimationPanel(props: AnimationPanelProps) {
 }
 
 interface AnimationRowsProps {
-  readonly entries: readonly AnimationEntry[];
+  readonly animations: readonly ElementAnimation[];
   readonly busy: boolean;
-  readonly onRemove: (id: string) => void;
-  readonly onRename: (id: string, next: string) => Promise<unknown>;
+  readonly onRemove: (script: string, id: string) => void;
+  readonly onCall: (animation: ElementAnimation, id: string) => Promise<unknown>;
 }
 
-function AnimationRows({ entries, busy, onRemove, onRename }: AnimationRowsProps) {
+function AnimationRows({ animations, busy, onRemove, onCall }: AnimationRowsProps) {
   const translate = useTranslate();
   return (
     <div className="props-field">
       <div className="props-label-row">{translate('animations.title')}</div>
       <div>
-        {entries.map((entry) => (
-          <div key={entry.id} className="animation-row">
-            <AnimationIdField id={entry.id} onRename={(next) => onRename(entry.id, next)} />
-            <span className="animation-when">{translate(TRIGGER_KEYS[entry.trigger])}</span>
-            <button
-              type="button"
-              className="ghost"
-              data-tooltip={translate('animations.remove')}
-              aria-label={translate('animations.remove')}
-              disabled={busy}
-              onClick={() => onRemove(entry.id)}
-            >
-              <TrashIcon size={12} />
-            </button>
-          </div>
-        ))}
+        {animations.map((animation) => {
+          const { id, own, script } = animation;
+          return (
+            <div key={`${script}:${animation.index}:${id ?? ''}`} className="animation-row">
+              <AnimationIdField id={id ?? ''} onRename={(next) => onCall(animation, next)} />
+              <span className="animation-when">{describe(animation, translate).join(' · ')}</span>
+              {own && id !== undefined && (
+                <button
+                  type="button"
+                  className="ghost"
+                  data-tooltip={translate('animations.remove')}
+                  aria-label={translate('animations.remove')}
+                  disabled={busy}
+                  onClick={() => onRemove(script, id)}
+                >
+                  <TrashIcon size={12} />
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
+}
+
+// When it plays, what of the element moves and how, and the file of one the person wrote themselves.
+function describe({ trigger, parts, moves, own, script }: ElementAnimation, translate: ReturnType<typeof useTranslate>): readonly string[] {
+  return [
+    translate(trigger === undefined ? 'animations.trigger.code' : TRIGGER_KEYS[trigger]),
+    ...(parts === undefined ? [] : [translate(PARTS_KEYS[parts])]),
+    ...(moves.length === 0 ? [] : [moves.join(', ')]),
+    ...(own ? [] : [script.slice('src/scripts/'.length)]),
+  ];
 }
 
 // Written when the field is left or Enter is pressed, not on each letter: every write reloads the page. An emptied field
@@ -159,6 +208,7 @@ function AnimationIdField({ id, onRename }: { readonly id: string; readonly onRe
       className="animation-id"
       aria-label={translate('animations.id')}
       data-tooltip={translate('animations.tune', { interact: translate('preview.interact.label') })}
+      placeholder={id === '' ? translate('animations.needsId') : undefined}
       spellCheck={false}
       value={typed}
       onChange={(event) => setTyped(event.target.value)}
@@ -177,20 +227,36 @@ function AnimationIdField({ id, onRename }: { readonly id: string; readonly onRe
 
 interface AnimationFormProps {
   readonly busy: boolean;
-  readonly suggestId: (effect: AnimationEffect) => string;
+  readonly animations: readonly ElementAnimation[];
+  readonly parts: readonly AnimationParts[];
+  readonly containers: readonly { readonly nodeId: string; readonly label: string }[];
+  readonly suggestId: (effect: AnimationEffect, parts: AnimationParts | undefined) => string;
   readonly onAdd: (choice: AnimationChoice) => Promise<'done' | 'refused' | undefined>;
 }
 
-function AnimationForm({ busy, suggestId, onAdd }: AnimationFormProps) {
+const PAGE = 'page';
+const WHOLE = 'whole' as const;
+
+function AnimationForm({ busy, animations, parts: possible, containers, suggestId, onAdd }: AnimationFormProps) {
   const translate = useTranslate();
   const [trigger, setTrigger] = useState<AnimationTrigger>('load');
   const [effect, setEffect] = useState<AnimationEffect>('slide-up');
+  const [chosenParts, setChosenParts] = useState<AnimationParts | typeof WHOLE>(WHOLE);
+  const [chosenContainer, setContainer] = useState(PAGE);
   // Undefined until the person types: the suggested id then follows the effect.
   const [typedId, setTypedId] = useState<string>();
-  const suggested = suggestId(effect);
+  const offered = partsFor(trigger).filter((candidate) => possible.includes(candidate));
+  const parts = offered.find((candidate) => candidate === chosenParts);
+  // An effect that plays when one of the element's animations does belongs in that one, so its id is not asked again.
+  const joined = animations.find((animation) => animation.id !== undefined && animation.trigger === trigger && animation.parts === parts)?.id;
+  const asksId = animations.every((animation) => animation.id === undefined);
+  const picksContainer = trigger === 'view' && joined === undefined;
+  const container = picksContainer ? containers.find((candidate) => candidate.nodeId === chosenContainer) : undefined;
+  const suggested = suggestId(effect, parts);
   const add = async (): Promise<void> => {
-    const id = typedId?.trim();
-    if ((await onAdd({ trigger, effect, id: id === '' ? undefined : id })) === 'done') {
+    const typed = asksId ? typedId?.trim() : undefined;
+    const id = joined ?? (typed === '' ? undefined : typed);
+    if ((await onAdd({ trigger, effect, parts, containerId: container?.nodeId, id })) === 'done') {
       setTypedId(undefined);
     }
   };
@@ -212,6 +278,30 @@ function AnimationForm({ busy, suggestId, onAdd }: AnimationFormProps) {
           onChange={chooseTrigger}
         />
       </div>
+      {picksContainer && (
+        <div className="props-field">
+          <div className="props-label-row" data-tooltip={translate('animations.containerTip')}>
+            {translate('animations.container')}
+          </div>
+          <Dropdown
+            ariaLabel={translate('animations.container')}
+            value={container?.nodeId ?? PAGE}
+            options={[{ value: PAGE, label: translate('animations.containerPage') }, ...containers.map(({ nodeId, label }) => ({ value: nodeId, label }))]}
+            onChange={setContainer}
+          />
+        </div>
+      )}
+      {offered.length > 0 && (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.parts')}</div>
+          <Dropdown
+            ariaLabel={translate('animations.parts')}
+            value={parts ?? WHOLE}
+            options={[WHOLE, ...offered].map((value) => ({ value, label: translate(PARTS_KEYS[value]) }))}
+            onChange={setChosenParts}
+          />
+        </div>
+      )}
       <div className="props-field">
         <div className="props-label-row">{translate('animations.what')}</div>
         <Dropdown
@@ -221,58 +311,30 @@ function AnimationForm({ busy, suggestId, onAdd }: AnimationFormProps) {
           onChange={setEffect}
         />
       </div>
-      <div className="props-field">
-        <div className="props-label-row">{translate('animations.id')}</div>
-        <input
-          type="text"
-          aria-label={translate('animations.id')}
-          data-tooltip={translate('animations.idTip')}
-          spellCheck={false}
-          placeholder={suggested}
-          value={typedId ?? suggested}
-          onChange={(event) => setTypedId(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              void add();
-            }
-          }}
-        />
-      </div>
+      {asksId && (
+        <div className="props-field">
+          <div className="props-label-row">{translate('animations.id')}</div>
+          <input
+            type="text"
+            aria-label={translate('animations.id')}
+            data-tooltip={translate('animations.idTip')}
+            spellCheck={false}
+            placeholder={suggested}
+            value={typedId ?? suggested}
+            onChange={(event) => setTypedId(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                void add();
+              }
+            }}
+          />
+        </div>
+      )}
       <div className="props-field">
         <button type="button" className="primary animations-add" disabled={busy} onClick={() => void add()}>
-          {translate('animations.add')}
+          {joined === undefined ? translate('animations.add') : translate('animations.addTo', { name: joined })}
         </button>
       </div>
     </>
   );
-}
-
-const NO_ENTRIES: readonly AnimationEntry[] = [];
-
-// The script's animations of this element. A script that cannot be read lists nothing; adding to it says why.
-function useElementAnimations({ projectPath, subject, revision }: Pick<AnimationPanelProps, 'projectPath' | 'subject' | 'revision'>) {
-  const target = subject.kind === 'element' ? subject.target : undefined;
-  const script = subject.kind === 'element' ? subject.script : undefined;
-  const [tick, setTick] = useState(0);
-  const [held, setHeld] = useState<{ readonly script: string; readonly entries: readonly AnimationEntry[] }>();
-  useEffect(() => {
-    if (script === undefined) {
-      return undefined;
-    }
-    let current = true;
-    listAnimations(projectPath, script).then(
-      (result) => {
-        if (current) {
-          setHeld({ script, entries: result.ok ? result.value : NO_ENTRIES });
-        }
-      },
-      () => undefined,
-    );
-    return () => {
-      current = false;
-    };
-  }, [projectPath, script, revision, tick]);
-  const reload = useCallback(() => setTick((count) => count + 1), []);
-  const all = held !== undefined && held.script === script ? held.entries : NO_ENTRIES;
-  return { entries: all.filter((entry) => entry.target === target), ids: new Set(all.map((entry) => entry.id)), reload };
 }

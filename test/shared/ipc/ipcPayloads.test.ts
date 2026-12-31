@@ -683,13 +683,15 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'animations:add': {
     projectPath: '/site',
     script: 'src/scripts/animations/pages/index.js',
-    draft: { target: 'home-h1', trigger: 'load', effect: 'slide-up', id: undefined },
+    draft: { target: 'home-h1', trigger: 'load', effect: 'slide-up', parts: undefined, container: undefined, id: undefined },
   },
+  'animations:element': { projectPath: '/site', element: { tag: 'div', classes: ['box'], attributes: { id: 'hero' } } },
+  'animations:name': { projectPath: '/site', script: 'src/scripts/motion.js', naming: { index: 0, code: '{ x: 1 }', id: 'Box' } },
   'animations:remove': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up' },
   'animations:rename': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up', next: 'Headline' },
   'animations:merge': {
     projectPath: '/site',
-    addition: { id: 'test Box', trigger: 'load', effect: 'slide-up', element: { tag: 'div', classes: ['box'], attributes: { id: 'hero' } } },
+    addition: { id: 'test Box', trigger: 'load', effect: 'slide-up', parts: undefined, element: { tag: 'div', classes: ['box'], attributes: { id: 'hero' } } },
   },
   'animations:rewrite': { projectPath: '/site', script: 'src/scripts/motion.js', id: 'test Box', from: '{ id: "test Box" }', to: '{ id: "test Box", y: 1 }' },
   'animations:restore': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', code: 'animate();' },
