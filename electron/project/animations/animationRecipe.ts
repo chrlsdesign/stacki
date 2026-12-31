@@ -190,6 +190,10 @@ function distanceOf(parameters: ts.ObjectLiteralExpression, model: ts.ObjectLite
       return undefined;
     }
     if (plain(value.getText()) !== plain(expected.getText())) {
+      if (isSameCall(value, expected)) {
+        distance += 0.1; // Tuned inside `random()`, `stagger()` or `scrambleText()`.
+        continue;
+      }
       const [change, asked] = [changeOf(value), changeOf(expected)];
       if (change === undefined || asked === undefined || Math.sign(change) !== Math.sign(asked)) {
         return undefined;
@@ -202,6 +206,15 @@ function distanceOf(parameters: ts.ObjectLiteralExpression, model: ts.ObjectLite
     distance += plain(valueOf(parameters, name)?.getText() ?? '') === plain(valueOf(model, name)?.getText() ?? '') ? 0 : 1;
   }
   return distance;
+}
+
+// Whether both are worked out by the same function of Anime.js, all of the value or where it starts.
+function isSameCall(value: ts.Expression, expected: ts.Expression): boolean {
+  const called = (written: ts.Expression): string | undefined => {
+    const start = ts.isObjectLiteralExpression(written) ? valueOf(written, 'from') : written;
+    return start !== undefined && ts.isCallExpression(start) ? start.expression.getText() : undefined;
+  };
+  return called(expected) !== undefined && called(value) === called(expected);
 }
 
 // How much a value goes up or down from its start to its end; undefined when the code does not say.

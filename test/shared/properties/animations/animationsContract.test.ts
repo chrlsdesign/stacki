@@ -119,6 +119,11 @@ test('parts and a container are taken only where they can work, and a container 
   assert.throws(() => parseAnimationDraft({ ...draft, scroll: true }), /Animation option/);
   assert.equal(parseAnimationDraft({ ...draft, effect: 'mask-up' }).effect, 'mask-up');
   assert.throws(() => parseAnimationDraft({ ...draft, parts: 'children', effect: 'mask-up' }), /Animation effect/);
+  // Decoding writes a part's text anew, which would drop a link inside a line or a child.
+  assert.equal(parseAnimationDraft({ ...draft, parts: 'chars', effect: 'decode' }).effect, 'decode');
+  for (const parts of [undefined, 'children', 'lines']) {
+    assert.throws(() => parseAnimationDraft({ ...draft, parts, effect: 'decode' }), /Animation effect/);
+  }
   assert.throws(() => parseAnimationDraft({ ...draft, parts: undefined, effect: 'scatter-in' }), /Animation effect/);
   assert.throws(() => parseAnimationDraft({ ...draft, parts: 'letters' }), /Animation parts/);
   assert.throws(() => parseAnimationDraft({ ...draft, trigger: 'hover', effect: 'lift', container: undefined }), /Animation parts/);

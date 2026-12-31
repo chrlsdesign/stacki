@@ -23,11 +23,15 @@ export const ENTRANCE_EFFECTS = [
   'rotate-in',
   'flip-in',
   'blur-in',
+  'unveil',
+  'circle-in',
+  'skew-up',
+  'swing-in',
 ] as const;
-export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spin', 'shake', 'fade'] as const;
+export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spin', 'shake', 'jelly', 'tilt-3d', 'fade'] as const;
 /** Entrances of several parts: a mask is cut around each line, word or letter, and what is scattered is each its own way. */
-export const PARTS_EFFECTS = ['mask-up', 'scatter-in'] as const;
-export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'turn'] as const;
+export const PARTS_EFFECTS = ['mask-up', 'scatter-in', 'gather-in', 'drum-in', 'decode'] as const;
+export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'morph', 'turn'] as const;
 export type AnimationEffect =
   (typeof ENTRANCE_EFFECTS)[number] | (typeof PARTS_EFFECTS)[number] | (typeof REACTION_EFFECTS)[number] | (typeof LOOP_EFFECTS)[number];
 
@@ -73,11 +77,29 @@ export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
   return enters ? ANIMATION_PARTS : ANIMATION_PARTS.filter((parts) => parts !== 'lines');
 }
 
+// A mask is cut around split text. Decoding writes the text of each part anew, which would drop a link inside a line or a child.
+function movesParts(effect: (typeof PARTS_EFFECTS)[number], parts: AnimationParts): boolean {
+  switch (effect) {
+    case 'mask-up':
+      return splitsText(parts);
+    case 'decode':
+      return parts === 'words' || parts === 'chars';
+    case 'scatter-in':
+    case 'gather-in':
+    case 'drum-in':
+      return true;
+    default: {
+      const exhaustive: never = effect;
+      return exhaustive;
+    }
+  }
+}
+
 export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | undefined): readonly AnimationEffect[] {
   switch (trigger) {
     case 'load':
     case 'view':
-      return parts === undefined ? ENTRANCE_EFFECTS : [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => effect !== 'mask-up' || splitsText(parts))];
+      return parts === undefined ? ENTRANCE_EFFECTS : [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts))];
     case 'hover':
     case 'click':
       return REACTION_EFFECTS;

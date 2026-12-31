@@ -15,7 +15,7 @@ import {
 import { eolOf, parsed, visit } from './scriptSyntax';
 
 const PACKAGE = 'animejs';
-const ANIME_NAMES = ['animate', 'createTimeline', 'onScroll', 'random', 'splitText', 'stagger'] as const;
+const ANIME_NAMES = ['animate', 'createTimeline', 'onScroll', 'random', 'scrambleText', 'splitText', 'stagger'] as const;
 export const SELECTOR = new RegExp(`^\\[${ANIMATE_ATTRIBUTE}="([^"]+)"\\]$`);
 
 // Sped up rather than left out: an element that starts invisible must still end visible.
@@ -42,6 +42,11 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   // Without a perspective the browser draws the turn flat, as a squash.
   'flip-in': ['opacity: { from: 0, to: 1 }', 'perspective: { from: 800, to: 800 }', 'rotateX: { from: -80, to: 0 }'],
   'blur-in': ['opacity: { from: 0, to: 1 }', "filter: { from: 'blur(12px)', to: 'blur(0px)' }"],
+  // Cut a little outside the element in the end, or its shadow and the tails of its letters would stay cut off.
+  unveil: ["clipPath: { from: 'inset(120% -20% -20% -20%)', to: 'inset(-20% -20% -20% -20%)' }"],
+  'circle-in': ["clipPath: { from: 'circle(0% at 50% 50%)', to: 'circle(100% at 50% 50%)' }"],
+  'skew-up': ['opacity: { from: 0, to: 1 }', 'y: { from: 80, to: 0 }', 'skewY: { from: 7, to: 0 }'],
+  'swing-in': ['opacity: { from: 0, to: 1 }', 'perspective: { from: 800, to: 800 }', 'x: { from: -80, to: 0 }', 'rotateY: { from: -90, to: 0 }'],
   'mask-up': ["y: { from: '160%', to: 0 }"],
   // The same places every time the page loads, so what the person tunes in the editor is what plays.
   'scatter-in': [
@@ -50,6 +55,16 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
     'y: { from: random({ min: -60, max: 60, perTarget: true, seed: 2 }), to: 0 }',
     'rotate: { from: random({ min: -45, max: 45, perTarget: true, seed: 3 }), to: 0 }',
   ],
+  // Spread out from the middle, without a letter spacing that would wrap the text anew.
+  'gather-in': ['opacity: { from: 0, to: 1 }', 'x: { from: stagger([-80, 80]), to: 0 }'],
+  // The axis lies behind each part, so it comes over the top of a drum where a flip turns on the spot.
+  'drum-in': [
+    'opacity: { from: 0, to: 1 }',
+    'perspective: { from: 600, to: 600 }',
+    'rotateX: { from: 100, to: 0 }',
+    "transformOrigin: { from: '50% 50% -0.8em', to: '50% 50% -0.8em' }",
+  ],
+  decode: ["innerHTML: scrambleText({ chars: 'A-Z0-9', settleDuration: 600, settleRate: 20 })"],
   grow: ['scale: { from: 1, to: 1.05 }'],
   shrink: ['scale: { from: 1, to: 0.95 }'],
   lift: ['y: { from: 0, to: -6 }'],
@@ -57,11 +72,14 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   tilt: ['rotate: { from: 0, to: 3 }'],
   spin: ['rotate: { from: 0, to: 360 }'],
   shake: ['x: [{ from: 0, to: -6 }, { to: 6 }, { to: -4 }, { to: 0 }]'],
+  jelly: ['scaleX: [{ from: 1, to: 1.15 }, { to: 0.92 }, { to: 1.04 }, { to: 1 }]', 'scaleY: [{ from: 1, to: 0.88 }, { to: 1.08 }, { to: 0.98 }, { to: 1 }]'],
+  'tilt-3d': ['perspective: { from: 600, to: 600 }', 'rotateX: { from: 0, to: 8 }', 'rotateY: { from: 0, to: -12 }', 'scale: { from: 1, to: 1.04 }'],
   fade: ['opacity: { from: 1, to: 0.7 }'],
   float: ['y: { from: 0, to: -12 }'],
   pulse: ['scale: { from: 1, to: 1.05 }'],
   blink: ['opacity: { from: 1, to: 0.4 }'],
   wiggle: ['rotate: { from: -3, to: 3 }'],
+  morph: ["borderRadius: { from: '60% 40% 30% 70% / 60% 30% 70% 40%', to: '30% 60% 70% 40% / 50% 60% 30% 60%' }"],
   turn: ['rotate: { from: 0, to: 360 }'],
 };
 
@@ -79,6 +97,15 @@ const REACTION_TIMING: Timing = { duration: 250, ease: 'out(2)' };
 const EFFECT_TIMING: Readonly<Partial<Record<AnimationEffect, Timing>>> = {
   'pop-in': { duration: 600, ease: 'outBack' },
   'bounce-in': { duration: 1000, ease: 'outBounce' },
+  unveil: { duration: 1200, ease: 'inOut(4)' },
+  'circle-in': { duration: 1200, ease: 'inOut(3)' },
+  'skew-up': { duration: 1000, ease: 'out(4)' },
+  'swing-in': { duration: 1100, ease: 'out(4)' },
+  'gather-in': { duration: 1200, ease: 'out(4)' },
+  'drum-in': { duration: 900, ease: 'out(3)' },
+  jelly: { duration: 700, ease: 'inOut(2)' },
+  'tilt-3d': { duration: 400, ease: 'out(3)' },
+  morph: { duration: 4000, ease: 'inOut(2)' },
   'mask-up': { duration: 900, ease: 'out(4)' },
   turn: { duration: 8000, ease: 'linear' },
   spin: { duration: 600, ease: 'inOut(2)' },
@@ -115,6 +142,9 @@ export function effectMoves(effect: AnimationEffect): readonly string[] {
 }
 
 export function effectTiming(trigger: AnimationTrigger, effect: AnimationEffect): readonly string[] {
+  if (effect === 'decode') {
+    return []; // `scrambleText()` sets its own duration and ease, and these would look tunable without doing anything.
+  }
   const { duration, ease } = EFFECT_TIMING[effect] ?? TRIGGER_TIMING[trigger];
   return [`duration: ${duration}`, `ease: '${ease}'`];
 }

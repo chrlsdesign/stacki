@@ -128,6 +128,19 @@ test('split by characters becomes split by words, and tuned values stay', () => 
   );
 });
 
+test('effects that share a property stay apart, also after their values are tuned', () => {
+  const tuned = (choice: Pick<AnimationDraft, 'effect' | 'parts'>, from: string, to: string) => {
+    const source = added({ target: 'home-heading', id: 'Title', trigger: 'load', container: undefined, ...choice });
+    assert.ok(source.includes(from), source);
+    return listed(source.replace(from, to)).recipe.effect;
+  };
+  assert.equal(tuned({ effect: 'unveil', parts: undefined }, 'inset(120%', 'inset(100%'), 'unveil');
+  assert.equal(tuned({ effect: 'circle-in', parts: undefined }, 'circle(0% at 50% 50%)', 'circle(10% at 0% 100%)'), 'circle-in');
+  assert.equal(tuned({ effect: 'gather-in', parts: 'chars' }, 'stagger([-80, 80])', 'stagger([-20, 20])'), 'gather-in');
+  assert.equal(tuned({ effect: 'decode', parts: 'words' }, "chars: 'A-Z0-9'", "chars: '01'"), 'decode');
+  assert.equal(tuned({ effect: 'drum-in', parts: 'words' }, 'rotateX: { from: 100', 'rotateX: { from: 80'), 'drum-in');
+});
+
 test('a tuned value that the new effect replaces stays in a comment, an untouched one goes', () => {
   const tuned = SPLIT.replace('duration: 800', 'duration: 1500').replace("ease: 'out(3)'", "ease: 'linear'");
   const source = updated(tuned, { effect: 'pop-in' });

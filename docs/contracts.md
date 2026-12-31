@@ -4366,7 +4366,8 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
 - **Options:** parts start from the first, the last, the center or at random (`STAGGER_ORDERS`); a scroll animation plays
   once, each time, or along with the scroll (`SCROLL_PLAYS`); a `loop` never ends, so it is left out for people who ask for
   less motion and is not offered in a timeline. `mask-up` cuts its masks in the `splitText()` call, so it is not added to an
-  animation that is there. Easing, distance and time are the editor's to change.
+  animation that is there. `decode` writes each part's text anew, so it is for words and characters only, and
+  `scrambleText()` sets its duration. Easing, distance and time are the editor's to change.
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by
   its own id or by a `data-animate` name it gets in the same edit.
 - **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,
