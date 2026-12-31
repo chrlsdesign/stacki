@@ -17,8 +17,29 @@
 }
 .animation-when {
   grid-row: 2;
+  display: block;
+  justify-self: start;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--text-faint);
   font-size: 11px;
+  text-align: start;
+  white-space: normal;
+}
+/* One started by its own code has no choices to show, and still reads as well as the others. */
+.animation-when:disabled {
+  opacity: 1;
+}
+.animation-row.on .animation-when {
+  color: var(--accent);
+}
+.animation-row.on .animation-id {
+  border-color: var(--accent);
+}
+.animations-head {
+  justify-content: space-between;
 }
 .animations-add {
   width: 100%;

@@ -1,5 +1,5 @@
 // Goal: the Animation tab always says what it is for, suggests an id nobody has to type, and sends the id a person did
-// type. Method: mount the real panel in jsdom over a stubbed bridge that lists one animation, and use its fields.
+// type; and it fills the same choices in for an animation that is there, to change it in place. Method: mount the real panel in jsdom over a stubbed bridge that lists one animation, and use its fields.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -82,7 +82,13 @@ async function mount(subject, animations = [], timelines = []) {
     revision: '0',
     onRefused: (message) => calls.push(['refused', message]),
   };
-  const handlers = { onAdd: record('add', 'done'), onRemove: record('remove'), onRename: record('rename', 'done'), onName: record('name', 'done') };
+  const handlers = {
+    onAdd: record('add', 'done'),
+    onUpdate: record('update', 'done'),
+    onRemove: record('remove'),
+    onRename: record('rename', 'done'),
+    onName: record('name', 'done'),
+  };
   await act(async () => root.render(React.createElement(AnimationPanel, { ...props, ...handlers })));
   return { calls, inputs: () => [...document.querySelectorAll('input[type="text"]')], unmount: () => act(async () => root.unmount()) };
 }
@@ -190,10 +196,10 @@ test('an animation written by hand says what it does and where it is, and can be
   assert.equal(field.value, '');
   assert.ok(asked, 'without an id on any, the form asks for one');
   assert.match(document.body.textContent, /On click · rotate · motion\.js/);
-  assert.equal(document.querySelectorAll('.animation-row button').length, 0);
+  assert.equal(document.querySelectorAll('.animation-row [aria-label="Remove animation"]').length, 0);
   await type(field, 'Box');
   await act(async () => field.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true })));
-  assert.deepEqual(panel.calls.pop(), ['name', { ...BY_HAND, parts: undefined, timeline: undefined }, 'Box']);
+  assert.deepEqual(panel.calls.pop(), ['name', { ...BY_HAND, parts: undefined, timeline: undefined, recipe: undefined }, 'Box']);
   await panel.unmount();
 });
 
@@ -230,7 +236,7 @@ test('a step plays when its timeline does, so it is asked where it starts instea
   const [, , choice] = panel.calls.pop();
   assert.deepEqual(choice.timeline, { kind: 'existing', id: 'Menu', script: 'src/scripts/motion.js', start: 'with' });
   assert.deepEqual([choice.trigger, choice.effect], ['hover', 'grow']);
-  await press(document.querySelector('.animation-row button'));
+  await press(document.querySelector('.animation-row [aria-label="Remove animation"]'));
   assert.equal(panel.calls.pop()[1].timeline, 'Menu');
   await panel.unmount();
 });
@@ -285,5 +291,65 @@ test('order is asked for parts and scroll behaviour for scrolling, and neither f
   assert.deepEqual(await add(), { trigger: 'loop', effect: 'float' });
   await choose('Timeline', 'New timeline');
   assert.equal((await choose('Plays', 'On hover')).includes('All the time, in a loop'), false);
+  await panel.unmount();
+});
+
+const RECIPE = { trigger: 'load', effect: 'slide-up', order: 'first', scroll: undefined, container: undefined, start: undefined, shape: 'stacki' };
+const CHARS = { ...OWN, parts: 'chars', recipe: RECIPE };
+const shows = (label) => document.querySelector(`[aria-label="${label}"]`)?.textContent;
+const button = () => document.querySelector('.animations-add');
+
+test('an animation fills the choices in, and Update writes other ones into it', async () => {
+  const panel = await mount({ ...ELEMENT, parts: ['words', 'chars'] }, [CHARS]);
+  assert.deepEqual([shows('Plays'), shows('Animate'), shows('Order'), shows('Effect')], ['On page load', 'Text by characters', 'From the first', 'Slide up']);
+  assert.equal(button().textContent, 'Update animation');
+  assert.equal(button().disabled, true, 'nothing to update yet');
+  await choose('Animate', 'Text by words');
+  await press(button());
+  const [name, animation, revision] = panel.calls.pop();
+  assert.deepEqual([name, animation.id], ['update', OWN.id]);
+  const same = { container: { kind: 'same' } };
+  assert.deepEqual(said(revision), { trigger: 'load', parts: 'words', effect: 'slide-up', order: 'first', ...same });
+  await choose('Animate', 'Text by characters');
+  assert.equal(button().disabled, true, 'back to what it is');
+  await choose('Plays', 'On hover');
+  assert.equal(shows('Effect'), 'Grow', 'an entrance is nothing to do on hover');
+  await press(button());
+  assert.deepEqual(said(panel.calls.pop()[2]), { trigger: 'hover', parts: 'chars', effect: 'grow', order: 'first', ...same });
+  await panel.unmount();
+});
+
+test('what the tab does not know of an animation reads Custom and is not sent', async () => {
+  const recipe = { ...RECIPE, trigger: 'view', effect: undefined, scroll: undefined, container: '#panel', shape: 'custom' };
+  const panel = await mount({ ...ELEMENT, parts: ['words'] }, [{ ...BY_HAND, id: 'Box', trigger: 'view', recipe }]);
+  assert.deepEqual([shows('Effect'), shows('Scroll behavior'), shows('Scroll container')], ['Custom', 'Custom', '#panel']);
+  assert.equal(shows('Animate'), undefined, 'code of the person’s own is not split');
+  assert.equal((await choose('Plays', 'On page load')).length, 2, 'nor does it get a pointer’s code around it');
+  assert.equal(shows('Effect'), 'Custom');
+  await choose('Effect', 'Fade in');
+  await press(button());
+  assert.deepEqual(said(panel.calls.pop()[2]), { trigger: 'load', effect: 'fade-in', container: { kind: 'same' } });
+  await panel.unmount();
+});
+
+test('a row or New animation picks what the choices are of', async () => {
+  const step = { ...CHARS, index: 1, id: 'Step', parts: undefined, timeline: 'Intro', recipe: { ...RECIPE, order: undefined, start: 'after' } };
+  const panel = await mount({ ...ELEMENT, parts: ['words', 'chars'] }, [CHARS, step]);
+  const rows = () => [...document.querySelectorAll('.animation-when')];
+  const pressed = () => rows().map((row) => row.getAttribute('aria-pressed'));
+  assert.deepEqual(pressed(), ['true', 'false']);
+  await press(rows()[1]);
+  assert.deepEqual(pressed(), ['false', 'true']);
+  assert.equal(shows('Plays'), undefined, 'a step plays with its timeline');
+  await choose('Starts', 'Together');
+  await choose('Animate', 'Text by words');
+  await press(button());
+  assert.equal(panel.calls.pop()[0], 'refused', 'the other one splits this text');
+  await choose('Animate', 'The whole element');
+  await press(button());
+  assert.equal(panel.calls.pop()[2].start, 'with');
+  await press([...document.querySelectorAll('button')].find((other) => other.textContent === 'New animation'));
+  assert.deepEqual(pressed(), ['false', 'false']);
+  assert.notEqual(shows('Timeline'), undefined, 'the form for another one');
   await panel.unmount();
 });

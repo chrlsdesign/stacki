@@ -54,6 +54,7 @@ import { useCoreState } from './appLifecycle';
 import { useLifecycle } from './appNavigation';
 import { useNavigation } from './appHistory';
 import { useAnimations } from './appAnimations';
+import { useAnimationUpdate } from './appAnimationUpdate';
 import { useTimelines } from './appTimelines';
 import { useWrapNode } from './appWrapNode';
 import { windowHeld } from '../../ui/busyLock';
@@ -80,6 +81,7 @@ export function useNodeEdits(coreState: ReturnType<typeof useCoreState>, lifecyc
   const wrapNodeScope = useWrapNode(coreState, history);
   const animations = useAnimations(coreState, lifecycle, history);
   const timelines = useTimelines(coreState, lifecycle, history);
+  const animationUpdate = useAnimationUpdate(coreState, lifecycle, history);
   const removeNodeScope = useRemoveNode(coreState, lifecycle, history);
   const copyNodeScope = useCopyNode(coreState, removeNodeScope, lifecycle, history);
   const pasteNodeScope = usePasteNode(removeNodeScope, coreState, addComponentScope, lifecycle, history);
@@ -93,6 +95,7 @@ export function useNodeEdits(coreState: ReturnType<typeof useCoreState>, lifecyc
     ...wrapNodeScope,
     ...animations,
     ...timelines,
+    ...animationUpdate,
     ...removeNodeScope,
     ...copyNodeScope,
     ...pasteNodeScope,

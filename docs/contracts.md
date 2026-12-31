@@ -4380,7 +4380,14 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   Both answer with the piece of code before and after, which `animations:swap` exchanges for undo and redo, only while it is
   found exactly once. The step is its own undo step, after the page's: left in the script it would keep its place in the
   timeline with nothing to move. A timeline keeps the elements it was made with, so lines are not offered in one.
-- **Channels:** `animations:list`, `animations:element`, `animations:add`, `animations:name`, `animations:rename`,
+- **Changed in place:** `animations:element` also says what each animation is in the tab's own choices (`AnimationRecipe`),
+  read from its code; a choice the code answers in another way is undefined, which the tab shows as Custom.
+  `animations:update` gives it other choices (`AnimationChange`) and keeps its id. For each property it compares what Stacki
+  writes for the old choice, for the new one, and what the code says now: a value still as Stacki wrote it is replaced, a
+  tuned one is commented out where the new choice has another, and the rest stays (`propertyMerge.ts`). The code around the
+  parameters is rewritten only where it is exactly Stacki's (`shape`), so an animation written by hand keeps its split and
+  can only go between page load and scroll. It is found by its place and unchanged parameters, and undone by `animations:swap`.
+- **Channels:** `animations:list`, `animations:element`, `animations:update`, `animations:add`, `animations:name`, `animations:rename`,
   `animations:remove`, `animations:restore`, `animations:merge`, `animations:rewrite`, `animations:timelines`,
   `animations:step`, `animations:unstep`, `animations:swap`. A script path is held inside the
   animations folder by `parseAnimationScriptPath`, or inside `src/scripts` by `parseSiteScriptPath` for a change to a

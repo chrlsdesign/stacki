@@ -343,6 +343,7 @@ function pageBridge() {
     listAnimations: invoke('animations:list'),
     listElementAnimations: invoke('animations:element'),
     nameAnimation: invoke('animations:name'),
+    updateAnimation: invoke('animations:update'),
     listTimelines: invoke('animations:timelines'),
     addTimelineStep: invoke('animations:step'),
     removeTimelineStep: invoke('animations:unstep'),

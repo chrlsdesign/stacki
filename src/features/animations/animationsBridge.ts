@@ -12,6 +12,7 @@ import {
   parseStepAdded,
   type AnimatedElement,
   type AnimationAddition,
+  type AnimationChange,
   type AnimationDraft,
   type AnimationEntry,
   type AnimationMerge,
@@ -104,6 +105,15 @@ export async function swapAnimationCode(
 ): Promise<AnimationResult<undefined>> {
   const payload = parseIpcPayload('animations:swap', { projectPath, script, ...change });
   return parseAnimationResult(await window.avb.swapAnimationCode(payload), () => undefined);
+}
+
+export async function updateAnimation(
+  projectPath: string,
+  script: string,
+  change: AnimationChange,
+): Promise<AnimationResult<{ readonly before: string; readonly after: string }>> {
+  const payload = parseIpcPayload('animations:update', { projectPath, script, change });
+  return parseAnimationResult(await window.avb.updateAnimation(payload), parseAnimationNamed);
 }
 
 export async function restoreAnimation(projectPath: string, script: string, code: string): Promise<AnimationResult<undefined>> {

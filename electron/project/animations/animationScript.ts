@@ -20,18 +20,15 @@ import { loops, movingCallOf, targetsOf, valueOf } from './animationCalls';
 import {
   animationProperties,
   appended,
-  block,
-  callCode,
+  edgeOf,
   NEW_SCRIPT,
-  pointerCode,
+  objectCode,
   quoted,
   scrollLine,
   SELECTOR,
   selectorFor,
-  splitOptions,
   staggerLines,
-  targetsCode,
-  unlessReduced,
+  statementCode,
   withImports,
 } from './animationCode';
 import { eolOf, parsed, visit } from './scriptSyntax';
@@ -108,19 +105,7 @@ function animationCode(draft: AnimationDraft, id: string): string {
   const scroll = scrollLine({ container, watched: parts === undefined ? undefined : selector, play });
   const autoplay = reacts ? ['autoplay: false'] : trigger === 'view' ? [scroll] : [];
   const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, effect), ...staggerLines(parts, order), ...autoplay];
-  const call = callCode('animate', targetsCode(selector, parts), lines);
-  if (parts === 'lines') {
-    // Its lines are other elements each time the text wraps anew, so the split makes the animation, again for each.
-    return `splitText('${selector}', ${splitOptions(parts, effect)}).addEffect((text) =>\n${call.replace(/^/gm, '  ')},\n);`;
-  }
-  const split = parts === 'words' || parts === 'chars' ? [`const text = splitText('${selector}', ${splitOptions(parts, effect)});`] : [];
-  if (trigger === 'loop') {
-    return unlessReduced(block([...split, `${call};`]));
-  }
-  if (!reacts) {
-    return split.length === 0 ? `${call};` : block([...split, `${call};`]);
-  }
-  return block([...split, `const animation = ${call};`, ...pointerCode(trigger, selector, 'animation')]);
+  return statementCode({ selector, trigger, parts, edge: edgeOf(effect) }, objectCode(lines));
 }
 
 function findAnimations(source: string): AnimationResult<readonly FoundAnimation[]> {

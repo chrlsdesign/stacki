@@ -6,7 +6,9 @@ import {
   ANIMATION_PARTS,
   animationScriptFor,
   animationScriptIn,
+  containerSelector,
   isAnimationTarget,
+  isPlainId,
   newTarget,
   siteScriptsIn,
   type AnimatedElement,
@@ -47,6 +49,8 @@ export interface AnimationSurrounding {
   readonly nodeId: string;
   /** As the Navigator names it: its tag and first class. */
   readonly label: string;
+  /** What a script finds it by, once it has an id or a name of Stacki's. */
+  readonly selector: string | undefined;
 }
 
 // They have no box of their own on the page, or are the page itself.
@@ -109,11 +113,16 @@ function surroundings(nodes: readonly EditorNode[], nodeId: string): readonly An
   // At most every node once: a tree has no way back down.
   for (let parent = parents.get(nodeId); parent !== undefined; parent = parents.get(parent.id)) {
     if ((parent.kind === 'element' || parent.kind === 'component') && !UNSUITED_TAGS.has(String(parent.name)) && parent.id !== 'layout') {
-      const [first] = animatedElement(parent, []).classes;
-      around.push({ nodeId: parent.id, label: first === undefined ? String(parent.name) : `${parent.name}.${first}` });
+      const { attributes, classes } = animatedElement(parent, []);
+      const label = classes[0] === undefined ? String(parent.name) : `${parent.name}.${classes[0]}`;
+      around.push({ nodeId: parent.id, label, selector: selectorOf(attributes['id'], attributes[ANIMATE_ATTRIBUTE]) });
     }
   }
   return around;
+}
+
+function selectorOf(id: string | undefined, target: string | undefined): string | undefined {
+  return (id !== undefined && isPlainId(id)) || target !== undefined ? containerSelector({ id, target: target ?? '' }) : undefined;
 }
 
 /** The element as a selector in a script can name it: what is written on it, and the classes it has on the canvas. */

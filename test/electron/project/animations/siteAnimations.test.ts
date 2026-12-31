@@ -30,6 +30,7 @@ test('a hand-written animation is listed with its id, when it plays and what it 
     moves: ['y', 'rotate'],
     timeline: undefined,
     own: false,
+    recipe: { trigger: 'loop', effect: undefined, order: undefined, scroll: undefined, container: undefined, start: undefined, shape: 'custom' },
   });
 });
 

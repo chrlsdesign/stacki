@@ -9,6 +9,7 @@ export const messages = {
   'animations.container': 'Scrollcontainer',
   'animations.containerPage': 'De pagina',
   'animations.containerTip': 'Omliggende elementen die scrollen staan hier.',
+  'animations.custom': 'Aangepast',
   'animations.effect.blink': 'Knipperen',
   'animations.effect.blurIn': 'Scherp worden',
   'animations.effect.bounceIn': 'Binnenstuiteren',
@@ -39,7 +40,9 @@ export const messages = {
   'animations.extended': 'Toegevoegd aan ‘{name}’ in {file}.',
   'animations.id': 'Animatie-ID',
   'animations.idTip': 'De naam waaronder de Anime.js-editor deze animatie toont. Typ een bestaande naam om eraan toe te voegen.',
+  'animations.kept': 'Bijgewerkt. Je eigen waarden blijven als opmerkingen in {file} staan.',
   'animations.needsId': 'Geef een ID',
+  'animations.new': 'Nieuwe animatie',
   'animations.openComponent': 'Open deze component om de elementen erin te animeren.',
   'animations.order': 'Volgorde',
   'animations.order.center': 'Vanuit het midden',
@@ -88,6 +91,7 @@ export const messages = {
   'animations.trigger.loop': 'Altijd, in een lus',
   'animations.trigger.view': 'Bij in beeld scrollen',
   'animations.tune': 'Klik op ‘{interact}’ op het canvas om hem te verfijnen in de Anime.js-editor.',
+  'animations.update': 'Animatie bijwerken',
   'animations.what': 'Effect', // same
   'animations.when': 'Speelt af',
 } as const satisfies CatalogOf<MessageKey>;

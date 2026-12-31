@@ -38,6 +38,7 @@ export function AnimationTab({ app, node: selected }: AnimationTabProps) {
         const { timeline } = choice;
         return timeline === undefined ? app.animateElement(nodeId, choice, filePath) : app.addTimelineStep(nodeId, { ...choice, timeline }, filePath);
       }}
+      onUpdate={async (animation, revision) => (filePath === undefined ? 'refused' : app.updateElementAnimation(animation, revision, filePath))}
       onRename={app.renameElementAnimation}
       onName={app.nameElementAnimation}
       onRemove={async (animation) => {

@@ -173,6 +173,69 @@ export interface ElementAnimation {
   readonly moves: readonly string[];
   /** Added in the Animation tab, so it can be taken out there. */
   readonly own: boolean;
+  /** What the tab's choices are for it; undefined for one that the tab cannot say when it plays. */
+  readonly recipe: AnimationRecipe | undefined;
+}
+
+/** What an animation is made of, in the tab's own choices. A choice is undefined where the code is none of them. */
+export interface AnimationRecipe {
+  readonly trigger: AnimationTrigger;
+  readonly effect: AnimationEffect | undefined;
+  readonly order: StaggerOrder | undefined;
+  readonly scroll: ScrollPlay | undefined;
+  /** The selector of the element that scrolls, or the code that finds it; undefined for the page. */
+  readonly container: string | undefined;
+  /** When a step of a timeline starts. */
+  readonly start: StepStart | undefined;
+  /** Whether the code around its parameters is Stacki's own. Where it is the person's, only what is inside them can change. */
+  readonly shape: 'stacki' | 'custom';
+}
+
+/** The element that scrolls, in a change to an animation. */
+export type ContainerChange = { readonly kind: 'same' } | { readonly kind: 'page' } | { readonly kind: 'element'; readonly selector: string };
+
+/** Other choices for the animation at `index`, as long as its parameters are still `code`. An undefined choice stays as it is. */
+export interface AnimationChange {
+  readonly index: number;
+  readonly code: string;
+  readonly trigger: AnimationTrigger;
+  readonly effect: AnimationEffect | undefined;
+  readonly parts: AnimationParts | undefined;
+  readonly order: StaggerOrder | undefined;
+  readonly scroll: ScrollPlay | undefined;
+  readonly container: ContainerChange;
+  readonly start: StepStart | undefined;
+}
+
+/** A change as the tab asks for it: the element that scrolls is still one of the page's. */
+export interface AnimationRevision extends Omit<AnimationChange, 'index' | 'code' | 'container'> {
+  readonly container: Exclude<ContainerChange, { readonly kind: 'element' }> | { readonly kind: 'element'; readonly nodeId: string };
+}
+
+type Changeable = Pick<ElementAnimation, 'parts' | 'timeline'> & { readonly recipe: Pick<AnimationRecipe, 'trigger' | 'shape'> };
+
+/** When an animation can be made to play: a step plays with its timeline, and a pointer needs code around the parameters. */
+export function triggersToChange({ recipe, timeline }: Changeable): readonly AnimationTrigger[] {
+  if (timeline !== undefined) {
+    return [recipe.trigger];
+  }
+  if (recipe.shape === 'stacki') {
+    return ANIMATION_TRIGGERS;
+  }
+  return recipe.trigger === 'load' || recipe.trigger === 'view' ? ['load', 'view'] : [recipe.trigger];
+}
+
+/** What an animation can be made to move, undefined being the element itself. */
+export function partsToChange({ parts, recipe, timeline }: Changeable, trigger: AnimationTrigger): readonly (AnimationParts | undefined)[] {
+  if (recipe.shape === 'custom') {
+    return [parts];
+  }
+  return [undefined, ...(timeline === undefined ? partsFor(trigger) : stepPartsFor(trigger))];
+}
+
+/** The effects an animation can be given. Text rises from a mask that is cut where it is split, which is code around the parameters. */
+export function effectsToChange({ recipe }: Changeable, trigger: AnimationTrigger, parts: AnimationParts | undefined): readonly AnimationEffect[] {
+  return effectsFor(trigger, parts).filter((effect) => effect !== 'mask-up' || recipe.shape === 'stacki');
 }
 
 /** An `id` for the animation at `index`, as long as its parameters are still `code`. */
@@ -509,7 +572,57 @@ function parseElementAnimation(input: unknown): ElementAnimation {
     timeline: value['timeline'] === undefined ? undefined : text(value['timeline']),
     moves: list(text)(value['moves']),
     own: boolean(value['own']),
+    recipe: value['recipe'] === undefined ? undefined : parseRecipe(value['recipe'], parts),
   };
+}
+
+function parseRecipe(input: unknown, parts: AnimationParts | undefined): AnimationRecipe {
+  const value = record(input);
+  const trigger = parseTrigger(value['trigger']);
+  const shape = value['shape'];
+  if (shape !== 'stacki' && shape !== 'custom') {
+    throw new Error('Animation shape: unknown value');
+  }
+  return {
+    trigger,
+    effect: value['effect'] === undefined ? undefined : parseEffect(value['effect'], trigger, parts),
+    order: parseOption(value['order'], STAGGER_ORDERS),
+    scroll: parseOption(value['scroll'], SCROLL_PLAYS),
+    container: value['container'] === undefined ? undefined : text(value['container']),
+    start: parseOption(value['start'], STEP_STARTS),
+    shape,
+  };
+}
+
+export function parseAnimationChange(input: unknown): AnimationChange {
+  const value = record(input);
+  const trigger = parseTrigger(value['trigger']);
+  // Parts a person's own code moves can be ones the tab does not offer for this trigger; the script says whether they are there.
+  const parts = parseOption(value['parts'], ANIMATION_PARTS);
+  return {
+    index: count(value['index']),
+    code: text(value['code']),
+    trigger,
+    parts,
+    effect: value['effect'] === undefined ? undefined : parseEffect(value['effect'], trigger, parts),
+    order: parseOption(value['order'], STAGGER_ORDERS),
+    scroll: parseOption(value['scroll'], SCROLL_PLAYS),
+    container: parseContainerChange(value['container']),
+    start: parseOption(value['start'], STEP_STARTS),
+  };
+}
+
+function parseContainerChange(input: unknown): ContainerChange {
+  const value = record(input);
+  switch (value['kind']) {
+    case 'same':
+    case 'page':
+      return { kind: value['kind'] };
+    case 'element':
+      return { kind: 'element', selector: parseContainer(value['selector']) };
+    default:
+      throw new Error('Animation container: unknown change');
+  }
 }
 
 /** Any script of the site's, for an animation the person wrote themselves. */

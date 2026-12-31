@@ -342,6 +342,7 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'animations:rewrite': AnimationResult<undefined>;
   readonly 'animations:element': AnimationResult<readonly ElementAnimation[]>;
   readonly 'animations:name': AnimationResult<{ readonly before: string; readonly after: string }>;
+  readonly 'animations:update': AnimationResult<{ readonly before: string; readonly after: string }>;
   readonly 'animations:timelines': AnimationResult<readonly AnimationTimeline[]>;
   readonly 'animations:step': AnimationResult<{ readonly id: string; readonly before: string; readonly after: string }>;
   readonly 'animations:unstep': AnimationResult<{ readonly before: string; readonly after: string }>;

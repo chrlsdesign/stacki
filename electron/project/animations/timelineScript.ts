@@ -19,14 +19,14 @@ import {
   appended,
   block,
   callCode,
+  edgeOf,
   NEW_SCRIPT,
   pointerCode,
   quoted,
   scrollLine,
   selectorFor,
-  splitOptions,
   staggerLines,
-  targetsCode,
+  stepTargets,
   withImports,
 } from './animationCode';
 import type { MergedAnimation, ScriptText } from './animationMerge';
@@ -36,7 +36,7 @@ import { eolOf, parsed, visit } from './scriptSyntax';
 const BUILDING: ReadonlySet<string> = new Set(['add', 'set', 'label', 'call', 'sync']);
 
 // Written as the time from the end (`<`) or the start (`<<`) of the step before.
-const POSITIONS: Readonly<Record<StepStart, string>> = { after: '', overlap: ", '<-=400'", with: ", '<<'" };
+export const POSITIONS: Readonly<Record<StepStart, string>> = { after: '', overlap: ", '<-=400'", with: ", '<<'" };
 
 export function timelineId({ parameters }: Pick<TimelineCall, 'parameters'>): string | undefined {
   const written = parameters === undefined ? undefined : valueOf(parameters, 'id');
@@ -170,9 +170,9 @@ function timelineCode(step: TimelineStep, timeline: string, id: string): string 
 function stepCode(step: TimelineStep, id: string, place: { readonly name: string; readonly start: StepStart }): string {
   const { effect, order, parts, trigger } = step;
   const selector = selectorFor(step.target);
-  const split = parts === 'words' || parts === 'chars' ? `splitText('${selector}', ${splitOptions(parts, effect)}).${parts}` : targetsCode(selector, parts);
+  const targets = stepTargets({ selector, parts, edge: edgeOf(effect) });
   const lines = [`id: ${quoted(id)}`, ...animationProperties(trigger, effect), ...staggerLines(parts, order)];
-  return `${callCode(`${place.name}.add`, split, lines, POSITIONS[place.start])};`;
+  return `${callCode(`${place.name}.add`, targets, lines, POSITIONS[place.start])};`;
 }
 
 function timelineCalls(file: ts.SourceFile): readonly TimelineCall[] {

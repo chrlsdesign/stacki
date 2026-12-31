@@ -160,6 +160,7 @@ interface InvokeChannels {
   readonly listAnimations: 'animations:list';
   readonly listElementAnimations: 'animations:element';
   readonly nameAnimation: 'animations:name';
+  readonly updateAnimation: 'animations:update';
   readonly listTimelines: 'animations:timelines';
   readonly addTimelineStep: 'animations:step';
   readonly removeTimelineStep: 'animations:unstep';

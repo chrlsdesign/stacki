@@ -9,6 +9,27 @@ const SAME_PROPERTY: Readonly<Record<string, string>> = { translateX: 'x', trans
 const HOVER_EVENTS: ReadonlySet<string> = new Set(['mouseenter', 'mouseover', 'pointerenter', 'pointerover']);
 const CHILDREN = /\s*>\s*\*$/;
 
+// The parameters of a call that say how it plays; every other one is something that moves.
+const PLAYBACK: ReadonlySet<string> = new Set([
+  'id',
+  'duration',
+  'delay',
+  'ease',
+  'autoplay',
+  'loop',
+  'loopDelay',
+  'alternate',
+  'reversed',
+  'composition',
+  'frameRate',
+  'playbackRate',
+  'playbackEase',
+  'modifier',
+  'muted',
+  'persist',
+  'keyframes',
+]);
+
 export interface AnimateCall {
   readonly call: ts.CallExpression;
   readonly targets: ts.Expression;
@@ -194,7 +215,6 @@ function bindingOf(name: ts.Identifier): ts.VariableDeclaration | ts.ParameterDe
   return undefined;
 }
 
-/** Undefined for an animation that something other than the page, the scroll or a pointer starts. */
 /** When a call that moves something plays: a step when its timeline does. */
 export function movingTrigger(call: MovingCall): AnimationTrigger | undefined {
   const trigger = triggerOf(call.timeline ?? call);
@@ -207,6 +227,7 @@ export function loops({ parameters, timeline }: Pick<MovingCall, 'parameters' | 
   return loop?.kind === ts.SyntaxKind.TrueKeyword && valueOf(parameters, 'autoplay') === undefined;
 }
 
+/** Undefined for an animation that something other than the page, the scroll or a pointer starts. */
 export function triggerOf({ call, parameters }: Pick<TimelineCall, 'call' | 'parameters'>): AnimationTrigger | undefined {
   const autoplay = parameters === undefined ? undefined : valueOf(parameters, 'autoplay');
   if (autoplay === undefined || autoplay.kind === ts.SyntaxKind.TrueKeyword) {
@@ -280,6 +301,12 @@ export function propertyName(name: ts.PropertyName): string | undefined {
     return undefined;
   }
   return SAME_PROPERTY[name.text] ?? name.text;
+}
+
+/** The properties that a call changes, by their Anime.js names. */
+export function movesOf(parameters: ts.ObjectLiteralExpression): readonly string[] {
+  const names = parameters.properties.flatMap((property) => (property.name === undefined ? [] : (propertyName(property.name) ?? [])));
+  return [...new Set(names)].filter((name) => !PLAYBACK.has(name) && !/^on[A-Z]/.test(name));
 }
 
 export function valueOf(parameters: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {

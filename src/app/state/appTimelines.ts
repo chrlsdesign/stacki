@@ -121,7 +121,8 @@ export function useTimelines(coreState: ReturnType<typeof useCoreState>, lifecyc
   return { addTimelineStep: addStep, removeTimelineStep: removeStep };
 }
 
-function codeCommand({ projectPath, script, before, after }: CodeChange, label: string) {
+/** One undo step over a piece of a script alone. */
+export function codeCommand({ projectPath, script, before, after }: CodeChange, label: string) {
   const swap = async (from: string, to: string): Promise<void> => {
     const answer = await swapAnimationCode(projectPath, script, { from, to });
     if (!answer.ok) {

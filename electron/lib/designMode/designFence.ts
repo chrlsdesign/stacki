@@ -83,6 +83,7 @@ export const DESIGN_CHANNELS: ReadonlySet<string> = new Set([
     'animations:remove',
     'animations:rename',
     'animations:name',
+    'animations:update',
     'animations:timelines',
     'animations:step',
     'animations:unstep',

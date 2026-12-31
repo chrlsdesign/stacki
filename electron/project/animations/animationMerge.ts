@@ -51,9 +51,7 @@ export function mergeAnimation(script: ScriptText, addition: AnimationAddition):
   }
   const start = call.parameters.getStart(file);
   const before = script.source.slice(start, call.parameters.end);
-  // Last first, so each edit's place is still where it was read; of two at one place (the comma, then the new lines), the
-  // later one goes in first and ends up behind.
-  const after = [...edits].sort((left, right) => left.start - right.start).reduceRight((text, edit) => splice(text, edit, start), before);
+  const after = withEdits(before, edits, start);
   const source = script.source.slice(0, start) + after + script.source.slice(call.parameters.end);
   assert(idUses({ ...script, source }, addition.id) === 1, 'mergeAnimation: what was written parses, and is still that animation');
   return ok({ source, before, after });
@@ -114,10 +112,17 @@ function refusal(call: AnimateCall, addition: AnimationAddition): 'id-code' | 'i
   return trigger === addition.trigger ? undefined : 'id-trigger';
 }
 
-interface Edit {
+/** A change to a piece of a script, by its places in the file. */
+export interface Edit {
   readonly start: number;
   readonly end: number;
   readonly text: string;
+}
+
+// Last first, so each edit's place is still where it was read; of two at one place (a comma, then new lines), the later one
+// goes in first and ends up behind.
+export function withEdits(text: string, edits: readonly Edit[], offset: number): string {
+  return [...edits].sort((left, right) => left.start - right.start).reduceRight((changed, edit) => splice(changed, edit, offset), text);
 }
 
 function splice(text: string, edit: Edit, offset: number): string {
@@ -153,7 +158,7 @@ function mergeEdits(file: ts.SourceFile, parameters: ts.ObjectLiteralExpression,
   return [...edits, addition(file, parameters, last, added)];
 }
 
-function addition(file: ts.SourceFile, parameters: ts.ObjectLiteralExpression, last: ts.Node, lines: readonly string[]): Edit {
+export function addition(file: ts.SourceFile, parameters: ts.ObjectLiteralExpression, last: ts.Node, lines: readonly string[]): Edit {
   const brace = parameters.end - 1;
   const at = brace - (/\s*$/.exec(file.text.slice(last.end, brace))?.[0].length ?? 0);
   if (!file.text.slice(parameters.getStart(file), brace).includes('\n')) {
@@ -163,9 +168,12 @@ function addition(file: ts.SourceFile, parameters: ts.ObjectLiteralExpression, l
   return { start: at, end: at, text: lines.map((line) => `${lineBreak}${line},`).join('') };
 }
 
-function replacement(file: ts.SourceFile, property: ts.Node, line: string): Edit {
+/** The property commented out, with `line` below it when something takes its place. */
+export function replacement(file: ts.SourceFile, property: ts.Node, line: string | undefined): Edit {
   const start = property.getStart(file);
-  const old = property.getText(file);
+  // On its own, a comment takes the comma with it.
+  const end = line === undefined ? property.end + (/^\s*,/.exec(file.text.slice(property.end))?.[0].length ?? 0) : property.end;
+  const old = file.text.slice(start, end);
   const indent = indentAt(file.text, start);
   const ownLine = eolOf(file.text) + indent;
   const alone = file.text.slice(0, start).endsWith(`\n${indent}`);
@@ -177,20 +185,23 @@ function replacement(file: ts.SourceFile, property: ts.Node, line: string): Edit
         .map((part) => `// ${part}`)
         .join(eolOf(file.text))
     : `/* ${old} */`;
+  if (line === undefined) {
+    return { start, end, text: lineComments ? comment + ownLine : comment };
+  }
   // Going back and forth between two values leaves each in one comment, not a longer list every time.
   if (file.text.slice(property.getFullStart(), start).includes(comment)) {
-    return { start, end: property.end, text: line };
+    return { start, end, text: line };
   }
-  return { start, end: property.end, text: `${comment}${alone || lineComments ? ownLine : ' '}${line}` };
+  return { start, end, text: `${comment}${alone || lineComments ? ownLine : ' '}${line}` };
 }
 
-function indentAt(source: string, position: number): string {
+export function indentAt(source: string, position: number): string {
   const lineStart = source.lastIndexOf('\n', position - 1) + 1;
   return /^[ \t]*/.exec(source.slice(lineStart, position))?.[0] ?? '';
 }
 
 // The same value however it is spaced or quoted.
-function plain(code: string): string {
+export function plain(code: string): string {
   return code
     .replace(/["`]/g, "'")
     .replace(/\s+/g, '')

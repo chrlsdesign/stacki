@@ -10,33 +10,13 @@ import {
   type AnimationResult,
   type ElementAnimation,
 } from '../../../shared/properties/animations/animationsContract';
-import { movingCalls, movingTrigger, propertyName, targetsOf, valueOf } from './animationCalls';
+import { readAnimation } from './animationRecipe';
+import { movesOf, movingCalls, movingTrigger, targetsOf, valueOf } from './animationCalls';
 import { timelineId } from './timelineScript';
 import { idUses, objectsWithId, type MergedAnimation, type ScriptText } from './animationMerge';
 import { isOwnSelector, quoted } from './animationCode';
 import { elementMatches } from './elementSelector';
 import { eolOf, parsed } from './scriptSyntax';
-
-// The parameters of a call that say how it plays; every other one is something that moves.
-const PLAYBACK: ReadonlySet<string> = new Set([
-  'id',
-  'duration',
-  'delay',
-  'ease',
-  'autoplay',
-  'loop',
-  'loopDelay',
-  'alternate',
-  'reversed',
-  'composition',
-  'frameRate',
-  'playbackRate',
-  'playbackEase',
-  'modifier',
-  'muted',
-  'persist',
-  'keyframes',
-]);
 
 export function elementAnimations(scripts: readonly ScriptText[], element: AnimatedElement): readonly ElementAnimation[] {
   return scripts.flatMap((script) => {
@@ -68,14 +48,10 @@ function animationsOf(file: ts.SourceFile, script: string, element: AnimatedElem
         moves: movesOf(call.parameters),
         // A step can be Stacki's in a timeline the person wrote.
         own: id !== undefined && isOwnSelector(targets.selector) && (timeline !== undefined || isAnimationScript(script)),
+        recipe: readAnimation(call)?.recipe,
       },
     ];
   });
-}
-
-function movesOf(parameters: ts.ObjectLiteralExpression): readonly string[] {
-  const names = parameters.properties.flatMap((property) => (property.name === undefined ? [] : (propertyName(property.name) ?? [])));
-  return [...new Set(names)].filter((name) => !PLAYBACK.has(name) && !/^on[A-Z]/.test(name));
 }
 
 /** The script with the animation, timeline or other thing called `id` called `next` instead. Only that string changes. */

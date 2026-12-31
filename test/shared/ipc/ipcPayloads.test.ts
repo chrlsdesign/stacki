@@ -702,6 +702,11 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
     },
   },
   'animations:unstep': { projectPath: '/site', script: 'src/scripts/motion.js', id: 'Title' },
+  'animations:update': {
+    projectPath: '/site',
+    script: 'src/scripts/motion.js',
+    change: { index: 0, code: '{ x: 1 }', trigger: 'load', effect: 'fade-in', parts: 'words', container: { kind: 'same' } },
+  },
   'animations:swap': { projectPath: '/site', script: 'src/scripts/motion.js', from: 'a();', to: '' },
   'animations:remove': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up' },
   'animations:rename': { projectPath: '/site', script: 'src/scripts/animations/pages/index.js', id: 'Home h1 slide up', next: 'Headline' },

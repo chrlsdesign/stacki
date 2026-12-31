@@ -9,6 +9,7 @@ import { isSiteScript, type AnimationResult } from '../../shared/properties/anim
 import { digestOf } from '../documents/atomicWrite';
 import type { DocumentActors } from '../documents/documentActors';
 import { animationsIn, withAnimation, withCode, withoutAnimation } from '../project/animations/animationScript';
+import { withUpdate } from '../project/animations/animationUpdate';
 import { elementAnimations, withAnimationId, withFirstId } from '../project/animations/siteAnimations';
 import { timelinesIn, withoutStep, withStep, withSwap } from '../project/animations/timelineScript';
 import { idUses, mergeAnimation, withParameters, type ScriptText } from '../project/animations/animationMerge';
@@ -166,6 +167,23 @@ export function registerAnimationHandlers(host: Host): void {
     }
     const { before, after } = named.value;
     const written = writeScript(host, project, { script, before: source.value, after: named.value.source });
+    return written.ok ? ok({ before, after }) : written;
+  });
+  host.ipcMain.handle('animations:update', (_event, { projectPath, script, change }) => {
+    const project = root(projectPath);
+    const source = readScript(project, script);
+    if (!source.ok) {
+      return source;
+    }
+    if (source.value === undefined) {
+      return err('missing');
+    }
+    const next = withUpdate({ name: script, source: source.value }, change);
+    if (!next.ok) {
+      return next;
+    }
+    const { before, after } = next.value;
+    const written = writeScript(host, project, { script, before: source.value, after: next.value.source });
     return written.ok ? ok({ before, after }) : written;
   });
   host.ipcMain.handle('animations:rename', (_event, { projectPath, script, id, next }) => {

@@ -101,16 +101,30 @@ const TRIGGER_TIMING: Readonly<Record<AnimationTrigger, Timing>> = {
 };
 
 // Back and forth, except for a turn that ends where it starts.
-function loopLines(effect: AnimationEffect): readonly string[] {
+function loopLines(effect: AnimationEffect | undefined): readonly string[] {
   return effect === 'turn' ? ['loop: true', COMPOSITION] : ['loop: true', 'alternate: true', COMPOSITION];
 }
 
 /** What an effect writes in an animation, one property each: what moves, then its timing. */
 export function animationProperties(trigger: AnimationTrigger, effect: AnimationEffect): readonly string[] {
-  const reacts = trigger === 'hover' || trigger === 'click';
+  return [...effectMoves(effect), ...effectTiming(trigger, effect), ...triggerLines(trigger, effect)];
+}
+
+export function effectMoves(effect: AnimationEffect): readonly string[] {
+  return EFFECT_LINES[effect];
+}
+
+export function effectTiming(trigger: AnimationTrigger, effect: AnimationEffect): readonly string[] {
   const { duration, ease } = EFFECT_TIMING[effect] ?? TRIGGER_TIMING[trigger];
-  const more = trigger === 'loop' ? loopLines(effect) : reacts ? [COMPOSITION] : [];
-  return [...EFFECT_LINES[effect], `duration: ${duration}`, `ease: '${ease}'`, ...more];
+  return [`duration: ${duration}`, `ease: '${ease}'`];
+}
+
+/** What an animation needs for when it plays, whatever it does. */
+export function triggerLines(trigger: AnimationTrigger, effect: AnimationEffect | undefined): readonly string[] {
+  if (trigger === 'loop') {
+    return loopLines(effect);
+  }
+  return trigger === 'hover' || trigger === 'click' ? [COMPOSITION] : [];
 }
 
 /** Plays what `name` holds as the pointer enters or clicks the element, and back again after. */
@@ -136,7 +150,7 @@ export function isOwnSelector(selector: string): boolean {
   return SELECTOR.test(selector);
 }
 
-export function targetsCode(selector: string, parts: AnimationParts | undefined): string {
+function targetsCode(selector: string, parts: AnimationParts | undefined): string {
   switch (parts) {
     case undefined:
       return `'${selector}'`;
@@ -163,16 +177,23 @@ export interface ScrollStart {
 // As soon as its top edge enters: a later point is never reached by an element at the very end of the page. One that
 // follows the scroll is done at the middle of the screen, or where the page ends for an element that never gets there. It
 // follows exactly: smoothed (`sync: 0.9`), one jump down the page could leave it short of where the scroll is.
-const SCROLL_CODE: Readonly<Record<ScrollPlay, string>> = {
-  once: "enter: 'end start', leave: 'start end', sync: 'play none', repeat: false",
-  every: "enter: 'end start', leave: 'start end', sync: 'restart none', repeat: true",
-  follow: "enter: 'end start', leave: 'min+=50% center', sync: true",
+const SCROLL_CODE: Readonly<Record<ScrollPlay, readonly string[]>> = {
+  once: ["enter: 'end start'", "leave: 'start end'", "sync: 'play none'", 'repeat: false'],
+  every: ["enter: 'end start'", "leave: 'start end'", "sync: 'restart none'", 'repeat: true'],
+  follow: ["enter: 'end start'", "leave: 'min+=50% center'", 'sync: true'],
 };
 
 export function scrollLine({ container, watched, play = 'once' }: ScrollStart): string {
-  const within = container === undefined ? '' : `container: '${container}', `;
-  const target = watched === undefined ? '' : `target: '${watched}', `;
-  return `autoplay: onScroll({ ${within}${target}${SCROLL_CODE[play]} })`;
+  return `autoplay: onScroll({ ${[...scrollPlace({ container, watched }), ...SCROLL_CODE[play]].join(', ')} })`;
+}
+
+export function scrollPlace({ container, watched }: Pick<ScrollStart, 'container' | 'watched'>): readonly string[] {
+  return [...(container === undefined ? [] : [`container: ${quoted(container)}`]), ...(watched === undefined ? [] : [`target: ${quoted(watched)}`])];
+}
+
+/** What of `onScroll()` says how an animation goes along with the scroll. */
+export function scrollPlay(play: ScrollPlay): readonly string[] {
+  return SCROLL_CODE[play];
 }
 
 const ORDER_CODE: Readonly<Record<StaggerOrder, string>> = {
@@ -182,9 +203,16 @@ const ORDER_CODE: Readonly<Record<StaggerOrder, string>> = {
   random: ", { from: 'random', seed: 1 }",
 };
 
-/** The delay that has parts of an element play one after another; nothing for the element itself. */
-export function staggerLines(parts: AnimationParts | undefined, order: StaggerOrder = 'first'): readonly string[] {
-  return parts === undefined ? [] : [`delay: stagger(${STAGGER_MS[parts]}${ORDER_CODE[order]})`];
+/** The delay that has parts of an element play one after another; nothing for the element itself. `between` is another time than ours. */
+export function staggerLines(parts: AnimationParts | undefined, order: StaggerOrder = 'first', between?: string): readonly string[] {
+  return parts === undefined ? [] : [`delay: stagger(${between ?? STAGGER_MS[parts]}${ORDER_CODE[order]})`];
+}
+
+/** Whether split text is cut off around each part, which only a rising text is. */
+export type TextEdge = 'mask' | 'plain';
+
+export function edgeOf(effect: AnimationEffect | undefined): TextEdge {
+  return effect === 'mask-up' ? 'mask' : 'plain';
 }
 
 const SPLIT_NAMES = { lines: 'line', words: 'word', chars: 'char' } as const;
@@ -194,20 +222,61 @@ const SPLIT_NAMES = { lines: 'line', words: 'word', chars: 'char' } as const;
  * where lines are set close together, an exact one cuts the tail off g and the accent off É for good. A clip path is
  * larger without room of its own, so the text keeps the height it has. The part starts far enough down to be past it.
  */
-export function splitOptions(parts: 'lines' | 'words' | 'chars', effect: AnimationEffect): string {
+function splitOptions(parts: 'lines' | 'words' | 'chars', edge: TextEdge): string {
   const mask = `'<span style="clip-path: inset(-0.2em -0.1em)"><span data-${SPLIT_NAMES[parts]}="{i}">{value}</span></span>'`;
   const words = parts === 'lines' ? ', words: false' : '';
-  return `{ ${parts}: ${effect === 'mask-up' ? mask : 'true'}${words} }`;
+  return `{ ${parts}: ${edge === 'mask' ? mask : 'true'}${words} }`;
 }
 
 /** Runs a block unless the person asked their device for less motion: a loop has no end to jump to. */
-export function unlessReduced(code: string): string {
+function unlessReduced(code: string): string {
   return `if (!matchMedia('(prefers-reduced-motion: reduce)').matches) ${code}`;
 }
 
 /** `call(targets, { … })` with one parameter on each line, and what follows them. */
 export function callCode(call: string, targets: string, lines: readonly string[], position = ''): string {
-  return `${call}(${targets}, {\n${lines.map((line) => `  ${line},\n`).join('')}}${position})`;
+  return `${call}(${targets}, ${objectCode(lines)}${position})`;
+}
+
+export function objectCode(lines: readonly string[]): string {
+  return `{\n${lines.map((line) => `  ${line},\n`).join('')}}`;
+}
+
+/** What an animation on its own is around its parameters. */
+export interface AnimationShape {
+  readonly selector: string;
+  readonly trigger: AnimationTrigger;
+  readonly parts: AnimationParts | undefined;
+  readonly edge: TextEdge;
+}
+
+/** The statement that is one animation, around `parameters`: an object literal with nothing before its lines. */
+export function statementCode({ selector, trigger, parts, edge }: AnimationShape, parameters: string): string {
+  const call = `animate(${targetsCode(selector, parts)}, ${parameters})`;
+  if (parts === 'lines') {
+    // Its lines are other elements each time the text wraps anew, so the split makes the animation, again for each.
+    return `splitText('${selector}', ${splitOptions(parts, edge)}).addEffect((text) =>\n${call.replace(/^/gm, '  ')},\n);`;
+  }
+  const split = parts === 'words' || parts === 'chars' ? [`const text = splitText('${selector}', ${splitOptions(parts, edge)});`] : [];
+  switch (trigger) {
+    case 'load':
+    case 'view':
+      return split.length === 0 ? `${call};` : block([...split, `${call};`]);
+    case 'loop':
+      return unlessReduced(block([...split, `${call};`]));
+    case 'hover':
+    case 'click':
+      return block([...split, `const animation = ${call};`, ...pointerCode(trigger, selector, 'animation')]);
+    default: {
+      const exhaustive: never = trigger;
+      return exhaustive;
+    }
+  }
+}
+
+/** What a step of a timeline moves, split where it is used: a timeline has no constant of its own for it. */
+export function stepTargets({ selector, parts, edge }: Omit<AnimationShape, 'trigger'>): string {
+  return parts === 'words' || parts === 'chars' ? `splitText('${selector}', ${splitOptions(parts, edge)}).${parts}` : targetsCode(selector, parts);
 }
 
 // In a block of its own, so its names never meet another animation's.

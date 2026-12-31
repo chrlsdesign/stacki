@@ -75,14 +75,14 @@ test('the text of an element can be split, its children taken one by one, and wh
   const heading = element('h', 'h1', {}, [text]);
   const image = element('i', 'img');
   const list = element('l', 'ul', { class: { type: 'string', value: 'list tall' } }, [heading, image]);
-  const page = [element('b', 'body', {}, [element('m', 'main', {}, [list])])];
+  const page = [element('b', 'body', {}, [element('m', 'main', { id: { type: 'string', value: 'top' } }, [list])])];
   const parts = (node) => animationSubject(node, page, PAGE).parts;
   assert.deepEqual(parts(heading), ['lines', 'words', 'chars']);
   assert.deepEqual(parts(list), ['children', 'lines', 'words', 'chars']);
   assert.deepEqual(parts(image), []);
   assert.deepEqual(animationSubject(heading, page, PAGE).around, [
-    { nodeId: 'l', label: 'ul.list' },
-    { nodeId: 'm', label: 'main' },
+    { nodeId: 'l', label: 'ul.list', selector: undefined },
+    { nodeId: 'm', label: 'main', selector: '#top' },
   ]);
 });
 
