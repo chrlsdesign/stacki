@@ -61,9 +61,17 @@ const TAG = { tag: 'h1', classes: [], attributes: {} };
 
 async function mount(subject, animations = [], timelines = []) {
   const calls = [];
+  let listed = animations;
+  let heard = () => undefined;
   dom.window.avb = {
+    onPageMaybeChanged: (listener) => {
+      heard = listener;
+      return () => {
+        heard = () => undefined;
+      };
+    },
     listAnimations: async () => ({ ok: true, value: LISTED }),
-    listElementAnimations: async () => ({ ok: true, value: animations }),
+    listElementAnimations: async () => ({ ok: true, value: listed }),
     listTimelines: async () => ({ ok: true, value: timelines }),
   };
   const record =
@@ -90,7 +98,17 @@ async function mount(subject, animations = [], timelines = []) {
     onName: record('name', 'done'),
   };
   await act(async () => root.render(React.createElement(AnimationPanel, { ...props, ...handlers })));
-  return { calls, inputs: () => [...document.querySelectorAll('input[type="text"]')], unmount: () => act(async () => root.unmount()) };
+  return {
+    calls,
+    inputs: () => [...document.querySelectorAll('input[type="text"]')],
+    unmount: () => act(async () => root.unmount()),
+    // The script is saved by something else, such as the Anime.js editor.
+    save: (next) =>
+      act(async () => {
+        listed = next;
+        heard({ external: true });
+      }),
+  };
 }
 
 async function type(input, value) {
@@ -351,5 +369,14 @@ test('a row or New animation picks what the choices are of', async () => {
   await press([...document.querySelectorAll('button')].find((other) => other.textContent === 'New animation'));
   assert.deepEqual(pressed(), ['false', 'false']);
   assert.notEqual(shows('Timeline'), undefined, 'the form for another one');
+  await panel.unmount();
+});
+
+test('an animation saved in the Anime.js editor meanwhile is changed as it is now', async () => {
+  const panel = await mount({ ...ELEMENT, parts: ['words', 'chars'] }, [CHARS]);
+  await panel.save([{ ...CHARS, code: '{ duration: 400 }' }]);
+  await choose('Effect', 'Pop in');
+  await press(button());
+  assert.equal(panel.calls.pop()[1].code, '{ duration: 400 }');
   await panel.unmount();
 });

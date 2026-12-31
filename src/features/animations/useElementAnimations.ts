@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AnimatedElement, AnimationTimeline, ElementAnimation } from '../../../shared/properties/animations/animationsContract';
 import { queryCanvas } from '../../editor/canvasQuery';
+import { onPageMaybeChanged } from '../../ipc/appBridge';
 import type { AnimationSubject } from './animationPage';
 import { listAnimations, listElementAnimations, listTimelines } from './animationsBridge';
 
@@ -63,6 +64,9 @@ export function useElementAnimations({ projectPath, subject, element, pathFor, r
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `described` stands for `element`.
   }, [projectPath, script, scripts, path, described, revision, tick]);
   const reload = useCallback(() => setTick((count) => count + 1), []);
+  // The Anime.js editor saves in the script itself, and so do the Files panel and other programs. A change is refused for
+  // code that is no longer there, so what is listed has to follow every write.
+  useEffect(() => onPageMaybeChanged(reload), [reload]);
   return { ...held, reload };
 }
 
