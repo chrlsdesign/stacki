@@ -61,7 +61,8 @@ export function AnimationPanel(props: AnimationPanelProps) {
   const images = useHeldImages(props);
   const preset = useGuidePreset();
   if (subject.kind !== 'element') {
-    const description = translate(subject.kind === 'component' ? 'animations.openComponent' : 'animations.selectElement');
+    const closed = preset === undefined ? translate('animations.openComponent') : GUIDE_TEXT.wrap;
+    const description = subject.kind === 'component' ? closed : translate('animations.selectElement');
     return (
       <div className="panel-section grow">
         <div className="panel-body">

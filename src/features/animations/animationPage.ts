@@ -23,7 +23,8 @@ export interface AnimationPlace {
 
 /**
  * What can be done with the selection. A component that takes any HTML attribute (most of a Lumos site) hands the name to
- * its element, so this one use of it is animated; `component` is one that does not, and is opened to animate inside it.
+ * its element, so this one use of it is animated. It says so in the type of its props or by passing on the rest of them,
+ * which is also what the Settings tab offers its Attributes by; `component` is one that does not, and is opened to animate inside it.
  */
 export type AnimationSubject =
   | { readonly kind: 'none' }
@@ -65,7 +66,7 @@ export function animationSubject(
   node: EditorNode | undefined,
   nodes: readonly EditorNode[],
   file: string | undefined,
-  component: { readonly extendsTag?: string | undefined } | undefined,
+  component: { readonly extendsTag?: string | undefined; readonly hasRest?: boolean | undefined } | undefined,
 ): AnimationSubject {
   if (node === undefined || file?.endsWith('.astro') !== true || node.id === 'layout') {
     return { kind: 'none' };
@@ -75,7 +76,8 @@ export function animationSubject(
       return { kind: 'none' };
     }
     // Astro's own Image and Picture, and a tag kept in a variable, put every attribute on their element.
-    if (node.astroAsset !== true && !node.dynamicTag && component?.extendsTag === undefined) {
+    const passesOn = component !== undefined && (component.extendsTag !== undefined || component.hasRest === true);
+    if (node.astroAsset !== true && !node.dynamicTag && !passesOn) {
       return { kind: 'component' };
     }
   } else if (node.kind !== 'element' || UNSUITED_TAGS.has(String(node.name))) {

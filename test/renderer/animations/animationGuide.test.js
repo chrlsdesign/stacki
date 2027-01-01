@@ -226,3 +226,17 @@ test('an effect that draws images asks for what holds them, and a component is j
   assert.deepEqual(await component(ring), [false, false, true]);
   assert.equal(await fits(liquid, 'unknown'), true, 'nothing is ruled out while the canvas does not answer');
 });
+
+test('a component that keeps its attributes to itself says how to use the effect on it all the same', async () => {
+  const root = createRoot(document.getElementById('panel'));
+  const draw = (preset) =>
+    act(async () => {
+      guide.setGuidePreset(preset);
+      root.render(React.createElement(guide.AnimationPanel, { projectPath: '/site', subject: { kind: 'component' }, pathFor: () => undefined, revision: '0' }));
+    });
+  await draw(guide.GUIDE_ENTRIES.find(({ id }) => id === 'liquid'));
+  assert.match(document.getElementById('panel').textContent, /From the guide: Liquid image.*Put it in a div and select the div/);
+  await draw(undefined);
+  assert.match(document.getElementById('panel').textContent, /Open this component/);
+  await act(async () => root.unmount());
+});

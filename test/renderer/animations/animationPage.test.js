@@ -40,6 +40,9 @@ test('a component is animated where it is used when it takes HTML attributes, an
   assert.equal(animationSubject(hero, [], PAGE, {}).kind, 'component');
   assert.equal(animationSubject(hero, [], PAGE).kind, 'component');
   assert.equal(animationSubject(hero, [], PAGE, { extendsTag: 'div' }).kind, 'element');
+  // Lumos's Img: the type of its props is put together from others, but it hands on the rest of what it is given.
+  assert.equal(animationSubject(hero, [], PAGE, { hasRest: true }).kind, 'element');
+  assert.equal(animationSubject(hero, [], PAGE, { hasRest: false }).kind, 'component');
   assert.equal(animationSubject({ ...hero, name: 'Fragment' }, [], PAGE, { extendsTag: 'div' }).kind, 'none');
 });
 

@@ -14,6 +14,7 @@ export const GUIDE_TEXT = {
   use: 'Use these settings',
   changes: 'What you can change',
   code: 'The code it adds',
+  wrap: 'This component does not pass an animation on to what is in it. Put it in a div and select the div, or open the component and select an element there.',
   dismiss: 'Clear the settings from the guide',
 } as const;
 
