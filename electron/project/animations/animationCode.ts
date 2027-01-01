@@ -28,6 +28,12 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 `;
 
+// A setting of a shader: it is there from the first moment and stays. The Anime.js editor changes the end its playhead is
+// on, the last one after a play, so two equal ends would become a slide. This has one end, and an ease that is at it at once.
+function held(name: string, value: number): string {
+  return `'${name}': { to: ${value}, ease: 'out(9999)' }`;
+}
+
 // What moves. Every value is one the Anime.js editor can change: a number, a unit string or a list of keyframes.
 const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   'fade-in': ['opacity: { from: 0, to: 1 }'],
@@ -78,13 +84,13 @@ const EFFECT_LINES: Readonly<Record<AnimationEffect, readonly string[]>> = {
   jelly: ['scaleX: [{ from: 1, to: 1.15 }, { to: 0.92 }, { to: 1.04 }, { to: 1 }]', 'scaleY: [{ from: 1, to: 0.88 }, { to: 1.08 }, { to: 0.98 }, { to: 1 }]'],
   'tilt-3d': ['perspective: { from: 600, to: 600 }', 'rotateX: { from: 0, to: 8 }', 'rotateY: { from: 0, to: -12 }', 'scale: { from: 1, to: 1.04 }'],
   fade: ['opacity: { from: 1, to: 0.7 }'],
-  // Custom properties, which the script of the shader reads from the element. All but the first hold still, for the editor to tune.
-  liquid: ["'--liquid': { from: 0, to: 0.7 }", "'--liquid-size': { from: 0.25, to: 0.25 }", "'--liquid-fringe': { from: 0.1, to: 0.1 }"],
-  ring: ["'--ring': { from: 0, to: 1 }", "'--ring-bend': { from: 0.35, to: 0.35 }", "'--ring-blur': { from: 0.5, to: 0.5 }"],
-  warp: ["'--warp': { from: 1, to: 0 }", "'--warp-speed': { from: 1, to: 1 }", "'--warp-fringe': { from: 0.25, to: 0.25 }"],
-  develop: ["'--develop': { from: 0, to: 1 }", "'--develop-size': { from: 0.4, to: 0.4 }", "'--develop-fringe': { from: 0.5, to: 0.5 }"],
-  globe: ["'--globe': { from: 0, to: 1 }", "'--globe-tilt': { from: 0.4, to: 0.4 }", "'--globe-speed': { from: 1, to: 1 }"],
-  torn: ["'--torn': { from: 0, to: 1 }", "'--torn-size': { from: 0.3, to: 0.3 }", "'--torn-spread': { from: 1, to: 1 }"],
+  // Custom properties, which the script of the shader reads from the element. The first moves, the others are its settings.
+  liquid: ["'--liquid': { from: 0, to: 0.7 }", held('--liquid-size', 0.25), held('--liquid-fringe', 0.1)],
+  ring: ["'--ring': { from: 0, to: 1 }", held('--ring-bend', 0.35), held('--ring-blur', 0.5)],
+  warp: ["'--warp': { from: 1, to: 0 }", held('--warp-speed', 1), held('--warp-fringe', 0.25)],
+  develop: ["'--develop': { from: 0, to: 1 }", held('--develop-size', 0.4), held('--develop-fringe', 0.5)],
+  globe: ["'--globe': { from: 0, to: 1 }", held('--globe-tilt', 0.4), held('--globe-speed', 1)],
+  torn: ["'--torn': { from: 0, to: 1 }", held('--torn-size', 0.3), held('--torn-spread', 1)],
   float: ['y: { from: 0, to: -12 }'],
   pulse: ['scale: { from: 1, to: 1.05 }'],
   blink: ['opacity: { from: 1, to: 0.4 }'],

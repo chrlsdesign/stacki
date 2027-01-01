@@ -163,6 +163,9 @@ function effectOf(parameters: ts.ObjectLiteralExpression, trigger: AnimationTrig
     const model = objectOf([...effectMoves(effect), ...effectTiming(trigger, effect)]);
     const names = movesOf(model);
     const same = names.length === moves.size && names.every((name) => moves.has(name));
+    if (same && names.some((name) => name.startsWith('--'))) {
+      return effect; // No other effect has the properties of a shader, so it is this one however it was tuned.
+    }
     const distance = same ? distanceOf(parameters, model, names) : undefined;
     if (distance !== undefined && (nearest === undefined || distance < nearest.distance)) {
       nearest = { effect, distance };

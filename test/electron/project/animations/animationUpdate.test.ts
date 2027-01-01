@@ -249,3 +249,21 @@ test('Windows line endings stay, and a script changed meanwhile is left alone', 
   } as const;
   assert.deepEqual(withUpdate({ name, source: later }, { ...choices, index, code }), { ok: false, error: 'changed' });
 });
+
+test('a shader effect is the same one however its settings were tuned', () => {
+  const source = added({ target: 'home-heading', trigger: 'hover', effect: 'liquid', parts: undefined, container: undefined, id: 'Title' });
+  const held = "'--liquid-size': { to: 0.25, ease: 'out(9999)' }";
+  assert.ok(source.includes(held), source);
+  // As the editor leaves it with its playhead at the end, at the start, and between the two.
+  for (const tuned of [
+    "'--liquid-size': { to: 0.5, ease: 'out(9999)' }",
+    "'--liquid-size': { from: 0.5, to: 0.25, ease: 'out(9999)' }",
+    "'--liquid-size': [{ to: 0.5, duration: 300 }, { to: 0.25, duration: 300 }]",
+  ]) {
+    const script = source.replace(held, tuned);
+    assert.equal(listed(script).recipe.effect, 'liquid', tuned);
+    const next = updated(script, { effect: 'lift' });
+    assert.ok(next.includes(`/* ${tuned}`), next);
+    assert.equal(next.match(/\/\*/g)?.length, 1, 'what nobody tuned leaves no comment');
+  }
+});
