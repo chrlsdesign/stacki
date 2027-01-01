@@ -15,6 +15,8 @@ const FRAMES = ACROSS * DOWN;
 const PIXELS_MAX = 3e6; // All pictures together. More takes longer to make than a page may wait.
 const SIDE_MAX = 4096; // What every device can draw.
 
+const FRAME_MS_MAX = 100; // A page that starts can be busy for longer than this, and then nothing is drawn.
+
 // Before the animation has begun its settings are not there yet, and these are guessed.
 const USUAL = [0.3, 1];
 
@@ -78,11 +80,14 @@ class Torn {
       this.before = MASK.map((name) => [name, element.style.getPropertyValue(name)]);
       this.place();
     }
-    if (this.past.at(-1)?.asked !== asked) {
-      this.past.push({ now, asked }); // Only what changed, so a wait does not fill it.
+    const last = this.past.at(-1);
+    if (last?.asked === asked) {
+      last.until = now; // One entry for as long as nothing changes, so a wait does not fill it.
+    } else {
+      this.past.push({ now, until: now, asked });
     }
     if (asked > 0) {
-      this.since ??= now;
+      this.since ??= last?.until ?? now; // It began after the last frame, which can be a while ago as a page starts.
     }
     const wanted = this.wanted(asked);
     if (wanted.look !== this.look && wanted.look === this.asking && !this.busy) {
@@ -96,7 +101,10 @@ class Torn {
       this.begun = asked > 0;
       // Making the strip took a while, so all of the animation is seen that much later, and none of it is lost.
       this.late = this.begun ? now - this.since : 0;
+    } else {
+      this.late += Math.max(now - this.seen - FRAME_MS_MAX, 0); // Nor is what a long frame would jump over.
     }
+    this.seen = now;
     const shown = this.shownAt(now - this.late);
     if (shown >= 1) {
       this.mend();
@@ -108,13 +116,18 @@ class Torn {
     this.hold(Math.round(Math.max(shown, 0) * (FRAMES - 1)));
   }
 
-  // How much of it was asked for at `time`. What is older is forgotten.
+  // How much of it was asked for at `time`. What is older is forgotten. A page that starts has a long frame in which nothing
+  // is noted down, so between two entries it is worked out: it would stand still and then jump.
   shownAt(time) {
     const { past } = this;
     while (past.length > 1 && past[1].now <= time) {
       past.shift();
     }
-    return past[0].asked;
+    const [before, after] = past;
+    if (after === undefined || time <= before.until) {
+      return before.asked;
+    }
+    return before.asked + ((after.asked - before.asked) * (time - before.until)) / (after.now - before.until);
   }
 
   // The strip as it should be: its settings, and the size of the element with room around it for what hangs over its edge.
