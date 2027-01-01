@@ -15,7 +15,8 @@ const FRAMES = ACROSS * DOWN;
 const PIXELS_MAX = 3e6; // All pictures together. More takes longer to make than a page may wait.
 const SIDE_MAX = 4096; // What every device can draw.
 
-const FRAME_MS_MAX = 100; // A page that starts can be busy for longer than this, and then nothing is drawn.
+// Two frames of most screens. What a slower page would jump over is shown later instead, so every scrap is seen coming.
+const FRAME_MS_MAX = 34;
 
 // Before the animation has begun its settings are not there yet, and these are guessed.
 const USUAL = [0.3, 1];
@@ -201,9 +202,9 @@ class Torn {
     canvas.width = stage.canvas.width;
     canvas.height = stage.canvas.height;
     canvas.getContext('2d').drawImage(stage.canvas, 0, 0);
-    const file = await new Promise((done) => canvas.toBlob(done));
-    this.busy = false;
-    if (file === null) {
+    const file = pictureFile(canvas);
+    if (file.size === 0) {
+      this.busy = false;
       this.failed = true; // It is simply shown.
       return;
     }
@@ -211,6 +212,7 @@ class Torn {
     const picture = new Image();
     picture.src = url;
     await picture.decode().catch(() => undefined); // Ready before it is used, or the element blinks.
+    this.busy = false;
     const old = this.strip;
     this.strip = { url, tile, width: across, height: down, margin, settings: settings.join() };
     if (this.state === 'torn') {
@@ -230,6 +232,17 @@ class Torn {
       this.rest();
     }
   }
+}
+
+// What is on a canvas as a PNG file, at once. `toBlob` waits until the page has nothing else to do, which took more than a
+// second on a page where several shaders start together.
+function pictureFile(canvas) {
+  const letters = atob(canvas.toDataURL('image/png').split(',')[1] ?? '');
+  const bytes = new Uint8Array(letters.length);
+  for (let index = 0; index < letters.length; index += 1) {
+    bytes[index] = letters.charCodeAt(index);
+  }
+  return new Blob([bytes], { type: 'image/png' });
 }
 
 // How far text can hang out of its element: half the size of its largest letters.
