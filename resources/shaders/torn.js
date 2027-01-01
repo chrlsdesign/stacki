@@ -254,7 +254,8 @@ function start() {
     }
     requestAnimationFrame(frame);
   };
-  frame(performance.now());
+  // When this frame of the page began, as the later ones are told: compiling shaders can have kept it busy since.
+  frame(document.timeline.currentTime ?? performance.now());
 }
 
 onProperty('--torn', (element) => {
