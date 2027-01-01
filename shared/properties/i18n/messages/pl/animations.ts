@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'Wejście z obrotem',
   'animations.effect.tilt': 'Przechylenie',
   'animations.effect.tilt3d': 'Przechylenie 3D',
+  'animations.effect.torn': 'Rozdarcie od środka',
   'animations.effect.turn': 'Ciągły obrót',
   'animations.effect.unveil': 'Odsłonięcie',
   'animations.effect.warp': 'Wyginanie obrazów przy przewijaniu',

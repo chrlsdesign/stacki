@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'Berayun masuk',
   'animations.effect.tilt': 'Miring',
   'animations.effect.tilt3d': 'Miring 3D',
+  'animations.effect.torn': 'Sobekan dari tengah',
   'animations.effect.turn': 'Terus berputar',
   'animations.effect.unveil': 'Singkap',
   'animations.effect.warp': 'Lengkungkan gambar saat menggulir',

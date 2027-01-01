@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'Entrer en pivotant',
   'animations.effect.tilt': 'Incliner',
   'animations.effect.tilt3d': 'Incliner en 3D',
+  'animations.effect.torn': 'Déchiré depuis le milieu',
   'animations.effect.turn': 'Tourner en continu',
   'animations.effect.unveil': 'Dévoiler',
   'animations.effect.warp': 'Courber les images au défilement',

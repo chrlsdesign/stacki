@@ -48,6 +48,7 @@ export const EFFECT_KEYS: Readonly<Record<AnimationEffect, MessageKey>> = {
   warp: 'animations.effect.warp',
   develop: 'animations.effect.develop',
   globe: 'animations.effect.globe',
+  torn: 'animations.effect.torn',
   morph: 'animations.effect.morph',
   'scatter-in': 'animations.effect.scatterIn',
   grow: 'animations.effect.grow',

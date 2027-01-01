@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': '摆入',
   'animations.effect.tilt': '倾斜',
   'animations.effect.tilt3d': '3D 倾斜',
+  'animations.effect.torn': '从中间撕裂出现',
   'animations.effect.turn': '持续旋转',
   'animations.effect.unveil': '揭开',
   'animations.effect.warp': '图像随滚动弯曲',

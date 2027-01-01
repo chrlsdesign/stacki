@@ -27,6 +27,7 @@ const files = [
   'resources/shaders/images.js',
   'resources/shaders/liquid.js',
   'resources/shaders/ring.js',
+  'resources/shaders/torn.js',
   'resources/shaders/warp.js',
 ] as const;
 

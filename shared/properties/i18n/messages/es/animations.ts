@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'Entrar girando',
   'animations.effect.tilt': 'Inclinar',
   'animations.effect.tilt3d': 'Inclinar en 3D',
+  'animations.effect.torn': 'Rasgado desde el centro',
   'animations.effect.turn': 'Girar sin parar',
   'animations.effect.unveil': 'Desvelar',
   'animations.effect.warp': 'Curvar imágenes al desplazarse',

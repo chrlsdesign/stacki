@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withAnimation } from '#dist/electron/project/animations/animationScript.js';
 import { shaderFile, withShaders } from '#dist/electron/project/animations/shaderFiles.js';
-import { SHADER_EFFECTS } from '#dist/shared/properties/animations/animationsContract.js';
+import { effectsFor, isShaderEffect, MASK_EFFECTS, SHADER_EFFECTS } from '#dist/shared/properties/animations/animationsContract.js';
 
 const name = 'src/scripts/animations/pages/index.js';
 const IMPORT = "import '../../shaders/liquid.js';";
@@ -70,8 +70,19 @@ test('a warped image is flat by the middle of the screen, unless it is to play b
   assert.match(alone.value.source, /sync: 'play none'/);
 });
 
+test('a torn entrance is for text too, but not for each letter of it', () => {
+  assert.equal(isShaderEffect('torn'), false, 'it needs no image');
+  assert.ok(effectsFor('load').includes('torn'));
+  assert.ok(effectsFor('view', 'children').includes('torn'));
+  assert.ok(!effectsFor('load', 'chars').includes('torn'));
+  const draft = { target: 'home-title', trigger: 'load', effect: 'torn', parts: undefined, container: undefined, id: 'Title' } as const;
+  const next = withAnimation(undefined, draft, new Set());
+  assert.ok(next.ok);
+  assert.deepEqual(withShaders({ name, source: next.value.source }).files, ['src/scripts/shaders/images.js', 'src/scripts/shaders/torn.js']);
+});
+
 test('every shader effect has its files in the app', () => {
-  for (const effect of SHADER_EFFECTS) {
+  for (const effect of [...SHADER_EFFECTS, ...MASK_EFFECTS]) {
     for (const file of ['images', effect]) {
       assert.match(shaderFile(`src/scripts/shaders/${file}.js`).toString('utf8'), /Made by Stacki/);
     }

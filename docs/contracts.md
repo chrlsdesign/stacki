@@ -4374,6 +4374,8 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   package): `shaderFiles.ts` puts them in `src/scripts/shaders` when a script first uses one, never over a file that is
   there, and keeps the script's import of them in step with what it uses on every write. The real `<img>` stays in the page;
   without WebGL 2, with reduced motion, or for an image of another site that sends no CORS header, it is simply shown.
+- **Torn in** (`MASK_EFFECTS`) has a script there too, but it only cuts the mask of the element, so it is offered for text and
+  everything else.
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by
   its own id or by a `data-animate` name it gets in the same edit.
 - **Listed:** every `animate()` call in `src/scripts` whose targets are the element (`animations:element`), whoever wrote it,

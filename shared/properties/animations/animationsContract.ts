@@ -34,7 +34,10 @@ export const PARTS_EFFECTS = ['mask-up', 'scatter-in', 'gather-in', 'drum-in', '
 export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'morph', 'turn'] as const;
 /** Effects that draw the element's images anew with a shader (resources/shaders), so they are nothing without an image. */
 export const SHADER_EFFECTS = ['liquid', 'ring', 'warp', 'develop', 'globe'] as const;
+/** Entrances a shader only cuts the mask of, so they work on text and anything else as well as on images. */
+export const MASK_EFFECTS = ['torn'] as const;
 export type AnimationEffect =
+  | (typeof MASK_EFFECTS)[number]
   | (typeof SHADER_EFFECTS)[number]
   | (typeof ENTRANCE_EFFECTS)[number]
   | (typeof PARTS_EFFECTS)[number]
@@ -111,17 +114,18 @@ function movesParts(effect: (typeof PARTS_EFFECTS)[number], parts: AnimationPart
 }
 
 function entrancesOf(parts: AnimationParts): readonly AnimationEffect[] {
-  const images: readonly AnimationEffect[] = splitsText(parts) ? [] : ['develop']; // Words and letters hold none.
-  return [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts)), ...images];
+  // Words and letters hold no images, and a mask for each of them would take longer to make than they take to come in.
+  const shaded: readonly AnimationEffect[] = splitsText(parts) ? [] : ['torn', 'develop'];
+  return [...ENTRANCE_EFFECTS, ...PARTS_EFFECTS.filter((effect) => movesParts(effect, parts)), ...shaded];
 }
 
 export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | undefined): readonly AnimationEffect[] {
   switch (trigger) {
     case 'view':
       // One ring for all the images of an element, not one for each.
-      return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop', 'ring', 'globe', 'warp'] : entrancesOf(parts);
+      return parts === undefined ? [...ENTRANCE_EFFECTS, 'torn', 'develop', 'ring', 'globe', 'warp'] : entrancesOf(parts);
     case 'load':
-      return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop'] : entrancesOf(parts);
+      return parts === undefined ? [...ENTRANCE_EFFECTS, 'torn', 'develop'] : entrancesOf(parts);
     case 'hover':
       // The pointer that stirs an image is over it. Words and letters hold none.
       return splitsText(parts) ? REACTION_EFFECTS : [...REACTION_EFFECTS, 'liquid'];

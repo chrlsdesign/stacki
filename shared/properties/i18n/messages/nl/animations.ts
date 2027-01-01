@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'Naar binnen zwaaien',
   'animations.effect.tilt': 'Kantelen',
   'animations.effect.tilt3d': 'Kantelen in 3D',
+  'animations.effect.torn': 'Gescheurd vanuit het midden',
   'animations.effect.turn': 'Blijven draaien',
   'animations.effect.unveil': 'Onthullen',
   'animations.effect.warp': 'Afbeeldingen buigen met scrollen',

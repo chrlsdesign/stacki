@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': '회전하며 들어오기',
   'animations.effect.tilt': '기울이기',
   'animations.effect.tilt3d': '3D로 기울이기',
+  'animations.effect.torn': '가운데부터 찢기며 나타나기',
   'animations.effect.turn': '계속 회전',
   'animations.effect.unveil': '베일 벗기기',
   'animations.effect.warp': '스크롤에 따라 이미지 휘기',

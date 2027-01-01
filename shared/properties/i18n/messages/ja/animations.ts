@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'スイングして登場',
   'animations.effect.tilt': '傾ける',
   'animations.effect.tilt3d': '3Dで傾ける',
+  'animations.effect.torn': '中央から破れて現れる',
   'animations.effect.turn': '回転し続ける',
   'animations.effect.unveil': 'ベールを上げる',
   'animations.effect.warp': 'スクロールで画像を曲げる',

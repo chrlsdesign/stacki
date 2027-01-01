@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'Вход с поворотом',
   'animations.effect.tilt': 'Наклон',
   'animations.effect.tilt3d': 'Наклон в 3D',
+  'animations.effect.torn': 'Клочьями от середины',
   'animations.effect.turn': 'Постоянное вращение',
   'animations.effect.unveil': 'Раскрытие',
   'animations.effect.warp': 'Изгиб изображений при прокрутке',

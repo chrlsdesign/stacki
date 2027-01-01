@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'دخول متأرجح',
   'animations.effect.tilt': 'إمالة',
   'animations.effect.tilt3d': 'إمالة ثلاثية الأبعاد',
+  'animations.effect.torn': 'ظهور ممزق من الوسط',
   'animations.effect.turn': 'دوران مستمر',
   'animations.effect.unveil': 'كشف',
   'animations.effect.warp': 'تقويس الصور مع التمرير',

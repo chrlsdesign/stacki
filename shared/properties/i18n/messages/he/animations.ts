@@ -46,6 +46,7 @@ export const messages = {
   'animations.effect.swingIn': 'כניסה בסיבוב',
   'animations.effect.tilt': 'הטיה',
   'animations.effect.tilt3d': 'הטיה בתלת־ממד',
+  'animations.effect.torn': 'הופעה קרועה מהאמצע',
   'animations.effect.turn': 'סיבוב מתמשך',
   'animations.effect.unveil': 'חשיפה',
   'animations.effect.warp': 'עיקום תמונות עם הגלילה',
