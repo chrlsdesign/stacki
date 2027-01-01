@@ -4379,7 +4379,8 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   tab's own lists and the code from the functions that write a site's (`scripts/build/animationExamples.mts`, a Vite
   plugin), so a new effect needs only its words: `guideEntries.ts` for where it is shown on, `guideChanges.ts` for a value
   that is new. `animationGuide.test.js` fails until they are there. An example is a page of its own,
-  `animationExample.html`, and only the open one runs. It tells the guide its code with a message (`exampleMessage.ts`).
+  `animationExample.html`, and only the open one runs. A page is in a window over the canvas
+  (`DockableWindow`, floating), which closes on "Use these settings" so an element can be selected; the list stays in the panel. It tells the guide its code with a message (`exampleMessage.ts`).
 - **Torn in** (`MASK_EFFECTS`) has a script there too, but it only cuts the mask of the element, so it is offered for text and
   everything else.
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by

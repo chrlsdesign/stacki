@@ -39,7 +39,7 @@ const GUIDE_TAB = { id: 'animationGuide', Icon: centralIcon(centralWand) } as co
 export type RailTab = RailPanelId | typeof SETTINGS_TAB.id | typeof GUIDE_TAB.id;
 
 // The order each person arranges by dragging (railOrder.ts): the top list holds most panels, the bottom list
-// holds Style selectors, Audits, the project's Settings and the AI button. The default is the source of truth for which buttons exist.
+// holds the animation guide, Style selectors, Audits, the project's Settings and the AI button. The default is the source of truth for which buttons exist.
 const AI_ID = 'ai';
 
 /** One rail button, whichever list it is in. */

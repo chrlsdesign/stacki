@@ -1,4 +1,4 @@
-/* The animation guide in the left panel: text in the panel's own sizes, with the running example on top of a page. */
+/* The animation guide: its list in the left panel, and the window with the page of one effect. */
 .guide-body {
   padding-inline: 12px;
   padding-block-end: 24px;
@@ -49,13 +49,34 @@
   white-space: normal;
   color: var(--text-dim);
 }
-.guide-body .guide-link:hover {
+.guide-body .guide-link:hover,
+.guide-body .guide-link[aria-current='true'] {
   color: var(--text);
+}
+.guide-body .guide-link[aria-current='true'] {
+  background: var(--bg-hover);
+}
+.guide-window h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guide-page {
+  flex: 1;
+  min-height: 0;
+  padding-block-start: 12px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 .guide-example {
   flex: none;
   width: 100%;
-  height: 210px;
+  height: 280px;
   border: 0;
   border-radius: 10px;
   background: #1c1c1f;

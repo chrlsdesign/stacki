@@ -142,18 +142,32 @@ test('the settings of a page fill in the Animation tab, or it says what to selec
     );
   });
   const press = async (root, name) => {
-    const button = [...document.querySelectorAll(`#${root} button`)].find((each) => each.textContent === name || each.getAttribute('aria-label') === name);
+    const button = [...document.querySelectorAll(`${root} button`)].find((each) => each.textContent === name || each.getAttribute('aria-label') === name);
     assert.ok(button, `${root} has a button “${name}”`);
     await act(async () => button.click());
   };
 
-  await press('guide', 'Draw together');
-  assert.match(document.querySelector('#guide iframe').getAttribute('src'), /#gather-in$/);
-  assert.match(document.getElementById('guide').textContent, /Setup.*A heading or a paragraph.*Text by characters/);
-  await press('guide', 'Use these settings');
+  const shownIn = () => document.querySelector('.guide-window');
+  const list = () => document.querySelector('#guide .panel-body');
+  await press('#guide', 'Morphing blob');
+  assert.match(shownIn().querySelector('iframe').getAttribute('src'), /#morph$/);
+  const [listed, windowed] = [list(), shownIn()];
+  listed.scrollTop = 240;
+  await act(async () => listed.dispatchEvent(new dom.window.Event('scroll')));
+  await press('#guide', 'Draw together');
+  assert.equal(list(), listed, 'the list stays as it is beside the window');
+  assert.equal(shownIn(), windowed, 'one window shows whichever was clicked last');
+  assert.match(shownIn().querySelector('iframe').getAttribute('src'), /#gather-in$/);
+  assert.match(shownIn().textContent, /Setup.*A heading or a paragraph.*Text by characters/);
+  assert.equal(document.querySelector('#guide [aria-current="true"]').textContent, 'Draw together');
+  await act(async () => shownIn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.equal(shownIn() ?? undefined, undefined, 'Escape closes it');
+  await press('#guide', 'Draw together');
+  await press('.guide-window', 'Use these settings');
+  assert.equal(shownIn() ?? undefined, undefined, 'it is out of the way of selecting an element');
   assert.equal(shown, 1);
   assert.match(panel.textContent, /From the guide: Draw together/);
-  await press('panel', 'Add animation');
+  await press('#panel', 'Add animation');
   const [[nodeId, choice]] = added;
   assert.equal(nodeId, 'h');
   assert.deepEqual([choice.trigger, choice.effect, choice.parts, choice.order], ['load', 'gather-in', 'chars', 'first']);
@@ -161,13 +175,12 @@ test('the settings of a page fill in the Animation tab, or it says what to selec
 
   await act(async () => guideRoot.render(undefined));
   await act(async () => guideRoot.render(React.createElement(guide.AnimationGuide, { onUse: () => (shown += 1) })));
-  assert.match(document.getElementById('guide').textContent, /^Draw together/, 'the guide opens again on the page it was on');
-  await press('guide', 'Animation guide');
-  await press('guide', '3D ring of images');
-  await press('guide', 'Use these settings');
+  assert.equal(list().scrollTop, 240, 'the guide opens again at the place it was left');
+  await press('#guide', '3D ring of images');
+  await press('.guide-window', 'Use these settings');
   assert.match(panel.textContent, /The div around the images/, 'a heading has no images to put in a ring');
   assert.doesNotMatch(panel.textContent, /Add animation/);
-  await press('panel', 'Clear the settings from the guide');
+  await press('#panel', 'Clear the settings from the guide');
   assert.match(panel.textContent, /Add animation/);
   await act(async () => {
     guideRoot.unmount();
