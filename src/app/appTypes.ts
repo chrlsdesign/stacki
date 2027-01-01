@@ -92,6 +92,7 @@ export type LeftTab =
   | 'history'
   | 'apps'
   | 'audits'
+  | 'animationGuide'
   | 'projectSettings'
   | 'ai'
   | undefined;

@@ -347,8 +347,10 @@ function panelsOf(app: ShellView): AppEventState['panels'] {
   // The project's Settings panel holds secrets and is not part of the apps' panel vocabulary: apps see it as no panel
   // (its Instructions sections are still reachable by naming `instructions`). Add elements is not in it either yet:
   // the vocabulary is a published app contract (shared/properties/appsRpc.ts), widened only with its docs.
-  // Files is not in it either: a new panel joins the vocabulary with its docs.
-  const left = app.leftTab === 'projectSettings' || app.leftTab === 'elements' || app.leftTab === 'files' ? undefined : app.leftTab;
+  // Files and the animation guide are not in it either: a new panel joins the vocabulary with its docs.
+  const { leftTab } = app;
+  const unnamed = leftTab === 'projectSettings' || leftTab === 'elements' || leftTab === 'files' || leftTab === 'animationGuide';
+  const left = unnamed ? undefined : leftTab;
   // Nor is Animation: apps see it as Settings, the panel its fields were in.
   return { left, right: app.rightTab === 'animation' ? 'settings' : app.rightTab };
 }

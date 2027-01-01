@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import {
   animationId,
   isAnimationScript,
+  isShaderEffect,
   timelineName,
   type AnimatedElement,
   type AnimationChoice,
@@ -14,11 +15,15 @@ import {
 } from '../../../shared/properties/animations/animationsContract';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { EmptyState } from '../../ui/EmptyState';
-import { PlayIcon, TrashIcon } from '../../ui/Icons';
+import { CloseIcon, PlayIcon, TrashIcon } from '../../ui/Icons';
 import { AnimationEditor } from './AnimationEditor';
 import { AnimationForm } from './AnimationForm';
 import { PARTS_KEYS, TRIGGER_KEYS } from './animationLabels';
 import type { AnimationSubject } from './animationPage';
+import type { GuideEntry } from './guide/guideEntries';
+import { entryTitle, SELECT_TEXTS } from './guide/guideLabels';
+import { setGuidePreset, useGuidePreset } from './guide/guidePreset';
+import { filledIn, GUIDE_TEXT } from './guide/guideText';
 import { useElementAnimations } from './useElementAnimations';
 import { useScrollContainers } from './useScrollContainers';
 import './animations.css';
@@ -51,11 +56,13 @@ export function AnimationPanel(props: AnimationPanelProps) {
   const [picked, setPicked] = useState<Picked>({ kind: 'first' });
   const { animations, ids, timelines, reload } = useElementAnimations(props);
   const containers = useScrollContainers(props);
+  const preset = useGuidePreset();
   if (subject.kind !== 'element') {
     const description = translate(subject.kind === 'component' ? 'animations.openComponent' : 'animations.selectElement');
     return (
       <div className="panel-section grow">
         <div className="panel-body">
+          {preset !== undefined && <PresetRow preset={preset} />}
           <EmptyState icon={<PlayIcon size={16} />} title={translate('animations.title')} description={description} />
         </div>
       </div>
@@ -79,7 +86,11 @@ export function AnimationPanel(props: AnimationPanelProps) {
   };
   const call = (animation: ElementAnimation, next: string) =>
     animation.id === undefined ? props.onName(animation, next) : props.onRename(animation.script, animation.id, next);
-  const shown = shownOf(animations, picked);
+  const shown = preset === undefined ? shownOf(animations, picked) : undefined;
+  const pick = (next: Picked): void => {
+    setGuidePreset(undefined);
+    setPicked(next);
+  };
   return (
     <div className="panel-section grow">
       <div className="props-title">{props.title}</div>
@@ -89,7 +100,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
             animations={animations}
             shown={shown}
             busy={busy}
-            onPick={setPicked}
+            onPick={pick}
             onRemove={(animation) => {
               setPicked({ kind: 'first' });
               void change(() => props.onRemove(animation));
@@ -97,8 +108,13 @@ export function AnimationPanel(props: AnimationPanelProps) {
             onCall={(animation, next) => change(() => call(animation, next))}
           />
         )}
-        {shown === undefined ? (
+        {preset !== undefined && <PresetRow preset={preset} />}
+        {preset !== undefined && !suits(preset, subject) ? (
+          <EmptyState icon={<PlayIcon size={16} />} title={GUIDE_TEXT.select} description={SELECT_TEXTS[preset.stage]} />
+        ) : shown === undefined ? (
           <AnimationForm
+            key={preset?.id ?? ''}
+            preset={preset?.choices}
             busy={busy}
             animations={animations}
             parts={subject.parts}
@@ -112,7 +128,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
               const known = new Set(animations.map(keyOf));
               const outcome = await change(() => props.onAdd(subject.nodeId, choice));
               if (outcome === 'done') {
-                setPicked({ kind: 'added', id: choice.id, known });
+                pick({ kind: 'added', id: choice.id, known });
               }
               return outcome;
             }}
@@ -131,6 +147,28 @@ export function AnimationPanel(props: AnimationPanelProps) {
             onUpdate={(revision) => change(() => props.onUpdate(shown, revision))}
           />
         )}
+      </div>
+    </div>
+  );
+}
+
+// Whether the selected element has what the effect moves: text or children to take one by one, or an image to draw.
+function suits({ choices }: GuideEntry, subject: Extract<AnimationSubject, { readonly kind: 'element' }>): boolean {
+  const { parts, effect } = choices;
+  return (parts === undefined || subject.parts.includes(parts)) && (!isShaderEffect(effect) || subject.images);
+}
+
+/** Says where the filled in choices below are from, and lets go of them. */
+function PresetRow({ preset }: { readonly preset: GuideEntry }) {
+  const translate = useTranslate();
+  const dismiss = GUIDE_TEXT.dismiss;
+  return (
+    <div className="props-field">
+      <div className="props-label-row animations-head">
+        {filledIn(translate(entryTitle(preset)))}
+        <button type="button" className="ghost" data-tooltip={dismiss} aria-label={dismiss} onClick={() => setGuidePreset(undefined)}>
+          <CloseIcon size={12} />
+        </button>
       </div>
     </div>
   );

@@ -4374,6 +4374,12 @@ The right panel's Animation tab (`src/features/animations`) adds an Anime.js ani
   package): `shaderFiles.ts` puts them in `src/scripts/shaders` when a script first uses one, never over a file that is
   there, and keeps the script's import of them in step with what it uses on every write. The real `<img>` stays in the page;
   without WebGL 2, with reduced motion, or for an image of another site that sends no CORS header, it is simply shown.
+- **The animation guide** (`src/features/animations/guide`, the wand at the foot of the rail) has a page for everything the
+  tab offers: the effect playing by itself, its setup, what can be changed in it, and its code. The pages come from the
+  tab's own lists and the code from the functions that write a site's (`scripts/build/animationExamples.mts`, a Vite
+  plugin), so a new effect needs only its words: `guideEntries.ts` for where it is shown on, `guideChanges.ts` for a value
+  that is new. `animationGuide.test.js` fails until they are there. An example is a page of its own,
+  `animationExample.html`, and only the open one runs. It tells the guide its code with a message (`exampleMessage.ts`).
 - **Torn in** (`MASK_EFFECTS`) has a script there too, but it only cuts the mask of the element, so it is offered for text and
   everything else.
 - **What scrolls:** a scroll animation waits for the page, or for an element around it that scrolls, named in the script by

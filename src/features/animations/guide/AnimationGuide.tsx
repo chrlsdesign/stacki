@@ -1,0 +1,161 @@
+// The library of everything the Animation tab can do, in the left panel: a list, and a page for each with the effect
+// playing on top, and below it how to set it up and what can be changed. An effect gets its page by being one: the pages
+// are made from the tab's own lists (guideEntries.ts) and the code Stacki writes, so a new one only needs what those ask.
+//
+// Only the open page plays. Its example is a small page of its own (animationExample.html), because the scripts of an
+// animation look for their elements in the whole document.
+import { useEffect, useRef, useState } from 'react';
+import { useTranslate } from '../../../lib/i18n/useTranslate';
+import { CodeBlock, CodeInline } from '../../../ui/CodeBlock';
+import { PanelHeader } from '../../../ui/PanelHeader';
+import { entryTitle, SELECT_TEXTS, setupChoices } from './guideLabels';
+import { exampleCodeIn, type ExampleCode } from './exampleMessage';
+import { CHANGE_TEXTS } from './guideChanges';
+import { GUIDE_GROUPS, type GuideEntry } from './guideEntries';
+import { setGuidePreset } from './guidePreset';
+import { changesNote, GUIDE_TEXT, START_NOTE, startSteps } from './guideText';
+import './guide.css';
+
+interface AnimationGuideProps {
+  /** Shows the Animation tab, which has taken over the chosen settings. */
+  readonly onUse: () => void;
+}
+
+const VALUE_LENGTH_SHOWN = 32; // A longer one is easier to read in the code below.
+
+// Selecting an element on the canvas shows the Navigator in the guide's place, and coming back is to the page that was open.
+let lastOpen: GuideEntry | undefined;
+
+export default function AnimationGuide({ onUse }: AnimationGuideProps) {
+  const [open, setOpenEntry] = useState(lastOpen);
+  const setOpen = (entry: GuideEntry | undefined): void => {
+    lastOpen = entry;
+    setOpenEntry(entry);
+  };
+  const use = (entry: GuideEntry): void => {
+    setGuidePreset(entry);
+    onUse();
+  };
+  return open === undefined ? <GuideList onOpen={setOpen} /> : <GuidePage entry={open} onBack={() => setOpen(undefined)} onUse={() => use(open)} />;
+}
+
+function GuideList({ onOpen }: { readonly onOpen: (entry: GuideEntry) => void }) {
+  const translate = useTranslate();
+  const steps = startSteps({
+    tab: translate('animations.tab'),
+    when: translate('animations.when'),
+    what: translate('animations.what'),
+    add: translate('animations.add'),
+    interact: translate('preview.interact.label'),
+  });
+  return (
+    <div className="panel-section grow">
+      <PanelHeader title={GUIDE_TEXT.title} />
+      <div className="panel-body guide-body">
+        <section className="guide-section">
+          <h3>{GUIDE_TEXT.start}</h3>
+          <ol>
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p>{START_NOTE}</p>
+        </section>
+        {GUIDE_GROUPS.map(({ title, entries }) => (
+          <section key={entries[0]?.id} className="guide-section">
+            <h3>{'key' in title ? translate(title.key) : title.text}</h3>
+            <ul>
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <button type="button" className="ghost guide-link" onClick={() => onOpen(entry)}>
+                    {translate(entryTitle(entry))}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface GuidePageProps {
+  readonly entry: GuideEntry;
+  readonly onBack: () => void;
+  readonly onUse: () => void;
+}
+
+function GuidePage({ entry, onBack, onUse }: GuidePageProps) {
+  const translate = useTranslate();
+  const title = translate(entryTitle(entry));
+  const { frame, example } = useExample(entry.id);
+  const changes = (example?.values ?? []).flatMap(({ name, value }) => {
+    const text = CHANGE_TEXTS[name];
+    // What follows the scroll takes as long as the scroll does.
+    const idle = value === 'false' || (name === 'duration' && entry.choices.scroll === 'follow');
+    return text === undefined || idle ? [] : [{ name, value, text }];
+  });
+  return (
+    <div className="panel-section grow">
+      <PanelHeader title={title} back={{ label: GUIDE_TEXT.title, onBack }} />
+      <div className="panel-body guide-body">
+        <iframe ref={frame} className="guide-example" title={title} src={`animationExample.html#${entry.id}`} />
+        {entry.tip !== undefined && <p>{entry.tip}</p>}
+        <section className="guide-section">
+          <h3>{GUIDE_TEXT.setup}</h3>
+          <dl className="guide-setup">
+            <div>
+              <dt>{GUIDE_TEXT.select}</dt>
+              <dd>{SELECT_TEXTS[entry.stage]}</dd>
+            </div>
+            {setupChoices(entry).map(({ field, value }) => (
+              <div key={field}>
+                <dt>{translate(field)}</dt>
+                <dd>{translate(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" className="primary guide-use" onClick={onUse}>
+            {GUIDE_TEXT.use}
+          </button>
+        </section>
+        <section className="guide-section">
+          <h3>{GUIDE_TEXT.changes}</h3>
+          <p>{changesNote(translate('preview.interact.label'))}</p>
+          <ul className="guide-changes">
+            {changes.map(({ name, value, text }) => (
+              <li key={name}>
+                <CodeInline text={value.length > VALUE_LENGTH_SHOWN ? name : `${name}: ${value}`} language="javascript" />
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {example !== undefined && (
+          <section className="guide-section">
+            <h3>{GUIDE_TEXT.code}</h3>
+            <CodeBlock text={example.code} language="javascript" className="guide-code" />
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The frame an example plays in, and its code once it runs. It runs anew each time it repeats, with the same code. */
+function useExample(id: string) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [example, setExample] = useState<ExampleCode>();
+  useEffect(() => {
+    const receive = (event: MessageEvent<unknown>): void => {
+      if (event.source === frame.current?.contentWindow) {
+        const told = exampleCodeIn(event.data);
+        setExample((held) => (told === undefined || told.code === held?.code ? held : told));
+      }
+    };
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, []);
+  return { frame, example: example?.id === id ? example : undefined };
+}

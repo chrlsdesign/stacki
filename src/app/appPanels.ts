@@ -17,6 +17,7 @@ export const VariablesView = lazyPanel(() => import('../features/variables/Varia
 export const SelectorsPanel = lazyPanel(() => import('../features/selectors/SelectorsPanel'));
 export const CodePanel = lazyPanel(() => import('../features/code/CodePanel'));
 export const InstructionsView = lazyPanel(() => import('./shell/InstructionsDocument'));
+export const AnimationGuide = lazyPanel(() => import('../features/animations/guide/AnimationGuide'));
 export const AuditsPanel = lazyPanel(() => import('../features/audits/AuditsPanel'));
 // The Settings panel is composed in the app layer, because it draws sections of features that may not import each other.
 export const ProjectSettingsPanel = lazyPanel(() => import('./shell/DesktopSettings'));
@@ -47,6 +48,7 @@ const LAZY_PANELS = [
   ContentView,
   InstructionsView,
   AuditsPanel,
+  AnimationGuide,
   ProjectSettingsPanel,
   AiPanel,
 ] as const;

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { animationExamples } from './scripts/build/animationExamples.mts';
 import { withContentSecurityPolicy } from './scripts/build/rendererCsp.mts';
 
 // The main window's Content Security Policy, in the built page only (scripts/build/rendererCsp.mts says what it allows
@@ -21,7 +22,7 @@ const agentFolder = fileURLToPath(new URL('./.claude', import.meta.url))
   .replace(/[\\()[\]{}*?!]/g, '\\$&');
 
 export default defineConfig({
-  plugins: [react(), rendererContentSecurityPolicy],
+  plugins: [react(), animationExamples(), rendererContentSecurityPolicy],
   base: './',
   server: {
     port: 5173,
@@ -42,6 +43,13 @@ export default defineConfig({
   build: {
     outDir: 'dist/renderer',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        // A page of its own for the animation guide's examples, whose scripts look for their elements in the whole document.
+        animationExample: fileURLToPath(new URL('./animationExample.html', import.meta.url)),
+      },
+    },
     // The renderer only ever runs in this app's own Electron, so nothing needs lowering for older browsers. Vite's
     // default target is older than ES2021, so esbuild rewrote `||=`, and rewriting it while minifying dropped a
     // variable declaration inside xterm: the first program to ask which terminal modes exist (Codex 0.171) crashed

@@ -1,0 +1,129 @@
+/* One example of the animation guide, in a frame about as wide as the left panel. */
+html {
+  background: #1c1c1f;
+  color: #f4f4f5;
+  font:
+    500 14px/1.4 system-ui,
+    sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: #55555c transparent;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+.stage {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+/* The element waits below, as one further down a page does. */
+.scrolls::before {
+  content: '';
+  display: block;
+  height: 100vh;
+  background: linear-gradient(#8a8a93, #8a8a93) center / 2px 36px no-repeat;
+}
+/* A ring turns for as long as it is seen, so the page goes on past it. */
+.scrolls:has(.ring)::after {
+  content: '';
+  display: block;
+  height: 70vh;
+}
+.card {
+  width: 150px;
+  box-sizing: border-box;
+  padding: 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7c6cff, #3d8bff);
+  display: grid;
+  gap: 10px;
+}
+.card strong {
+  font-size: 16px;
+}
+.line {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 45%);
+}
+.short {
+  width: 60%;
+}
+.words {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+}
+.items {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  gap: 10px;
+}
+.item {
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff8a5c, #ff4d8d);
+}
+.picture {
+  width: 100%;
+  max-width: 220px;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 260px;
+}
+.blob {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, #24d6a5, #2c7dff);
+}
+.copy {
+  width: 150px;
+  display: grid;
+  gap: 8px;
+}
+.button {
+  width: 96px;
+  height: 30px;
+  border-radius: 15px;
+  background: #7c6cff;
+}
+/* A ring is as high as its element. */
+.ring .pictures {
+  height: 170px;
+  align-content: center;
+}
+.cursor {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 20px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 62%, 58% 66%, 82% 100%, 60% 100%, 38% 70%, 0 90%);
+  pointer-events: none;
+}
+.cursor.pressed {
+  scale: 0.8;
+}
+.taken-over .cursor {
+  display: none;
+}

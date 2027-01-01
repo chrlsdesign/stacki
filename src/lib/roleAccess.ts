@@ -12,6 +12,10 @@ export function panelFeature(id: string): AccessFeature | undefined {
   if (id === 'files') {
     return 'code:edit';
   }
+  // The animation guide is about the Animation tab, which a role that hides the Settings tab does not see.
+  if (id === 'animationGuide') {
+    return 'panel:settings';
+  }
   const feature = ACCESS_FEATURES.find((item) => item === `panel:${id}`);
   assert(feature === undefined || feature.startsWith('panel:'), 'A panel feature is a panel');
   return feature;

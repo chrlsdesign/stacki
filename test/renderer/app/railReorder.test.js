@@ -149,7 +149,7 @@ const button = (id) => document.querySelector(`[data-rail-id="${id}"]`);
 const stored = () => localStorage.getItem(STORAGE_KEY);
 // Add elements leads the rail (src/app/railDefaults.ts), so Pages is the second button: 36px lower than the first.
 const DEFAULT_TOP = ['elements', 'pages', 'navigator', 'assets', 'cms', 'variables', 'history', 'components', 'apps', 'code', 'files'];
-const DEFAULT_BOTTOM = ['selectors', 'audits', 'projectSettings', 'ai'];
+const DEFAULT_BOTTOM = ['selectors', 'audits', 'animationGuide', 'projectSettings', 'ai'];
 
 function pointer(target, type, x, y, extra = {}) {
   const event = new window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
@@ -238,8 +238,8 @@ test('dropping on the bottom group moves a button there, before the nearest slot
   await move('code', 20, 770);
   await up('code', 20, 770);
   assert.ok(!ids('top').includes('code'));
-  assert.deepEqual(ids('bottom'), ['selectors', 'audits', 'projectSettings', 'code', 'ai']);
-  assert.equal(document.querySelector('.rail-anchor').children.length, 5);
+  assert.deepEqual(ids('bottom'), ['selectors', 'audits', 'animationGuide', 'projectSettings', 'code', 'ai']);
+  assert.equal(document.querySelector('.rail-anchor').children.length, 6);
   await unmount();
 });
 
@@ -299,7 +299,7 @@ test('Alt+arrows reorder a focused button, move it between lists, and announce t
   await press(button('pages'), 'ArrowRight', { altKey: true });
   assert.deepEqual(ids('bottom'), ['pages', ...DEFAULT_BOTTOM]);
   assert.equal(document.activeElement, button('pages'), 'focus survives the move into the other list');
-  assert.match(document.querySelector('.rail-live').textContent, /bottom group, position 1 of 5/);
+  assert.match(document.querySelector('.rail-live').textContent, /bottom group, position 1 of 6/);
   await press(button('pages'), 'ArrowLeft', { altKey: true });
   assert.equal(ids('top').at(-1), 'pages');
   const before = stored();
@@ -330,7 +330,11 @@ test('another window changing the order updates this rail', async () => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
   await act(async () => window.dispatchEvent(new window.StorageEvent('storage', { key: STORAGE_KEY })));
   assert.equal(ids('top')[0], 'code');
-  assert.deepEqual(ids('bottom'), ['selectors', 'audits', 'ai', 'projectSettings'], 'ids the stored order lacks go where the default puts them');
+  assert.deepEqual(
+    ids('bottom'),
+    ['selectors', 'audits', 'animationGuide', 'ai', 'projectSettings'],
+    'ids the stored order lacks go where the default puts them',
+  );
   await unmount();
 });
 
@@ -606,7 +610,7 @@ test('the keyboard moves Settings rows: Alt+arrows reorder, Alt+Left moves out',
   assert.deepEqual(rows(), DEFAULT_SETTINGS);
   await press(row('mcp'), 'ArrowLeft', { altKey: true });
   assert.deepEqual(rows(), ['secrets', 'instructions', 'agents', 'robots', 'sitemap', 'fonts', 'redirects', 'packages', 'config']);
-  assert.deepEqual(ids('bottom'), ['selectors', 'audits', 'mcp', 'projectSettings', 'ai'], 'out onto the rail, right above Settings');
+  assert.deepEqual(ids('bottom'), ['selectors', 'audits', 'animationGuide', 'mcp', 'projectSettings', 'ai'], 'out onto the rail, right above Settings');
   assert.equal(document.activeElement, button('mcp'), 'focus follows it onto the rail');
   await act(async () => row('instructions').dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
   assert.deepEqual(

@@ -25,6 +25,7 @@ import {
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { ChoiceField, useChoices } from './AnimationFields';
 import { EFFECT_KEYS, ORDER_KEYS, PARTS_KEYS, SCROLL_KEYS, START_KEYS, TRIGGER_KEYS, WHOLE } from './animationLabels';
+import type { GuideChoices } from './guide/guideEntries';
 
 interface AnimationFormProps {
   readonly busy: boolean;
@@ -35,6 +36,8 @@ interface AnimationFormProps {
   readonly timelines: readonly AnimationTimeline[];
   /** What a new timeline is called unless the person types a name. */
   readonly newTimeline: string;
+  /** What it is filled in with, chosen in the guide. */
+  readonly preset: GuideChoices | undefined;
   readonly onRefused: (message: string) => void;
   readonly suggestId: (effect: AnimationEffect, parts: AnimationParts | undefined) => string;
   readonly onAdd: (choice: AnimationChoice) => Promise<'done' | 'refused' | undefined>;
@@ -54,21 +57,22 @@ export function AnimationForm({
   containers,
   timelines,
   newTimeline,
+  preset,
   onRefused,
   suggestId,
   onAdd,
 }: AnimationFormProps) {
   const translate = useTranslate();
   const choices = useChoices();
-  const [chosenTimeline, setTimeline] = useState(ALONE);
+  const [chosenTimeline, setTimeline] = useState(preset?.timeline === 'new' ? NEW : ALONE);
   const [typedTimeline, setTypedTimeline] = useState<string>();
-  const [order, setOrder] = useState<StaggerOrder>('first');
+  const [order, setOrder] = useState<StaggerOrder>(preset?.order ?? 'first');
   // Undefined until the person picks: how a scroll usually moves the effect.
-  const [chosenScroll, setScroll] = useState<ScrollPlay>();
+  const [chosenScroll, setScroll] = useState<ScrollPlay | undefined>(preset?.scroll);
   const [start, setStart] = useState<StepStart>('after');
-  const [chosenTrigger, setTrigger] = useState<AnimationTrigger>('load');
-  const [chosenEffect, setEffect] = useState<AnimationEffect>('slide-up');
-  const [chosenParts, setChosenParts] = useState<AnimationParts | typeof WHOLE>(WHOLE);
+  const [chosenTrigger, setTrigger] = useState<AnimationTrigger>(preset?.trigger ?? 'load');
+  const [chosenEffect, setEffect] = useState<AnimationEffect>(preset?.effect ?? 'slide-up');
+  const [chosenParts, setChosenParts] = useState<AnimationParts | typeof WHOLE>(preset?.parts ?? WHOLE);
   const [chosenContainer, setContainer] = useState(PAGE);
   // Undefined until the person types: the suggested id then follows the effect.
   const [typedId, setTypedId] = useState<string>();

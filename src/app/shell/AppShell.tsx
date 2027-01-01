@@ -81,7 +81,17 @@ import { parseExplorerPath, type ExplorerPath } from '../../../shared/ipc/fileEx
 import { FileChangePanelPortal } from '../../features/files/FileChangePanel';
 import { useFileChanges } from '../../features/files/useFileChanges';
 import type { Translator } from '../../lib/i18n/localeContext';
-import { CmsPanel, VariablesPanel, CodePanel, SelectorsPanel, ProjectSettingsPanel, SanitySiteBrowser, SanitySiteRow, preloadPanels } from '../appPanels';
+import {
+  AnimationGuide,
+  CmsPanel,
+  VariablesPanel,
+  CodePanel,
+  SelectorsPanel,
+  ProjectSettingsPanel,
+  SanitySiteBrowser,
+  SanitySiteRow,
+  preloadPanels,
+} from '../appPanels';
 import { canvasPageOf, findEditorNodeById } from '../../editor/pageState';
 import { parsePseudoLayerTarget } from '../../../shared/page/pseudoElements';
 import { projectRelative, type VariablePlace } from '../../editor/variablePlace';
@@ -721,6 +731,7 @@ function LeftPanelBody({ app, tab }: { readonly app: ShellView; readonly tab: Le
       {tab === 'history' && <HistoryTab app={app} />}
       {tab === 'apps' && <AppsTab app={app} />}
       {tab === 'audits' && <AuditsTab app={app} />}
+      {tab === 'animationGuide' && <AnimationGuide onUse={() => app.setRightTab('animation')} />}
       {tab === 'projectSettings' && (
         <ProjectSettingsPanel
           projectPath={app.project.path}

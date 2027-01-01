@@ -56,6 +56,7 @@ const LAZY_PANELS = [
   'SelectorsPanel',
   'CodePanel',
   'InstructionsDocument',
+  'AnimationGuide',
   'AuditsPanel',
   'DesktopSettings',
   'AiPanel',

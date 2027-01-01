@@ -6,6 +6,7 @@ import { canPanel, canRailTab, canSettingsPanel, settingsViewsOf } from '../lib/
 import { shownSettingsView, subscribeShownSettingsView, type SettingsFocusTarget } from '../lib/settingsSections';
 import { shortcutOf, railActionOf, type RailAction } from './railShortcuts';
 import { FEATURE_ICONS, type FeatureIconComponent } from './featureIcons';
+import { GUIDE_TEXT } from '../features/animations/guide/guideText';
 import { AppsRailBadge } from '../features/apps/appUpdates';
 import { CommitReminderRailBadge, useRailCommitReminder } from './shell/DesktopGitPull';
 import { CommitReminderRailTip } from '../features/git/GitChipView';
@@ -18,6 +19,8 @@ import { useTranslate } from '../lib/i18n/useTranslate';
 import { tooltipAnchor, useTipTimer, type TooltipAnchor } from '../ui/delayedTooltip';
 import FittedTooltip from '../ui/FittedTooltip';
 import { crossRailItem, isRailFixedId, railPosition, sameRailOrder, shiftRailItem, visibleRailOrder, type RailGroup, type RailOrder } from './railOrder';
+import { centralIcon } from '../ui/central/CentralIcon';
+import { wand as centralWand } from '../ui/central/centralGeometry';
 import { useRailOrder } from './railOrderStore';
 import { DEFAULT_RAIL_ORDER } from './railDefaults';
 import { useRailDrag } from './railDrag';
@@ -31,7 +34,9 @@ import { animateRailReflow, readRailRows } from './railReflow';
 // and like it never moves into More (railOverflow.ts measures the anchored pair). Not the app's Settings screen.
 // It holds the Instructions too (their own rail button became ⌥I, which opens Settings at them).
 const SETTINGS_TAB = { id: 'projectSettings', shortcut: shortcutOf('projectSettings'), Icon: FEATURE_ICONS['panel:projectSettings'] } as const;
-export type RailTab = RailPanelId | typeof SETTINGS_TAB.id;
+// The library of animations. Help that is opened now and then, so it stays on the rail and has no chord.
+const GUIDE_TAB = { id: 'animationGuide', Icon: centralIcon(centralWand) } as const;
+export type RailTab = RailPanelId | typeof SETTINGS_TAB.id | typeof GUIDE_TAB.id;
 
 // The order each person arranges by dragging (railOrder.ts): the top list holds most panels, the bottom list
 // holds Style selectors, Audits, the project's Settings and the AI button. The default is the source of truth for which buttons exist.
@@ -182,6 +187,19 @@ export default function LeftRail({
       // A panel opened from a Settings row lights Settings, the button it was reached from.
       pressed: active === SETTINGS_TAB.id || activeInSettings,
       select: () => onSelect(SETTINGS_TAB.id),
+      badge: undefined,
+    });
+  }
+  if (canRailTab(role, GUIDE_TAB.id)) {
+    const label = GUIDE_TEXT.title;
+    entries.set(GUIDE_TAB.id, {
+      id: GUIDE_TAB.id,
+      label,
+      shortcut: undefined,
+      Icon: GUIDE_TAB.Icon,
+      tooltip: label,
+      pressed: active === GUIDE_TAB.id,
+      select: () => onSelect(GUIDE_TAB.id),
       badge: undefined,
     });
   }
