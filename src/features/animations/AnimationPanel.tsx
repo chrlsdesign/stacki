@@ -10,6 +10,7 @@ import {
   timelineName,
   type AnimatedElement,
   type AnimationChoice,
+  type AnimationParts,
   type AnimationRevision,
   type ElementAnimation,
 } from '../../../shared/properties/animations/animationsContract';
@@ -19,12 +20,13 @@ import { CloseIcon, PlayIcon, TrashIcon } from '../../ui/Icons';
 import { AnimationEditor } from './AnimationEditor';
 import { AnimationForm } from './AnimationForm';
 import { PARTS_KEYS, TRIGGER_KEYS } from './animationLabels';
-import type { AnimationSubject } from './animationPage';
+import type { AnimationSubject, HeldImages } from './animationPage';
 import type { GuideEntry } from './guide/guideEntries';
 import { entryTitle, SELECT_TEXTS } from './guide/guideLabels';
 import { setGuidePreset, useGuidePreset } from './guide/guidePreset';
 import { filledIn, GUIDE_TEXT } from './guide/guideText';
 import { useElementAnimations } from './useElementAnimations';
+import { useHeldImages } from './useHeldImages';
 import { useScrollContainers } from './useScrollContainers';
 import './animations.css';
 
@@ -56,6 +58,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
   const [picked, setPicked] = useState<Picked>({ kind: 'first' });
   const { animations, ids, timelines, reload } = useElementAnimations(props);
   const containers = useScrollContainers(props);
+  const images = useHeldImages(props);
   const preset = useGuidePreset();
   if (subject.kind !== 'element') {
     const description = translate(subject.kind === 'component' ? 'animations.openComponent' : 'animations.selectElement');
@@ -109,7 +112,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
           />
         )}
         {preset !== undefined && <PresetRow preset={preset} />}
-        {preset !== undefined && !suits(preset, subject) ? (
+        {preset !== undefined && !suits(preset, subject.parts, images) ? (
           <EmptyState icon={<PlayIcon size={16} />} title={GUIDE_TEXT.select} description={SELECT_TEXTS[preset.stage]} />
         ) : shown === undefined ? (
           <AnimationForm
@@ -118,7 +121,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
             busy={busy}
             animations={animations}
             parts={subject.parts}
-            images={subject.images}
+            images={images !== 'none'}
             containers={containers}
             timelines={timelines}
             newTimeline={timelineName(subject.file, new Set([...ids, ...timelines.map(({ id }) => id)]))}
@@ -141,7 +144,7 @@ export function AnimationPanel(props: AnimationPanelProps) {
             animation={shown}
             animations={animations}
             parts={subject.parts}
-            images={subject.images}
+            images={images !== 'none'}
             containers={containers}
             onRefused={props.onRefused}
             onUpdate={(revision) => change(() => props.onUpdate(shown, revision))}
@@ -152,10 +155,17 @@ export function AnimationPanel(props: AnimationPanelProps) {
   );
 }
 
-// Whether the selected element has what the effect moves: text or children to take one by one, or an image to draw.
-function suits({ choices }: GuideEntry, subject: Extract<AnimationSubject, { readonly kind: 'element' }>): boolean {
+// Whether the selected element has what the effect moves: text or children to take one by one, or the images to draw.
+function suits({ choices, stage }: GuideEntry, held: readonly AnimationParts[], images: HeldImages): boolean {
   const { parts, effect } = choices;
-  return (parts === undefined || subject.parts.includes(parts)) && (!isShaderEffect(effect) || subject.images);
+  if (parts !== undefined && !held.includes(parts)) {
+    return false;
+  }
+  if (!isShaderEffect(effect)) {
+    return true;
+  }
+  // A ring or a globe of one image is none.
+  return stage === 'images' ? images === 'group' || images === 'unknown' : images !== 'none';
 }
 
 /** Says where the filled in choices below are from, and lets go of them. */

@@ -41,11 +41,14 @@ export type AnimationSubject =
       readonly file: string;
       /** What can move besides the element itself. */
       readonly parts: readonly AnimationParts[];
-      /** Whether it is or holds an image, as far as the page says. */
-      readonly images: boolean;
+      /** What it is or holds, as far as the page says. */
+      readonly images: HeldImages;
       /** The elements around it, nearest first: one of them may be what scrolls. */
       readonly around: readonly AnimationSurrounding[];
     };
+
+/** The images an effect can draw. `one` is an image or has a single one in it; `unknown` is up to what a component draws. */
+export type HeldImages = 'none' | 'one' | 'group' | 'unknown';
 
 export interface AnimationSurrounding {
   readonly nodeId: string;
@@ -92,7 +95,7 @@ export function animationSubject(
     scripts: [...new Set([script, ...loadedScripts(nodes, file)])],
     file,
     parts: animationParts(node),
-    images: [node, ...everyNode(node.children ?? [])].some(showsImage),
+    images: heldImages(node),
     around: surroundings(nodes, node.id),
   };
 }
@@ -105,9 +108,22 @@ function animationParts(node: EditorNode): readonly AnimationParts[] {
   return ANIMATION_PARTS.filter((parts) => (parts === 'children' ? children : texts));
 }
 
-// Any component may hold one: what is in it is its own file's.
-function showsImage(node: EditorNode): boolean {
-  return node.kind === 'component' ? node.name !== 'Fragment' : node.kind === 'element' && node.name === 'img';
+function heldImages(node: EditorNode): HeldImages {
+  const all = [node, ...everyNode(node.children ?? [])];
+  const count = all.filter(isImage).length;
+  const repeated = all.some((each) => each.kind === 'map' && everyNode(each.children ?? []).some(isImage));
+  if (count > 1 || repeated) {
+    return 'group';
+  }
+  // Any component may hold one: what is in it is its own file's.
+  if (all.some((each) => each.kind === 'component' && each.name !== 'Fragment' && !isImage(each))) {
+    return 'unknown';
+  }
+  return count === 1 ? 'one' : 'none';
+}
+
+function isImage(node: EditorNode): boolean {
+  return node.kind === 'component' ? node.astroAsset === true : node.kind === 'element' && node.name === 'img';
 }
 
 function surroundings(nodes: readonly EditorNode[], nodeId: string): readonly AnimationSurrounding[] {

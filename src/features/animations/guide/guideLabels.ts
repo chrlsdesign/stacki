@@ -11,7 +11,7 @@ export const SELECT_TEXTS: Readonly<Record<ExampleStage, string>> = {
   text: 'A heading or a paragraph.',
   items: 'The div around the items, such as a grid or a list.',
   image: 'An image, or a div with an image in it.',
-  images: 'The div around the images.',
+  images: 'The div around the images, with at least two in it.',
 };
 
 export function entryTitle({ shows, choices }: GuideEntry): MessageKey {

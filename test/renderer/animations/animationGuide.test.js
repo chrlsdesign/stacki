@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { pathToFileURL } = require('node:url');
 const { buildSync } = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { ROOT, repoPath } = require('../../helpers/sources.js');
@@ -19,6 +20,8 @@ buildSync({
     contents: `
       export { default as AnimationGuide } from './src/features/animations/guide/AnimationGuide';
       export { AnimationPanel } from './src/features/animations/AnimationPanel';
+      export { setGuidePreset } from './src/features/animations/guide/guidePreset';
+      export { receiveCanvasReply, setCanvasFrame } from './src/editor/canvasQuery';
       export * from './src/features/animations/guide/guideEntries';
       export * from './src/features/animations/guide/guideChanges';
       export * from './src/features/animations/guide/exampleMessage';
@@ -33,7 +36,7 @@ buildSync({
   platform: 'node',
   format: 'cjs',
   jsx: 'automatic',
-  define: { 'import.meta.url': JSON.stringify('file:///stacki/scripts/build/animationExamples.mts') },
+  define: { 'import.meta.url': JSON.stringify(pathToFileURL(repoPath('scripts/build/animationExamples.mts')).href) },
   external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client', 'typescript'],
   loader: { '.css': 'empty' },
   logLevel: 'silent',
@@ -105,7 +108,7 @@ const SUBJECT = {
   scripts: [],
   file: 'src/pages/index.astro',
   parts: ['lines', 'words', 'chars'],
-  images: false,
+  images: 'none',
   around: [],
 };
 
@@ -170,4 +173,43 @@ test('the settings of a page fill in the Animation tab, or it says what to selec
     guideRoot.unmount();
     panelRoot.unmount();
   });
+});
+
+// Method: a stand-in canvas says which of the two selectors a component's element answers to, as the real frame does.
+test('an effect that draws images asks for what holds them, and a component is judged by what is on the canvas', async () => {
+  const ring = guide.GUIDE_ENTRIES.find(({ id }) => id === 'ring');
+  const liquid = guide.GUIDE_ENTRIES.find(({ id }) => id === 'liquid');
+  const fits = async (entry, images, seen) => {
+    const frame = {
+      postMessage: ({ type, id }) => {
+        if (type === 'avb:query' && seen !== undefined) {
+          const identity = { tag: 'div', id: undefined, classes: [], attributes: {} };
+          const matched = { img: seen === 'image', ':has(img)': seen === 'holder' };
+          queueMicrotask(() =>
+            guide.receiveCanvasReply({ type: 'avb:answer', id, found: true, ready: true, identity, matched, computed: {}, computedProps: {} }),
+          );
+        }
+      },
+    };
+    guide.setCanvasFrame(frame);
+    guide.setGuidePreset(entry);
+    const root = createRoot(document.getElementById('panel'));
+    await act(async () => {
+      root.render(
+        React.createElement(guide.AnimationPanel, { projectPath: '/site', subject: { ...SUBJECT, images }, title: 'x', pathFor: () => '0', revision: '0' }),
+      );
+    });
+    const has = /Add animation/.test(document.getElementById('panel').textContent);
+    await act(async () => root.unmount());
+    guide.setCanvasFrame(undefined);
+    guide.setGuidePreset(undefined);
+    return has;
+  };
+  assert.deepEqual([await fits(liquid, 'none'), await fits(liquid, 'one'), await fits(liquid, 'group')], [false, true, true]);
+  assert.deepEqual([await fits(ring, 'none'), await fits(ring, 'one'), await fits(ring, 'group')], [false, false, true]);
+  // A component that draws no image, one that is an image, and one with images in it.
+  const component = async (entry) => [await fits(entry, 'unknown', 'text'), await fits(entry, 'unknown', 'image'), await fits(entry, 'unknown', 'holder')];
+  assert.deepEqual(await component(liquid), [false, true, true]);
+  assert.deepEqual(await component(ring), [false, false, true]);
+  assert.equal(await fits(liquid, 'unknown'), true, 'nothing is ruled out while the canvas does not answer');
 });

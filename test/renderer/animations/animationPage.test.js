@@ -24,7 +24,7 @@ test('an element can be animated; the page itself, code and other files cannot',
     scripts: [SCRIPT],
     file: PAGE,
     parts: [],
-    images: false,
+    images: 'none',
     around: [],
   });
   assert.equal(animationSubject(element('h', 'h1', named('home-heading')), [], PAGE).target, 'home-heading');
@@ -83,8 +83,14 @@ test('the text of an element can be split, its children taken one by one, and wh
   assert.deepEqual(parts(image), []);
   // Only what is or holds an image can have it drawn by a shader.
   const images = (node) => animationSubject(node, page, PAGE, { extendsTag: 'div' }).images;
-  assert.deepEqual([heading, image, list].map(images), [false, true, true]);
-  assert.equal(images({ id: 'c', kind: 'component', name: 'Card', props: {} }), true, 'what a component holds is not known here');
+  assert.deepEqual([heading, image, list].map(images), ['none', 'one', 'one']);
+  const card = { id: 'c', kind: 'component', name: 'Card', props: {} };
+  assert.equal(images(card), 'unknown', 'what a component holds is not known here');
+  assert.equal(images(element('d', 'div', {}, [card, image])), 'unknown');
+  assert.equal(images({ ...card, name: 'Image', astroAsset: true }), 'one', 'Astro’s own image is one');
+  assert.equal(images(element('d', 'div', {}, [card, image, element('j', 'img')])), 'group');
+  const loop = { id: 'r', kind: 'map', props: {}, children: [image] };
+  assert.equal(images(element('d', 'div', {}, [loop])), 'group', 'one written in a loop is several on the page');
   assert.deepEqual(animationSubject(heading, page, PAGE).around, [
     { nodeId: 'l', label: 'ul.list', selector: undefined },
     { nodeId: 'm', label: 'main', selector: '#top' },
