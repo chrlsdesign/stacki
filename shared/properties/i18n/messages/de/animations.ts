@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Hereinklappen',
   'animations.effect.float': 'Schweben',
   'animations.effect.gatherIn': 'Zusammenziehen',
+  'animations.effect.globe': 'Bilder auf einer Kugel',
   'animations.effect.grow': 'Vergrößern',
   'animations.effect.jelly': 'Wackelpudding',
   'animations.effect.lift': 'Anheben',

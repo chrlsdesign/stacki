@@ -33,7 +33,7 @@ export const REACTION_EFFECTS = ['grow', 'shrink', 'lift', 'nudge', 'tilt', 'spi
 export const PARTS_EFFECTS = ['mask-up', 'scatter-in', 'gather-in', 'drum-in', 'decode'] as const;
 export const LOOP_EFFECTS = ['float', 'pulse', 'blink', 'wiggle', 'morph', 'turn'] as const;
 /** Effects that draw the element's images anew with a shader (resources/shaders), so they are nothing without an image. */
-export const SHADER_EFFECTS = ['liquid', 'ring', 'warp', 'develop'] as const;
+export const SHADER_EFFECTS = ['liquid', 'ring', 'warp', 'develop', 'globe'] as const;
 export type AnimationEffect =
   | (typeof SHADER_EFFECTS)[number]
   | (typeof ENTRANCE_EFFECTS)[number]
@@ -83,9 +83,9 @@ export function partsFor(trigger: AnimationTrigger): readonly AnimationParts[] {
   return enters ? ANIMATION_PARTS : ANIMATION_PARTS.filter((parts) => parts !== 'lines');
 }
 
-/** How a scroll moves an effect unless another choice is made: a ring turns and a warped image flattens with the scroll. */
+/** How a scroll moves an effect unless another choice is made: a ring turns, a warped image flattens and a globe rounds with the scroll. */
 export function usualScroll(effect: AnimationEffect | undefined): ScrollPlay {
-  return effect === 'ring' || effect === 'warp' ? 'follow' : 'once';
+  return effect === 'ring' || effect === 'warp' || effect === 'globe' ? 'follow' : 'once';
 }
 
 export function isShaderEffect(effect: AnimationEffect): boolean {
@@ -119,7 +119,7 @@ export function effectsFor(trigger: AnimationTrigger, parts?: AnimationParts | u
   switch (trigger) {
     case 'view':
       // One ring for all the images of an element, not one for each.
-      return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop', 'ring', 'warp'] : entrancesOf(parts);
+      return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop', 'ring', 'globe', 'warp'] : entrancesOf(parts);
     case 'load':
       return parts === undefined ? [...ENTRANCE_EFFECTS, 'develop'] : entrancesOf(parts);
     case 'hover':

@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'כניסה בהיפוך',
   'animations.effect.float': 'ריחוף',
   'animations.effect.gatherIn': 'התכנסות',
+  'animations.effect.globe': 'תמונות על כדור',
   'animations.effect.grow': 'הגדלה',
   'animations.effect.jelly': 'ג׳לי',
   'animations.effect.lift': 'הרמה',

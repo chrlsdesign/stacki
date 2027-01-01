@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'フリップイン',
   'animations.effect.float': '浮遊',
   'animations.effect.gatherIn': '集まる',
+  'animations.effect.globe': '地球儀の上の画像',
   'animations.effect.grow': '拡大',
   'animations.effect.jelly': 'ゼリー',
   'animations.effect.lift': '浮き上がる',

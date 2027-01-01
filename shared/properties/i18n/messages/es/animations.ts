@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Entrar volteando',
   'animations.effect.float': 'Flotar',
   'animations.effect.gatherIn': 'Juntarse',
+  'animations.effect.globe': 'Imágenes sobre un globo',
   'animations.effect.grow': 'Agrandar',
   'animations.effect.jelly': 'Gelatina',
   'animations.effect.lift': 'Elevar',

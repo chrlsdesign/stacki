@@ -23,6 +23,7 @@ const files = [
   'resources/icon.png',
   // Put in a site that uses them (electron/project/animations/shaderFiles.ts).
   'resources/shaders/develop.js',
+  'resources/shaders/globe.js',
   'resources/shaders/images.js',
   'resources/shaders/liquid.js',
   'resources/shaders/ring.js',

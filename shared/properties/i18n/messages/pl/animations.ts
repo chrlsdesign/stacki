@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Wejście z obrotem 3D',
   'animations.effect.float': 'Unoszenie',
   'animations.effect.gatherIn': 'Zbieganie się',
+  'animations.effect.globe': 'Obrazy na kuli',
   'animations.effect.grow': 'Powiększenie',
   'animations.effect.jelly': 'Galaretka',
   'animations.effect.lift': 'Uniesienie',

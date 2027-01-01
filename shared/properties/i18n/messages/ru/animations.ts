@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Появление с переворотом',
   'animations.effect.float': 'Парение',
   'animations.effect.gatherIn': 'Сближение',
+  'animations.effect.globe': 'Изображения на шаре',
   'animations.effect.grow': 'Увеличение',
   'animations.effect.jelly': 'Желе',
   'animations.effect.lift': 'Подъём',

@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Çevrilerek gel',
   'animations.effect.float': 'Süzül',
   'animations.effect.gatherIn': 'Bir araya gel',
+  'animations.effect.globe': 'Küre üzerinde görseller',
   'animations.effect.grow': 'Büyüt',
   'animations.effect.jelly': 'Jöle',
   'animations.effect.lift': 'Yükselt',

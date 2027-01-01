@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'دخول بانقلاب',
   'animations.effect.float': 'طفو',
   'animations.effect.gatherIn': 'التجمّع من الجانبين',
+  'animations.effect.globe': 'صور على كرة أرضية',
   'animations.effect.grow': 'تكبير',
   'animations.effect.jelly': 'هلام',
   'animations.effect.lift': 'رفع',

@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Masuk membalik',
   'animations.effect.float': 'Melayang',
   'animations.effect.gatherIn': 'Merapat',
+  'animations.effect.globe': 'Gambar di atas bola dunia',
   'animations.effect.grow': 'Membesar',
   'animations.effect.jelly': 'Jeli',
   'animations.effect.lift': 'Terangkat',

@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'पलटते हुए आएँ',
   'animations.effect.float': 'तैरना',
   'animations.effect.gatherIn': 'एक साथ आना',
+  'animations.effect.globe': 'गोले पर छवियाँ',
   'animations.effect.grow': 'बड़ा करें',
   'animations.effect.jelly': 'जेली',
   'animations.effect.lift': 'ऊपर उठाएँ',

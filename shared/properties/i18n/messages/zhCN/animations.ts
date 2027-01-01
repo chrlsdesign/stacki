@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': '翻转进入',
   'animations.effect.float': '漂浮',
   'animations.effect.gatherIn': '聚拢',
+  'animations.effect.globe': '球面上的图像',
   'animations.effect.grow': '放大',
   'animations.effect.jelly': '果冻',
   'animations.effect.lift': '上浮',

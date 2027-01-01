@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': '플립 인',
   'animations.effect.float': '떠다니기',
   'animations.effect.gatherIn': '모여들기',
+  'animations.effect.globe': '지구본 위의 이미지',
   'animations.effect.grow': '확대',
   'animations.effect.jelly': '젤리',
   'animations.effect.lift': '들어 올리기',

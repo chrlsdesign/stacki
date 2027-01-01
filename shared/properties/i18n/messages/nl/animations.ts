@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Binnenklappen',
   'animations.effect.float': 'Zweven',
   'animations.effect.gatherIn': 'Samenkomen',
+  'animations.effect.globe': 'Afbeeldingen op een bol',
   'animations.effect.grow': 'Vergroten',
   'animations.effect.jelly': 'Gelei',
   'animations.effect.lift': 'Optillen',

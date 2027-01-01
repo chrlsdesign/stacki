@@ -22,6 +22,7 @@ export const messages = {
   'animations.effect.flipIn': 'Flip in',
   'animations.effect.float': 'Float',
   'animations.effect.gatherIn': 'Draw together',
+  'animations.effect.globe': 'Images on a globe',
   'animations.effect.grow': 'Grow',
   'animations.effect.jelly': 'Jelly',
   'animations.effect.lift': 'Lift',
