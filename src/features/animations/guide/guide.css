@@ -67,6 +67,7 @@
   white-space: nowrap;
 }
 .guide-page {
+  outline: none;
   flex: 1;
   min-height: 0;
   padding-block-start: 12px;

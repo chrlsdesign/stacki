@@ -4,7 +4,7 @@
 import { examples } from 'virtual:animation-examples';
 import { ANIMATE_ATTRIBUTE } from '../../../../../shared/properties/animations/animationsContract';
 import { EXAMPLE_TARGETS, GUIDE_ENTRIES, type ExampleStage } from '../guideEntries';
-import { exampleMessage } from '../exampleMessage';
+import { escapeMessage, exampleMessage } from '../exampleMessage';
 import { startAutopilot } from './autopilot';
 import './example.css';
 
@@ -98,4 +98,9 @@ async function show(id: string): Promise<void> {
   }
 }
 
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    parent.postMessage(escapeMessage(), '*');
+  }
+});
 void show(decodeURIComponent(location.hash.slice(1)));

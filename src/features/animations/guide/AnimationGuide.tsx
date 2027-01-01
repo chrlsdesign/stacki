@@ -13,7 +13,7 @@ import DockableWindow from '../../../ui/DockableWindow';
 import { CloseIcon } from '../../../ui/Icons';
 import { PanelHeader } from '../../../ui/PanelHeader';
 import { entryTitle, SELECT_TEXTS, setupChoices } from './guideLabels';
-import { exampleCodeIn, type ExampleCode } from './exampleMessage';
+import { exampleCodeIn, isEscapeMessage, type ExampleCode } from './exampleMessage';
 import { CHANGE_TEXTS } from './guideChanges';
 import { GUIDE_GROUPS, type GuideEntry } from './guideEntries';
 import { setGuidePreset } from './guidePreset';
@@ -112,6 +112,7 @@ function GuideList({ open, onOpen }: GuideListProps) {
 interface GuidePageProps {
   readonly entry: GuideEntry;
   readonly title: string;
+  readonly onClose: () => void;
   readonly onUse: () => void;
 }
 
@@ -142,14 +143,14 @@ function GuideWindow({ entry, onClose, onUse }: GuideWindowProps) {
         </button>
       }
     >
-      <GuidePage key={entry.id} entry={entry} title={title} onUse={onUse} />
+      <GuidePage key={entry.id} entry={entry} title={title} onClose={onClose} onUse={onUse} />
     </DockableWindow>
   );
 }
 
-function GuidePage({ entry, title, onUse }: GuidePageProps) {
+function GuidePage({ entry, title, onClose, onUse }: GuidePageProps) {
   const translate = useTranslate();
-  const { frame, example } = useExample(entry.id);
+  const { frame, example } = useExample(entry.id, onClose);
   const changes = (example?.values ?? []).flatMap(({ name, value }) => {
     const text = CHANGE_TEXTS[name];
     // What follows the scroll takes as long as the scroll does.
@@ -157,7 +158,8 @@ function GuidePage({ entry, title, onUse }: GuidePageProps) {
     return text === undefined || idle ? [] : [{ name, value, text }];
   });
   return (
-    <div className="guide-body guide-page">
+    // Takes the focus of a click on its text, which would else go to the page, where the guide does not hear Escape.
+    <div className="guide-body guide-page" tabIndex={-1}>
       <iframe ref={frame} className="guide-example" title={title} src={`animationExample.html#${entry.id}`} />
       {entry.tip !== undefined && <p>{entry.tip}</p>}
       <section className="guide-section">
@@ -201,12 +203,21 @@ function GuidePage({ entry, title, onUse }: GuidePageProps) {
 }
 
 /** The frame an example plays in, and its code once it runs. It runs anew each time it repeats, with the same code. */
-function useExample(id: string) {
+function useExample(id: string, onEscape: () => void) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [example, setExample] = useState<ExampleCode>();
+  const escape = useRef(onEscape);
+  useEffect(() => {
+    escape.current = onEscape;
+  });
   useEffect(() => {
     const receive = (event: MessageEvent<unknown>): void => {
-      if (event.source === frame.current?.contentWindow) {
+      if (event.source !== frame.current?.contentWindow) {
+        return;
+      }
+      if (isEscapeMessage(event.data)) {
+        escape.current();
+      } else {
         const told = exampleCodeIn(event.data);
         setExample((held) => (told === undefined || told.code === held?.code ? held : told));
       }

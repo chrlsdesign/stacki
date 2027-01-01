@@ -163,6 +163,14 @@ test('the settings of a page fill in the Animation tab, or it says what to selec
   await act(async () => shownIn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
   assert.equal(shownIn() ?? undefined, undefined, 'Escape closes it');
   await press('#guide', 'Draw together');
+  assert.equal(shownIn().querySelector('.guide-page').tabIndex, -1, 'a click on its text leaves the focus in it, so it hears Escape');
+  // A frame keeps its keys to itself, so the example says so.
+  const escaped = (source) => act(async () => dom.window.dispatchEvent(new dom.window.MessageEvent('message', { data: guide.escapeMessage(), source })));
+  await escaped(dom.window);
+  assert.ok(shownIn(), 'only its own example closes it');
+  await escaped(shownIn().querySelector('iframe').contentWindow);
+  assert.equal(shownIn() ?? undefined, undefined, 'Escape in the example closes it too');
+  await press('#guide', 'Draw together');
   await press('.guide-window', 'Use these settings');
   assert.equal(shownIn() ?? undefined, undefined, 'it is out of the way of selecting an element');
   assert.equal(shown, 1);
