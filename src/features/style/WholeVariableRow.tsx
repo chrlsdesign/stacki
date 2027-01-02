@@ -6,7 +6,8 @@ import LiveInput from './components/LiveInput';
 import { wholeVariableOf } from './model/wholeVariable';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 
-const EXAMPLE = 'var(--name)'; // i18n-ignore: CSS syntax.
+// Not an example `var()`: the field draws a variable in its placeholder as a picked one, and the chooser lists it.
+const EMPTY = 'none'; // i18n-ignore: CSS keyword.
 
 /** Props for the row; `value` is the layer's `var()`, or undefined while the layer is written out. */
 export interface WholeVariableRowProps {
@@ -29,7 +30,7 @@ export function WholeVariableRow({ value, prop, busy, onChange }: WholeVariableR
   return (
     <div className="embed-editor_size-row">
       <span className="embed-editor_size-label embed-editor_bg-caption">{label}</span>
-      <LiveInput value={value ?? ''} busy={busy} ariaLabel={label} placeholder={EXAMPLE} prop={prop} onLive={() => {}} onCommit={commit} />
+      <LiveInput value={value ?? ''} busy={busy} ariaLabel={label} placeholder={EMPTY} prop={prop} onLive={() => {}} onCommit={commit} />
     </div>
   );
 }

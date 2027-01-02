@@ -27,6 +27,8 @@ How it is built:
   `KeywordSegments` for two-segment bars with no custom mode. While the value is a
   variable the control shows its custom field, which is itself a `VariableConnect`
   field: that draws the chip, and the wrapper's own dot steps aside.
+- A box shadow, a text shadow and a gradient layer take the whole layer from one variable
+  through `WholeVariableRow` (`src/features/style/WholeVariableRow.tsx`), above the fields of its parts.
 
 ## Audit
 
