@@ -77,6 +77,13 @@ export const messages = {
   'variables.search': 'Variablen suchen',
   'variables.settings.hideFromSuggestions': 'In Variablenvorschlägen ausblenden',
   'variables.settings.showInSuggestions': 'In Variablenvorschlägen anzeigen',
+  'variables.shades.add': { one: '1 Variable hinzufügen', other: '{count} Variablen hinzufügen' },
+  'variables.shades.badColor': '„{value}“ ist keine Farbe.',
+  'variables.shades.badSteps': 'Die Stufen müssen eine ganze Zahl von {min} bis {max} sein.',
+  'variables.shades.numbers': 'Nummern',
+  'variables.shades.picked': 'deine Farbe',
+  'variables.shades.steps': 'Stufen',
+  'variables.shades.title': 'Farbabstufungen',
   'variables.title': 'Variablen',
   'variables.type.color': 'Farbe',
   'variables.type.duration': 'Dauer',
@@ -92,6 +99,7 @@ export const messages = {
   'variables.undo.heading': 'die Überschrift', // review
   'variables.undo.move': 'das Verschieben', // review
   'variables.undo.rename': 'die Umbenennung', // review
+  'variables.undo.shades': 'die Farbabstufungen',
   'variables.undo.value': 'den Wert', // review
   'variables.undo.variable': 'die Variable', // review
   'variables.visibility.blocked': 'Variablenvorschläge werden nicht gefiltert: {detail} Ausblenden ist pausiert, damit diese Datei nicht überschrieben wird.',

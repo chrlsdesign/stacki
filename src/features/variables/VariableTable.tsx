@@ -11,6 +11,7 @@ import { useVariableSheetScroll, VariableScrollBar } from './VariableSheetScroll
 import Cell from './VariableCell';
 import useListReorder from '../../ui/useListReorder';
 import MoreMenu from '../../ui/MoreMenu';
+import { isShadeable, ShadesButton } from './ShadesButton';
 import VariableTypeIcon from './VariableTypeIcon';
 import VariableNameCell, { VariableVisibilityButton, type VariableVisibilityControl } from './VariableNameCell';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -30,6 +31,8 @@ export interface SheetActions {
   readonly onDeleteSection?: ((block: VariableBlock) => void | Promise<void>) | undefined;
   readonly fluidOf?: VariableCellProps['fluidOf'];
   readonly onDraft?: VariableCellProps['onDraft'];
+  /** Opens the color shades dialog for a color's cell; absent, rows do not offer it. */
+  readonly onShades?: ((cell: VariableCell) => void) | undefined;
   /** Which variables are hidden from suggestions, and the settings menu that changes it; absent, rows have no settings. */
   readonly visibility?: VariableVisibilityControl | undefined;
 }
@@ -291,7 +294,7 @@ export default function Sheet(props: SheetProps) {
 }
 function SheetView({ state }: { readonly state: ReturnType<typeof useSheet> }) {
   const translate = useTranslate();
-  const { blocks, group, onSave, onAdd, onRename, onRetitle, onDuplicateSection, onDeleteSection, fluidOf, onDraft, visibility } = state;
+  const { blocks, group, onSave, onAdd, onRename, onRetitle, onDuplicateSection, onDeleteSection, fluidOf, onDraft, onShades, visibility } = state;
   const { slotOffsets, rowsDrag, scrollLanes } = state;
   return (
     <div className="vars-sheet">
@@ -317,6 +320,7 @@ function SheetView({ state }: { readonly state: ReturnType<typeof useSheet> }) {
             slotOffset={sheetOffset(slotOffsets, index).rows}
             fluidOf={fluidOf}
             onDraft={onDraft}
+            onShades={onShades}
             visibility={visibility}
             scrollLanes={scrollLanes}
             // The group's headings are the sheet's now; only a matrix, whose
@@ -740,7 +744,7 @@ function TableScrollHead({ state }: { readonly state: ReturnType<typeof useVaria
 }
 
 function TableScrollRows({ state }: { readonly state: ReturnType<typeof useVariableTable> }) {
-  const { block, onSave, fluidOf, onDraft, scrollSync, columns, valueTemplate, rowsRef, rowProps, visibility } = state;
+  const { block, onSave, fluidOf, onDraft, scrollSync, columns, valueTemplate, rowsRef, rowProps, onShades, visibility } = state;
   return (
     <div
       className="vars-scroll-rows"
@@ -754,7 +758,7 @@ function TableScrollRows({ state }: { readonly state: ReturnType<typeof useVaria
       {block.rows.map((row, index) => (
         <div key={row.name || row.label} style={{ gridTemplateColumns: valueTemplate }} {...rowProps(index)}>
           {columns.map((column, at) => (
-            <ValueCellHost key={column.id} cell={row.cells[at]} visibility={visibility}>
+            <ValueCellHost key={column.id} cell={row.cells[at]} visibility={visibility} onShades={onShades}>
               <Cell cell={row.cells[at]} onSave={onSave} fluidOf={fluidOf} onDraft={onDraft} />
             </ValueCellHost>
           ))}
@@ -773,16 +777,19 @@ function TableScrollRows({ state }: { readonly state: ReturnType<typeof useVaria
 function ValueCellHost(props: {
   readonly cell: VariableCell | undefined;
   readonly visibility: VariableVisibilityControl | undefined;
+  readonly onShades: SheetActions['onShades'];
   readonly children: React.ReactNode;
 }) {
-  const { cell, visibility, children } = props;
+  const { cell, visibility, onShades, children } = props;
   if (visibility === undefined || cell === undefined || cell.name.length === 0) {
     return <>{children}</>;
   }
+  const shadeable = onShades !== undefined && isShadeable(cell);
   return (
-    <div className="vars-cell-host">
+    <div className={shadeable ? 'vars-cell-host has-shades' : 'vars-cell-host'}>
       {children}
       <span className="vars-cell-tools">
+        {shadeable && <ShadesButton cell={cell} onShades={onShades} />}
         <VariableVisibilityButton name={cell.name} visibility={visibility} />
       </span>
     </div>

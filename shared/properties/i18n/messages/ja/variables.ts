@@ -76,6 +76,13 @@ export const messages = {
   'variables.search': '変数を検索',
   'variables.settings.hideFromSuggestions': '変数の候補に表示しない',
   'variables.settings.showInSuggestions': '変数の候補に表示',
+  'variables.shades.add': { other: '{count} 個の変数を追加' },
+  'variables.shades.badColor': '「{value}」は色ではありません。',
+  'variables.shades.badSteps': '段階は {min} から {max} までの整数にしてください。',
+  'variables.shades.numbers': '番号',
+  'variables.shades.picked': '選んだ色',
+  'variables.shades.steps': '段階',
+  'variables.shades.title': '色の濃淡',
   'variables.title': '変数',
   'variables.type.color': 'カラー',
   'variables.type.duration': '時間',
@@ -91,6 +98,7 @@ export const messages = {
   'variables.undo.heading': '見出し', // review
   'variables.undo.move': '移動', // review
   'variables.undo.rename': '名前の変更', // review
+  'variables.undo.shades': '色の濃淡',
   'variables.undo.value': '値', // review
   'variables.undo.variable': '変数', // review
   'variables.visibility.blocked': '変数の候補が絞り込まれていません：{detail} そのファイルが上書きされないよう、非表示は一時停止されています。',

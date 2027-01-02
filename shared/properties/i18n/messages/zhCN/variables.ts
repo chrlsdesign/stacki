@@ -75,6 +75,13 @@ export const messages = {
   'variables.search': '搜索变量',
   'variables.settings.hideFromSuggestions': '从变量建议中隐藏',
   'variables.settings.showInSuggestions': '在变量建议中显示',
+  'variables.shades.add': { other: '添加 {count} 个变量' },
+  'variables.shades.badColor': '“{value}”不是颜色。',
+  'variables.shades.badSteps': '级数必须是 {min} 到 {max} 之间的整数。',
+  'variables.shades.numbers': '编号',
+  'variables.shades.picked': '你选的颜色',
+  'variables.shades.steps': '级数',
+  'variables.shades.title': '颜色色阶',
   'variables.title': '变量',
   'variables.type.color': '颜色',
   'variables.type.duration': '时长',
@@ -90,6 +97,7 @@ export const messages = {
   'variables.undo.heading': '标题', // review
   'variables.undo.move': '移动', // review
   'variables.undo.rename': '重命名', // review
+  'variables.undo.shades': '颜色色阶',
   'variables.undo.value': '值', // review
   'variables.undo.variable': '变量', // review
   'variables.visibility.blocked': '变量建议未被过滤：{detail} 隐藏功能已暂停，以免覆盖该文件。',

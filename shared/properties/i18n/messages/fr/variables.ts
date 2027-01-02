@@ -76,6 +76,13 @@ export const messages = {
   'variables.search': 'Rechercher des variables',
   'variables.settings.hideFromSuggestions': 'Masquer dans les suggestions de variables',
   'variables.settings.showInSuggestions': 'Afficher dans les suggestions de variables',
+  'variables.shades.add': { one: 'Ajouter {count} variable', many: 'Ajouter {count} variables', other: 'Ajouter {count} variables' },
+  'variables.shades.badColor': '« {value} » n’est pas une couleur.',
+  'variables.shades.badSteps': 'Les étapes doivent être un nombre entier de {min} à {max}.',
+  'variables.shades.numbers': 'Numéros',
+  'variables.shades.picked': 'votre couleur',
+  'variables.shades.steps': 'Étapes',
+  'variables.shades.title': 'Nuances de couleur',
   'variables.title': 'Variables', // same
   'variables.type.color': 'Couleur',
   'variables.type.duration': 'Durée',
@@ -91,6 +98,7 @@ export const messages = {
   'variables.undo.heading': 'le titre', // review
   'variables.undo.move': 'le déplacement', // review
   'variables.undo.rename': 'le renommage', // review
+  'variables.undo.shades': 'les nuances de couleur',
   'variables.undo.value': 'la valeur', // review
   'variables.undo.variable': 'la variable', // review
   'variables.visibility.blocked': 'Les suggestions de variables ne sont pas filtrées : {detail} Le masquage est suspendu pour ne pas écraser ce fichier.',

@@ -1,7 +1,18 @@
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Popup from '../../../ui/Popup';
-import { colorMode, formatColor, formatHex, hsvaToRgba, parseColor, rgbaToHsl, rgbaToHsva, type ColorMode, type HSVA, type RGBA } from '../model/colorSpace';
+import {
+  colorMode,
+  formatColor,
+  formatHex,
+  hsvaToRgba,
+  parseColor,
+  rgbaToHsl,
+  rgbaToHsva,
+  type ColorMode,
+  type HSVA,
+  type RGBA,
+} from '../../../lib/colorSpace';
 import { dragNote, endDragNotes } from '../../../ui/sound';
 import type { CSSProperties, RefObject } from 'react';
 import { commitInPlace } from '../model/commitStyleInPlace';

@@ -21,6 +21,9 @@ import { ErrorToast } from '../../ui/ErrorToast';
 import Sheet from './VariableTable';
 import { messageRef } from '../../../shared/properties/i18n/messageRef';
 import { VariableScopeBadge } from './VariableScopeBadge';
+import ColorShadesDialog, { type ShadesRequest } from './ColorShadesDialog';
+import { ShadesIcon } from './ShadesButton';
+import { planShades, shadesNameOf } from './shadePlan';
 import DockableWindow, { type WindowMode } from '../../ui/DockableWindow';
 import { readWindowMode, storeWindowMode } from '../../ui/windowPreferences';
 import { variableCache } from './variableCache';
@@ -53,6 +56,7 @@ function useVariablesView(props: VariablesViewProps) {
     translate,
   });
   const save = useVariableSave(model, writeWithUndo);
+  const shades = useVariableShades(model, writeWithUndo);
   const rename = useVariableRename(model);
   const move = useVariableMove(model, writeWithUndo, rename.rename);
   const add = useVariableAdd(model, writeWithUndo);
@@ -60,7 +64,7 @@ function useVariablesView(props: VariablesViewProps) {
   const sections = useVariableSections(model, writeWithUndo);
   const drafts = useVariableDrafts(model);
   const visibility = useVariableVisibility(model);
-  return { ...model, ...save, ...move, ...add, ...rename, ...retitle, ...sections, ...drafts, ...visibility };
+  return { ...model, ...save, ...move, ...add, ...shades, ...rename, ...retitle, ...sections, ...drafts, ...visibility };
 }
 
 export default function VariablesView(props: VariablesViewProps) {
@@ -118,9 +122,11 @@ function VariablesViewBody({
           onDeleteSection={state.deleteSection}
           fluidOf={state.fluidOf}
           onDraft={state.noteDraft}
+          onShades={state.openShades}
           visibility={state.visibility}
         />
       </VariablePreviewContext.Provider>
+      {state.shadesStart && <ColorShadesDialog start={state.shadesStart} onClose={state.closeShades} onCreate={state.addShades} />}
     </DockableWindow>
   );
 }
@@ -169,6 +175,9 @@ function VariablesWindowHeader({ state }: { readonly state: ReturnType<typeof us
         spellCheck={false}
         onChange={(event) => state.setQuery(event.target.value)}
       />
+      <button type="button" className="ghost vars-shades-open" onClick={() => state.openShades()}>
+        <ShadesIcon size={13} /> {translate('variables.shades.title')}
+      </button>
       <span className="cms-detail-path" data-tooltip={state.file?.rel}>
         {state.file?.rel}
       </span>
@@ -506,6 +515,54 @@ function useVariableAdd(model: VariableModel, writeWithUndo: VariableHistory) {
     [project.path, group, refresh, showToast, writeWithUndo, failureText],
   );
   return { add };
+}
+interface ShadesSource {
+  readonly color: string;
+  readonly name: string;
+  /** The variable the shades are made from; absent when the dialog was opened on its own. */
+  readonly from?: string;
+}
+const SHADES_BLANK: ShadesSource = { color: '#3b82f6', name: 'Color/brand' };
+
+// The color shades dialog: opened blank from the header or from a color's row, and written in one call so one undo
+// takes the whole scale back.
+function useVariableShades(model: VariableModel, writeWithUndo: VariableHistory) {
+  const translate = useTranslate();
+  const failureText = useFailureText();
+  const { project, showToast, refresh, markSaved, group } = model;
+  const [shadesStart, setShadesStart] = useState<ShadesSource | undefined>(undefined);
+  const closeShades = useCallback(() => setShadesStart(undefined), []);
+  const openShades = useCallback((cell?: VariableCell) => {
+    setShadesStart(cell === undefined ? SHADES_BLANK : { color: cell.color ?? cell.value, name: shadesNameOf(cell.name), from: cell.name });
+  }, []);
+  const addShades = useCallback(
+    async ({ name, shades }: ShadesRequest): Promise<boolean> => {
+      const plan = planShades({ blocks: group?.blocks ?? [], typed: name, shades, from: shadesStart?.from });
+      if (!plan.ok) {
+        const key = plan.error.kind === 'taken' ? 'variables.error.alreadyExists' : 'variables.error.badVariableName';
+        showToast?.(translate(key, { name: plan.error.name }), 'error');
+        return false;
+      }
+      const adds = plan.value;
+      return writeWithUndo(
+        adds.map((added) => added.file),
+        'variables.undo.shades',
+        undefined,
+        async () => {
+          const result = await bridge('addCssVariables', { projectPath: project.path, adds });
+          if (result.ok) {
+            markSaved();
+          } else {
+            showToast?.(failureText(result, 'variables.error.add'), 'error');
+          }
+          await refresh();
+          return result.ok;
+        },
+      );
+    },
+    [project.path, group, shadesStart, refresh, showToast, writeWithUndo, markSaved, translate, failureText],
+  );
+  return { shadesStart, openShades, closeShades, addShades };
 }
 function useVariableRename(model: VariableModel) {
   const translate = useTranslate();

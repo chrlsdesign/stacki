@@ -23,6 +23,12 @@
     },
     {
       "kind": "outside-world",
+      "bound": "SHADE_STEPS_MAX",
+      "files": ["src/features/variables/colorShades.ts"],
+      "reason": "A screen color channel has 256 levels, so a longer generated scale could only repeat shades. It bounds how many variables one press generates, never how many a stylesheet holds."
+    },
+    {
+      "kind": "outside-world",
       "bound": "LIMITS.treeDepthMax",
       "reason": "Blink and WebKit HTML parsers nest no element deeper than 512 (kMaximumHTMLParserDOMTreeDepth); the canvas is Chromium, so a deeper page cannot render as written."
     },

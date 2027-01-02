@@ -52,6 +52,35 @@ export function parseColor(input: string): RGBA | undefined {
   return parseNormalized(readbackAfterBlack);
 }
 
+/**
+ * Parse any color the browser can paint, including the ones it does not write back as rgb (`oklch()`, `color-mix()`,
+ * `color()`): those are painted on one pixel, and the pixel is read.
+ */
+export function parsePaintedColor(input: string): RGBA | undefined {
+  const parsed = parseColor(input);
+  const context = canvasContext();
+  if (parsed !== undefined || context === undefined) {
+    return parsed;
+  }
+  const value = input.trim();
+  // A value the canvas refuses leaves the color before it, so a refused one answers two different colors here.
+  context.fillStyle = '#ffffff';
+  context.fillStyle = value;
+  const readbackAfterWhite = context.fillStyle;
+  context.fillStyle = '#000000';
+  context.fillStyle = value;
+  if (context.fillStyle !== readbackAfterWhite) {
+    return undefined;
+  }
+  context.clearRect(0, 0, 1, 1);
+  context.fillRect(0, 0, 1, 1);
+  const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
+  if (red === undefined || green === undefined || blue === undefined || alpha === undefined) {
+    return undefined;
+  }
+  return { r: red, g: green, b: blue, a: round((alpha / 255) * 100) / 100 };
+}
+
 /** Parse the browser-normalized output (`#rrggbb` or `rgb[a](…)`). */
 function parseNormalized(normalized: string): RGBA | undefined {
   if (normalized[0] === '#') {

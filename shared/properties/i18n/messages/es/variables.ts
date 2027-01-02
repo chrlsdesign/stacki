@@ -76,6 +76,13 @@ export const messages = {
   'variables.search': 'Buscar variables',
   'variables.settings.hideFromSuggestions': 'Ocultar de las sugerencias de variables',
   'variables.settings.showInSuggestions': 'Mostrar en las sugerencias de variables',
+  'variables.shades.add': { one: 'Añadir 1 variable', many: 'Añadir {count} variables', other: 'Añadir {count} variables' },
+  'variables.shades.badColor': '«{value}» no es un color.',
+  'variables.shades.badSteps': 'Los pasos deben ser un número entero de {min} a {max}.',
+  'variables.shades.numbers': 'Números',
+  'variables.shades.picked': 'tu color',
+  'variables.shades.steps': 'Pasos',
+  'variables.shades.title': 'Tonos de color',
   'variables.title': 'Variables', // same
   'variables.type.color': 'Color', // same
   'variables.type.duration': 'Duración',
@@ -91,6 +98,7 @@ export const messages = {
   'variables.undo.heading': 'el encabezado', // review
   'variables.undo.move': 'el movimiento', // review
   'variables.undo.rename': 'el cambio de nombre', // review
+  'variables.undo.shades': 'los tonos de color',
   'variables.undo.value': 'el valor', // review
   'variables.undo.variable': 'la variable', // review
   'variables.visibility.blocked': 'Las sugerencias de variables no se están filtrando: {detail} Ocultar está en pausa para no sobrescribir ese archivo.',
