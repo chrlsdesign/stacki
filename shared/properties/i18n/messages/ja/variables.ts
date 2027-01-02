@@ -78,7 +78,11 @@ export const messages = {
   'variables.settings.showInSuggestions': '変数の候補に表示',
   'variables.title': '変数',
   'variables.type.color': 'カラー',
+  'variables.type.duration': '時間',
+  'variables.type.easing': 'イージング',
+  'variables.type.gradient': 'グラデーション',
   'variables.type.number': '数値',
+  'variables.type.shadow': 'シャドウ',
   'variables.type.size': 'サイズ',
   'variables.type.text': 'テキスト',
   'variables.undo.deleteGroup': 'グループの削除', // review

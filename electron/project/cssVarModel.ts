@@ -8,7 +8,7 @@ import { assert } from '../../shared/core/assert';
 import { described, type MessageRef } from '../../shared/properties/i18n/messageRef';
 import { toPosix, stylesheetsSliced, type VarEntry, type Rule, readDeclarations } from './cssVarRead';
 import { labelForRule, commonStem, namesOf, groupRules, findFamilies, prefixSections } from './cssVarGroups';
-import { shortLabel } from '../../shared/properties/variableGroups';
+import { sameGroupTitle, shortLabel, statedGroupOf, statedGroups, type StatedGroupNames } from '../../shared/properties/variableGroups';
 import { resolveValue, colorOf, isUncomputableColor, kindOf, type ValueLookup } from './cssVarValues';
 import { astroSourcesSliced, isAstroFile, readAstroVariables, relativeTo, type VariableScope } from './cssVarRegions';
 
@@ -45,6 +45,8 @@ export interface Block {
   readonly titleEnd?: number;
   /** The heading comment in full, when it says more than the title. */
   readonly description?: string;
+  /** What every name of a group typed with a slash starts with (`--color--`); absent for any other block. */
+  readonly prefix?: string;
   readonly rows: Row[];
   readonly columns?: Column[];
 }
@@ -103,8 +105,55 @@ export function buildGroup(members: readonly Rule[], file: string): Group {
   if (!rule) {
     return { kind: 'single', label: '', columns, blocks: [] };
   }
-  const blocks = commentSections(rule).flatMap((section) => sectionBlocks(section, rule, byName[0], file));
+  const blocks = ruleSections(rule).flatMap(({ section, groups }) => [
+    ...sectionBlocks(section, rule, byName[0], file),
+    ...groups.map((group) => statedBlock(group, (name) => [cellFor(byName[0], name, file, '0')])),
+  ]);
   return { kind: 'single', label: labelForRule(rule), columns, blocks };
+}
+
+function statedBlock(group: StatedGroupNames, cellsFor: (name: string) => (Cell | undefined)[]): Block {
+  return {
+    kind: 'rows',
+    title: group.title,
+    prefix: group.prefix,
+    rows: group.names.map((name) => ({ label: name.slice(group.prefix.length), name, cells: cellsFor(name) })),
+  };
+}
+
+interface RuleSection {
+  readonly section: CommentSection;
+  /** The groups first declared under this heading, drawn after it. */
+  readonly groups: readonly StatedGroupNames[];
+}
+
+// A rule's comment sections, with the names that state a group (`--color--light-100`) taken out into their groups. A
+// group is one block wherever in the rule its names sit, and a comment heading with the same words is that group: the
+// names join what the author already put under it. A heading whose names form tables has no plain list to join.
+function ruleSections(rule: Rule): RuleSection[] {
+  const sections = commentSections(rule);
+  const plain = sections.map((section) => section.names.filter((name) => statedGroupOf(name) === undefined));
+  const own = sections.map((): StatedGroupNames[] => []);
+  const joined = sections.map((): string[] => []);
+  const { groups } = statedGroups(sections.flatMap((section) => section.names));
+  for (const group of groups) {
+    const host = sections.findIndex(
+      (section, index) => section.title !== undefined && sameGroupTitle(section.title, group.title) && findFamilies(plain[index] ?? []).families.length === 0,
+    );
+    if (host === -1) {
+      const first = group.names[0];
+      const at = sections.findIndex((section) => first !== undefined && section.names.includes(first));
+      own[at]?.push(group);
+    } else {
+      joined[host]?.push(...group.names);
+    }
+  }
+  return sections.map((section, index) => {
+    const names = new Set([...(plain[index] ?? []), ...(joined[index] ?? [])]);
+    // In the file's order, with names declared under another heading after them.
+    const inOrder = [...section.names.filter((name) => names.has(name)), ...names];
+    return { section: { ...section, names: [...new Set(inOrder)] }, groups: own[index] ?? [] };
+  });
 }
 
 // Several rules declaring the same names: the columns are the modes, so the names are the rows.
@@ -120,13 +169,17 @@ export function modesGroup(columns: Column[], byName: readonly Map<string, Tagge
     }
   }
   const blocks: Block[] = [];
-  const { loose, sections } = prefixSections(names);
+  const { plain, groups } = statedGroups(names);
+  const { loose, sections } = prefixSections(plain);
   if (loose.length) {
     blocks.push({
       kind: 'rows',
       title: undefined,
       rows: loose.map((name) => ({ label: shortLabel(name), name, cells: cellsFor(name) })),
     });
+  }
+  for (const group of groups) {
+    blocks.push(statedBlock(group, cellsFor));
   }
   for (const [prefix, group] of sections) {
     blocks.push({
@@ -189,7 +242,7 @@ export function commentSections(rule: Rule): CommentSection[] {
 // One heading's blocks: a matrix per family its names form, then a list of whatever is left.
 export function sectionBlocks(section: CommentSection, rule: Rule, map: Map<string, TaggedVar> | undefined, file: string): Block[] {
   const blocks: Block[] = [];
-  const { families, used } = findFamilies(section.names);
+  const { families, used } = findFamilies(section.names.filter((name) => statedGroupOf(name) === undefined));
   const claimed = new Set<string>();
   for (const family of families) {
     const rows: Row[] = [];
@@ -234,7 +287,7 @@ export function sectionBlocks(section: CommentSection, rule: Rule, map: Map<stri
       kind: 'rows',
       title: families.length ? undefined : section.title,
       rows: leftovers.map((name) => ({
-        label: shortLabel(name),
+        label: statedGroupOf(name)?.label ?? shortLabel(name),
         name,
         cells: [cellFor(map, name, file, '0')],
       })),

@@ -5,7 +5,7 @@ import type { VariableCellProps } from './VariableCell';
 import type { VariableSlot, VariableRename, SlotOffset } from './variableRows';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
-import { buildSheetSlots, stemOf, sectionPrefix, rowRenames } from './variableRows';
+import { buildSheetSlots, groupRenames, rowsNamedForHeading, stemOf, sectionPrefix, rowRenames } from './variableRows';
 import type { ScrollLanes } from './variableScroll';
 import { useVariableSheetScroll, VariableScrollBar } from './VariableSheetScroll';
 import Cell from './VariableCell';
@@ -61,6 +61,8 @@ interface NewVariableProps {
 }
 interface TableProps extends SheetActions {
   readonly block: VariableBlock;
+  /** Every block of the sheet: a name typed with a slash may go to any of them. */
+  readonly blocks: readonly VariableBlock[];
   readonly group: VariableGroup;
   readonly sectionDrag: {
     readonly props: React.HTMLAttributes<HTMLElement>;
@@ -299,6 +301,7 @@ function SheetView({ state }: { readonly state: ReturnType<typeof useSheet> }) {
           <Table
             key={index}
             block={block}
+            blocks={group.blocks}
             group={group}
             onSave={onSave}
             sectionDrag={{
@@ -378,7 +381,7 @@ function NewVariableView({ state }: { readonly state: ReturnType<typeof useNewVa
     <div className={`vars-row vars-add ${dropping ? 'drop-before' : ''}`} style={{ gridTemplateColumns: template }} {...(slotProps || {})}>
       <span />
       <span className="vars-add-field">
-        <span className="vars-add-stem">{block.kind === 'matrix' ? '…-' : stemOf(block)}</span>
+        <span className="vars-add-stem">{word.includes('/') ? '' : block.kind === 'matrix' ? '…-' : stemOf(block)}</span>
         <input
           maxLength={LIMITS.attrCharsMax}
           ref={inputRef}
@@ -555,7 +558,7 @@ function SheetHeader({ state }: { readonly state: ReturnType<typeof useSheet> })
 
 // A comment heading's menu carries the two things that are not renaming.
 function CommentHeading({ state, title }: { readonly state: ReturnType<typeof useVariableTable>; readonly title: string }) {
-  const { block, onRetitle, onDuplicateSection, onDeleteSection } = state;
+  const { block, onRename, onRetitle, onDuplicateSection, onDeleteSection } = state;
   const { renameSignal, setRenameSignal } = state;
   return (
     <>
@@ -564,7 +567,15 @@ function CommentHeading({ state, title }: { readonly state: ReturnType<typeof us
         value={title}
         title={block.description ?? labelPlainText(title)}
         openSignal={renameSignal}
-        onRename={(next) => onRetitle?.(block, next)}
+        onRename={async (next) => {
+          const saved = (await onRetitle?.(block, next)) ?? false;
+          // Variables typed into this heading's group carry its name; they follow it, or they would leave the group.
+          const named = groupRenames(rowsNamedForHeading(block), next);
+          if (saved && named.length > 0) {
+            await onRename?.(named);
+          }
+          return saved;
+        }}
       >
         <CommentTitle title={title} />
       </EditableName>
@@ -627,6 +638,14 @@ function TableTitle({ state }: { readonly state: ReturnType<typeof useVariableTa
                 )
               }
             />
+          ) : block.prefix !== undefined ? (
+            // A group its variables' names state: renaming it renames them.
+            <EditableName
+              className="vars-section-text"
+              value={block.title}
+              title={block.title}
+              onRename={(next) => onRename?.(groupRenames(block.rows, next))}
+            />
           ) : block.titleStart !== undefined ? (
             // A heading that is a comment above the names: renaming it writes
             // the comment, and the names underneath are its own business.
@@ -664,7 +683,7 @@ function TableFixedHead({ state }: { readonly state: ReturnType<typeof useVariab
 
 function TableRowNames({ state }: { readonly state: ReturnType<typeof useVariableTable> }) {
   const translate = useTranslate();
-  const { block, onRename, labelTemplate, reorder, rowProps } = state;
+  const { block, blocks, onRename, labelTemplate, reorder, rowProps } = state;
   return (
     <>
       {block.rows.map((row, index) => (
@@ -686,7 +705,7 @@ function TableRowNames({ state }: { readonly state: ReturnType<typeof useVariabl
               className="vars-name-text"
               value={row.label}
               title={row.name || row.label}
-              onRename={(next) => onRename?.(rowRenames(block, row, next))}
+              onRename={(next) => onRename?.(rowRenames(block, row, next, blocks))}
             />
           </VariableNameCell>
         </div>

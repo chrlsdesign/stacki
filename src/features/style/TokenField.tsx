@@ -5,7 +5,16 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { centralIcon } from '../../ui/central/CentralIcon';
-import { droplet as centralDroplet, font as centralFont, number as centralNumber, ruler as centralRuler } from '../../ui/central/centralGeometry';
+import {
+  clock as centralClock,
+  contrast as centralContrast,
+  droplet as centralDroplet,
+  ease as centralEase,
+  font as centralFont,
+  layers as centralLayers,
+  number as centralNumber,
+  ruler as centralRuler,
+} from '../../ui/central/centralGeometry';
 import type { MutableRefObject, RefObject } from 'react';
 import { caretOffset, highlightCss, setCaretOffset, stepNumberAt, stepSize } from './model/cssCode';
 import { isHTMLElementInDocument } from './model/dom';
@@ -27,12 +36,16 @@ import { chipSource, type PastedLineBreaks, pastedSegments, pastedText, selected
 
 // Per-type glyphs as HTML strings (contentEditable can't take React children). Size
 // covers most length fields; Color covers color props. Others fall back to Size.
-const TOKEN_GLYPH_ICONS = {
-  Color: centralIcon(centralDroplet),
-  FontFamily: centralIcon(centralFont),
-  Number: centralIcon(centralNumber),
-  Size: centralIcon(centralRuler),
-} as const;
+const SIZE_GLYPH = centralIcon(centralRuler);
+const TOKEN_GLYPH_ICONS: ReadonlyMap<string, typeof SIZE_GLYPH> = new Map([
+  ['Color', centralIcon(centralDroplet)],
+  ['Duration', centralIcon(centralClock)],
+  ['Easing', centralIcon(centralEase)],
+  ['FontFamily', centralIcon(centralFont)],
+  ['Gradient', centralIcon(centralContrast)],
+  ['Number', centralIcon(centralNumber)],
+  ['Shadow', centralIcon(centralLayers)],
+]);
 const tokenGlyphCache = new Map<string, string>();
 
 export function tokenGlyph(type: string): string {
@@ -41,7 +54,7 @@ export function tokenGlyph(type: string): string {
     return cached;
   }
   // Unknown types fall back to the Size glyph, as the chips always did.
-  const Icon = type === 'Color' || type === 'FontFamily' || type === 'Number' ? TOKEN_GLYPH_ICONS[type] : TOKEN_GLYPH_ICONS.Size;
+  const Icon = TOKEN_GLYPH_ICONS.get(type) ?? SIZE_GLYPH;
   const markup = renderToStaticMarkup(<Icon size={12} />);
   tokenGlyphCache.set(type, markup);
   return markup;

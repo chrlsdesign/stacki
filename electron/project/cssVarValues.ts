@@ -1,7 +1,9 @@
 // What a custom property's value is: resolved through the other variables, and
 // classed as a color, a size, a font or something else (cssVars.ts).
 
+import { CSS_COLOR_NAMES } from '../../shared/properties/cssColorNames';
 import { substituteVariables } from '../../shared/properties/variableGroups';
+import { variableValueKind } from '../../shared/properties/variableValueKind';
 
 export const NAMED_COLORS = new Set([
   'transparent',
@@ -80,6 +82,11 @@ export function kindOf(value: unknown, resolved: unknown): string {
   const text = String(resolved ?? value).trim();
   if (!text) {
     return 'size';
+  }
+  // Before the color test: a shadow may be written color first (`#0003 0 1px 2px`), and a gradient holds colors.
+  const written = variableValueKind(text, (word) => CSS_COLOR_NAMES.has(word) || NAMED_COLORS.has(word));
+  if (written !== undefined) {
+    return written;
   }
   if (colorOf(text) || isUncomputableColor(text)) {
     return 'color';

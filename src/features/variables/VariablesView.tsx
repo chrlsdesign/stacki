@@ -13,7 +13,7 @@ import { createVariableHistory, type VariableUndo } from './variableHistory';
 import { createVariableRefresh } from './variableRefresh';
 import { createLiveVariables, createVariableSaves, liveVariableOf, VariablePreviewContext } from './liveVariableEdits';
 import { tellCanvas } from '../../editor/canvasQuery';
-import { dropPlan, stemOf } from './variableRows';
+import { dropPlan, stemOf, typedGroupVariable } from './variableRows';
 import { fluidCheck, resolveValue } from './fluid';
 import { getHost, setHost } from '../style/model/host';
 import { CloseIcon, CheckIcon } from '../../ui/Icons';
@@ -53,9 +53,9 @@ function useVariablesView(props: VariablesViewProps) {
     translate,
   });
   const save = useVariableSave(model, writeWithUndo);
-  const move = useVariableMove(model, writeWithUndo);
-  const add = useVariableAdd(model, writeWithUndo);
   const rename = useVariableRename(model);
+  const move = useVariableMove(model, writeWithUndo, rename.rename);
+  const add = useVariableAdd(model, writeWithUndo);
   const retitle = useVariableRetitle(model, writeWithUndo);
   const sections = useVariableSections(model, writeWithUndo);
   const drafts = useVariableDrafts(model);
@@ -362,7 +362,7 @@ function useVariableSave(model: VariableModel, writeWithUndo: VariableHistory) {
   );
   return { save, preview };
 }
-function useVariableMove(model: VariableModel, writeWithUndo: VariableHistory) {
+function useVariableMove(model: VariableModel, writeWithUndo: VariableHistory, rename: (renames: readonly VariableRename[]) => Promise<boolean>) {
   const translate = useTranslate();
   const failureText = useFailureText();
   const { project, showToast, refresh, fileRef, firstSelectorRef } = model;
@@ -378,13 +378,13 @@ function useVariableMove(model: VariableModel, writeWithUndo: VariableHistory) {
         return;
       }
       if (plan.kind === 'rows') {
-        if (!plan.moves.length) {
+        if (!plan.moves.length && !plan.renames.length) {
           return;
         }
         // Every file the plan names, not just the first: one name can be
         // declared in two stylesheets, and putting back half of a move is
         // worse than not putting it back at all.
-        await writeWithUndo(
+        const moved = await writeWithUndo(
           plan.moves.map((move) => move.file),
           'variables.undo.move',
           undefined,
@@ -400,6 +400,9 @@ function useVariableMove(model: VariableModel, writeWithUndo: VariableHistory) {
             return result.ok;
           },
         );
+        if (moved) {
+          await rename(plan.renames);
+        }
         return;
       }
       const anchor = plan.block.rows.map((row) => row.cells.find(Boolean)).find(Boolean);
@@ -428,26 +431,31 @@ function useVariableMove(model: VariableModel, writeWithUndo: VariableHistory) {
         return result.ok;
       });
     },
-    [project.path, refresh, showToast, writeWithUndo, fileRef, firstSelectorRef, translate, failureText],
+    [project.path, refresh, showToast, writeWithUndo, rename, fileRef, firstSelectorRef, translate, failureText],
   );
   return { move };
 }
 function useVariableAdd(model: VariableModel, writeWithUndo: VariableHistory) {
   const failureText = useFailureText();
-  const { project, showToast, refresh } = model;
+  const { project, showToast, refresh, group } = model;
 
   // Adding a variable to a group. What the name is depends on the shape of the
   // group: in a family the typed word is the property (`--h1-<word>` for every
   // column), in a group named after a prefix it is what follows that prefix,
   // and in a plain list it is the whole name. In every case it lands under the
   // group's last variable rather than at the end of the rule.
+  //
+  // A word with a slash (`Color/light-100`) names its group itself, whichever
+  // group it was typed under: it lands after that group's last variable, or
+  // starts the group here.
   const add = useCallback(
     async (block: VariableBlock, columns: readonly WireColumn[], word: string) => {
       const typed = word.trim().replace(/^--/, '');
       if (!typed) {
         return;
       }
-      const last = block.rows[block.rows.length - 1];
+      const grouped = typedGroupVariable(group?.blocks ?? [block], typed);
+      const last = grouped?.after ?? block.rows[block.rows.length - 1];
       const adds: Array<{
         readonly file: string;
         readonly selector: string;
@@ -465,7 +473,11 @@ function useVariableAdd(model: VariableModel, writeWithUndo: VariableHistory) {
         if (!anchor) {
           return;
         }
-        const name = block.kind === 'matrix' ? `--${column.label}-${typed}` : `${stemOf(block)}${typed}`;
+        const name = grouped !== undefined ? grouped.name : block.kind === 'matrix' ? `--${column.label}-${typed}` : `${stemOf(block)}${typed}`;
+        // One variable, not one per column: a matrix's columns are all the same rule.
+        if (grouped !== undefined && adds.some((added) => added.file === anchor.file && added.selector === anchor.selector)) {
+          return;
+        }
         adds.push({
           file: anchor.file,
           selector: anchor.selector,
@@ -491,7 +503,7 @@ function useVariableAdd(model: VariableModel, writeWithUndo: VariableHistory) {
         },
       );
     },
-    [project.path, refresh, showToast, writeWithUndo, failureText],
+    [project.path, group, refresh, showToast, writeWithUndo, failureText],
   );
   return { add };
 }

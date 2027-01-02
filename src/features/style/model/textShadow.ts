@@ -6,8 +6,16 @@
 import { ENGLISH_TRANSLATE } from '../../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import { isShadowLength, splitTopLevelCommas, splitTopLevelSpaces } from './background';
+import { wholeVariableName, wholeVariableOf } from './wholeVariable';
 
-export type Shadow = { x: string; y: string; blur: string; color: string };
+export type Shadow = {
+  x: string;
+  y: string;
+  blur: string;
+  color: string;
+  /** The `var()` the whole shadow is read from; the parts above then wait, unwritten, as a blank shadow's. */
+  variable?: string | undefined;
+};
 
 /** Parse a `text-shadow` value into an ordered shadow list (`none`/'' → empty). */
 export function parseShadows(value: string): Shadow[] {
@@ -18,6 +26,10 @@ export function parseShadows(value: string): Shadow[] {
   return splitTopLevelCommas(trimmed)
     .filter(Boolean)
     .map((part) => {
+      const variable = wholeVariableOf(part);
+      if (variable !== undefined) {
+        return { ...blankShadow(), variable };
+      }
       const lengths: string[] = [];
       let color = '';
       for (const token of splitTopLevelSpaces(part)) {
@@ -41,7 +53,9 @@ export function serializeShadows(shadows: Shadow[]): string {
   if (!shadows.length) {
     return '';
   }
-  return shadows.map((shadow) => `${shadow.x || '0px'} ${shadow.y || '0px'} ${shadow.blur || '0px'}` + (shadow.color ? ` ${shadow.color}` : '')).join(', ');
+  return shadows
+    .map((shadow) => shadow.variable ?? `${shadow.x || '0px'} ${shadow.y || '0px'} ${shadow.blur || '0px'}` + (shadow.color ? ` ${shadow.color}` : ''))
+    .join(', ');
 }
 
 /** A new shadow with Webflow-like defaults. */
@@ -51,5 +65,8 @@ export function blankShadow(): Shadow {
 
 /** A short label for a collapsed shadow row ("Text shadow: 0px 1px 1px"). */
 export function shadowLabel(shadow: Shadow, translate: Translator = ENGLISH_TRANSLATE): string {
+  if (shadow.variable !== undefined) {
+    return wholeVariableName(shadow.variable);
+  }
   return translate('styleModel.textShadow.label', { x: shadow.x || '0px', y: shadow.y || '0px', blur: shadow.blur || '0px' });
 }

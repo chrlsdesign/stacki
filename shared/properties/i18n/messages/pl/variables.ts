@@ -78,7 +78,11 @@ export const messages = {
   'variables.settings.showInSuggestions': 'Pokaż w podpowiedziach zmiennych',
   'variables.title': 'Zmienne',
   'variables.type.color': 'Kolor',
+  'variables.type.duration': 'Czas trwania',
+  'variables.type.easing': 'Krzywa animacji',
+  'variables.type.gradient': 'Gradient', // same
   'variables.type.number': 'Liczba',
+  'variables.type.shadow': 'Cień',
   'variables.type.size': 'Rozmiar',
   'variables.type.text': 'Tekst',
   'variables.undo.deleteGroup': 'usunięcie grupy',

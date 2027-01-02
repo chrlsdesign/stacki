@@ -77,7 +77,11 @@ export const messages = {
   'variables.settings.showInSuggestions': '在变量建议中显示',
   'variables.title': '变量',
   'variables.type.color': '颜色',
+  'variables.type.duration': '时长',
+  'variables.type.easing': '缓动',
+  'variables.type.gradient': '渐变',
   'variables.type.number': '数字',
+  'variables.type.shadow': '阴影',
   'variables.type.size': '尺寸',
   'variables.type.text': '文本',
   'variables.undo.deleteGroup': '删除分组', // review

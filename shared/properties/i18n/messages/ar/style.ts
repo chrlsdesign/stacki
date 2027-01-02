@@ -762,4 +762,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'بحث في المتغيرات والدوال',
   'style.variablePicker.showAll': 'إظهار كل المتغيرات',
   'style.variablePicker.viewOptions': 'خيارات العرض',
+  'style.wholeVariable.label': 'متغير',
 } as const satisfies CatalogOf<MessageKey>;

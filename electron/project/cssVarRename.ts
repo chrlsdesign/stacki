@@ -81,6 +81,11 @@ export function findRenameTargets(projectPath: string): string[] {
 
 /** A custom property name, as a name and not as a prefix of a longer one. */
 export const NAME_RE = /^--[^\s:;{}()'"\\,]+$/;
+/**
+ * A name that may be written. A plain slash ends a name in CSS, so `--Color/light-100: red` is dropped by the browser;
+ * reading still accepts it (NAME_RE), so a name written that way can be renamed to a working one.
+ */
+export const WRITABLE_NAME_RE = /^--[^\s:;{}()'"\\,/]+$/;
 // `--space` must not match inside `--space-2` or `--x--space`, in either
 // direction — the parts of a name are separated by hyphens, so a hyphen on
 // either side is part of a longer name rather than a boundary.
@@ -186,7 +191,7 @@ export function renameBatchProblem(list: readonly Rename[]): Described | undefin
     if (!NAME_RE.test(String(from || ''))) {
       return described('variables.error.notVariableName', { name: from });
     }
-    if (!NAME_RE.test(String(to || ''))) {
+    if (!WRITABLE_NAME_RE.test(String(to || ''))) {
       return described('variables.error.badVariableName', { name: String(to || '').replace(/^--/, '') });
     }
     if (froms.has(from)) {

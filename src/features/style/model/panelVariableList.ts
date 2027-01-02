@@ -73,7 +73,7 @@ export function panelListing(
           }
         }
         if (names.length > 0) {
-          held.push({ title: block.title, names });
+          held.push({ title: block.title, ...(block.prefix === undefined ? {} : { prefix: block.prefix }), names });
         }
       }
     }

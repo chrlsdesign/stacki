@@ -1,7 +1,11 @@
 import { centralIcon } from '../../ui/central/CentralIcon';
 import {
+  clock as centralClock,
+  contrast as centralContrast,
   droplet as centralDroplet,
+  ease as centralEase,
   font as centralFont,
+  layers as centralLayers,
   number as centralNumber,
   pieChartOne as centralPieChartOne,
   ruler as centralRuler,
@@ -21,6 +25,10 @@ const TYPES: ReadonlyMap<string, TypeEntry> = new Map([
   ['number', { Icon: centralIcon(centralNumber), label: 'variables.type.number' }],
   // Titled Size: a percentage is a size in CSS, and the panel has no separate type name for it.
   ['percentage', { Icon: centralIcon(centralPieChartOne), label: 'variables.type.size' }],
+  ['duration', { Icon: centralIcon(centralClock), label: 'variables.type.duration' }],
+  ['easing', { Icon: centralIcon(centralEase), label: 'variables.type.easing' }],
+  ['gradient', { Icon: centralIcon(centralContrast), label: 'variables.type.gradient' }],
+  ['shadow', { Icon: centralIcon(centralLayers), label: 'variables.type.shadow' }],
   ['font', { Icon: centralIcon(centralFont), label: 'variables.type.text' }],
 ]);
 

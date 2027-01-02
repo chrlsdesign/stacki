@@ -759,4 +759,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'Поиск переменных, функций',
   'style.variablePicker.showAll': 'Показать все переменные',
   'style.variablePicker.viewOptions': 'Параметры вида',
+  'style.wholeVariable.label': 'Переменная',
 } as const satisfies CatalogOf<MessageKey>;

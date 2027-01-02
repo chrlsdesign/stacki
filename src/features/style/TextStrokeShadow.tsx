@@ -9,6 +9,8 @@ import { ShadowLength, ShadowColorRow } from './ShadowFields';
 import { parseShadows, serializeShadows, blankShadow, shadowLabel, type Shadow } from './model/textShadow';
 import { parseHideable, serializeHideable, type Hideable } from './model/hideable';
 import LayerList from './LayerList';
+import { WholeVariableRow } from './WholeVariableRow';
+import { ShadowTypeIcon } from './VariableIcons';
 import LayerPopover from './LayerPopover';
 import { displayOf, type Display, withImportant } from './model/styleDisplay';
 import { useComputedValue } from './model/computedStyle';
@@ -156,12 +158,18 @@ export function StrokeCaption({
 
 export const ShadowPlusIcon = centralIcon(centralAdd);
 
-export type ShadowPatch = { x?: string; y?: string; blur?: string; color?: string };
+export type ShadowPatch = { x?: string; y?: string; blur?: string; color?: string; variable?: string | undefined };
 
 export function ShadowEditor({ shadow, busy, onChange }: { shadow: Shadow; busy: boolean; onChange: (patch: ShadowPatch, live: boolean) => void }) {
   const translate = useTranslate();
+  const variableRow = <WholeVariableRow value={shadow.variable} prop="text-shadow" busy={busy} onChange={(variable) => onChange({ variable }, false)} />;
+  // A shadow read whole from a variable has no parts of its own to edit.
+  if (shadow.variable !== undefined) {
+    return <div className="embed-editor_type-shadow-editor">{variableRow}</div>;
+  }
   return (
     <div className="embed-editor_type-shadow-editor">
+      {variableRow}
       <ShadowLength
         label="X"
         value={shadow.x}
@@ -257,6 +265,16 @@ export function TextShadowsRow(props: Props) {
 export function shadowLayerRow(shadow: Shadow | undefined, index: number, translate: Translator) {
   if (shadow === undefined) {
     throw new Error(`Text shadow ${index} is missing`);
+  }
+  if (shadow.variable !== undefined) {
+    return {
+      preview: (
+        <span className="embed-editor_trans-clock" aria-hidden="true">
+          <ShadowTypeIcon />
+        </span>
+      ),
+      label: shadowLabel(shadow, translate),
+    };
   }
   const colorLayer = `linear-gradient(${shadow.color}, ${shadow.color})`;
   return {

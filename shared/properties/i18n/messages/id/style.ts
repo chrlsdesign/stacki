@@ -749,4 +749,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'Cari variabel, fungsi',
   'style.variablePicker.showAll': 'Tampilkan semua variabel',
   'style.variablePicker.viewOptions': 'Opsi tampilan',
+  'style.wholeVariable.label': 'Variabel',
 } as const satisfies CatalogOf<MessageKey>;

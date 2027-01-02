@@ -79,7 +79,11 @@ export const messages = {
   'variables.settings.showInSuggestions': 'In Variablenvorschlägen anzeigen',
   'variables.title': 'Variablen',
   'variables.type.color': 'Farbe',
+  'variables.type.duration': 'Dauer',
+  'variables.type.easing': 'Beschleunigung',
+  'variables.type.gradient': 'Verlauf',
   'variables.type.number': 'Zahl',
+  'variables.type.shadow': 'Schatten',
   'variables.type.size': 'Größe',
   'variables.type.text': 'Text', // same
   'variables.undo.deleteGroup': 'das Löschen der Gruppe', // review

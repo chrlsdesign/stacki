@@ -754,4 +754,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'Değişkenlerde, işlevlerde ara',
   'style.variablePicker.showAll': 'Tüm değişkenleri göster',
   'style.variablePicker.viewOptions': 'Görünüm seçenekleri',
+  'style.wholeVariable.label': 'Değişken',
 } as const satisfies CatalogOf<MessageKey>;

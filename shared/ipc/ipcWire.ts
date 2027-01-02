@@ -640,6 +640,7 @@ export type WireBlock = {
   readonly titleStart?: number;
   readonly titleEnd?: number;
   readonly description?: string;
+  readonly prefix?: string;
   readonly rows: ReadonlyArray<WireRow>;
   readonly columns?: ReadonlyArray<WireColumn>;
 };

@@ -749,6 +749,7 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'Search variables, functions',
   'style.variablePicker.showAll': 'Show all variables',
   'style.variablePicker.viewOptions': 'View options',
+  'style.wholeVariable.label': 'Variable',
 } as const satisfies CatalogOf<`style.${string}`>;
 
 export type MessageKey = keyof typeof messages;

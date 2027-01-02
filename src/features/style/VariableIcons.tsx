@@ -3,8 +3,12 @@ import {
   add as centralAdd,
   check as centralCheck,
   chevronRight as centralChevronRight,
+  clock as centralClock,
+  contrast as centralContrast,
   droplet as centralDroplet,
+  ease as centralEase,
   font as centralFont,
+  layers as centralLayers,
   number as centralNumber,
   pieChartOne as centralPieChartOne,
   ruler as centralRuler,
@@ -28,6 +32,10 @@ export const NumberTypeIcon = centralIcon(centralNumber);
 export const PercentageTypeIcon = centralIcon(centralPieChartOne);
 export const FontFamilyTypeIcon = centralIcon(centralFont);
 export const SizeTypeIcon = centralIcon(centralRuler);
+export const DurationTypeIcon = centralIcon(centralClock);
+export const EasingTypeIcon = centralIcon(centralEase);
+export const GradientTypeIcon = centralIcon(centralContrast);
+export const ShadowTypeIcon = centralIcon(centralLayers);
 export function VariableTypeIcon({ type }: { type: string }) {
   switch (type) {
     case 'Color':
@@ -38,6 +46,14 @@ export function VariableTypeIcon({ type }: { type: string }) {
       return <PercentageTypeIcon />;
     case 'FontFamily':
       return <FontFamilyTypeIcon />;
+    case 'Duration':
+      return <DurationTypeIcon />;
+    case 'Easing':
+      return <EasingTypeIcon />;
+    case 'Gradient':
+      return <GradientTypeIcon />;
+    case 'Shadow':
+      return <ShadowTypeIcon />;
     default:
       return <SizeTypeIcon />;
   }

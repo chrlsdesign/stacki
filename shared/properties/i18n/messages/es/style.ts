@@ -755,4 +755,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'Buscar variables, funciones',
   'style.variablePicker.showAll': 'Mostrar todas las variables',
   'style.variablePicker.viewOptions': 'Opciones de vista',
+  'style.wholeVariable.label': 'Variable', // same
 } as const satisfies CatalogOf<MessageKey>;

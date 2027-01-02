@@ -7,6 +7,7 @@
 import { ENGLISH_TRANSLATE } from '../../../../shared/properties/i18n/englishTranslator';
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import { isShadowLength, splitTopLevelCommas, splitTopLevelSpaces } from './background';
+import { wholeVariableName, wholeVariableOf } from './wholeVariable';
 
 export type BoxShadow = {
   inset: boolean;
@@ -15,11 +16,19 @@ export type BoxShadow = {
   blur: string;
   spread: string;
   color: string;
+  /** The `var()` the whole shadow is read from; the parts above then wait, unwritten, as a blank shadow's. */
+  variable?: string | undefined;
 };
 // One control's edit. Each member names the fields that control owns — an
 // explicit update surface rather than `Partial<T>` (AGENTS.md §4).
 export type BoxShadowPatch =
-  Pick<BoxShadow, 'inset'> | Pick<BoxShadow, 'x'> | Pick<BoxShadow, 'y'> | Pick<BoxShadow, 'blur'> | Pick<BoxShadow, 'spread'> | Pick<BoxShadow, 'color'>;
+  | Pick<BoxShadow, 'variable'>
+  | Pick<BoxShadow, 'inset'>
+  | Pick<BoxShadow, 'x'>
+  | Pick<BoxShadow, 'y'>
+  | Pick<BoxShadow, 'blur'>
+  | Pick<BoxShadow, 'spread'>
+  | Pick<BoxShadow, 'color'>;
 
 /** Parse a `box-shadow` value into an ordered shadow list (`none`/'' → empty). */
 export function parseBoxShadows(value: string): BoxShadow[] {
@@ -30,6 +39,10 @@ export function parseBoxShadows(value: string): BoxShadow[] {
   return splitTopLevelCommas(trimmed)
     .filter(Boolean)
     .map((part) => {
+      const variable = wholeVariableOf(part);
+      if (variable !== undefined) {
+        return { ...blankBoxShadow(), variable };
+      }
       const lengths: string[] = [];
       let color = '';
       let inset = false;
@@ -66,7 +79,9 @@ export function serializeBoxShadows(shadows: BoxShadow[]): string {
   if (!shadows.length) {
     return '';
   }
-  return shadows.map((shadow) => `${shadow.inset ? 'inset ' : ''}${boxShadowLengths(shadow)}` + (shadow.color ? ` ${shadow.color}` : '')).join(', ');
+  return shadows
+    .map((shadow) => shadow.variable ?? `${shadow.inset ? 'inset ' : ''}${boxShadowLengths(shadow)}` + (shadow.color ? ` ${shadow.color}` : ''))
+    .join(', ');
 }
 
 /** A new shadow with Webflow-like defaults (outer, `0px 2px 5px 0px rgba(0,0,0,0.2)`). */
@@ -83,6 +98,9 @@ export function blankBoxShadow(): BoxShadow {
 
 /** A short label for a collapsed row ("Outer shadow: 0px 2px 5px 0px"). */
 export function boxShadowLabel(shadow: BoxShadow, translate: Translator = ENGLISH_TRANSLATE): string {
+  if (shadow.variable !== undefined) {
+    return wholeVariableName(shadow.variable);
+  }
   const lengths = boxShadowLengths(shadow);
   return shadow.inset ? translate('styleModel.boxShadow.inner', { lengths }) : translate('styleModel.boxShadow.outer', { lengths });
 }

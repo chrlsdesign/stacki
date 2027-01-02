@@ -748,4 +748,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': '変数、関数を検索',
   'style.variablePicker.showAll': 'すべての変数を表示',
   'style.variablePicker.viewOptions': '表示オプション',
+  'style.wholeVariable.label': '変数',
 } as const satisfies CatalogOf<MessageKey>;

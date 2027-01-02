@@ -1,6 +1,7 @@
 import type { VariableBlock, VariableCell, VariableRow } from '../../ipc/variablesBridge';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
+import { groupedVariableName, groupTitleKey, sameGroupTitle, statedGroupOf } from '../../../shared/properties/variableGroups';
 
 interface SlotBase {
   readonly block: VariableBlock;
@@ -18,7 +19,12 @@ export type DropPlan =
       readonly block: VariableBlock;
       readonly before: string | undefined;
     }
-  | { readonly kind: 'rows'; readonly moves: readonly VariableMove[] };
+  | {
+      readonly kind: 'rows';
+      readonly moves: readonly VariableMove[];
+      /** The name the variable takes in the group it was dropped into, when that group is part of the name. */
+      readonly renames: readonly VariableRename[];
+    };
 export interface VariableRename {
   readonly from: string;
   readonly to: string;
@@ -48,7 +54,27 @@ export function dropPlan(slots: readonly VariableSlot[], from: number, to: numbe
   if (source.kind !== 'row') {
     return undefined;
   }
-  return { kind: 'rows', moves: movesForDrop(slots, from, to) };
+  return { kind: 'rows', moves: movesForDrop(slots, from, to), renames: renamesForDrop(slots, from, to) };
+}
+
+// A slash group is part of its variables' names, so a row dropped into one, or out of one, changes group only by being
+// renamed. The slot dropped on says which block was meant: a row of it, or the line that ends it.
+function renamesForDrop(slots: readonly VariableSlot[], from: number, to: number): readonly VariableRename[] {
+  const source = slots[from];
+  const landing = slots[to];
+  if (source?.kind !== 'row' || landing === undefined || landing.kind === 'heading' || landing.block === source.block) {
+    return [];
+  }
+  const { name } = source.row;
+  if (name === undefined || landing.block.kind === 'matrix') {
+    return [];
+  }
+  const stated = statedGroupOf(name);
+  if (landing.block.prefix === undefined && stated === undefined) {
+    return [];
+  }
+  const renamed = `${landing.block.prefix ?? '--'}${stated?.label ?? name.slice(2)}`;
+  return renamed === name ? [] : [{ from: name, to: renamed }];
 }
 
 export function movesForDrop(slots: readonly VariableSlot[], from: number, to: number): readonly VariableMove[] {
@@ -74,17 +100,50 @@ export function movesForDrop(slots: readonly VariableSlot[], from: number, to: n
 
 export function stemOf(block: VariableBlock): string {
   assert(block.rows.length <= LIMITS.scanEntriesMax, 'Variable rows: row limit exceeded');
-  const row = block.rows.find((row) => row.name);
-  if (!row?.name) {
-    return '--';
+  if (block.prefix !== undefined) {
+    return block.prefix;
   }
-  assert(row.label.length <= row.name.length, 'Variable rows: label exceeds name');
-  return row.name.slice(0, row.name.length - row.label.length) || '--';
+  const stems = new Set(block.rows.flatMap((row) => (row.name ? [rowStem(row.name, row.label)] : [])));
+  // A comment heading can hold a group's short names beside full ones; then no stem is shared.
+  const [stem] = stems;
+  return stems.size === 1 && stem !== undefined ? stem : '--';
+}
+function rowStem(name: string, label: string): string {
+  assert(label.length <= name.length, 'Variable rows: label exceeds name');
+  return name.slice(0, name.length - label.length) || '--';
+}
+
+/** Where a name typed with a slash goes: its full name, and the row it follows in the group it names. */
+export interface TypedVariable {
+  readonly name: string;
+  /** The last row of the group named, when the sheet has one; absent for a new group. */
+  readonly after: VariableRow | undefined;
+}
+
+/** Reads `Color/light-100` against the sheet's blocks; undefined for a name with no slash, or nothing after it. */
+export function typedGroupVariable(blocks: readonly VariableBlock[], typed: string): TypedVariable | undefined {
+  if (!typed.includes('/')) {
+    return undefined;
+  }
+  const name = groupedVariableName(
+    typed,
+    blocks.flatMap((block) => block.rows.flatMap((row) => row.name ?? [])),
+  );
+  if (name === undefined) {
+    return undefined;
+  }
+  const prefix = statedGroupOf(name)?.prefix;
+  const title = groupTitleKey(typed.slice(0, typed.lastIndexOf('/')));
+  const rows = blocks.flatMap((block) => {
+    const named = block.kind === 'rows' && block.title !== undefined && sameGroupTitle(block.title, title);
+    return block.rows.filter((row) => row.name !== undefined && (named || (prefix !== undefined && row.name.startsWith(prefix))));
+  });
+  return { name, after: rows.at(-1) };
 }
 export function sectionPrefix(block: VariableBlock): string | undefined {
   const title = block.title;
   assert(block.rows.length <= LIMITS.scanEntriesMax, 'Variable rows: row limit exceeded');
-  if (!title || block.kind === 'matrix') {
+  if (!title || block.kind === 'matrix' || block.prefix !== undefined) {
     return undefined;
   }
   const rows = block.rows.filter((row) => row.name);
@@ -93,7 +152,25 @@ export function sectionPrefix(block: VariableBlock): string | undefined {
   }
   return rows.every((row) => row.name?.startsWith('--' + title + '-')) ? title : undefined;
 }
-export function rowRenames(block: VariableBlock, row: VariableRow, typed: string): readonly VariableRename[] {
+/** A slash group's heading renamed: each of its variables takes the new group and keeps its own name. */
+export function groupRenames(rows: readonly VariableRow[], typed: string): readonly VariableRename[] {
+  return rows.flatMap((row) => {
+    const label = row.name === undefined ? undefined : statedGroupOf(row.name)?.label;
+    const to = label === undefined ? undefined : groupedVariableName(`${typed}/${label}`, []);
+    return row.name === undefined || to === undefined || to === row.name ? [] : [{ from: row.name, to }];
+  });
+}
+/** The rows of a comment's block that are there because their names state that heading's group. */
+export function rowsNamedForHeading(block: VariableBlock): readonly VariableRow[] {
+  const { title } = block;
+  return title === undefined
+    ? []
+    : block.rows.filter((row) => {
+        const stated = row.name === undefined ? undefined : statedGroupOf(row.name);
+        return stated !== undefined && sameGroupTitle(stated.title, title);
+      });
+}
+export function rowRenames(block: VariableBlock, row: VariableRow, typed: string, blocks: readonly VariableBlock[] = [block]): readonly VariableRename[] {
   assert(typed.length <= LIMITS.attrCharsMax, 'Variable rows: name limit exceeded');
   assert(row.cells.length <= LIMITS.scanEntriesMax, 'Variable rows: column limit exceeded');
   const next = typed.trim().replace(/^--/, '');
@@ -117,7 +194,7 @@ export function rowRenames(block: VariableBlock, row: VariableRow, typed: string
   if (!row.name) {
     return [];
   }
-  const to = stemOf(block) + next;
+  const to = next.includes('/') ? (typedGroupVariable(blocks, next)?.name ?? row.name) : rowStem(row.name, row.label) + next;
   return to === row.name ? [] : [{ from: row.name, to }];
 }
 

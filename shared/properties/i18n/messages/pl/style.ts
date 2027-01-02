@@ -760,4 +760,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'Szukaj zmiennych, funkcji',
   'style.variablePicker.showAll': 'Pokaż wszystkie zmienne',
   'style.variablePicker.viewOptions': 'Opcje widoku',
+  'style.wholeVariable.label': 'Zmienna',
 } as const satisfies CatalogOf<MessageKey>;

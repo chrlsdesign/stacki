@@ -13,6 +13,9 @@ import { variableEdit } from '../../../ipc/variableEditBridge';
 import { readCSSVariables, type VariablesSnapshot } from '../../../ipc/variablesBridge';
 import { onVariablesChanged } from '../../../ipc/editorEnvironment';
 import { projectRelative } from '../../../editor/variablePlace';
+import { CSS_COLOR_NAMES } from '../../../../shared/properties/cssColorNames';
+import { substituteVariables } from '../../../../shared/properties/variableGroups';
+import { variableValueKind, type VariableValueKind } from '../../../../shared/properties/variableValueKind';
 
 // Model kinds that render exactly one element (so CSS counts them as a child),
 // and kinds whose element count can't be known without running the page.
@@ -73,10 +76,28 @@ export const CSS_WIDE_RE = /^(inherit|initial|unset|revert|revert-layer)$/i;
 
 const PERCENTAGE_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)%$/;
 
+const WRITTEN_KINDS: Readonly<Record<VariableValueKind, string>> = { duration: 'Duration', easing: 'Easing', gradient: 'Gradient', shadow: 'Shadow' };
+
+// A name as it is declared, typed by its value with every reference the project declares filled in: a shadow is often
+// built of other variables (`0 8px 24px var(--shadow-color)`).
+function typeOf(name: string, value: string, values: ReadonlyMap<string, string>): string {
+  const alias = resolveAlias(value, values);
+  const filled = /var\(/i.test(alias) ? substituteVariables(alias, (property) => values.get(property.slice(2))) : alias;
+  const written = variableValueKind(filled, isColorName);
+  return written === undefined ? varKind(name, alias) : WRITTEN_KINDS[written];
+}
+
+const isColorName = (word: string): boolean => CSS_COLOR_NAMES.has(word) || word === 'currentcolor';
+
 export const varKind = (name: string, value: string): string => {
   const trimmed = value.trim();
   if (CSS_WIDE_RE.test(trimmed)) {
     return 'String';
+  }
+  // Before the color test: a shadow may be written color first (`#0003 0 1px 2px`), and a gradient holds colors.
+  const written = variableValueKind(trimmed, isColorName);
+  if (written !== undefined) {
+    return WRITTEN_KINDS[written];
   }
   // A value that still carries a var() reference (an alias into CSS we never read, or a
   // fallback chain) is untyped as far as CSS.supports() goes: an unresolved reference
@@ -119,7 +140,7 @@ export const varKind = (name: string, value: string): string => {
 // of the chain, so varKind has real syntax to read. Falls back to the var()'s own
 // fallback, then gives up and returns what it was handed.
 export const ALIAS_RE = /^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,([\s\S]*))?\)$/;
-export function resolveAlias(value: string, values: Map<string, string>): string {
+export function resolveAlias(value: string, values: ReadonlyMap<string, string>): string {
   let current = value.trim();
   // A chain may be any length. A variable is followed once (twice is a cycle) and a fallback is
   // shorter than the var() holding it, so the loop ends.
@@ -373,7 +394,7 @@ export async function streamProjectVariables(
         name,
         value: decl.value.trim(),
         binding: `var(${decl.prop})`,
-        type: varKind(name, resolveAlias(decl.value, values)),
+        type: typeOf(name, decl.value, values),
         ...(file === undefined ? {} : { file }),
       };
       all.push(variable);
@@ -386,7 +407,7 @@ export async function streamProjectVariables(
     }
     if (!seen.has(keyOf(file, name))) {
       seen.add(keyOf(file, name));
-      const variable: ProjectVariable = { collection, group, name, value, binding: `var(--${name})`, type: varKind(name, resolveAlias(value, values)), file };
+      const variable: ProjectVariable = { collection, group, name, value, binding: `var(--${name})`, type: typeOf(name, value, values), file };
       all.push(variable);
       onAdd(variable);
     }

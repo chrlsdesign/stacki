@@ -76,6 +76,21 @@ export const STRING_PROPS = new Set([
 // side, so neither kind of variable can be left out of their picker.
 const GRADIENT_PROPS: ReadonlySet<string> = new Set(['background', 'background-image', 'border-image', 'border-image-source', 'mask', 'mask-image']);
 
+// The properties one written type fits whole, and the types a default field never takes.
+const WRITTEN_TYPE_PROPS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['transition-duration', ['Duration']],
+  ['transition-delay', ['Duration']],
+  ['animation-duration', ['Duration']],
+  ['animation-delay', ['Duration']],
+  ['transition-timing-function', ['Easing']],
+  ['animation-timing-function', ['Easing']],
+  ['transition', ['Duration', 'Easing']],
+  ['animation', ['Duration', 'Easing']],
+  ['box-shadow', ['Shadow']],
+  ['text-shadow', ['Shadow']],
+]);
+const TIMED_TYPES: ReadonlySet<string> = new Set(['Duration', 'Easing', 'Shadow']);
+
 export function varTypeAllowed(prop: string | undefined, type: string): boolean {
   if (!prop) {
     return true;
@@ -92,10 +107,17 @@ export function varTypeAllowed(prop: string | undefined, type: string): boolean 
   if (STRING_PROPS.has(property)) {
     return type === 'FontFamily' || type === 'String';
   }
+  const written = WRITTEN_TYPE_PROPS.get(property);
+  if (written !== undefined) {
+    return written.includes(type);
+  }
+  if (TIMED_TYPES.has(type)) {
+    return false;
+  }
   if (GRADIENT_PROPS.has(property)) {
     return type !== 'FontFamily';
   }
-  return type !== 'Color' && type !== 'FontFamily';
+  return type !== 'Color' && type !== 'FontFamily' && type !== 'Gradient';
 }
 
 // Nest variables Collection → Group → variable (a group may be empty for a variable

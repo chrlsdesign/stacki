@@ -29,6 +29,8 @@ interface VariableBlockBase {
   readonly titleEnd?: number;
   /** The heading comment in full, gutters taken off, when it says more than the title. */
   readonly description?: string;
+  /** What every name of a group typed with a slash starts with (`--color--`); absent for any other block. */
+  readonly prefix?: string;
   readonly rows: readonly VariableRow[];
 }
 export type VariableBlock = VariableBlockBase &
@@ -232,6 +234,7 @@ function variableFileParser(budget: VariablesBudget): Parser<VariableFile> {
     titleStart: optional(sourceOffset),
     titleEnd: optional(sourceOffset),
     description: optional(variableText),
+    prefix: optional(variableText),
     rows: budget.list(row),
     columns: optional(budget.list(column)),
   });

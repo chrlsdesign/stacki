@@ -742,4 +742,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': '搜尋變數、函式',
   'style.variablePicker.showAll': '顯示所有變數',
   'style.variablePicker.viewOptions': '檢視選項',
+  'style.wholeVariable.label': '變數',
 } as const satisfies CatalogOf<MessageKey>;

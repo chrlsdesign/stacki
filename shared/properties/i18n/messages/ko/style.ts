@@ -748,4 +748,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': '변수, 함수 검색',
   'style.variablePicker.showAll': '모든 변수 보기',
   'style.variablePicker.viewOptions': '보기 옵션',
+  'style.wholeVariable.label': '변수',
 } as const satisfies CatalogOf<MessageKey>;

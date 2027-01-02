@@ -753,4 +753,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': 'חיפוש משתנים, פונקציות',
   'style.variablePicker.showAll': 'הצגת כל המשתנים',
   'style.variablePicker.viewOptions': 'אפשרויות תצוגה',
+  'style.wholeVariable.label': 'משתנה',
 } as const satisfies CatalogOf<MessageKey>;

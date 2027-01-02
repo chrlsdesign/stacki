@@ -4,6 +4,8 @@
 import { parseHideable, serializeHideable, type Hideable } from './model/hideable';
 import SegmentedControl, { type SegmentedOption } from '../../ui/SegmentedControl';
 import LayerList from './LayerList';
+import { WholeVariableRow } from './WholeVariableRow';
+import { ShadowTypeIcon } from './VariableIcons';
 import LayerPopover from './LayerPopover';
 import { ShadowLength, ShadowColorRow } from './ShadowFields';
 import { parseBoxShadows, serializeBoxShadows, blankBoxShadow, boxShadowLabel, type BoxShadow, type BoxShadowPatch } from './model/boxShadow';
@@ -24,8 +26,14 @@ export const boxShadowTypes = (translate: Translator): ReadonlyArray<SegmentedOp
 // the same components the text-shadow editor uses.
 export function BoxShadowEditor({ shadow, busy, onChange }: { shadow: BoxShadow; busy: boolean; onChange: (patch: BoxShadowPatch, live: boolean) => void }) {
   const translate = useTranslate();
+  const variableRow = <WholeVariableRow value={shadow.variable} prop="box-shadow" busy={busy} onChange={(variable) => onChange({ variable }, false)} />;
+  // A shadow read whole from a variable has no parts of its own to edit.
+  if (shadow.variable !== undefined) {
+    return <div className="embed-editor_type-shadow-editor">{variableRow}</div>;
+  }
   return (
     <div className="embed-editor_type-shadow-editor">
+      {variableRow}
       <div className="embed-editor_size-row">
         <span className="embed-editor_size-label embed-editor_bg-caption">{translate('style.boxShadowsRow.type')}</span>
         <SegmentedControl
@@ -114,6 +122,16 @@ export function boxShadowRow(shadows: BoxShadow[], i: number, translate: Transla
   const shadow = shadows[i];
   if (shadow === undefined) {
     throw new Error(`Box shadow ${i} is missing`);
+  }
+  if (shadow.variable !== undefined) {
+    return {
+      preview: (
+        <span className="embed-editor_trans-clock" aria-hidden="true">
+          <ShadowTypeIcon />
+        </span>
+      ),
+      label: boxShadowLabel(shadow, translate),
+    };
   }
   return {
     preview: (

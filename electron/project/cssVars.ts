@@ -4,6 +4,7 @@ import { writeProjectText } from './variableWorkspace';
 import { assert } from '../../shared/core/assert';
 import { findRule, sectionAt, styleWriteProblem } from './cssVarRegions';
 import type { Declaration } from 'postcss';
+import { WRITABLE_NAME_RE } from './cssVarRename';
 import { described, type Described, type MessageKey, type MessageRef } from '../../shared/properties/i18n/messageRef';
 import type { MessageParams } from '../../shared/core/i18n/catalog';
 
@@ -528,6 +529,9 @@ function addVariable(
   projectPath: string,
   { file, selector, name, value = 'unset', after }: AddVariablePayload,
 ): { ok: boolean; error?: string; errorRef?: MessageRef | undefined; name?: string } {
+  if (!WRITABLE_NAME_RE.test(name)) {
+    return { ok: false, ...refusal('variables.error.badVariableName', { name: name.replace(/^--/, '') }) };
+  }
   const abs = path.resolve(projectPath, file);
   const text = fs.readFileSync(abs, 'utf8');
   const found = findRule(text, { file, selector, declares: after });

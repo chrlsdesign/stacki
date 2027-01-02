@@ -6,6 +6,8 @@ import SegmentedControl from '../../ui/SegmentedControl';
 import { blankLayer, layerKind, serializeLayers, type BgLayer, type LayerKind } from './model/background';
 import { gradientFitsEditor, parseGradient, serializeGradient, type GradientType } from './model/gradient';
 import { GradientCode } from './GradientCode';
+import { WholeVariableRow } from './WholeVariableRow';
+import { wholeVariableOf } from './model/wholeVariable';
 import GradientEditor from './GradientEditor';
 import { type WriteOptions, replaceLayer } from './BackgroundKit';
 import {
@@ -33,7 +35,9 @@ export function LayerEditor(props: LayerEditorProps) {
     return undefined;
   }
   const kind = layerKind(layer.image);
-  const displayKind = displayKindOf(kind);
+  // A layer read whole from a variable is shown under Gradient, the kind of image value a variable usually holds.
+  const variable = wholeVariableOf(layer.image);
+  const displayKind = variable === undefined ? displayKindOf(kind) : 'linear';
   const typeRow = (
     <div className="embed-editor_size-row">
       <span className="embed-editor_size-label embed-editor_bg-caption">{translate('style.backgroundLayerEditor.type')}</span>
@@ -75,9 +79,27 @@ export function LayerEditor(props: LayerEditorProps) {
     }
   };
 
+  const variableRow = (
+    <WholeVariableRow
+      value={variable}
+      prop="background-image"
+      busy={busy}
+      onChange={(next) => writeImage(next ?? blankLayer('linear').image, { live: false })}
+    />
+  );
+  if (variable !== undefined) {
+    return (
+      <div className="embed-editor_bg-editor">
+        {typeRow}
+        {variableRow}
+      </div>
+    );
+  }
+
   return (
     <div className="embed-editor_bg-editor">
       {typeRow}
+      {isGradient ? variableRow : undefined}
       {gradient !== undefined && gradientFitsEditor(gradient) ? (
         <GradientEditor gradient={gradient} busy={busy} onChange={(next, live) => writeImage(serializeGradient(next), { live })} />
       ) : isGradient ? (

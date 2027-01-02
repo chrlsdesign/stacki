@@ -743,4 +743,5 @@ export const messages = {
   'style.variablePicker.searchPlaceholder': '搜索变量、函数',
   'style.variablePicker.showAll': '显示所有变量',
   'style.variablePicker.viewOptions': '视图选项',
+  'style.wholeVariable.label': '变量',
 } as const satisfies CatalogOf<MessageKey>;

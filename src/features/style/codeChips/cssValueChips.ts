@@ -1,7 +1,7 @@
 import { assert } from '../../../../shared/core/assert';
 import { isEasing } from '../model/transition';
 import { gradientFitsEditor, parseGradient } from '../model/gradient';
-import { CSS_COLOR_NAMES } from './cssColorNames';
+import { CSS_COLOR_NAMES } from '../../../../shared/properties/cssColorNames';
 import { isKeywordOf, isKeywordProperty, type KeywordPropertyName } from './keywordOptions';
 import { markupCssRegions } from './markupCssRegions';
 

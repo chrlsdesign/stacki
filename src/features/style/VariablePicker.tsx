@@ -764,7 +764,7 @@ export function PickerCollections({
                           variable={variable}
                           collection={collection}
                           group={group}
-                          {...(block.title === undefined ? {} : { label: shortLabel(`--${variable.name}`, block.title) })}
+                          {...(block.title === undefined ? {} : { label: rowLabel(variable, block) })}
                           invalid={refused?.has(variable.binding) === true}
                           hidden={hiddenNames?.has(customPropertyOf(variable.binding) ?? '') === true}
                           {...(overridden?.has(variable.binding) === true ? { declared: overridden.get(variable.binding) ?? '' } : {})}
@@ -788,7 +788,7 @@ export function PickerCollections({
                     // A section's heading names the group for the eye and the reader alike: the rows
                     // are options of the labelled group, the heading itself is not an option.
                     return (
-                      <div key={`s:${block.title ?? ''}`} role="group" aria-label={flatHeading} className="embed-editor_varpicker-family">
+                      <div key={`s:${blockKey(block)}`} role="group" aria-label={flatHeading} className="embed-editor_varpicker-family">
                         <div className="embed-editor_varpicker-family-name" aria-hidden="true" data-tooltip={flatHeading}>
                           {flatHeading}
                         </div>
@@ -820,7 +820,7 @@ function blocksOf(
   allVariables: readonly ProjectVariable[] | undefined,
   offered: readonly ProjectVariable[] | undefined,
   options: BlockOptions,
-): Array<{ readonly title: string | undefined; readonly items: ProjectVariable[] }> {
+): PickerBlock[] {
   const given = options.panelBlocks?.get(panelBlockKey(collection, group));
   const blocks = given === undefined ? panelBlocksOf(collection, group, items, allVariables, offered, options) : givenBlocks(given, items);
   return options.query !== undefined && options.query !== '' ? rankedBlocks(blocks, items, options.query) : blocks;
@@ -832,14 +832,10 @@ function blocksOf(
 // order: the name tie-break inside a tier orders rows, and must not reshuffle groups the panel
 // draws in declaration order (`button` before `button-2`). A block with no row left is dropped, a
 // group with a match never is. The ungrouped run is a block like any other and is ranked with them.
-function rankedBlocks(
-  blocks: Array<{ readonly title: string | undefined; readonly items: ProjectVariable[] }>,
-  items: readonly ProjectVariable[],
-  query: string,
-): Array<{ readonly title: string | undefined; readonly items: ProjectVariable[] }> {
+function rankedBlocks(blocks: PickerBlock[], items: readonly ProjectVariable[], query: string): PickerBlock[] {
   const position = new Map(items.map((variable, index): [ProjectVariable, number] => [variable, index]));
   const at = (variable: ProjectVariable): number => position.get(variable) ?? items.length;
-  const sorted = blocks.map((block) => ({ title: block.title, items: [...block.items].sort((left, right) => at(left) - at(right)) }));
+  const sorted = blocks.map((block) => ({ ...headingOf(block), items: [...block.items].sort((left, right) => at(left) - at(right)) }));
   const tier = (block: { readonly items: readonly ProjectVariable[] }): number => bestRank(block.items, query) ?? Number.MAX_SAFE_INTEGER;
   // Array.prototype.sort is stable, so equal tiers keep the panel's block order.
   return sorted.sort((left, right) => tier(left) - tier(right));
@@ -852,7 +848,7 @@ function panelBlocksOf(
   allVariables: readonly ProjectVariable[] | undefined,
   offered: readonly ProjectVariable[] | undefined,
   { grouped }: { readonly grouped: boolean },
-): Array<{ readonly title: string | undefined; readonly items: ProjectVariable[] }> {
+): PickerBlock[] {
   const inScope = (variable: ProjectVariable): boolean => variable.collection === collection && variable.group === group;
   const everyName = (allVariables ?? items).filter(inScope).map((variable) => `--${variable.name}`);
   const byName = new Map<string, ProjectVariable>(items.map((variable): [string, ProjectVariable] => [`--${variable.name}`, variable]));
@@ -860,7 +856,7 @@ function panelBlocksOf(
   if (!blocks.some((block) => block.title !== undefined)) {
     return [{ title: undefined, items }];
   }
-  const resolved = blocks.map((block) => ({ title: block.title, items: block.names.flatMap((name) => byName.get(name) ?? []) }));
+  const resolved = blocks.map((block) => ({ ...headingOf(block), items: block.names.flatMap((name) => byName.get(name) ?? []) }));
   if (!grouped) {
     return [{ title: undefined, items: resolved.flatMap((block) => block.items) }];
   }
@@ -868,13 +864,15 @@ function panelBlocksOf(
   const offeredCount = new Map<string, number>();
   for (const block of arrangeNames(everyName, offeredNames)) {
     if (block.title !== undefined) {
-      offeredCount.set(block.title, block.names.length);
+      offeredCount.set(blockKey(block), block.names.length);
     }
   }
   const flat: ProjectVariable[] = [];
-  const groups: Array<{ readonly title: string | undefined; readonly items: ProjectVariable[] }> = [];
+  const groups: PickerBlock[] = [];
   for (const block of resolved) {
-    if (block.title === undefined || (offeredCount.get(block.title) ?? 0) < GROUP_ROWS_MIN) {
+    // A group a name states outright is drawn with one row: the person made it.
+    const rowsMin = block.prefix === undefined ? GROUP_ROWS_MIN : 1;
+    if (block.title === undefined || (offeredCount.get(blockKey(block)) ?? 0) < rowsMin) {
       flat.push(...block.items);
     } else {
       groups.push(block);
@@ -893,17 +891,38 @@ interface BlockOptions {
 
 // The panel's blocks as given, each holding the rows still listed, in the panel's order; a block with
 // none left is dropped, and a listed row no block names (none should be) is kept at the end.
-function givenBlocks(given: readonly NameBlock[], items: ProjectVariable[]): Array<{ readonly title: string | undefined; readonly items: ProjectVariable[] }> {
+function givenBlocks(given: readonly NameBlock[], items: ProjectVariable[]): PickerBlock[] {
   const byName = new Map(items.map((variable): [string, ProjectVariable] => [`--${variable.name}`, variable]));
   const placed = new Set<string>();
   const blocks = given.flatMap((block) => {
     const rows = block.names.flatMap((name) => byName.get(name) ?? []);
     rows.forEach((variable) => placed.add(variable.binding));
-    return rows.length === 0 ? [] : [{ title: block.title, items: rows }];
+    return rows.length === 0 ? [] : [{ ...headingOf(block), items: rows }];
   });
   const rest = items.filter((variable) => !placed.has(variable.binding));
   assert(placed.size + rest.length === items.length, 'givenBlocks: every listed row is drawn once');
   return rest.length === 0 ? blocks : [...blocks, { title: undefined, items: rest }];
+}
+
+// A run of rows under a heading, or none.
+interface PickerBlock {
+  readonly title: string | undefined;
+  /** A stated group's leading part (`--color--`), which its rows' labels leave out (variableGroups.ts). */
+  readonly prefix?: string;
+  readonly items: ProjectVariable[];
+}
+
+const headingOf = (block: Pick<NameBlock, 'title' | 'prefix'>): Pick<PickerBlock, 'title' | 'prefix'> => ({
+  title: block.title,
+  ...(block.prefix === undefined ? {} : { prefix: block.prefix }),
+});
+
+// Two groups may read the same and still be spelled differently in their names.
+const blockKey = (block: Pick<NameBlock, 'title' | 'prefix'>): string => block.prefix ?? block.title ?? '';
+
+function rowLabel(variable: ProjectVariable, block: PickerBlock): string {
+  const name = `--${variable.name}`;
+  return block.prefix !== undefined && name.startsWith(block.prefix) ? name.slice(block.prefix.length) : shortLabel(name, block.title);
 }
 
 // Offered rows a group needs to be drawn as a group.
