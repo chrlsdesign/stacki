@@ -7,6 +7,7 @@ import { shownSettingsView, subscribeShownSettingsView, type SettingsFocusTarget
 import { shortcutOf, railActionOf, type RailAction } from './railShortcuts';
 import { FEATURE_ICONS, type FeatureIconComponent } from './featureIcons';
 import { GUIDE_TEXT } from '../features/animations/guide/guideText';
+import { STYLE_GUIDE_TEXT } from '../features/styleGuide/styleGuideText';
 import { AppsRailBadge } from '../features/apps/appUpdates';
 import { CommitReminderRailBadge, useRailCommitReminder } from './shell/DesktopGitPull';
 import { CommitReminderRailTip } from '../features/git/GitChipView';
@@ -20,7 +21,7 @@ import { tooltipAnchor, useTipTimer, type TooltipAnchor } from '../ui/delayedToo
 import FittedTooltip from '../ui/FittedTooltip';
 import { crossRailItem, isRailFixedId, railPosition, sameRailOrder, shiftRailItem, visibleRailOrder, type RailGroup, type RailOrder } from './railOrder';
 import { centralIcon } from '../ui/central/CentralIcon';
-import { wand as centralWand } from '../ui/central/centralGeometry';
+import { brush as centralBrush, wand as centralWand } from '../ui/central/centralGeometry';
 import { useRailOrder } from './railOrderStore';
 import { DEFAULT_RAIL_ORDER } from './railDefaults';
 import { useRailDrag } from './railDrag';
@@ -39,8 +40,10 @@ const GUIDE_TAB = { id: 'animationGuide', Icon: centralIcon(centralWand) } as co
 export type RailTab = RailPanelId | typeof SETTINGS_TAB.id | typeof GUIDE_TAB.id;
 
 // The order each person arranges by dragging (railOrder.ts): the top list holds most panels, the bottom list
-// holds the animation guide, Style selectors, Audits, the project's Settings and the AI button. The default is the source of truth for which buttons exist.
+// holds the animation guide, the style guide, Style selectors, Audits, the project's Settings and the AI button. The default is the source of truth for which buttons exist.
 const AI_ID = 'ai';
+const STYLE_GUIDE_ID = 'styleGuide';
+const StyleGuideIcon = centralIcon(centralBrush);
 
 /** One rail button, whichever list it is in. */
 interface RailEntry {
@@ -68,7 +71,7 @@ const AiRailIcon = FEATURE_ICONS['panel:ai'];
 // person for every project (railOrderStore.ts).
 // A button can also go into the Settings panel, as one of its root rows: dropped on the middle of the Settings
 // button, or between the rows once resting there has opened the panel (railDrag.ts). A Settings view dragged out of that panel (SettingsRailRows.tsx) becomes a button here that opens
-// Settings at the view. Settings and the AI button never go inside Settings.
+// Settings at the view. Settings, the AI button and the guides never go inside Settings.
 export default function LeftRail({
   active,
   onSelect,
@@ -76,6 +79,7 @@ export default function LeftRail({
   componentOpen = false,
   projectPath,
   aiButton,
+  styleGuide,
 }: {
   readonly componentOpen?: boolean;
   readonly active?: RailTab | undefined;
@@ -86,6 +90,8 @@ export default function LeftRail({
   readonly onOpenSettings: (target: SettingsFocusTarget) => void;
   /** The AI chat button at the rail's foot; absent for a role without the panel. */
   readonly aiButton?: { readonly active: boolean; readonly onSelect: () => void } | undefined;
+  /** The style guide's button, which shows and hides its window. */
+  readonly styleGuide?: { readonly active: boolean; readonly onSelect: () => void } | undefined;
 }) {
   const [tip, setTip] = useState<{ readonly id: string; readonly label: string; readonly anchor: TooltipAnchor } | undefined>(undefined);
   const [announcement, setAnnouncement] = useState('');
@@ -200,6 +206,20 @@ export default function LeftRail({
       tooltip: label,
       pressed: active === GUIDE_TAB.id,
       select: () => onSelect(GUIDE_TAB.id),
+      badge: undefined,
+    });
+  }
+  // The style guide is a window over the canvas, so its button leaves the open panel as it is, as the AI chat's does.
+  if (styleGuide !== undefined && canPanel(role, 'variables')) {
+    const label = STYLE_GUIDE_TEXT.title;
+    entries.set(STYLE_GUIDE_ID, {
+      id: STYLE_GUIDE_ID,
+      label,
+      shortcut: undefined,
+      Icon: StyleGuideIcon,
+      tooltip: label,
+      pressed: styleGuide.active,
+      select: styleGuide.onSelect,
       badge: undefined,
     });
   }

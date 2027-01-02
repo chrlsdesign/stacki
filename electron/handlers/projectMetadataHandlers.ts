@@ -5,6 +5,7 @@ import { readProjectMetadata, writeProjectMetadata } from '../project/projectMet
 import type { MainHost } from './mainHost';
 import { assert } from '../../shared/core/assert';
 import { createProjectText, writeProjectText } from '../documents/documentWrites';
+import { STYLE_GUIDE_MARK } from '../../shared/properties/defaultsCanvas';
 import { ensureExcluded } from '../lib/projectExclusions';
 import { translateMain } from '../lib/mainLocale';
 
@@ -78,13 +79,20 @@ function retireCanvas(file: string): void {
 }
 
 // Deletes the retired pages of the folder: only files that hold exactly the empty page, so a canvas still open is kept.
+// A style guide open as the app quits has nobody to retire it, and is left open often, so its page also goes once it is
+// older than this run of the app: left behind, such pages would in time fill the folder and no canvas would open.
 function sweepRetiredCanvases(directory: string): void {
   const entries = fs.readdirSync(directory).filter((name) => /^[a-f0-9-]{36}\.astro$/.test(name));
   assert(entries.length <= 1_024, 'The canvas folder holds a bounded number of pages');
   for (const name of entries) {
     const file = path.join(directory, name);
-    if (fs.lstatSync(file).isFile() && fs.readFileSync(file, 'utf8') === RETIRED_CANVAS_SOURCE) {
-      fs.rmSync(file, { force: true });
+    const stat = fs.lstatSync(file);
+    if (stat.isFile()) {
+      const source = fs.readFileSync(file, 'utf8');
+      const leftBehind = source.startsWith(STYLE_GUIDE_MARK) && stat.mtimeMs < Date.now() - process.uptime() * 1000;
+      if (source === RETIRED_CANVAS_SOURCE || leftBehind) {
+        fs.rmSync(file, { force: true });
+      }
     }
   }
 }

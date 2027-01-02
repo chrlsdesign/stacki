@@ -64,6 +64,8 @@ const SURFACES = {
     proof: { 'electron/project/thumbs.ts': /insertCSS\(CANVAS_SCROLLBAR_CSS, \{ cssOrigin: 'user' \}\)/ },
   },
   'src/app/shell/AppPanes.tsx': { frames: 1, treatment: 'own', why: 'an old version of the site, filling the pane, only looked through' },
+  'src/features/animations/guide/AnimationGuide.tsx': { frames: 1, treatment: 'none', why: 'the app’s own animation example, not a page of the person’s' },
+  'src/features/styleGuide/StyleGuideWindow.tsx': { frames: 1, treatment: 'own', why: 'the style guide, filling its window, with its own reserved gutter' },
   'src/features/apps/AppFrame.tsx': { frames: 1, treatment: 'none', why: 'a Stacki app’s own interface' },
   'src/ui/RichHtmlPreview.tsx': {
     frames: 1,

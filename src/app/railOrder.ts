@@ -40,8 +40,8 @@ export interface RailTarget {
   readonly beforeId: string | undefined;
 }
 
-/** Items that never go into Settings: Settings itself (it holds that list), the AI chat and the animation guide, which is help and no setting. */
-export const RAIL_FIXED_IDS: readonly string[] = ['projectSettings', 'ai', 'animationGuide'];
+/** Items that never go into Settings: Settings itself (it holds that list), the AI chat and the two guides, which are no settings. */
+export const RAIL_FIXED_IDS: readonly string[] = ['projectSettings', 'ai', 'animationGuide', 'styleGuide'];
 
 /** Ids a stored list is read for: every one, since pinned apps have buttons too (AGENTS.md rule 11). */
 export const RAIL_ORDER_IDS_MAX = PLATFORM_LIMITS.arrayLengthMax;
@@ -305,7 +305,7 @@ export function assertRailOrder(order: RailOrder): void {
   const all = railOrderIds(order);
   assert(all.length <= RAIL_CONTAINERS.length * RAIL_ORDER_IDS_MAX, 'A rail order stays within its bound');
   assert(new Set(all).size === all.length, 'A rail order holds each id once');
-  assert(!order.settings.some(isRailFixedId), 'Settings, the AI button and the animation guide never go inside Settings');
+  assert(!order.settings.some(isRailFixedId), 'Settings, the AI button and the guides never go inside Settings');
 }
 
 function parseIds(value: unknown, seen: Set<string>): readonly string[] | undefined {

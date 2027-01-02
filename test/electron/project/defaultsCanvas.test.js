@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { RETIRED_CANVAS_SOURCE, registerProjectMetadataHandlers } = require('#dist/electron/handlers/projectMetadataHandlers.js');
+const { STYLE_GUIDE_MARK } = require('#dist/shared/properties/defaultsCanvas.js');
 const { parseIpcPayload } = require('#dist/shared/ipc/ipcPayloads.js');
 test('desktop creates and removes only bounded temporary defaults canvases', (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-defaults-canvas-'));
@@ -34,6 +35,17 @@ test('desktop creates and removes only bounded temporary defaults canvases', (co
   invoke('project:createDefaultsCanvas', { projectPath: root, canvas: { file: next, source: canvas.source } });
   assert.equal(fs.existsSync(path.join(root, file)), false);
   assert.equal(fs.readFileSync(path.join(root, open), 'utf8'), canvas.source);
+  // A style guide's page left behind by an earlier run of the app goes too; one open now stays.
+  const guides = ['.stacki/canvas/42345678-1234-1234-1234-123456789012.astro', '.stacki/canvas/52345678-1234-1234-1234-123456789012.astro'];
+  guides.forEach((guide) => fs.writeFileSync(path.join(root, guide), STYLE_GUIDE_MARK + ' …'));
+  fs.utimesSync(path.join(root, guides[0]), new Date(0), new Date(0));
+  fs.utimesSync(path.join(root, open), new Date(0), new Date(0));
+  const last = '.stacki/canvas/62345678-1234-1234-1234-123456789012.astro';
+  invoke('project:createDefaultsCanvas', { projectPath: root, canvas: { file: last, source: canvas.source } });
+  assert.deepEqual(
+    [...guides, open].map((each) => fs.existsSync(path.join(root, each))),
+    [false, true, true],
+  );
   invoke('project:removeDefaultsCanvas', { projectPath: root, file: open });
   invoke('project:removeDefaultsCanvas', { projectPath: root, file: next });
   // Removing a page that is already gone is not an error.

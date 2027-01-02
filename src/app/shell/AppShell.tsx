@@ -51,6 +51,8 @@ import HistoryPanel from '../../features/history/HistoryPanel';
 import { ConfirmHost, confirmDialog } from '../../ui/ConfirmDialog';
 import { UpdatePopupHost } from '../../features/update/UpdatePopup';
 import LeftRail from '../LeftRail';
+import { STYLE_GUIDE_TEXT } from '../../features/styleGuide/styleGuideText';
+import { DesktopStyleGuide, useStyleGuideButton } from './DesktopStyleGuide';
 import PageSwitcher from '../../features/pages/PageSwitcher';
 import DynamicPicker from '../DynamicPicker';
 import { DesktopInsertSearch } from './DesktopInsertSearch';
@@ -174,6 +176,7 @@ export function AppShell({ app }: { readonly app: ShellView }) {
   usePasteImportHost(can(role, 'panel:assets') && !role.editorOff.has('images') ? projectPath : undefined);
   const leftTab = app.leftTab !== undefined && canRailTab(role, app.leftTab) ? app.leftTab : undefined;
   const aiButton = useAiRailButton(app);
+  const styleGuide = useStyleGuideButton();
   // The open panel when it fills the editor (DesktopAssets.tsx): the left panel steps aside and its cover shows. Only
   // the open panel can, so one left expanded never covers another; its rail button stays lit, and a press docks it.
   const filling = useFillingPanel(app, leftTab);
@@ -216,7 +219,13 @@ export function AppShell({ app }: { readonly app: ShellView }) {
                   app.setLeftTab('projectSettings');
                 }}
                 aiButton={aiButton}
+                styleGuide={styleGuide}
               />
+              {styleGuide.active && canPanel(role, 'variables') && (
+                <PanelBoundary name="The style guide" label={STYLE_GUIDE_TEXT.title} resetKey={projectPath}>
+                  <DesktopStyleGuide app={app} onClose={styleGuide.onSelect} />
+                </PanelBoundary>
+              )}
               {leftTab && filling === undefined && <LeftPanel app={app} tab={leftTab} />}
               <div className="center">
                 {/* Each pane is its own boundary, so one that throws names itself and the rest of the window keeps working. */}

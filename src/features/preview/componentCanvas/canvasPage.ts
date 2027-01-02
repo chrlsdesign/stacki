@@ -278,6 +278,26 @@ export function frameDefaults(snapshot: DefaultsSnapshot, component: string, fal
   return baseRecipe({ snapshot, component, fallbackText });
 }
 
+/** A component drawn outside its canvas, on another page Stacki generates (the style guide): each frame's instance as markup. */
+export interface LooseInstances {
+  /** The import lines the instances need, each name used once however many components there are. */
+  readonly imports: readonly string[];
+  readonly instances: readonly { readonly label: string; readonly markup: string }[];
+}
+
+/** The instances a canvas would draw for these components' frames, without its boxes and its script. */
+export function looseInstances(
+  snapshot: DefaultsSnapshot,
+  components: readonly (Pick<CanvasPageInput, 'component' | 'fallbackText'> & { readonly frames: readonly InstanceFrame[] })[],
+): LooseInstances {
+  const imports = new ImportTable(snapshot);
+  const instances = components.flatMap(({ component, fallbackText, frames }) => {
+    const recipe = baseRecipe({ snapshot, component, fallbackText });
+    return frames.map((frame) => ({ label: frame.label, markup: instanceMarkup({ snapshot, component }, recipe, frame, imports) }));
+  });
+  return { imports: imports.declarations(), instances };
+}
+
 // The recipe every frame starts from: the project's own, else the starter one, and text for a default slot that would
 // otherwise be empty, because many components (a button, a modal) render nothing without their slot.
 function baseRecipe(input: Pick<CanvasPageInput, 'snapshot' | 'component' | 'fallbackText'>): ComponentRecipe {
@@ -290,7 +310,9 @@ function baseRecipe(input: Pick<CanvasPageInput, 'snapshot' | 'component' | 'fal
   return recipe;
 }
 
-function instanceMarkup(input: CanvasPageInput, recipe: ComponentRecipe, frame: CanvasPageFrame, imports: ImportTable): string {
+type InstanceFrame = Pick<CanvasPageFrame, 'label' | 'props' | 'assets' | 'literals' | 'content' | 'omitted'>;
+
+function instanceMarkup(input: Pick<CanvasPageInput, 'snapshot' | 'component'>, recipe: ComponentRecipe, frame: InstanceFrame, imports: ImportTable): string {
   // A frame's own value replaces the default of that prop, wherever the recipe holds it (an image, a list).
   const merged = mergeDefaultValues(recipe, { props: frame.props, assets: frame.assets ?? {}, literals: frame.literals ?? {} });
   const shown = <T>(values: Readonly<Record<string, T>> | undefined): Readonly<Record<string, T>> =>

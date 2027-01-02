@@ -134,6 +134,7 @@ async function mount(options = {}) {
         onSelect: (tab) => selected.push(tab),
         onOpenSettings: () => {},
         componentOpen: false,
+        styleGuide: { active: false, onSelect: () => selected.push('styleGuide') },
         aiButton: { active: false, onSelect: () => selected.push('ai') },
       }),
     ),
@@ -149,7 +150,7 @@ const button = (id) => document.querySelector(`[data-rail-id="${id}"]`);
 const stored = () => localStorage.getItem(STORAGE_KEY);
 // Add elements leads the rail (src/app/railDefaults.ts), so Pages is the second button: 36px lower than the first.
 const DEFAULT_TOP = ['elements', 'pages', 'navigator', 'assets', 'cms', 'variables', 'history', 'components', 'apps', 'code', 'files'];
-const DEFAULT_BOTTOM = ['animationGuide', 'selectors', 'audits', 'projectSettings', 'ai'];
+const DEFAULT_BOTTOM = ['animationGuide', 'styleGuide', 'selectors', 'audits', 'projectSettings', 'ai'];
 
 function pointer(target, type, x, y, extra = {}) {
   const event = new window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
@@ -187,7 +188,7 @@ test.beforeEach(async () => {
   apiCalls.length = 0;
 });
 
-test('the default order: Add elements and Pages to Code on top, then the animation guide, Style selectors, Audits, Settings and AI at the foot', async () => {
+test('the default order: Add elements and Pages to Code on top, then the two guides, Style selectors, Audits, Settings and AI at the foot', async () => {
   await mount();
   assert.deepEqual(ids('top'), DEFAULT_TOP);
   assert.deepEqual(ids('bottom'), DEFAULT_BOTTOM);
@@ -238,8 +239,8 @@ test('dropping on the bottom group moves a button there, before the nearest slot
   await move('code', 20, 770);
   await up('code', 20, 770);
   assert.ok(!ids('top').includes('code'));
-  assert.deepEqual(ids('bottom'), ['animationGuide', 'selectors', 'audits', 'projectSettings', 'code', 'ai']);
-  assert.equal(document.querySelector('.rail-anchor').children.length, 6);
+  assert.deepEqual(ids('bottom'), ['animationGuide', 'styleGuide', 'selectors', 'audits', 'projectSettings', 'code', 'ai']);
+  assert.equal(document.querySelector('.rail-anchor').children.length, 7);
   await unmount();
 });
 
@@ -299,7 +300,7 @@ test('Alt+arrows reorder a focused button, move it between lists, and announce t
   await press(button('pages'), 'ArrowRight', { altKey: true });
   assert.deepEqual(ids('bottom'), ['pages', ...DEFAULT_BOTTOM]);
   assert.equal(document.activeElement, button('pages'), 'focus survives the move into the other list');
-  assert.match(document.querySelector('.rail-live').textContent, /bottom group, position 1 of 6/);
+  assert.match(document.querySelector('.rail-live').textContent, /bottom group, position 1 of 7/);
   await press(button('pages'), 'ArrowLeft', { altKey: true });
   assert.equal(ids('top').at(-1), 'pages');
   const before = stored();
@@ -332,7 +333,7 @@ test('another window changing the order updates this rail', async () => {
   assert.equal(ids('top')[0], 'code');
   assert.deepEqual(
     ids('bottom'),
-    ['animationGuide', 'selectors', 'audits', 'ai', 'projectSettings'],
+    ['animationGuide', 'styleGuide', 'selectors', 'audits', 'ai', 'projectSettings'],
     'ids the stored order lacks go where the default puts them',
   );
   await unmount();
@@ -410,6 +411,7 @@ test('mounting with the AI button and the default order commits a few times, qui
           onSelect: () => {},
           onOpenSettings: () => {},
           componentOpen: false,
+          styleGuide: { active: false, onSelect: () => selected.push('styleGuide') },
           aiButton: { active: false, onSelect: () => {} },
         }),
       ),
@@ -435,6 +437,7 @@ test('Settings shows the Sidebar icon order row: absent at the default, live aft
           projectPath: '/project-a',
           onSelect: () => {},
           onOpenSettings: () => {},
+          styleGuide: { active: false, onSelect: () => selected.push('styleGuide') },
           aiButton: { active: false, onSelect: () => {} },
         }),
         React.createElement(rail.RailOrderSetting),
@@ -483,6 +486,7 @@ async function mountWithSettings(options = {}) {
           onSelect: (tab) => selected.push(tab),
           onOpenSettings: (target) => selected.push(`settings:${target}`),
           componentOpen: false,
+          styleGuide: { active: false, onSelect: () => selected.push('styleGuide') },
           aiButton: { active: false, onSelect: () => selected.push('ai') },
         }),
         React.createElement(rail.SettingsRailRows, {
@@ -610,7 +614,11 @@ test('the keyboard moves Settings rows: Alt+arrows reorder, Alt+Left moves out',
   assert.deepEqual(rows(), DEFAULT_SETTINGS);
   await press(row('mcp'), 'ArrowLeft', { altKey: true });
   assert.deepEqual(rows(), ['secrets', 'instructions', 'agents', 'robots', 'sitemap', 'fonts', 'redirects', 'packages', 'config']);
-  assert.deepEqual(ids('bottom'), ['animationGuide', 'selectors', 'audits', 'mcp', 'projectSettings', 'ai'], 'out onto the rail, right above Settings');
+  assert.deepEqual(
+    ids('bottom'),
+    ['animationGuide', 'styleGuide', 'selectors', 'audits', 'mcp', 'projectSettings', 'ai'],
+    'out onto the rail, right above Settings',
+  );
   assert.equal(document.activeElement, button('mcp'), 'focus follows it onto the rail');
   await act(async () => row('instructions').dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
   assert.deepEqual(

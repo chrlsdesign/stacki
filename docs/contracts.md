@@ -4348,6 +4348,18 @@ renderer. The per-project choice is the metadata kind `formatting` (`.stacki/for
 `project:createAstro` and `project:createStarter` take an optional `formatter` (`CreateFormatter`, default
 `prettier`).
 
+## Style guide
+
+The brush at the foot of the rail opens the style guide (`src/features/styleGuide`): the site's colors by theme, fonts,
+text styles, buttons, spacing and corners, in a window over the canvas. Desktop only; nothing of it is in the site or a build.
+
+- **The page** is a temporary one in `.stacki/canvas/`, drawn by the site's dev server with the layout's theme, fonts and
+  styles, so a saved variable reaches it like any open page. It holds the buttons (components with Button in their name, in
+  the variants their component canvas shows). One left behind by a quit is swept by `STYLE_GUIDE_MARK` and its age.
+- **The rest** is HTML made from the Variables panel's own read (`styleGuideModel.ts`, `styleGuideMarkup.ts`): a variable's
+  type is its `kind` and its heading its block's title, never worked out again. It is sent to the page with a message and
+  sent again when the variables change; the page measures the values it shows. Its messages are read by `frameMessage`.
+
 ## Element animations (`shared/properties/animations/animationsContract.ts`)
 
 The right panel's Animation tab (`src/features/animations`) adds an Anime.js animation to the selected element.

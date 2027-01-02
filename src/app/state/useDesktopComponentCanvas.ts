@@ -835,7 +835,7 @@ function pageItems(
 }
 
 // The insertion catalog from the scan the app already holds, the way the defaults host builds it from a fresh one.
-function catalogOf(project: string, scan: ScanResult): readonly DefaultComponent[] {
+export function catalogOf(project: string, scan: ScanResult): readonly DefaultComponent[] {
   return [...scan.components, ...scan.layouts].map((component) => ({
     file: relativeComponentPath(project, component.path),
     ...(component.origin?.kind === 'package' ? { importPath: component.origin.importPath } : {}),

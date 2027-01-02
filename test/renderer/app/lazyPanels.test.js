@@ -57,6 +57,7 @@ const LAZY_PANELS = [
   'CodePanel',
   'InstructionsDocument',
   'AnimationGuide',
+  'StyleGuideWindow',
   'AuditsPanel',
   'DesktopSettings',
   'AiPanel',
@@ -98,6 +99,8 @@ test('all optional editors load without hiding the app or replacing its preview'
     await checkCodeWindow(context);
     await checkInstructions(context);
     await checkAudits(context);
+    await checkAnimationGuide(context);
+    await checkStyleGuide(context);
     await checkAi(context);
     assert.equal(gates.requested.size, LAZY_PANELS.length, 'Every lazy editor was exercised');
   } finally {
@@ -216,6 +219,21 @@ async function checkAudits(context) {
   assertPending(context, 'AuditsPanel');
   await releasePanel(context, 'AuditsPanel');
   assert.equal(__lazyPanels.AuditsPanel.project.path, '/project');
+}
+
+async function checkAnimationGuide(context) {
+  await context.act(() => railButton('animationGuide').click());
+  assertPending(context, 'AnimationGuide');
+  await releasePanel(context, 'AnimationGuide');
+}
+
+// The style guide opens over the canvas, and its button closes it again.
+async function checkStyleGuide(context) {
+  await context.act(() => railButton('styleGuide').click());
+  assertPending(context, 'StyleGuideWindow');
+  await releasePanel(context, 'StyleGuideWindow');
+  await context.act(() => railButton('styleGuide').click());
+  assert.ok(document.querySelector('[data-test-panel="StyleGuideWindow"]') === null);
 }
 
 // The AI button sits at the foot of the rail, outside the numbered tabs. Its label carries its shortcut, so it is found by id.
@@ -337,6 +355,14 @@ async function buildApp() {
           contents: `import { selectInstruction } from '../../features/instructions/instructionSelection';\nglobalThis.__selectInstruction = selectInstruction;\n${panelStub('DesktopSettings')}`,
           loader: 'tsx',
         }),
+        'src/features/animations/guide/AnimationGuide.tsx': () => ({
+          contents: panelStub('AnimationGuide'),
+          loader: 'tsx',
+        }),
+        'src/features/styleGuide/StyleGuideWindow.tsx': () => ({
+          contents: panelStub('StyleGuideWindow'),
+          loader: 'tsx',
+        }),
         'src/features/ai/AiPanel.tsx': () => ({
           contents: panelStub('AiPanel'),
           loader: 'tsx',
@@ -414,6 +440,7 @@ function createBridge() {
     }),
     startDevServer: async () => ({ url: 'http://localhost:4321' }),
     listProjectClasses: async () => [],
+    cssVariables: async () => ({ files: [], values: {} }),
     // Disk replies carry the SHA-256 of the bytes, as main's do.
     readPage: async () => onDisk(disk),
     parsePageSource: async ({ source: next }) => ({
