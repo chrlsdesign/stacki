@@ -21,6 +21,7 @@ buildSync({
       export * from './src/features/styleGuide/styleGuideModel';
       export * from './src/features/styleGuide/styleGuideMarkup';
       export * from './src/features/styleGuide/styleGuideFrame';
+      export { useRevealedVariable } from './src/features/variables/useRevealedVariable';
       export { isButton } from './src/app/shell/styleGuideButtons';
       export { parseCSSVariables } from './src/ipc/variablesBridge';
       export { readVariables } from './electron/project/cssVarModel';
@@ -170,7 +171,7 @@ test('names and values are text, never markup, and a site without text styles sh
 
 test('only the guide’s own messages are read', () => {
   const type = 'stacki:style-guide-pick';
-  assert.deepEqual(guide.frameMessage({ type, file: 'a.css', group: 1 }), { kind: 'pick', file: 'a.css', group: 1 });
+  assert.deepEqual(guide.frameMessage({ type, file: 'a.css', group: 1, name: '--a' }), { kind: 'pick', file: 'a.css', group: 1, name: '--a' });
   for (const other of [
     undefined,
     'x',
@@ -188,6 +189,40 @@ test('buttons are found by name, and what goes around them is not one', () => {
   const found = ['Button', 'CtaButton', 'Btn', 'ButtonWrapper', 'ButtonGroup', 'Card'].filter((name) => guide.isButton({ name }));
   assert.deepEqual(found, ['Button', 'CtaButton', 'Btn']);
   assert.equal(guide.isButton({ name: 'Button', origin: { kind: 'package', importPath: 'kit/Button.astro' } }), false);
+});
+
+test('the Variables sheet scrolls to the picked variable, once for each press', async () => {
+  const shown = [];
+  let searches = 0;
+  const clear = () => (searches += 1);
+  dom.window.Element.prototype.scrollIntoView = function () {
+    shown.push(this.id);
+  };
+  dom.window.Element.prototype.animate = () => undefined;
+  dom.window.document.elementFromPoint = () => document.getElementById(shown.at(-1));
+  const Panel = ({ selected, names: listed }) => {
+    guide.useRevealedVariable(selected, clear);
+    const rows = listed.map((name) =>
+      React.createElement('div', { key: name, id: name, className: 'vars-cell-host' }, React.createElement('i', { 'data-variable': name })),
+    );
+    return React.createElement('div', { className: 'vars-view' }, rows);
+  };
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const render = (selected, listed) => act(async () => root.render(React.createElement(Panel, { selected, names: listed })));
+  const pick = { file: 'a.css', index: 0, name: '--b' };
+  await render(pick, ['--a']);
+  assert.deepEqual(shown, [], 'its row is not there yet');
+  await render(pick, ['--a', '--b']);
+  await render(pick, ['--a', '--b', '--c']);
+  assert.deepEqual(shown, ['--b'], 'a later read does not pull the sheet back');
+  await render({ ...pick }, ['--a', '--b']);
+  await render({ file: 'a.css', index: 0 }, ['--a', '--b']);
+  assert.deepEqual(shown, ['--b', '--b']);
+  assert.equal(searches, 2, 'a search that could hide it is cleared');
+  await act(async () => root.unmount());
+  host.remove();
 });
 
 test('the window sends the guide when its page is ready, again when a variable is added, and takes its page away', async () => {
@@ -216,10 +251,10 @@ test('the window sends the guide when its page is ready, again when a variable i
   assert.match(sent.at(-1), /--dark-900/);
   await render(after);
   assert.match(sent.at(-1), /--accent/);
-  await say({ type: 'stacki:style-guide-pick', file: 'src/styles/base.css', group: 0 });
-  await say({ type: 'stacki:style-guide-pick', file: 'src/styles/gone.css', group: 0 });
+  await say({ type: 'stacki:style-guide-pick', file: 'src/styles/base.css', group: 0, name: '--accent' });
+  await say({ type: 'stacki:style-guide-pick', file: 'src/styles/gone.css', group: 0, name: '--accent' });
   await say({ type: 'stacki:style-guide-close' }, window);
-  assert.deepEqual(calls, [{ file: 'src/styles/base.css', index: 0 }]);
+  assert.deepEqual(calls, [{ file: 'src/styles/base.css', index: 0, name: '--accent' }]);
   await say({ type: 'stacki:style-guide-close' });
   assert.equal(calls.at(-1), 'closed');
   await render(after, { open: undefined });

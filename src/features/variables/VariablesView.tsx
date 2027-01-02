@@ -24,6 +24,7 @@ import { VariableScopeBadge } from './VariableScopeBadge';
 import DockableWindow, { type WindowMode } from '../../ui/DockableWindow';
 import { readWindowMode, storeWindowMode } from '../../ui/windowPreferences';
 import { variableCache } from './variableCache';
+import { useRevealedVariable } from './useRevealedVariable';
 import { useHiddenVariables } from '../../ipc/useHiddenVariables';
 import '../style/utilities.css';
 export { dropPlan, movesForDrop } from './variableRows';
@@ -276,6 +277,8 @@ function useVariableModel(props: VariablesViewProps) {
   const file = files.find((candidate) => candidate.rel === selected?.file);
   const group = selected ? file?.groups[selected.index] : undefined;
   fileRef.current = file || undefined;
+  const clearQuery = useCallback(() => setQuery(''), []);
+  useRevealedVariable(group === undefined ? undefined : selected, clearQuery);
   firstSelectorRef.current = group?.columns?.[0]?.selector || ':root';
 
   return {

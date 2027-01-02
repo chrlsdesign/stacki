@@ -136,7 +136,7 @@ function useGuideFrame(html: string | undefined, actions: FrameActions) {
       } else if (message?.kind === 'close') {
         shown.current.actions.close();
       } else if (message?.kind === 'pick') {
-        shown.current.actions.pick({ file: message.file, index: message.group });
+        shown.current.actions.pick({ file: message.file, index: message.group, name: message.name });
       }
     };
     window.addEventListener('message', receive);

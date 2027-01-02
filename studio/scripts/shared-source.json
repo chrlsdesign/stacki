@@ -2871,6 +2871,7 @@
     "src/features/variables/fluid.ts",
     "src/features/variables/liveVariableEdits.ts",
     "src/features/variables/useFailureText.ts",
+    "src/features/variables/useRevealedVariable.ts",
     "src/features/variables/variableCache.ts",
     "src/features/variables/variableHistory.ts",
     "src/features/variables/variableRefresh.ts",

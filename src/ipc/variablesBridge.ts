@@ -10,6 +10,8 @@ import { readVariables } from './editorEnvironment';
 export interface VariableSelection {
   readonly file: string;
   readonly index: number;
+  /** The variable of the group to show, where one was asked for. */
+  readonly name?: string;
 }
 export interface VariableCell extends WireCell {
   readonly ref?: string | undefined;

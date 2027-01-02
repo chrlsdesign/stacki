@@ -19,7 +19,10 @@ const MESSAGES = {
 } as const;
 
 export type FrameMessage =
-  { readonly kind: 'ready' } | { readonly kind: 'close' } | { readonly kind: 'pick'; readonly file: string; readonly group: number } | undefined;
+  | { readonly kind: 'ready' }
+  | { readonly kind: 'close' }
+  | { readonly kind: 'pick'; readonly file: string; readonly group: number; readonly name: string }
+  | undefined;
 
 /** What the frame said, or undefined for a message that is not the guide's. */
 export function frameMessage(input: unknown): FrameMessage {
@@ -32,11 +35,14 @@ export function frameMessage(input: unknown): FrameMessage {
   if (input.type === MESSAGES.close) {
     return { kind: 'close' };
   }
-  if (input.type !== MESSAGES.pick || !('file' in input) || !('group' in input)) {
+  if (input.type !== MESSAGES.pick || !('file' in input) || !('group' in input) || !('name' in input)) {
     return undefined;
   }
-  const { file, group } = input;
-  return typeof file === 'string' && typeof group === 'number' && Number.isSafeInteger(group) && group >= 0 ? { kind: 'pick', file, group } : undefined;
+  const { file, group, name } = input;
+  if (typeof file !== 'string' || typeof name !== 'string') {
+    return undefined;
+  }
+  return typeof group === 'number' && Number.isSafeInteger(group) && group >= 0 ? { kind: 'pick', file, group, name } : undefined;
 }
 
 export function showMessage(html: string): { readonly type: string; readonly html: string } {
@@ -232,7 +238,7 @@ const FRAME_SCRIPT = `(function () {
 
   var pick = function (event) {
     var picked = event.target.closest('[data-sg-file]');
-    if (picked) tell({ type: '${MESSAGES.pick}', file: picked.getAttribute('data-sg-file'), group: Number(picked.getAttribute('data-sg-group')) });
+    if (picked) tell({ type: '${MESSAGES.pick}', file: picked.getAttribute('data-sg-file'), group: Number(picked.getAttribute('data-sg-group')), name: picked.getAttribute('aria-label') });
     return picked;
   };
   // The buttons are samples: pressing one goes nowhere.
