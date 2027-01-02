@@ -63,8 +63,9 @@ export function DesktopStyleGuide({ app, onClose }: { readonly app: ShellView; r
   return createPortal(<StyleGuideWindow variables={state} openPage={openPage} onPick={pick} onClose={onClose} />, document.body);
 }
 
-// A page that is still loading can miss the question, and the guide would be drawn without the site's fonts: ask again.
-const CONTEXT_ASKS_MAX = 8;
+// A page that is still loading can miss the question, and the guide would be drawn without the page's theme and fonts: ask
+// again. Each ask waits 400 ms, so a page that never answers, a broken one, holds the guide up for ten seconds.
+const CONTEXT_ASKS_MAX = 25;
 async function pageContext(): Promise<CanvasPageContext | undefined> {
   for (let ask = 0; ask < CONTEXT_ASKS_MAX; ask += 1) {
     const context = await askPreviewContext('', undefined);
